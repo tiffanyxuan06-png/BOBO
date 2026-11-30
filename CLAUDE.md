@@ -4,7 +4,7 @@ Read this file before every task. It is also saved as `AGENTS.md` (same text) fo
 
 ## What BOBO is
 
-A mobile-first web app (built and published on **Santai**) where a pixel-art hamster called BOBO lives or dies by how you care for yourself. Santai Hackathon #1: build Mon 30 Nov – Tue 8 Dec 2026, submit by Wed 9 Dec, 10:00 AM MYT.
+A mobile-first web app (built and published on **Santai**) where a pixel-art hamster called BOBO lives or dies by how you care for yourself. Santai Hackathon #1: build Mon 30 Nov – Tue 8 Dec 2026, submit by Wed 9 Dec, 10:00 AM MYT (team target; the hard deadline is 12:59 PM MYT).
 
 ## Documents (source of truth, in this order)
 

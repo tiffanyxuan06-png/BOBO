@@ -8,7 +8,7 @@ web (mobile-first web app built and published on Santai; desktop shows phone + s
 
 ## Stack
 
-Stack-independent by decision: Santai generates the base app on day 1 and the team confirms framework, database, sign-in and secrets then (BOBO TRD v1, §1). AI runs on RunPod Serverless (Qwen3-8B + Qwen3Guard).
+Bun server + plain HTML/CSS/JS (no framework), SQLite via `bun:sqlite`, and Santai's own username + password sign-in, confirmed on day 1 (BOBO TRD v1 §1, Backend Schema v1.1). AI runs on RunPod Serverless (Qwen3-8B + Qwen3Guard).
 
 ## Users
 
