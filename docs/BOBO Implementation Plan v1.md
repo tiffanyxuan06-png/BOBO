@@ -1,6 +1,6 @@
 # Implementation Plan: BOBO
 
-Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10:00 AM MYT** (hard deadline 12:59 PM MYT). Decisions D1–D5 (team, 29 Nov).
+Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10:00 AM MYT** (hard deadline 12:59 PM MYT). Plan decisions D1–D5 (team, 29 Nov; not the PRD's D-numbers). "Decision N" in a task means row N of the App Flow §8 decisions table.
 
 ## How this plan works
 
@@ -127,7 +127,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] **BE** `is_demo` check on every `/api/demo/*` route (403 for real accounts)
 - [ ] **BE** API permission tests (G3, TRD §14 E1 / G3): own data only, settings allow-list, friend data has no private fields
 - [ ] **FE** S1 Welcome, S1b Demo Login sheet, S26 Sign up / Sign in (labels above fields, errors under fields, button disabled until valid)
-- [ ] **FE** Route guard: signed-out users → S1; signed-in users opening S1 / S26 → Home; signed in with no pet → S2; after sign-in always → Home (decision 6)
+- [ ] **FE** Route guard: signed-out users → S1; signed-in users opening S1 / S26 → Home; after sign-in → Home, or S2 if there is no pet yet (App Flow S26); never back to a friend or card link (decision 6)
 - [ ] **FE** Sign out in Me (S14)
 - [ ] **DS** Stork + box + room art ready for Phase 2
 
