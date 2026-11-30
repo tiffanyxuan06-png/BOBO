@@ -54,7 +54,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
   db/schema_test.mjs
   ```
 
-- [ ] **BE** Create `.env.example` with **names only**, no values:
+- [x] **BE** Create `.env.example` with **names only**, no values:
 
   ```
   RUNPOD_API_KEY=
@@ -75,7 +75,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
   TZ_APP=Asia/Kuala_Lumpur
   ```
 
-- [ ] **BE** Add `.env` and `seed/demo.local.json` (demo passwords) to `.gitignore`
+- [x] **BE** Add `.env` and `seed/demo.local.json` (demo passwords) to `.gitignore`
 - [x] **BE** Day-1 checks **V1–V3** done 30 Nov (see the table below): Bun + plain JS, SQLite, Santai sign-in
 - [x] **PM** **V14**: an account survived a real redeploy (30 Nov)
 - [ ] **BE** Day-1 checks **V4–V6** (secrets + outbound HTTP, scheduled jobs, realtime); write each answer and the fallback chosen at the bottom of this phase
@@ -89,7 +89,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 - [ ] The app opens on a phone from the Santai preview link
 - [ ] A commit pushed from VS Code shows up in Santai after a pull + deploy
-- [ ] `.env.example` has names only; `git grep` finds no real key anywhere
+- [x] `.env.example` has names only; `git grep` finds no real key anywhere
 - [ ] A server route calls RunPod `/models` and the key is **not** in the browser bundle (V4)
 - [ ] One Qwen3-8B reply that passed both guard checks shows in the app (PRD day-1 gate)
 - [ ] The model is chosen and the guard passes 10/10 risky, 0/20 false alarms (TRD §6.7)
@@ -102,9 +102,9 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 | V2 Database | SQLite via `bun:sqlite` (`server/db.ts`, `bobo.db`) | Yes: rules in the API (Backend Schema v1.1, G1–G10) |
 | V3 Sign-in | Santai built username + password (argon2id, hashed session tokens) | No (Santai's is used) |
 | V14 DB survives redeploy | Yes (tested 30 Nov) | No |
-| V4 Secrets / outbound HTTP | | |
-| V5 Scheduled jobs | | |
-| V6 Realtime | | |
+| V4 Secrets / outbound HTTP | Code side yes: server reads `process.env`, Bun has built-in `fetch`; only `public/` is served (no build step, path escape blocked in `index.ts`), so a server key can't reach the browser. **Still to confirm by a human:** save `RUNPOD_API_KEY` in Santai's secret store and call RunPod `/models` (prompt 0-B) | Not yet (if no: ask Santai for the supported route → Santai Agent route → fixed backup replies only, TRD §1) |
+| V5 Scheduled jobs | None in the codebase (no cron / scheduler) | Yes: not needed, lazy calculation via `now(user)` (TRD §5) |
+| V6 Realtime | None in the codebase; Santai realtime / WebSocket support not confirmed | Yes: polling every 2 s (TRD §8) |
 | V12 RunPod at $0 | | |
 | V13 Cold start (chat / guard) | | |
 | Chosen chat model | | |
