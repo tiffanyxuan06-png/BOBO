@@ -233,10 +233,10 @@ describe("HP bar and quests", () => {
     expect(reviveStars(2)).toEqual({ text: "★★☆", label: "2 of 3 revives left" });
   });
 
-  test("a quest opens the matching log or check-in", () => {
-    expect(questTarget({ type: "meal" })).toBe("/home/log?type=meal");
-    expect(questTarget({ type: "water_4" })).toBe("/home/log?type=water");
-    expect(questTarget({ type: "checkin" })).toBe("/home/mood");
+  test("a quest opens the matching log (server quest types, care.ts QUESTS)", () => {
+    expect(questTarget({ type: "eat_meal" })).toBe("/home/log?type=meal");
+    expect(questTarget({ type: "drink_water" })).toBe("/home/log?type=water");
+    expect(questTarget({ type: "take_rest" })).toBe("/home/log?type=rest");
     expect(questTarget({ type: "unknown" })).toBe("/home/log");
   });
 });
@@ -253,7 +253,7 @@ function fakeApi(start: { hp: number; growth: number }, latencyMs = 30) {
     has_pet: true,
     pet: { name: "BOBO", hp, revives_left: 3, status: "alive", warning: null },
     growth: { points: growth },
-    quests: [{ id: 1, type: "meal", title: "Eat a meal", status: hp > start.hp ? "done" : "open" }],
+    quests: [{ id: 1, type: "eat_meal", status: hp > start.hp ? "done" : "open" }],
   });
   return {
     calls,

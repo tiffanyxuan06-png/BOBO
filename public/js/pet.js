@@ -158,8 +158,9 @@ export function growthLevel(points = 0) {
   return { level, points: p, prev: level === 0 ? 0 : GROWTH_LEVELS[level - 1], next: GROWTH_LEVELS[level] ?? null };
 }
 
-// 7 rainbow hue shifts (CSS hue-rotate on the PNG). The degrees live in tokens.css as --tint-1 … --tint-7
-// so the design teammate can tune them. IDs must match what 2-B stores in profiles.unlocked_colours.
+// 7 rainbow hue shifts (CSS hue-rotate on the PNG), one per growth level. The degrees live in tokens.css
+// as --tint-1 … --tint-7 so the design teammate can tune them. IDs are the server's (care.ts COLOURS),
+// stored in profiles.unlocked_colours and pets.colour.
 export const DEFAULT_COLOUR = "ginger";
-export const TINTS = ["tint1", "tint2", "tint3", "tint4", "tint5", "tint6", "tint7"];
-export const tintLabel = (id) => (id === DEFAULT_COLOUR ? "Ginger-cream" : `Colour ${TINTS.indexOf(id) + 1}`);
+export const TINTS = ["red", "orange", "yellow", "green", "blue", "indigo", "violet"];
+export const tintLabel = (id) => (id === DEFAULT_COLOUR ? "Ginger-cream" : id.charAt(0).toUpperCase() + id.slice(1));

@@ -3,10 +3,10 @@ import { DEFAULT_COLOUR, stressLevel } from "./pet.js";
 
 // ---------- /api/me → the Home model ----------
 //
-// TRD §10: GET /api/me returns "user, pet (settled), HP warnings, growth, colours, quests, due reminders,
-// stress state, stress-check due, unread nudges". Prompt 2-B builds most of that; until then missing fields
-// fall back to safe defaults. This adapter is the ONE place that knows the response shape, so if 2-B names
-// a field differently, only this function changes.
+// The ONE place that knows the GET /api/me shape (server/me.ts buildMe, prompt 2-B):
+//   { user, has_pet, is_demo, settings, pet, growth: { points, level, next_at, colours, accessories },
+//     quests: [{ id, type, status }], stress: { level, value, measured_at }, daily_prompt_due }
+// Reminders (4-A) and nudges (4-D) aren't in it yet; they default to empty.
 export const SETTINGS_DEFAULTS = {
   quiet_start: "23:00",
   quiet_end: "08:00",
@@ -19,7 +19,7 @@ export const SETTINGS_DEFAULTS = {
 export function normalizeMe(me = {}) {
   const pet = me.pet ?? null;
   const s = me.settings ?? {};
-  const stressScore = me.stress?.score ?? null;
+  const stressScore = me.stress?.value ?? null;
   return {
     user: me.user ?? null,
     is_demo: !!me.is_demo,
@@ -37,16 +37,16 @@ export function normalizeMe(me = {}) {
     quiet: !!me.quiet_now,
     safety: !!me.safety_mode,
     shield_until: me.shield_until ?? null,
-    growth_points: Number(me.growth?.points ?? me.growth_points ?? 0),
+    growth_points: Number(me.growth?.points ?? 0),
     colours: {
-      unlocked: Array.isArray(me.colours?.unlocked) ? me.colours.unlocked : [],
+      unlocked: Array.isArray(me.growth?.colours) ? me.growth.colours : [],
       current: pet?.colour ?? DEFAULT_COLOUR,
     },
-    accessories: Array.isArray(me.accessories?.unlocked) ? me.accessories.unlocked : [],
-    quests: Array.isArray(me.quests) ? me.quests : [],
+    accessories: Array.isArray(me.growth?.accessories) ? me.growth.accessories : [],
+    quests: Array.isArray(me.quests) ? me.quests.map((q) => ({ ...q, title: QUEST_INFO[q.type]?.title ?? q.type })) : [],
     reminders_due: Array.isArray(me.reminders_due) ? me.reminders_due : [],
     nudges: Array.isArray(me.nudges) ? me.nudges : [],
-    daily_prompt: !!me.daily_prompt,
+    daily_prompt: !!me.daily_prompt_due,
     stress_level: me.stress?.level ?? stressLevel(stressScore),
     has_watch_data: !!me.has_watch_data || stressScore != null,
     settings: {
@@ -133,13 +133,18 @@ export function pickBanner(model, nowMs = Date.now()) {
 
 // ---------- Quests (App Flow §3: a quest opens the matching log or check-in) ----------
 
-const LOG_TYPES = ["meal", "water", "exercise", "sleep", "rest", "study_break"];
+// Server quest types (care.ts QUESTS) → the log that completes them and the PRD F06 wording.
+export const QUEST_INFO = {
+  eat_meal: { log: "meal", title: "Eat a meal" },
+  drink_water: { log: "water", title: "Drink 4 glasses of water" },
+  take_rest: { log: "rest", title: "Take a 10-minute rest" },
+};
+
+export const questLog = (quest) => QUEST_INFO[quest?.type]?.log ?? null;
 
 export function questTarget(quest) {
-  const t = String(quest?.type ?? "");
-  if (t === "checkin" || t === "mood") return "/home/mood";
-  const logType = LOG_TYPES.find((l) => t === l || t.startsWith(`${l}_`));
-  return logType ? `/home/log?type=${logType}` : "/home/log";
+  const log = questLog(quest);
+  return log ? `/home/log?type=${log}` : "/home/log";
 }
 
 // ---------- S6 Quick log ----------

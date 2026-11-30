@@ -670,13 +670,13 @@ h3 {
 .pet[data-ring="steady"] { border-color: var(--color-ring-steady); }
 .pet[data-ring="busy"] { border-color: var(--color-ring-busy); }
 .pet[data-ring="high"] { border-color: var(--color-ring-high); }
-.pet[data-colour="tint1"] .pet-img { filter: hue-rotate(var(--tint-1)); }
-.pet[data-colour="tint2"] .pet-img { filter: hue-rotate(var(--tint-2)); }
-.pet[data-colour="tint3"] .pet-img { filter: hue-rotate(var(--tint-3)); }
-.pet[data-colour="tint4"] .pet-img { filter: hue-rotate(var(--tint-4)); }
-.pet[data-colour="tint5"] .pet-img { filter: hue-rotate(var(--tint-5)); }
-.pet[data-colour="tint6"] .pet-img { filter: hue-rotate(var(--tint-6)); }
-.pet[data-colour="tint7"] .pet-img { filter: hue-rotate(var(--tint-7)); }
+.pet[data-colour="red"] .pet-img { filter: hue-rotate(var(--tint-1)); }
+.pet[data-colour="orange"] .pet-img { filter: hue-rotate(var(--tint-2)); }
+.pet[data-colour="yellow"] .pet-img { filter: hue-rotate(var(--tint-3)); }
+.pet[data-colour="green"] .pet-img { filter: hue-rotate(var(--tint-4)); }
+.pet[data-colour="blue"] .pet-img { filter: hue-rotate(var(--tint-5)); }
+.pet[data-colour="indigo"] .pet-img { filter: hue-rotate(var(--tint-6)); }
+.pet[data-colour="violet"] .pet-img { filter: hue-rotate(var(--tint-7)); }
 
 /* 3 micro-animations, CSS transforms only (TRD §11): breathe (idle), bounce on tap, celebrate hop. */
 .pet-tap .pet-img:not(.still) {

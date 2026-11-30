@@ -179,7 +179,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 **Tests**
 
-- [ ] Log a meal → HP +20, growth +2 and BOBO's eating face appear within 1 s (TRD §14: F01)
+- [x] Log a meal → HP +20, growth +2 and BOBO's eating face appear within 1 s (TRD §14: F01)
 - [x] Log another meal within 3 h → the log is saved but HP doesn't change
 - [x] Tap **Log** twice very fast → one reward only (TRD §14: F06, NFR07)
 - [ ] Fast-forward 3 quiet days from 100% → 60 → 20 → 0, warnings at 40% (23 drowsy) and 20% (06 sleepy) → BOBO faints (04 dizzy) (TRD §14: F14 "HP drops only by the rules")
@@ -192,7 +192,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] Growth reaching 80 unlocks the next colour silently
 - [ ] Home works at 360 px with no sideways scroll; tapping BOBO always reacts; reduced motion stops animation (TRD §14: F02)
 - [ ] Demo week loads for Aina; data resets the next day (TRD §14: F15 "nightly")
-- [ ] S3 saves quiet hours and memory mode; `PATCH /api/settings` rejects any field not on the allow-list (e.g. `growth_points`)
+- [x] S3 saves quiet hours and memory mode; `PATCH /api/settings` rejects any field not on the allow-list (e.g. `growth_points`)
 - [x] `POST /api/rest-mode` twice in one month → the second is refused
 - [x] Need help opens the crisis card from Home
 

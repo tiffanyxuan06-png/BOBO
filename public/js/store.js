@@ -9,7 +9,7 @@
 // when the user logged it) and client_id (a resent log is a no-op on the server).
 //
 // No DOM: storage, clock, online check and id maker are passed in, so `bun test` can drive it.
-import { normalizeMe } from "./home_rules.js";
+import { normalizeMe, questLog } from "./home_rules.js";
 import { celebrateReaction, feelWith, logReaction, POINTS, tapReaction, unlockReaction } from "./pet.js";
 
 const QUEUE_KEY = "bobo.queue.v1";
@@ -115,7 +115,7 @@ export function createStore({
   }
 
   function questDoneFor(type) {
-    return state.model?.quests.some((q) => q.status === "open" && q.type === type);
+    return state.model?.quests.some((q) => q.status === "open" && questLog(q) === type);
   }
 
   /** S6: log a care action. The face changes at once; the server reply then sets HP, growth and quests. */
