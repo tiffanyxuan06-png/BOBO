@@ -250,8 +250,8 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] **BE + FE** Faint and revive (S21): revive countdown from the faint, **rest mode pauses it and resumes the time left**, care action wakes BOBO at 60; death screen (S21b); cause of death; memorial (S22, S23); flowers once a day; "Welcome a new BOBO" (old pet set dead first) (TRD §5.3)
 - [x] **BE + FE** Care Circle P0-lite (S18–S20): username search, request / accept, hug (+10, 3 a day), "Want to talk?", hard-day nudge only after a tap, friend view (`friend_cards_full`), polling every 2 s
 - [x] **FE + BE** Life Replay (S13): 5 slides, eye toggles, 9:16 / 1:1 canvas, URL + QR + "Meet your own BOBO" footer, Share / Download; memorial card that never shows the cause
-- [ ] **FE** Onboarding tutorial (S25): Part 1 no skip, Part 2 notice + Skip; browser only
-- [ ] **FE** Home banner priority (App Flow §7) and the "where hidden items show" places
+- [x] **FE** Onboarding tutorial (S25): Part 1 no skip, Part 2 notice + Skip; browser only
+- [x] **FE** Home banner priority (App Flow §7) and the "where hidden items show" places
 - [ ] **PM** Run demo scenes 1–10 on the stage accounts and time them (target 2 min 50 s)
 - [ ] **PM** **P1 gate decision** (end of Sat 5 Dec): all P0 tests pass? If yes, list the P1 items to build in Phase 5–6; if no, P1 stays a pitch slide
 
@@ -268,7 +268,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] As Jason, the friend view shows Aina's name, pet look and vibe, never HP, notes or the cause
 - [ ] Replay renders from the seed week; each hidden stat is missing from the PNG; the QR opens the app; Share works on Android and iOS, Download as fallback (TRD §14: F11)
 - [x] Memorial card PNG never shows the cause; friends never see it (TRD §14: F14)
-- [ ] Tutorial Part 1 has no skip; Part 2 can be skipped; signing up after it leaves no tutorial rows (TRD §14: F15)
+- [x] Tutorial Part 1 has no skip; Part 2 can be skipped; signing up after it leaves no tutorial rows (TRD §14: F15)
 - [x] Body graphs readable at 360 px; stress check appears after 30 min above 75 and not after a steps spike (TRD §14: F13)
 - [ ] All 10 demo scenes run once, end to end, in about 2 min 50 s
 

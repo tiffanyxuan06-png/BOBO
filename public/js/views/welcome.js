@@ -12,8 +12,8 @@ export function renderWelcome() {
     el("h2", {}, "Your life grows a little life."),
     el("p", {}, "BOBO is a little hamster that feels your day. Look after yourself, and BOBO grows with you."),
     el("div", { class: "actions" }, [
-      // Start leads to the tutorial (S25) first; the tutorial comes in prompt 4-F, so for now it opens sign-up.
-      el("a", { class: "btn primary", href: "/auth?mode=signup" }, "Start"),
+      // Start → S25 tutorial (Part 1 mandatory, Part 2 skippable) → S26 sign-up (App Flow Journey 1).
+      el("a", { class: "btn primary", href: "/tutorial" }, "Start"),
       el("a", { class: "btn", href: "/demo-login" }, "Load Demo Experience"),
     ]),
     el("p", { class: "center" }, [

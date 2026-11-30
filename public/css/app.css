@@ -1721,3 +1721,37 @@ body.watch-open .watch:not([hidden]) {
 .replay-actions {
   grid-template-columns: 1fr 1fr;
 }
+
+/* ---------- 4-F: S25 tutorial and the Me > Colours dot (layout only) ---------- */
+.tutorial {
+  display: grid;
+  gap: var(--space-3);
+}
+.tutorial-part {
+  margin: 0;
+  color: var(--muted);
+}
+.tutorial-scene {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.tutorial-scene .hp {
+  max-width: 320px;
+}
+.tutorial-tomb {
+  margin: 0;
+  font-size: 64px;
+}
+.tutorial-timeline {
+  margin: 0;
+  padding-left: var(--space-5);
+  text-align: left;
+}
+.inline-dot {
+  position: static;
+  display: inline-block;
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}

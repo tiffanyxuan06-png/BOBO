@@ -2,6 +2,7 @@
 //
 //   access   "public"  = signed-out only (signed-in users are sent to Home)
 //            "private" = needs an account (the default; signed-out users are sent to Welcome)
+//            "any"     = open to everyone, signed in or not (the S25 tutorial: browser only, no account data)
 //   tab      which bottom tab is highlighted
 //   tabbar   false hides the tab bar (onboarding and full-screen moments)
 //   back     where the top-bar back arrow goes when there's no in-app history
@@ -54,13 +55,13 @@ export const routes = [
     actions: [{ to: "/tutorial", label: "Next: Tutorial", primary: true }],
   },
   {
-    path: "/tutorial",
+    path: "/tutorial", // S25: browser only; signed out (Welcome → Start) or signed in (from Me)
     title: "Onboarding tutorial",
+    access: "any",
     group: "Onboarding",
-    tabbar: false,
-    back: "/me",
-    blurb: "A short walkthrough of the five tabs and how caring for yourself keeps BOBO well.",
-    actions: [{ to: "/home", label: "Finish: Go to Home", primary: true }],
+    tabbar: false, // no back arrow either, so Part 1 (no skip) can't be left half-way
+    view: "tutorial",
+    blurb: "Meet a practice BOBO and see how caring for yourself keeps BOBO well.",
   },
 
   // ---------- Home tab ----------
@@ -290,6 +291,7 @@ export function findRoute(pathname) {
 //   signed in + S1 / S1b / S26   → S4 Home
 // There is no "return to where you were" after sign-in: users always go to Home (decision 6).
 export function redirectFor(route, state) {
+  if (route.access === "any") return null;
   if (!state.user) return route.access === "private" ? "/welcome" : null;
   if (!state.has_pet) return route.path === "/stork" ? null : "/stork";
   return route.access === "public" ? "/home" : null;
