@@ -269,7 +269,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] Replay renders from the seed week; each hidden stat is missing from the PNG; the QR opens the app; Share works on Android and iOS, Download as fallback (TRD §14: F11)
 - [ ] Memorial card PNG never shows the cause; friends never see it (TRD §14: F14)
 - [ ] Tutorial Part 1 has no skip; Part 2 can be skipped; signing up after it leaves no tutorial rows (TRD §14: F15)
-- [ ] Body graphs readable at 360 px; stress check appears after 30 min above 75 and not after a steps spike (TRD §14: F13)
+- [x] Body graphs readable at 360 px; stress check appears after 30 min above 75 and not after a steps spike (TRD §14: F13)
 - [ ] All 10 demo scenes run once, end to end, in about 2 min 50 s
 
 **You check:** [ ] Phase 4 approved · name ______ · date ______ · P1 gate: [ ] build P1 · [ ] P1 stays a slide

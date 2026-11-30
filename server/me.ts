@@ -4,6 +4,7 @@ import { iso, isTimeZone, localDate } from "./clock";
 import { livingPet, petView, withSettled, type Profile } from "./hp";
 import { ensureQuests, growthView, questsFor, REMINDER_TYPES } from "./care";
 import { dueReminders, REMINDER_DEFAULTS, reminderSettings } from "./reminders";
+import { stressCheckDue } from "./body";
 import type { PublicUser } from "./auth";
 
 type SettingsRow = {
@@ -68,6 +69,7 @@ export function buildMe(user: PublicUser) {
       stress: stressView(p, t),
       daily_prompt_due: dailyPromptDue(p, t, s.daily_prompt_dismissed_on),
       reminders_due: dueReminders(p, t), // 4-A: newest first; empty in quiet hours (TRD §5.7)
+      stress_check_due: stressCheckDue(p.id), // 4-B: S17 opens when true (TRD §5.6)
       // now(user): demo accounts run ahead after a fast-forward, so countdowns on screen use this, not the browser clock.
       now: iso(t),
     };

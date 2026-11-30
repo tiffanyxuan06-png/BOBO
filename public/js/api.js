@@ -67,4 +67,8 @@ export const api = {
     request("POST", `/api/reminders/${encodeURIComponent(type)}/respond`, minutes ? { reply, minutes } : { reply }),
   // Watch "Send hug" on a friend nudge (TRD §8 POST /api/nudges; the Care Circle routes come in 4-D).
   sendHug: (to) => request("POST", "/api/nudges", { to, type: "hug" }),
+
+  // Prompt 4-B. Body tab (own data; default = today) and the 1-tap stress check.
+  body: (date) => request("GET", date ? `/api/body?date=${encodeURIComponent(date)}` : "/api/body"),
+  stressCheck: (answer) => request("POST", "/api/stress-check", { answer }),
 };

@@ -16,6 +16,7 @@ import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo }
 import { resumeFromSafety, runAsk, runChat, TEXT_MAX, warmup } from "./chat";
 import { createMemory, deleteMemory, getMemory, searchMemories, updateMemory } from "./memories";
 import { isReminderType, LATER_MINUTES, respondToReminder, updateReminder, type Reply } from "./reminders";
+import { answerStressCheck, bodyDay, STRESS_ANSWERS, type StressAnswer } from "./body";
 import { budgetView, resetBudget } from "./budget";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
@@ -466,6 +467,29 @@ async function reminderPatch(req: Request, type: string): Promise<Response> {
   return json({ reminder: r.reminder });
 }
 
+// ---------- Body tab and the 1-tap stress check (prompt 4-B; TRD §5.6, §10) ----------
+
+// GET /api/body?date=YYYY-MM-DD (default: the user's today). Own data only.
+function getBody(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = bodyDay(user.id, url.searchParams.get("date"));
+  if (r.status === 400) return fail(400, "Choose a day.", "date");
+  if (r.status === 404) return fail(404, "Account not found.");
+  return json(r.body);
+}
+
+// POST /api/stress-check { answer: calm | busy | stressed | not_now }
+async function postStressCheck(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!(STRESS_ANSWERS as readonly string[]).includes(body.answer as string)) return fail(400, "Choose an answer.", "answer");
+  const r = answerStressCheck(user.id, body.answer as StressAnswer);
+  return r ? json(r) : fail(404, "Account not found.");
+}
+
 // POST /api/quests/:id/complete · /skip (TRD §5.5). The quest must be the user's own.
 async function questAction(req: Request, id: number, action: "complete" | "skip"): Promise<Response> {
   const user = requireUser(req);
@@ -611,6 +635,10 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return dismissPrompt(req);
     case "POST /api/ask":
       return postAsk(req);
+    case "GET /api/body":
+      return getBody(req, url);
+    case "POST /api/stress-check":
+      return postStressCheck(req);
     case "GET /api/memories":
     case "GET /api/memories/search":
       return listMemories(req, url);

@@ -48,6 +48,7 @@ export function normalizeMe(me = {}) {
     reminders_due: Array.isArray(me.reminders_due) ? me.reminders_due : [],
     nudges: Array.isArray(me.nudges) ? me.nudges : [],
     daily_prompt: !!me.daily_prompt_due,
+    stress_check_due: !!me.stress_check_due, // 4-B: S17 opens when true (TRD §5.6)
     stress_level: me.stress?.level ?? stressLevel(stressScore),
     stress_value: stressScore,
     has_watch_data: stressScore != null,

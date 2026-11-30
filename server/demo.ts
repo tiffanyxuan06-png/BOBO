@@ -217,13 +217,22 @@ export function ensureDemoFresh(profileId: number): boolean {
 
 // ---------- Demo Controls (the caller is a demo account: checked by requireDemo before these run) ----------
 
-/** A demo watch reading at now(user) (TRD §7). */
+/**
+ * The Demo Controls stress slider (TRD §7). It writes the value at now(user), −15 and −30 min (labelled demo),
+ * so a high value is a sustained 30 min and the 1-tap stress check appears, as in PRD demo scene 2
+ * (team decision, 30 Nov). The "now" reading is written last.
+ */
 export function demoStress(profileId: number, value: number): void {
   writeTx(() => {
     const p = db.query<{ clock_offset_ms: number }, [number]>("SELECT clock_offset_ms FROM profiles WHERE id = ? AND is_demo = 1").get(profileId);
     if (!p) throw new Error("not a demo account");
-    db.query("INSERT INTO body_signals (profile_id, measured_at, stress, source) VALUES (?, ?, ?, 'demo')")
-      .run(profileId, iso(Date.now() + p.clock_offset_ms), value);
+    const t = Date.now() + p.clock_offset_ms;
+    const insert = db.query("INSERT INTO body_signals (profile_id, measured_at, stress, source) VALUES (?, ?, ?, 'demo')");
+    // The slider stands in for the watch for these 30 min: the demo week's own readings in that window take the
+    // slider's value (their steps and sleep stay), so "every reading above 75" can hold (TRD §5.6).
+    db.query("UPDATE body_signals SET stress = ? WHERE profile_id = ? AND source = 'demo' AND stress IS NOT NULL AND measured_at >= ? AND measured_at <= ?")
+      .run(value, profileId, iso(t - 30 * 60_000), iso(t));
+    for (const back of [30, 15, 0]) insert.run(profileId, iso(t - back * 60_000), value);
   });
 }
 

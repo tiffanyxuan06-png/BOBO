@@ -1,0 +1,179 @@
+// Body tab data and the 1-tap stress check (prompt 4-B; PRD F13; TRD §5.6; App Flow S16, S17, Journey 5).
+//
+// Wording rule: "your watch's stress score is high", never "you are stressed". High stress alone never starts
+// safety mode. Missing watch data is a gap (null), never 0 (PRD F01).
+import { db, writeTx } from "./db";
+import { inQuietHours, iso, localDate, localMinutes, now } from "./clock";
+import { createMood } from "./care";
+
+const MIN = 60_000;
+const HIGH = 75; // "above 75"
+const SUSTAINED_MS = 30 * MIN;
+const STEPS_WINDOW_MS = 20 * MIN;
+const STEPS_SPIKE = 1000; // ≥ 1000 steps in one 15-min reading (team decision, 30 Nov)
+const FRESH_READING_MS = 15 * MIN;
+const MAX_CHECKS = 3;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+type Profile = {
+  id: number; is_demo: number; clock_offset_ms: number; timezone: string; quiet_start: string; quiet_end: string;
+  stress_checks_on: string | null; stress_checks_count: number;
+};
+const loadProfile = (id: number) =>
+  db.query<Profile, [number]>(
+    "SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end, stress_checks_on, stress_checks_count FROM profiles WHERE id = ?",
+  ).get(id);
+
+export function stressLevel(score: number | null): "none" | "relaxed" | "steady" | "busy" | "high" {
+  if (score == null) return "none";
+  return score <= 25 ? "relaxed" : score <= 50 ? "steady" : score <= 75 ? "busy" : "high";
+}
+
+const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+type Signal = { measured_at: string; stress: number | null; hrv: number | null; sleep_block: number | null; steps: number | null; source: string };
+
+// Readings whose LOCAL date is `day` (a local day can start up to 14 h before or after UTC midnight).
+function signalsOn(profileId: number, day: string, timeZone: string): Signal[] {
+  const mid = Date.parse(`${day}T12:00:00Z`);
+  return db.query<Signal, [number, string, string]>(
+    `SELECT measured_at, stress, hrv, sleep_block, steps, source FROM body_signals
+      WHERE profile_id = ? AND measured_at >= ? AND measured_at < ? ORDER BY measured_at`,
+  ).all(profileId, iso(mid - 36 * 3600_000), iso(mid + 36 * 3600_000))
+    .filter((s) => localDate(Date.parse(s.measured_at), timeZone) === day);
+}
+
+const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** GET /api/body?date= (TRD §10): 96 bars, sleep blocks, mood dots, 7-day HRV, summary. Own data only. */
+export function bodyDay(profileId: number, date: string | null) {
+  const p = loadProfile(profileId);
+  if (!p) return { status: 404 as const };
+  const t = now(p).getTime();
+  const day = date ?? localDate(t, p.timezone);
+  if (!DATE_RE.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) return { status: 400 as const };
+
+  const signals = signalsOn(profileId, day, p.timezone).filter((s) => Date.parse(s.measured_at) <= t); // nothing from the future
+  const bars = Array.from({ length: 96 }, (_, i) => ({
+    time: hhmm(i * 15), stress: null as number | null, level: "none" as string, sleep: false, steps: null as number | null, mood: null as string | null,
+  }));
+  for (const s of signals) {
+    const bar = bars[Math.floor(localMinutes(Date.parse(s.measured_at), p.timezone) / 15)]!;
+    if (s.stress != null) { bar.stress = s.stress; bar.level = stressLevel(s.stress); } // the latest reading in the 15 min wins
+    if (s.sleep_block) bar.sleep = true;
+    if (s.steps != null) bar.steps = (bar.steps ?? 0) + s.steps;
+  }
+
+  // Sleep shading: runs of sleep blocks, as local "from"–"to".
+  const sleep: { from: string; to: string }[] = [];
+  bars.forEach((b, i) => {
+    if (!b.sleep) return;
+    const last = sleep.at(-1);
+    if (last && last.to === b.time) last.to = hhmm((i + 1) * 15);
+    else sleep.push({ from: b.time, to: hhmm((i + 1) * 15) });
+  });
+
+  // Mood dots on top of the bars (the user's own check-ins that day).
+  const mid = Date.parse(`${day}T12:00:00Z`);
+  const moods = db.query<{ mood: string; intensity: number; logged_at: string }, [number, string, string, string]>(
+    "SELECT mood, intensity, logged_at FROM moods WHERE profile_id = ? AND logged_at >= ? AND logged_at < ? AND logged_at <= ? ORDER BY logged_at",
+  ).all(profileId, iso(mid - 36 * 3600_000), iso(mid + 36 * 3600_000), iso(t))
+    .filter((m) => localDate(Date.parse(m.logged_at), p.timezone) === day)
+    .map((m) => {
+      const minutes = localMinutes(Date.parse(m.logged_at), p.timezone);
+      const bar = Math.floor(minutes / 15);
+      bars[bar]!.mood = m.mood;
+      return { time: hhmm(minutes), mood: m.mood, intensity: m.intensity, bar };
+    });
+
+  // 7-day HRV trend (one value a day: the day's average reading; a day without one is a gap).
+  const hrv = Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(day, i - 6);
+    const values = signalsOn(profileId, d, p.timezone).filter((s) => s.hrv != null && Date.parse(s.measured_at) <= t).map((s) => s.hrv!);
+    return { date: d, hrv: values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null };
+  });
+
+  const withStress = bars.filter((b) => b.stress != null);
+  const byStress = [...withStress].sort((a, b) => a.stress! - b.stress!);
+  const stepBars = bars.filter((b) => b.steps != null);
+  const sleepMinutes = bars.filter((b) => b.sleep).length * 15;
+  const summary = {
+    sleep_minutes: signals.length ? sleepMinutes : null,
+    steps: stepBars.length ? stepBars.reduce((a, b) => a + b.steps!, 0) : null,
+    calmest: byStress[0] ? { time: byStress[0].time, stress: byStress[0].stress } : null,
+    busiest: byStress.at(-1) ? { time: byStress.at(-1)!.time, stress: byStress.at(-1)!.stress } : null,
+    readings: withStress.length,
+  };
+
+  return {
+    status: 200 as const,
+    body: {
+      date: day,
+      has_data: signals.length > 0 || hrv.some((h) => h.hrv != null),
+      sources: [...new Set(signals.map((s) => s.source))].sort(),
+      bars, sleep, moods, hrv, summary,
+    },
+  };
+}
+
+// ---------- the 1-tap stress check ----------
+
+/** The last check's time (a full ISO time in stress_checks_on; its local date is "the day"). */
+function lastCheck(p: Profile): { at: number | null; countToday: number; today: string; t: number } {
+  const t = now(p).getTime();
+  const today = localDate(t, p.timezone);
+  const at = p.stress_checks_on ? Date.parse(p.stress_checks_on.length === 10 ? `${p.stress_checks_on}T00:00:00Z` : p.stress_checks_on) : null;
+  const sameDay = at != null && localDate(at, p.timezone) === today;
+  return { at, countToday: sameDay ? p.stress_checks_count : 0, today, t };
+}
+
+/**
+ * Due (TRD §5.6): every reading in the last 30 min above 75 (and newer than the last check, so a fresh 30 min
+ * is needed after each answer), the latest reading ≤ 15 min old, no steps spike in the last 20 min, fewer than
+ * 3 checks today, not asleep (no sleep block in the last 15 min) and not in quiet hours.
+ */
+export function stressCheckDue(profileId: number): boolean {
+  const p = loadProfile(profileId);
+  if (!p) return false;
+  const { at, countToday, t } = lastCheck(p);
+  if (countToday >= MAX_CHECKS || inQuietHours(t, p)) return false;
+
+  const recent = db.query<Signal, [number, string, string]>(
+    `SELECT measured_at, stress, hrv, sleep_block, steps, source FROM body_signals
+      WHERE profile_id = ? AND measured_at > ? AND measured_at <= ? ORDER BY measured_at`,
+  ).all(profileId, iso(t - SUSTAINED_MS - 15 * MIN), iso(t));
+
+  if (recent.some((s) => s.sleep_block && Date.parse(s.measured_at) > t - FRESH_READING_MS)) return false; // asleep
+  if (recent.some((s) => (s.steps ?? 0) >= STEPS_SPIKE && Date.parse(s.measured_at) > t - STEPS_WINDOW_MS)) return false; // moving
+
+  const stress = recent.filter((s) => s.stress != null && (at == null || Date.parse(s.measured_at) > at));
+  const latest = stress.at(-1);
+  if (!latest || Date.parse(latest.measured_at) < t - FRESH_READING_MS) return false;
+  const end = Date.parse(latest.measured_at);
+  const window = stress.filter((s) => Date.parse(s.measured_at) >= end - SUSTAINED_MS);
+  const covers = Date.parse(window[0]!.measured_at) <= end - SUSTAINED_MS; // 30 minutes of readings, not just one
+  return covers && window.every((s) => s.stress! > HIGH);
+}
+
+export const STRESS_ANSWERS = ["calm", "busy", "stressed", "not_now"] as const;
+export type StressAnswer = (typeof STRESS_ANSWERS)[number];
+
+/**
+ * POST /api/stress-check (S17). Every answer counts toward 3 a day (Not now too). calm / stressed are saved as
+ * the user's own mood at intensity 3, which always wins; "stressed" offers the hard-day nudge but, at 3, never
+ * starts the shield (TRD §5.2). "busy" saves no mood (team decision, 30 Nov: there is no "busy" mood).
+ */
+export function answerStressCheck(profileId: number, answer: StressAnswer) {
+  const counted = writeTx(() => {
+    const p = loadProfile(profileId);
+    if (!p) return false;
+    const { countToday, t } = lastCheck(p);
+    db.query("UPDATE profiles SET stress_checks_on = ?, stress_checks_count = ?, updated_at = ? WHERE id = ?")
+      .run(iso(t), Math.min(MAX_CHECKS, countToday + 1), new Date().toISOString(), profileId);
+    return true;
+  });
+  if (!counted) return null;
+  if (answer !== "calm" && answer !== "stressed") return { answer, offerHardDayNudge: false };
+  const r = createMood(profileId, { mood: answer, intensity: 3, note: null, tags: ["stress_check"] });
+  return { answer, offerHardDayNudge: answer === "stressed", hp_given: r?.hp_given ?? 0, pet: r?.pet ?? null };
+}

@@ -102,12 +102,11 @@ export const routes = [
 
   // ---------- Body tab ----------
   {
-    path: "/body",
+    path: "/body", // S16
     title: "Body",
     tab: "body",
     group: "Body",
-    blurb: "BOBO's health and energy, shaped by how well you've been looking after yourself.",
-    links: ["/body/stress", "/body/faint"],
+    view: "body",
   },
   {
     path: "/body/stress",

@@ -12,6 +12,8 @@ import { renderLog } from "./views/log.js";
 import { renderMemories, renderMemory } from "./views/memories.js";
 import { renderMood } from "./views/mood.js";
 import { renderReminder } from "./views/reminder.js";
+import { renderBody } from "./views/body.js";
+import { openStressCheck, stressCheckBusy } from "./views/stress_check.js";
 import { mountWatch, showWatch } from "./views/watch.js";
 import { renderPreferences } from "./views/preferences.js";
 import { renderStork } from "./views/stork.js";
@@ -61,6 +63,8 @@ meTab.querySelector("span").append(meDotLabel);
 meTab.append(meDot);
 let demoRefreshShown = false;
 store.subscribe((s) => {
+  // S17: the server says a check is due (TRD §5.6) → the sheet opens over whatever screen is showing.
+  if (state.user && s.model?.stress_check_due && !stressCheckBusy()) openStressCheck({ api, store, toast, navigate });
   // Silent colour unlock → dot on Me (App Flow §7 "where hidden items show"; D21: no sound).
   meDot.hidden = !s.colourDot;
   meDotLabel.hidden = !s.colourDot;
@@ -206,6 +210,8 @@ function buildView(route, params = {}) {
       return renderMood(ctx);
     case "reminder":
       return renderReminder(ctx);
+    case "body":
+      return renderBody(ctx);
     case "log":
       return renderLog(ctx);
     case "colours":
