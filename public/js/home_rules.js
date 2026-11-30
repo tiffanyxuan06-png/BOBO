@@ -49,6 +49,7 @@ export function normalizeMe(me = {}) {
     nudges: Array.isArray(me.nudges) ? me.nudges : [],
     daily_prompt: !!me.daily_prompt_due,
     stress_check_due: !!me.stress_check_due, // 4-B: S17 opens when true (TRD §5.6)
+    last_pet: me.last_pet ?? null, // 4-C: after a death, the last BOBO and its tomb (S21b, then S22)
     stress_level: me.stress?.level ?? stressLevel(stressScore),
     stress_value: stressScore,
     has_watch_data: stressScore != null,

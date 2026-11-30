@@ -71,4 +71,12 @@ export const api = {
   // Prompt 4-B. Body tab (own data; default = today) and the 1-tap stress check.
   body: (date) => request("GET", date ? `/api/body?date=${encodeURIComponent(date)}` : "/api/body"),
   stressCheck: (answer) => request("POST", "/api/stress-check", { answer }),
+
+  // Prompt 4-C. Faint / revive / new BOBO / Memorial / flowers (TRD §10); rest mode (built in 2-A).
+  revive: () => request("POST", "/api/pet/revive", {}),
+  newPet: (name, colour) => request("POST", "/api/pet/new", colour ? { name, colour } : { name }),
+  restMode: (body) => request("POST", "/api/rest-mode", body),
+  memorials: (user) => request("GET", user ? `/api/memorials?user=${encodeURIComponent(user)}` : "/api/memorials"),
+  memorial: (id) => request("GET", `/api/memorials/${encodeURIComponent(id)}`),
+  sendFlowers: (id) => request("POST", `/api/memorials/${encodeURIComponent(id)}/flowers`, {}),
 };

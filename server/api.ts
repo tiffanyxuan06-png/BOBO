@@ -10,6 +10,7 @@ import {
   type PublicUser,
 } from "./auth";
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
+import { getMemorial, listMemorials, revivePet, sendFlowers, welcomeNewPet } from "./memorial";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
@@ -490,6 +491,54 @@ async function postStressCheck(req: Request): Promise<Response> {
   return r ? json(r) : fail(404, "Account not found.");
 }
 
+// ---------- Faint, revive, Welcome a new BOBO, Memorial, flowers (prompt 4-C; TRD §5.3, §10) ----------
+
+async function postRevive(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  const r = revivePet(user.id);
+  return r.status === 200 ? json({ pet: r.pet }) : fail(r.status, r.error);
+}
+
+// POST /api/pet/new { name?, colour? }: "Welcome a new BOBO" (S22 → S2).
+async function postNewPet(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const name = petNameFrom(body);
+  if (name instanceof Response) return name;
+  if (body.colour != null && typeof body.colour !== "string") return fail(400, "Choose a colour.", "colour");
+  const r = welcomeNewPet(user.id, name, (body.colour as string | undefined) ?? null);
+  if (!r) return fail(404, "Account not found.");
+  return r.status === 201 ? json({ pet: r.pet }, 201) : fail(r.status, r.error, "field" in r ? r.field : undefined);
+}
+
+// GET /api/memorials?user= (own by default; an accepted friend's without the cause)
+function getMemorials(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = listMemorials(user.id, url.searchParams.get("user"));
+  return r ? json(r) : fail(404, "Memorial not found.");
+}
+
+async function memorialById(req: Request, id: number, flowers: boolean): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (flowers) {
+    if (req.method !== "POST") return fail(404, "Not found.");
+    if (!(await readJson(req))) return fail(400, "Invalid request.");
+    const r = sendFlowers(user.id, id);
+    if (!r) return fail(404, "Memorial not found.");
+    const { status, ...rest } = r;
+    return json(rest, status);
+  }
+  if (req.method !== "GET") return fail(404, "Not found.");
+  const r = getMemorial(user.id, id);
+  return r ? json(r) : fail(404, "Memorial not found.");
+}
+
 // POST /api/quests/:id/complete · /skip (TRD §5.5). The quest must be the user's own.
 async function questAction(req: Request, id: number, action: "complete" | "skip"): Promise<Response> {
   const user = requireUser(req);
@@ -545,14 +594,21 @@ async function demoLogin(req: Request): Promise<Response> {
 // ---------- Pet (S2) and rest mode (TRD §5.2) ----------
 
 // S2 Next: creates the first BOBO, or renames the living one. Empty → "BOBO"; 1–20 characters.
+// A pet name from the request: empty → "BOBO"; 1–20 characters; no control characters. A Response on error.
+function petNameFrom(body: Record<string, unknown>): string | Response {
+  const name = (typeof body.name === "string" ? body.name : "").trim() || "BOBO";
+  if ([...name].length > 20) return fail(400, "Keep it under 20 characters.", "name");
+  if (/\p{Cc}/u.test(name)) return fail(400, "Use letters, numbers, spaces or emoji.", "name");
+  return name;
+}
+
 async function petName(req: Request): Promise<Response> {
   const user = requireUser(req);
   if (user instanceof Response) return user;
   const body = await readJson(req);
   if (!body) return fail(400, "Invalid request.");
-  const name = (typeof body.name === "string" ? body.name : "").trim() || "BOBO";
-  if ([...name].length > 20) return fail(400, "Keep it under 20 characters.", "name");
-  if (/\p{Cc}/u.test(name)) return fail(400, "Use letters, numbers, spaces or emoji.", "name");
+  const name = petNameFrom(body);
+  if (name instanceof Response) return name;
   const r = nameOrCreatePet(user.id, name);
   if (!r.ok) {
     return r.reason === "pet_dead"
@@ -600,6 +656,8 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     return adminRoute(req, url);
   }
 
+  const memorial = /^\/api\/memorials\/(\d{1,12})(\/flowers)?$/.exec(url.pathname);
+  if (memorial) return memorialById(req, Number(memorial[1]), !!memorial[2]);
   const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);
   if (reminder && req.method === "POST" && reminder[2]) return reminderRespond(req, reminder[1]);
   if (reminder && req.method === "PATCH" && !reminder[2]) return reminderPatch(req, reminder[1]);
@@ -635,6 +693,12 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return dismissPrompt(req);
     case "POST /api/ask":
       return postAsk(req);
+    case "POST /api/pet/revive":
+      return postRevive(req);
+    case "POST /api/pet/new":
+      return postNewPet(req);
+    case "GET /api/memorials":
+      return getMemorials(req, url);
     case "GET /api/body":
       return getBody(req, url);
     case "POST /api/stress-check":

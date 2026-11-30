@@ -1560,3 +1560,59 @@ body.watch-open .watch:not([hidden]) {
 :root[data-reduced-motion="true"] .breathe-circle {
   transition: none;
 }
+
+/* ---------- 4-C: S21 faint, S21b death, S22 Memorial, S23 tomb (layout only; tokens only) ---------- */
+
+.faint,
+.death,
+.tomb {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.faint .actions,
+.death .actions,
+.tomb .actions {
+  width: 100%;
+}
+.countdown {
+  margin: 0;
+  font-weight: 650;
+}
+.death-message {
+  margin: var(--space-4) 0;
+  font-size: 18px;
+}
+.tomb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.tomb-tile {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.tomb-stone {
+  font-size: 40px;
+}
+.tomb-cause {
+  color: var(--muted);
+  font-size: 14px;
+}
+.list-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

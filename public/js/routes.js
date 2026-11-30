@@ -117,7 +117,8 @@ export const routes = [
     blurb: "A short check-in that gauges your stress and suggests a calming break.",
   },
   {
-    path: "/body/faint",
+    path: "/body/faint", // S21
+    view: "faint",
     title: "Faint and revive",
     tab: "body",
     group: "Life events",
@@ -125,7 +126,8 @@ export const routes = [
     blurb: "When self-care slips, BOBO faints; a small act of care brings it back.",
   },
   {
-    path: "/death",
+    path: "/death", // S21b
+    view: "death",
     title: "Death screen",
     group: "Life events",
     tabbar: false,
@@ -180,7 +182,8 @@ export const routes = [
     view: "memory",
   },
   {
-    path: "/memorial",
+    path: "/memorial", // S22
+    view: "memorial",
     title: "Memorial",
     tab: "memories",
     group: "Memories",
@@ -189,7 +192,8 @@ export const routes = [
     links: ["/memorial/1"],
   },
   {
-    path: "/memorial/:id",
+    path: "/memorial/:id", // S23
+    view: "tomb",
     sample: "/memorial/1",
     title: "Tomb detail",
     tab: "memories",

@@ -247,7 +247,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] **BE + FE** Quests (3 a day, skip) and room unlocks (picnic blanket, cozy bedroom) (TRD §5.5)
 - [ ] **FE** S15 watch simulator (P0-lite): pet, HP, one reminder (Done / Later), nudges (Send hug); same store as the phone
 - [ ] **BE + FE** S16 Body (pixel bars, stepped HRV line, summary) and S17 stress check (due rules, chips save intensity 3, "stressed" offers the hard-day nudge)
-- [ ] **BE + FE** Faint and revive (S21): revive countdown from the faint, **rest mode pauses it and resumes the time left**, care action wakes BOBO at 60; death screen (S21b); cause of death; memorial (S22, S23); flowers once a day; "Welcome a new BOBO" (old pet set dead first) (TRD §5.3)
+- [x] **BE + FE** Faint and revive (S21): revive countdown from the faint, **rest mode pauses it and resumes the time left**, care action wakes BOBO at 60; death screen (S21b); cause of death; memorial (S22, S23); flowers once a day; "Welcome a new BOBO" (old pet set dead first) (TRD §5.3)
 - [ ] **BE + FE** Care Circle P0-lite (S18–S20): username search, request / accept, hug (+10, 3 a day), "Want to talk?", hard-day nudge only after a tap, friend view (`friend_cards_full`), polling every 2 s
 - [ ] **FE + BE** Life Replay (S13): 5 slides, eye toggles, 9:16 / 1:1 canvas, URL + QR + "Meet your own BOBO" footer, Share / Download; memorial card that never shows the cause
 - [ ] **FE** Onboarding tutorial (S25): Part 1 no skip, Part 2 notice + Skip; browser only
@@ -259,15 +259,15 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 - [x] Each reminder reply does the right thing; a disabled type never fires (TRD §14: F03)
 - [x] Tap Done on the watch → the phone updates at once, and back (TRD §14: F09)
-- [ ] Unlock both room items → let BOBO die → the tomb lists them (TRD §14: F10)
-- [ ] Faint → Revive + water → BOBO wakes at 60%; faint with no care for 24 h → death and a tomb with the right cause (TRD §14: F14)
-- [ ] Faint → turn on rest mode for 1 day → the countdown is paused; after rest mode, the time left continues (decision 1)
-- [ ] Send flowers twice the same day → one flower (TRD §14: F14)
+- [x] Unlock both room items → let BOBO die → the tomb lists them (TRD §14: F10)
+- [x] Faint → Revive + water → BOBO wakes at 60%; faint with no care for 24 h → death and a tomb with the right cause (TRD §14: F14)
+- [x] Faint → turn on rest mode for 1 day → the countdown is paused; after rest mode, the time left continues (decision 1)
+- [x] Send flowers twice the same day → one flower (TRD §14: F14)
 - [ ] Aina and Jason windows: hug arrives in under 3 s (TRD §14: F07)
 - [ ] A low check-in creates no nudge until a friend is picked on S19 (TRD §14: F07)
 - [ ] As Jason, the friend view shows Aina's name, pet look and vibe, never HP, notes or the cause
 - [ ] Replay renders from the seed week; each hidden stat is missing from the PNG; the QR opens the app; Share works on Android and iOS, Download as fallback (TRD §14: F11)
-- [ ] Memorial card PNG never shows the cause; friends never see it (TRD §14: F14)
+- [x] Memorial card PNG never shows the cause; friends never see it (TRD §14: F14)
 - [ ] Tutorial Part 1 has no skip; Part 2 can be skipped; signing up after it leaves no tutorial rows (TRD §14: F15)
 - [x] Body graphs readable at 360 px; stress check appears after 30 min above 75 and not after a steps spike (TRD §14: F13)
 - [ ] All 10 demo scenes run once, end to end, in about 2 min 50 s

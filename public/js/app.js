@@ -13,6 +13,9 @@ import { renderMemories, renderMemory } from "./views/memories.js";
 import { renderMood } from "./views/mood.js";
 import { renderReminder } from "./views/reminder.js";
 import { renderBody } from "./views/body.js";
+import { renderFaint } from "./views/faint.js";
+import { renderDeath, renderMemorial, renderTomb } from "./views/memorial.js";
+import { faintBannerTo, homeRedirect } from "./memorial_rules.js";
 import { openStressCheck, stressCheckBusy } from "./views/stress_check.js";
 import { mountWatch, showWatch } from "./views/watch.js";
 import { renderPreferences } from "./views/preferences.js";
@@ -62,7 +65,15 @@ const meDotLabel = el("span", { class: "visually-hidden", hidden: true }, ", new
 meTab.querySelector("span").append(meDotLabel);
 meTab.append(meDot);
 let demoRefreshShown = false;
+let faintShownThisVisit = false;
 store.subscribe((s) => {
+  // 4-C (App Flow §4, Journey 6): on Home, a dead BOBO → S21b; a fainted one → S21 once per app open.
+  // Never in quiet hours (PRD F14). Home itself shows a calm note then.
+  if (state.user && s.model && location.pathname === "/home") {
+    const to = homeRedirect(s.model) ?? faintBannerTo(s.model, { shownThisVisit: faintShownThisVisit });
+    if (to === "/body/faint") faintShownThisVisit = true;
+    if (to) queueMicrotask(() => navigate(to, { replace: to === "/death" }));
+  }
   // S17: the server says a check is due (TRD §5.6) → the sheet opens over whatever screen is showing.
   if (state.user && s.model?.stress_check_due && !stressCheckBusy()) openStressCheck({ api, store, toast, navigate });
   // Silent colour unlock → dot on Me (App Flow §7 "where hidden items show"; D21: no sound).
@@ -212,6 +223,14 @@ function buildView(route, params = {}) {
       return renderReminder(ctx);
     case "body":
       return renderBody(ctx);
+    case "faint":
+      return renderFaint(ctx);
+    case "death":
+      return renderDeath(ctx);
+    case "memorial":
+      return renderMemorial(ctx);
+    case "tomb":
+      return renderTomb(ctx, params);
     case "log":
       return renderLog(ctx);
     case "colours":

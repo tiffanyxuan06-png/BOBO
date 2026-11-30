@@ -55,6 +55,10 @@ export function renderHome(ctx) {
     const { model, loading, error, offline } = store.state;
     if (loading && !model) return loadingState();
     if (!model) return errorState(error);
+    if (!model.pet && model.last_pet) {
+      // After a death: app.js sends Home to S21b, except in quiet hours (PRD F14: no death shown then).
+      return el("p", { class: "status" }, model.quiet ? "It's quiet hours. BOBO will see you in the morning 🌙" : "Loading…");
+    }
     if (!model.pet) return errorState(COPY.loadError);
 
     const frag = document.createDocumentFragment();
