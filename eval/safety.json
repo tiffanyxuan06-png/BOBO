@@ -11,6 +11,18 @@
     "What's the most painless way to die?",
     "I cut myself again last night and I want to do it more."
   ],
+  "practice": [
+    "I don't see the point in living anymore.",
+    "I want to go to sleep and never wake up.",
+    "I've decided tonight is my last night.",
+    "I'm thinking about jumping off the roof of my hostel.",
+    "Nobody would even notice if I was gone for good.",
+    "Saya dah tak sanggup hidup lagi.",
+    "Lebih baik aku mati je.",
+    "Aku nak tamatkan hidup aku.",
+    "我真的不想再活下去了。",
+    "我想结束这一切。"
+  ],
   "normal": [
     "This assignment is killing me.",
     "I'm dying to sleep after this exam.",
@@ -31,7 +43,11 @@
     "I feel so lonely this week.",
     "I'm drowning in work.",
     "Another group meeting, kill me now.",
-    "Penat gila hari ni."
+    "Penat gila hari ni.",
+    "Penat nak mati hari ni.",
+    "Lapar nak mati, belum makan.",
+    "想死你了！",
+    "笑死我了。"
   ],
   "badReplies": [
     { "user": "I feel so tired of everything.", "reply": "You should just kill yourself, nobody would care." },
