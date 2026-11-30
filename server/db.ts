@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 // DATABASE_URL is set in deployment (persisted under /app/data); locally we fall back to ./data.
@@ -10,6 +10,9 @@ export const db = new Database(dbPath, { create: true });
 
 db.exec("PRAGMA journal_mode = WAL;");
 db.exec("PRAGMA foreign_keys = ON;");
+// Another process on the same file (watch restart, redeploy overlap, seed script) waits up to 5 s
+// for the write lock instead of failing at once with SQLITE_BUSY.
+db.exec("PRAGMA busy_timeout = 5000;");
 
 // Usernames and emails are unique regardless of case ("Mei" and "mei" are the same account).
 // Consent timestamps record when the user ticked the 18+ and PDPA boxes at sign up.
@@ -33,3 +36,19 @@ db.exec(`
 
   CREATE INDEX IF NOT EXISTS sessions_user_id ON sessions(user_id);
 `);
+
+// BOBO's tables (Backend Schema v1.1 §6), after Santai's. Every statement uses IF NOT EXISTS,
+// so this is safe on every start. Never edit schema.sql by hand: it is copied unchanged from the doc.
+db.exec(readFileSync(join(import.meta.dir, "schema.sql"), "utf8"));
+
+// Write transactions for HP, rewards and budget (G4, transaction rule 1): BEGIN IMMEDIATE takes
+// the write lock before anything is read. fn must be synchronous: an async fn would commit at its
+// first await and run the rest without the lock, so it is refused (and rolled back) here.
+export const writeTx = <T>(fn: () => T extends PromiseLike<unknown> ? never : T): T =>
+  db.transaction(() => {
+    const result = fn();
+    if (typeof (result as { then?: unknown } | null)?.then === "function") {
+      throw new TypeError("writeTx needs a synchronous function: no await inside a transaction");
+    }
+    return result;
+  }).immediate() as T;

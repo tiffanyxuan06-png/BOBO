@@ -119,8 +119,8 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 **Tasks**
 
-- [ ] **BE** Save Backend Schema v1.1 §6 as `server/schema.sql` and run it from `server/db.ts` after Santai's tables (safe on every start)
-- [ ] **BE** `node db/schema_test.mjs "docs/BOBO Backend Schema v1.1.md"` → 41/41, plus the same rules checked once with `bun test` on the real `server/db.ts`
+- [x] **BE** Save Backend Schema v1.1 §6 as `server/schema.sql` and run it from `server/db.ts` after Santai's tables (safe on every start)
+- [x] **BE** `node db/schema_test.mjs "docs/BOBO Backend Schema v1.1.md"` → 41/41, plus the same rules checked once with `bun test` on the real `server/db.ts`
 - [ ] **BE** Sign-up route: username + email + password, 18+ tick, PDPA consent → Santai's route already exists; add the `profiles` row **in the same transaction** and save usernames in lowercase (no pet yet) (B5)
 - [ ] **BE** Sign-in (username + password) and sign-out; Santai's `/api/signin` + `/api/signout` are kept; add the sign-in rate limit (5 / 10 min → 429) (TRD §9.1)
 - [ ] **BE** Demo Login route for `aina` / `jason`; stage copies `stage_aina` / `stage_jason`; seed with `@demo.invalid` emails, both consent times set, `profiles.is_demo = 1`
