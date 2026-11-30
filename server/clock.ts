@@ -57,4 +57,20 @@ export function localMonth(ms: number, timeZone: string): string {
   return `${year}-${month}-01`;
 }
 
+/** The user's local calendar day, "YYYY-MM-DD" ("today" for quests, the daily prompt, once-a-day limits). */
+export function localDate(ms: number, timeZone: string): string {
+  const { year, month, day } = localParts(ms, timeZone);
+  return `${year}-${month}-${day}`;
+}
+
+/** True if `timeZone` is a name the runtime knows (e.g. "Asia/Kuala_Lumpur"). */
+export function isTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const iso = (ms: number) => new Date(ms).toISOString();

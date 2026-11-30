@@ -10,6 +10,8 @@ import {
   type PublicUser,
 } from "./auth";
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
+import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
+import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -193,16 +195,93 @@ async function signOut(req: Request): Promise<Response> {
 }
 
 // The app routes on these: no pet → S2, otherwise Home (App Flow §4). Signed out → user: null.
+// Signed in: settles the pet and returns settings, pet, warnings, growth, colours, quests, stress (TRD §10).
 function me(req: Request): Response {
   const user = getSessionUser(req);
   if (!user) return json({ user: null });
-  const row = db
-    .query<{ is_demo: number | null; has_pet: number }, [number, number]>(
-      `SELECT (SELECT is_demo FROM profiles WHERE id = ?) AS is_demo,
-              EXISTS (SELECT 1 FROM pets WHERE profile_id = ?) AS has_pet`,
-    )
-    .get(user.id, user.id);
-  return json({ user, has_pet: row?.has_pet === 1, is_demo: row?.is_demo === 1 });
+  const view = buildMe(user);
+  return view ? json(view) : json({ user: null });
+}
+
+// ---------- Care actions (prompt 2-B) ----------
+
+const CLIENT_ID_RE = /^[A-Za-z0-9-]{1,64}$/;
+
+// POST /api/logs { type, value?, client_time, client_id } (TRD §10).
+async function postLog(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!(LOG_TYPES as readonly string[]).includes(body.type as string)) return fail(400, "Choose what to log.", "type");
+  if (typeof body.client_id !== "string" || !CLIENT_ID_RE.test(body.client_id)) return fail(400, "Invalid request.", "client_id");
+  if (body.value != null && (typeof body.value !== "string" || [...body.value].length > 100)) {
+    return fail(400, "Keep it under 100 characters.", "value");
+  }
+  const r = createLog(user.id, {
+    type: body.type as string,
+    value: typeof body.value === "string" && body.value.trim() ? body.value.trim() : null,
+    client_time: body.client_time,
+    client_id: body.client_id,
+  });
+  if (!r) return fail(404, "Account not found.");
+  return json(r, r.duplicate ? 200 : 201);
+}
+
+// POST /api/moods { mood, intensity, note?, tags? } (PRD F08).
+async function postMood(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!(MOODS as readonly string[]).includes(body.mood as string)) return fail(400, "Choose a mood.", "mood");
+  if (!Number.isInteger(body.intensity) || (body.intensity as number) < 1 || (body.intensity as number) > 5) {
+    return fail(400, "Choose 1 to 5.", "intensity");
+  }
+  if (body.note != null && (typeof body.note !== "string" || [...body.note].length > 500)) {
+    return fail(400, "Keep the note under 500 characters.", "note");
+  }
+  const tags = body.tags ?? [];
+  if (!Array.isArray(tags) || tags.length > 10 || !tags.every((x) => typeof x === "string" && x.length >= 1 && x.length <= 30)) {
+    return fail(400, "Up to 10 short tags.", "tags");
+  }
+  const r = createMood(user.id, {
+    mood: body.mood as string,
+    intensity: body.intensity as number,
+    note: typeof body.note === "string" && body.note.trim() ? body.note.trim() : null,
+    tags: tags as string[],
+  });
+  return r ? json(r, 201) : fail(404, "Account not found.");
+}
+
+// POST /api/quests/:id/complete · /skip (TRD §5.5). The quest must be the user's own.
+async function questAction(req: Request, id: number, action: "complete" | "skip"): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  const r = action === "complete" ? completeQuest(user.id, id) : skipQuest(user.id, id);
+  if (!r || r.status === 404) return fail(404, "Quest not found.");
+  if (r.status === 409) return fail(409, "hint" in r ? r.hint : "This quest is already done.");
+  const { status, ...rest } = r;
+  return json(rest);
+}
+
+async function patchSettings(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const r = updateSettings(user.id, body);
+  if (!r) return fail(404, "Account not found.");
+  if (r.status !== 200) return fail(r.status, r.error, r.field);
+  return json({ settings: r.settings, pet: r.pet });
+}
+
+async function dismissPrompt(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  return dismissDailyPrompt(user.id) ? json({ ok: true }) : fail(404, "Account not found.");
 }
 
 // Demo Login (F15, D17): only the two judge accounts, no password. The stage copies
@@ -288,6 +367,9 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     return fail(404, "Not found."); // budget routes arrive in Phase 3
   }
 
+  const quest = /^\/api\/quests\/(\d{1,12})\/(complete|skip)$/.exec(url.pathname);
+  if (quest && req.method === "POST") return questAction(req, Number(quest[1]), quest[2] as "complete" | "skip");
+
   switch (`${req.method} ${url.pathname}`) {
     case "GET /api/health":
       return json({ ok: true, time: new Date().toISOString() });
@@ -305,6 +387,14 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return petName(req);
     case "POST /api/rest-mode":
       return restMode(req);
+    case "POST /api/logs":
+      return postLog(req);
+    case "POST /api/moods":
+      return postMood(req);
+    case "PATCH /api/settings":
+      return patchSettings(req);
+    case "POST /api/daily-prompt/dismiss":
+      return dismissPrompt(req);
     default:
       return fail(404, "Not found.");
   }
