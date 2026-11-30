@@ -114,7 +114,7 @@ No app we checked combines a pet that reacts to your body signals, two-way AI re
 
 **Proof that the format spreads:** Spotify Wrapped reached 200M+ users in its first day and 500M+ shares in 2025 ([TechCrunch](https://techcrunch.com/2025/12/04/spotify-says-wrapped-2025-is-its-biggest-yet-with-200m-users-in-its-first-day)); a RedNote emoji stress watch-face post we found had 1,000+ likes.
 
-**Answer ready for judges: "Why does a wellness app let the pet die?"** Stakes make people come back, like Tamagotchi. BOBO keeps it kind: it loses at most 40 HP a day, so it takes at least 3 quiet days to faint; warnings come at 40% and 20%; there are 3 revives; rest mode covers exams and busy weeks; no HP is lost for 72 h after a very low check-in; tombs never blame the user; and safety mode shows real help lines. The death part of the onboarding tutorial is optional.
+**Answer ready for judges: "Why does a wellness app let the pet die?"** Stakes make people come back, like Tamagotchi. BOBO keeps it kind: it loses at most 40 HP a day, so it takes at least 3 quiet days to faint; warnings come at 40% and 20% (a fully quiet fast-forward, 100 → 60 → 20 → 0, shows the 20% warning); there are 3 revives; rest mode covers exams and busy weeks; no HP is lost for 72 h after a very low check-in; tombs never blame the user; and safety mode shows real help lines. The death part of the onboarding tutorial is optional.
 
 ## 4. Core loop and demo script
 
@@ -134,7 +134,7 @@ No app we checked combines a pet that reacts to your body signals, two-way AI re
 | 5 | 1 | **Small action, big joy** | "I ate a banana" → celebrate hop, +20 HP, quest done, picnic blanket appears | 15 s |
 | 6 | 3 | **Care for each other** | BOBO asks "Let your Care Circle know you could use a hug?" → Aina picks Jason → Jason's watch shows the nudge → he taps Send hug → a heart lands on BOBO, +10 HP | 20 s |
 | 7 | 1 | **A memory worth keeping** | "I finished my assignment!" → "Save this little win?" → Save; "What did I achieve this week?" → answer from saved memories | 15 s |
-| 8 | 2 | **Real stakes** | Fast-forward 3 quiet days: 100 → 60 → 20 → 0% (warnings at 40% and 20%) → BOBO faints → Revive (2 left) + log water → wakes at 60%. Open the Memorial: a past BOBO's tomb ("passed away from loneliness"); Jason sends flowers | 20 s |
+| 8 | 2 | **Real stakes** | Fast-forward 3 quiet days: 100 → 60 → 20 → 0% (the 20% warning shows) → BOBO faints → Revive (2 left) + log water → wakes at 60%. Open the Memorial: a past BOBO's tomb ("passed away from loneliness"); Jason sends flowers | 20 s |
 | 9 | 2 | **Your week, worth sharing** | "Your Week with BOBO" Life Replay plays; footer shows URL + QR + "Meet your own BOBO"; Aina hides one stat and taps Share | 15 s |
 | 10 | Trust | **Safety moment** | A serious message switches BOBO to safety mode with Malaysian help lines; music stops | 10 s |
 | | | **Total** | | **2 min 50 s** |
@@ -214,7 +214,7 @@ Closing line: ***Your life grows a little life.***
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Growth points needed | 30 | 80 | 150 | 250 | 400 | 600 | 850 |
 
-  Points: quest done = 10, mood check-in = 5, log = 2. The demo week loads at 70 points, so the first colour can be unlocked live.
+  Points: quest done = 10, mood check-in = 5, log = 2. The demo week loads at 70 points (colour 1 is already unlocked), so the next colour unlocks live (at 80).
 - The HP bar and revive stars always show under the pet (F14).
 - **Done when:** every state can be shown; tapping always reacts; reduced-motion turns animations into still images.
 

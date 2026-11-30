@@ -89,7 +89,7 @@ describe("seed/demo.json", () => {
 // ---------- Aina's Home shows the demo week; the next day it is reloaded ----------
 
 describe("Aina's Home shows the demo week", () => {
-  test("after the seed, /api/me shows the week: stress look, growth 70, first colour, HP 100", async () => {
+  test("after the seed, /api/me shows the week: stress look, growth 70 (colour 1 unlocked; the next unlocks live at 80), HP 100", async () => {
     at(NOON);
     resetDemo(idOf("aina"));
     const cookie = await demoCookie("aina");
@@ -252,7 +252,7 @@ describe("stress slider changes BOBO within 1 s", () => {
 });
 
 describe("fast-forward 3 days from 100% → fainted", () => {
-  test("+1 day each: 100 → 60 → 20 (warning) → 0, fainted (04 dizzy)", async () => {
+  test("+1 day each: 100 → 60 → 20 → 0: only the 20% warning shows (team decision 30 Nov), then fainted (04 dizzy)", async () => {
     at(NOON);
     resetDemo(idOf("jason"));
     const cookie = await demoCookie("jason");
