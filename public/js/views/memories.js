@@ -1,0 +1,300 @@
+// S11 Memories timeline, S12 Memory detail and the S9 Save memory card (prompt 3-C).
+// App Flow S9, S11, S12, Journey 9, §4 states; PRD F08. Unstyled on purpose: the design teammate owns the look.
+import { el } from "../dom.js";
+import { MOODS } from "../pet.js";
+import {
+  canSaveMemory, draftFromSuggestion, formatMemoryDate, groupByDate, MEMORY_TEXT, memoriesPath, memoryErrors, moodTag,
+  TEXT_MAX, TITLE_MAX,
+} from "../memory_rules.js";
+import { petImage } from "./pet_figure.js";
+
+const message = (err) => (err?.status ? err.message : "You're offline. Try again when you're back.");
+
+// ---------- shared: title / text / mood fields with errors under each field ----------
+
+function memoryForm({ draft, idPrefix, submitLabel, onSubmit, onCancel, cancelLabel = "Cancel" }) {
+  const title = el("input", { id: `${idPrefix}-title`, name: "title", maxlength: TITLE_MAX, value: draft.title ?? "", "aria-describedby": `${idPrefix}-title-error` });
+  const text = el("textarea", { id: `${idPrefix}-text`, name: "text", rows: 4, maxlength: TEXT_MAX, "aria-describedby": `${idPrefix}-text-error` });
+  text.value = draft.text ?? "";
+  const mood = el("select", { id: `${idPrefix}-mood`, name: "mood" }, [
+    el("option", { value: "" }, "No mood"),
+    ...MOODS.map((m) => el("option", { value: m.id, selected: draft.mood === m.id }, m.label)),
+  ]);
+  const titleError = el("p", { class: "field-error", id: `${idPrefix}-title-error`, hidden: true });
+  const textError = el("p", { class: "field-error", id: `${idPrefix}-text-error`, hidden: true });
+  const formError = el("p", { class: "form-error", role: "alert", hidden: true });
+  const save = el("button", { class: "btn primary", type: "submit" }, submitLabel);
+
+  const values = () => ({ title: title.value, text: text.value, mood: mood.value || null });
+  function refresh() {
+    const errors = memoryErrors(values());
+    for (const [input, box, key] of [[title, titleError, "title"], [text, textError, "text"]]) {
+      const show = input.dataset.touched && errors[key];
+      box.textContent = show || "";
+      box.hidden = !show;
+      if (show) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+    save.disabled = !canSaveMemory(values()) || save.hasAttribute("aria-busy");
+  }
+  for (const input of [title, text]) {
+    input.addEventListener("input", () => { input.dataset.touched = "1"; formError.hidden = true; refresh(); });
+    input.addEventListener("blur", () => { input.dataset.touched = "1"; refresh(); });
+  }
+
+  const form = el("form", { class: "form memory-form", novalidate: true }, [
+    el("div", { class: "field" }, [el("label", { for: title.id }, "Title"), title, titleError]),
+    el("div", { class: "field" }, [el("label", { for: text.id }, "What happened"), text, textError]),
+    el("div", { class: "field" }, [el("label", { for: mood.id }, "Mood (optional)"), mood]),
+    formError,
+    el("div", { class: "actions" }, [
+      save,
+      onCancel ? el("button", { class: "btn", type: "button", onclick: onCancel }, cancelLabel) : null,
+    ]),
+  ]);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!canSaveMemory(values())) return;
+    save.setAttribute("aria-busy", "true");
+    save.disabled = true;
+    formError.hidden = true;
+    try {
+      await onSubmit(values());
+    } catch (err) {
+      formError.textContent = message(err);
+      formError.hidden = false;
+      if (err?.field === "title" || err?.field === "text") (err.field === "title" ? title : text).focus();
+    } finally {
+      save.removeAttribute("aria-busy");
+      refresh();
+    }
+  });
+  refresh();
+  queueMicrotask(() => title.focus({ preventScroll: true }));
+  return form;
+}
+
+// ---------- S9: Save memory card (inside Chat) ----------
+
+/** "Save this little win?" with Save / Edit / Not now. Nothing is saved without a tap (PRD F08). */
+export function saveMemoryCard({ api, suggestion, onDone }) {
+  const draft = draftFromSuggestion(suggestion);
+  const card = el("section", { class: "memory-card", "aria-labelledby": `memory-q-${draft.source_message_id}` });
+  const status = el("p", { role: "status", class: "visually-hidden" });
+
+  async function save(values) {
+    await api.saveMemory({ ...values, source_message_id: draft.source_message_id });
+    card.replaceChildren(el("p", {}, [MEMORY_TEXT.saved, " ", el("a", { href: "/memories" }, "See Memories")]));
+    onDone?.("saved");
+  }
+
+  function showSummary() {
+    const error = el("p", { class: "form-error", role: "alert", hidden: true });
+    const saveBtn = el("button", { class: "btn primary", type: "button" }, "Save");
+    saveBtn.addEventListener("click", async () => {
+      saveBtn.disabled = true;
+      saveBtn.setAttribute("aria-busy", "true");
+      try {
+        await save({ title: draft.title, text: draft.text, mood: null });
+      } catch (err) {
+        error.textContent = message(err);
+        error.hidden = false;
+        saveBtn.disabled = false;
+        saveBtn.removeAttribute("aria-busy");
+      }
+    });
+    card.replaceChildren(
+      el("p", { class: "memory-q", id: `memory-q-${draft.source_message_id}` }, MEMORY_TEXT.saveQuestion),
+      el("blockquote", { class: "memory-summary" }, draft.text),
+      el("div", { class: "actions" }, [
+        saveBtn,
+        el("button", { class: "btn", type: "button", onclick: showEdit }, "Edit"),
+        // Not now: discards the suggestion. No request, so no row (PRD F08, TRD §14 F08).
+        el("button", { class: "btn", type: "button", onclick: () => { card.remove(); onDone?.("not_now"); } }, "Not now"),
+      ]),
+      error,
+      status,
+    );
+  }
+
+  function showEdit() {
+    card.replaceChildren(
+      el("p", { class: "memory-q", id: `memory-q-${draft.source_message_id}` }, "Edit this memory"),
+      memoryForm({ draft, idPrefix: `s9-${draft.source_message_id}`, submitLabel: "Save", onSubmit: save, onCancel: showSummary }),
+    );
+  }
+
+  showSummary();
+  return card;
+}
+
+// ---------- S11: Memories timeline ----------
+
+export function renderMemories({ api }) {
+  const filters = { q: "", mood: null, thisWeek: false };
+
+  const search = el("input", { id: "memory-search", type: "search", name: "q", autocomplete: "off", maxlength: 100 });
+  const chips = el("div", { class: "chips", role: "group", "aria-label": "Filter by mood or week" });
+  const results = el("div", { class: "memory-results", "aria-live": "polite" });
+
+  function chip(label, pressed, onClick) {
+    return el("button", { class: "btn chip", type: "button", "aria-pressed": String(pressed), onclick: onClick }, label);
+  }
+  function drawChips() {
+    chips.replaceChildren(
+      chip("This week", filters.thisWeek, () => { filters.thisWeek = !filters.thisWeek; drawChips(); load(); }),
+      ...MOODS.map((m) => chip(m.label, filters.mood === m.id, () => {
+        filters.mood = filters.mood === m.id ? null : m.id;
+        drawChips();
+        load();
+      })),
+    );
+  }
+
+  function memoryItem(m) {
+    const tag = moodTag(m);
+    return el("li", {}, el("a", { class: "memory-item", href: `/memories/${m.id}` }, [
+      tag ? petImage({ emote: tag.emote, size: "small", still: true }) : null,
+      el("span", { class: "memory-item-text" }, [
+        el("strong", {}, m.title),
+        tag ? el("span", { class: `mood-tag mood-${tag.source}` }, tag.text) : null,
+      ]),
+    ]));
+  }
+
+  let requestId = 0;
+  async function load() {
+    const mine = ++requestId;
+    results.setAttribute("aria-busy", "true");
+    results.replaceChildren(el("p", { role: "status", class: "status" }, MEMORY_TEXT.loading));
+    try {
+      const { memories } = await api.memories(memoriesPath(filters));
+      if (mine !== requestId) return; // a newer search replaced this one
+      const filtered = filters.q.trim() || filters.mood || filters.thisWeek;
+      if (!memories.length) {
+        results.replaceChildren(el("p", { class: "empty" }, filtered ? MEMORY_TEXT.noMatch : MEMORY_TEXT.empty));
+      } else {
+        results.replaceChildren(...groupByDate(memories).map((g) =>
+          el("section", { class: "memory-day", "aria-label": formatMemoryDate(g.date) }, [
+            el("h3", {}, formatMemoryDate(g.date)),
+            el("ul", { class: "list" }, g.memories.map(memoryItem)),
+          ])));
+      }
+    } catch (err) {
+      if (mine !== requestId) return;
+      results.replaceChildren(el("div", { class: "status", role: "alert" }, [
+        el("p", {}, MEMORY_TEXT.loadError),
+        el("button", { class: "btn", type: "button", onclick: load }, "Retry"),
+      ]));
+    } finally {
+      if (mine === requestId) results.removeAttribute("aria-busy");
+    }
+  }
+
+  let typingTimer = null;
+  search.addEventListener("input", () => {
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => { filters.q = search.value; load(); }, 300);
+  });
+
+  drawChips();
+  load();
+  return el("div", { class: "memories" }, [
+    // Replay banner: a placeholder until Life Replay is built (prompt 4-E).
+    el("a", { class: "banner replay-banner", href: "/memories/replay" }, "Your week with BOBO ›"),
+    el("div", { class: "field" }, [el("label", { for: "memory-search" }, "Search memories"), search]),
+    chips,
+    results,
+    el("div", { class: "actions" }, [
+      el("a", { class: "btn", href: "/chat?mode=ask" }, "Ask BOBO about your memories…"),
+      el("a", { class: "btn", href: "/memorial" }, "Memorial ›"),
+    ]),
+  ]);
+}
+
+// ---------- S12: Memory detail (read, edit, delete with confirm) ----------
+
+export function renderMemory({ api, navigate, toast }, params) {
+  const root = el("div", { class: "memory-detail" }, el("p", { role: "status", class: "status" }, MEMORY_TEXT.loading));
+  let memory = null;
+
+  function showRead() {
+    const tag = moodTag(memory);
+    root.replaceChildren(
+      el("article", {}, [
+        el("h2", {}, memory.title),
+        el("p", { class: "muted" }, formatMemoryDate(memory.memory_date)),
+        tag ? el("p", { class: `mood-tag mood-${tag.source}` }, tag.text) : null,
+        el("p", { class: "memory-text" }, memory.text),
+      ]),
+      el("div", { class: "actions" }, [
+        el("button", { class: "btn primary", type: "button", onclick: showEdit }, "Edit"),
+        el("button", { class: "btn danger", type: "button", onclick: confirmDelete }, "Delete"),
+      ]),
+    );
+  }
+
+  function showEdit() {
+    root.replaceChildren(memoryForm({
+      draft: memory,
+      idPrefix: "s12",
+      submitLabel: "Save",
+      onCancel: showRead,
+      onSubmit: async (values) => {
+        ({ memory } = await api.updateMemory(memory.id, values));
+        showRead();
+        toast?.("Saved");
+      },
+    }));
+  }
+
+  // Confirm in a dialog: "Keep it" is first and the default focus; Delete is the second, deliberate tap.
+  function confirmDelete(event) {
+    const opener = event.currentTarget;
+    const error = el("p", { class: "form-error", role: "alert", hidden: true });
+    const keep = el("button", { class: "btn primary", type: "button" }, "Keep it");
+    const del = el("button", { class: "btn danger", type: "button" }, "Delete");
+    const dialog = el("dialog", { class: "sheet", "aria-labelledby": "delete-memory-q" }, [
+      el("p", { id: "delete-memory-q" }, MEMORY_TEXT.deleteConfirm),
+      el("div", { class: "actions" }, [keep, del]),
+      error,
+    ]);
+    keep.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => { dialog.remove(); opener?.isConnected && opener.focus(); });
+    del.addEventListener("click", async () => {
+      del.disabled = true;
+      del.setAttribute("aria-busy", "true");
+      try {
+        await api.deleteMemory(memory.id);
+        dialog.close();
+        toast?.("Memory deleted");
+        navigate("/memories", { replace: true });
+      } catch (err) {
+        error.textContent = message(err);
+        error.hidden = false;
+        del.disabled = false;
+        del.removeAttribute("aria-busy");
+      }
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    keep.focus();
+  }
+
+  async function load() {
+    root.replaceChildren(el("p", { role: "status", class: "status" }, MEMORY_TEXT.loading));
+    try {
+      ({ memory } = await api.memory(params.id));
+      showRead();
+    } catch (err) {
+      const gone = err?.status === 404;
+      root.replaceChildren(el("div", { class: "status", role: "alert" }, [
+        el("p", {}, gone ? MEMORY_TEXT.notFound : MEMORY_TEXT.loadError),
+        gone ? el("a", { class: "btn", href: "/memories" }, "Back to Memories") : el("button", { class: "btn", type: "button", onclick: load }, "Retry"),
+      ]));
+    }
+  }
+
+  load();
+  return root;
+}

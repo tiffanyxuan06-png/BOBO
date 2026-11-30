@@ -13,7 +13,8 @@ import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
-import { resumeFromSafety, runChat, TEXT_MAX, warmup } from "./chat";
+import { resumeFromSafety, runAsk, runChat, TEXT_MAX, warmup } from "./chat";
+import { createMemory, deleteMemory, getMemory, searchMemories, updateMemory } from "./memories";
 import { budgetView, resetBudget } from "./budget";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
@@ -278,6 +279,62 @@ async function postChat(req: Request): Promise<Response> {
   return r.status === 429 ? fail(429, r.error) : json(r.body);
 }
 
+// ---------- Memories and Ask BOBO (prompt 3-C; PRD F08) ----------
+
+// POST /api/ask { text }: answers only from saved memories, "I don't remember" if none (TRD §6.2).
+async function postAsk(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const text = typeof body.text === "string" ? body.text.trim() : "";
+  if (!text) return fail(400, "Type a question first.", "text");
+  if ([...text].length > TEXT_MAX) return fail(400, `Keep messages under ${TEXT_MAX} characters.`, "text");
+  const r = await runAsk(user, text);
+  return r.status === 429 ? fail(429, r.error) : json(r.body);
+}
+
+// GET /api/memories and /api/memories/search?q=&mood=&week= (own memories only, newest first).
+function listMemories(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const p = url.searchParams;
+  const r = searchMemories(user.id, { q: p.get("q"), mood: p.get("mood"), week: p.get("week") });
+  return r.ok ? json({ memories: r.memories }) : fail(r.status, r.error, r.field);
+}
+
+// POST /api/memories: S9 Save (after the user's tap), or a manual save.
+async function postMemory(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const r = createMemory(user.id, body);
+  return r.ok ? json({ memory: r.memory }, 201) : fail(r.status, r.error, r.field);
+}
+
+// GET / PATCH / DELETE /api/memories/:id: own memory only; anyone else's id → 404.
+async function memoryById(req: Request, id: number): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (req.method === "GET") {
+    const memory = getMemory(user.id, id);
+    return memory ? json({ memory }) : fail(404, "Memory not found.");
+  }
+  if (req.method === "PATCH") {
+    const body = await readJson(req);
+    if (!body) return fail(400, "Invalid request.");
+    const r = updateMemory(user.id, id, body);
+    return r.ok ? json({ memory: r.memory }) : fail(r.status, r.error, r.field);
+  }
+  if (req.method === "DELETE") {
+    // Every state-changing route requires application/json (it protects the SameSite=None cookie).
+    if (!(await readJson(req))) return fail(400, "Invalid request.");
+    return deleteMemory(user.id, id) ? json({ ok: true }) : fail(404, "Memory not found.");
+  }
+  return fail(404, "Not found.");
+}
+
 // POST /api/chat/warmup: when the user opens Chat. Throttled for everyone together; skipped when AI is off.
 async function postWarmup(req: Request): Promise<Response> {
   const user = requireUser(req);
@@ -485,6 +542,8 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     return adminRoute(req, url);
   }
 
+  const memory = /^\/api\/memories\/(\d{1,12})$/.exec(url.pathname);
+  if (memory) return memoryById(req, Number(memory[1]));
   const quest = /^\/api\/quests\/(\d{1,12})\/(complete|skip)$/.exec(url.pathname);
   if (quest && req.method === "POST") return questAction(req, Number(quest[1]), quest[2] as "complete" | "skip");
 
@@ -513,6 +572,13 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return patchSettings(req);
     case "POST /api/daily-prompt/dismiss":
       return dismissPrompt(req);
+    case "POST /api/ask":
+      return postAsk(req);
+    case "GET /api/memories":
+    case "GET /api/memories/search":
+      return listMemories(req, url);
+    case "POST /api/memories":
+      return postMemory(req);
     case "POST /api/chat":
       return postChat(req);
     case "POST /api/chat/warmup":

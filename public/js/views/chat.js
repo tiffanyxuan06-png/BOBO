@@ -6,18 +6,27 @@
 // - Safety mode → the crisis card (2-C) opens; safety fallback → Need help is highlighted.
 // - Backup replies carry the "backup reply" label and Retry. Message text stays in the box if sending fails.
 // - A silent warm-up call when the screen opens; a gentle break suggestion after 30 minutes of chat.
+// - 3-C: a "Save this?" reply shows the S9 card (Save / Edit / Not now); nothing is saved without a tap.
+// - 3-C: /chat?mode=ask is Ask BOBO (App Flow S11 → S8): it answers only from saved memories.
 import { el } from "../dom.js";
 import { BREAK_TEXT, breakDue, CHAT_DISCLOSURE, GREETING, QUICK_REPLIES, sendFailure, TEXT_LIMIT, uiFor } from "../chat_rules.js";
 import { emoteFor, frameAt } from "../pet.js";
+import { ASK } from "../memory_rules.js";
 import { openCrisisCard } from "./crisis.js";
+import { saveMemoryCard } from "./memories.js";
 import { petImage, setEmote } from "./pet_figure.js";
 
 // The conversation lives while the app is open (per signed-in user), so switching tabs keeps it.
-let convo = { userId: null, items: [], times: [], breakShown: false };
+// Ask BOBO keeps its own list, so the two modes never mix.
+const fresh = (userId) => ({ userId, items: [], times: [], breakShown: false });
+const convos = { chat: fresh(null), ask: fresh(null) };
 
 export function renderChat(ctx) {
   const { api, store, state, onLeave } = ctx;
-  if (convo.userId !== state.user?.id) convo = { userId: state.user?.id ?? null, items: [], times: [], breakShown: false };
+  const askMode = new URLSearchParams(location.search).get("mode") === "ask";
+  const modeKey = askMode ? "ask" : "chat";
+  if (convos[modeKey].userId !== state.user?.id) convos[modeKey] = fresh(state.user?.id ?? null);
+  const convo = convos[modeKey];
 
   const helpBtn = document.getElementById("help-btn");
   const model = () => store.state.model;
@@ -55,6 +64,16 @@ export function renderChat(ctx) {
   ]);
 
   function bubble(item) {
+    // S9: the Save memory card. Its element is kept, so an edit in progress survives a redraw.
+    if (item.who === "card") {
+      item.node ??= el("li", { class: "msg card" }, saveMemoryCard({
+        api,
+        suggestion: item.suggestion,
+        // Not now: the card goes away for good; no request is made, so nothing is stored.
+        onDone: (how) => { if (how === "not_now") { item.gone = true; item.node?.remove(); } },
+      }));
+      return item.node;
+    }
     const li = el("li", { class: `msg ${item.who}`, "data-kind": item.kind ?? null }, [el("p", { class: "msg-text" }, item.text)]);
     if (item.label) li.append(el("span", { class: "msg-label" }, item.label));
     if (item.retry) {
@@ -71,9 +90,12 @@ export function renderChat(ctx) {
   }
 
   function drawLog() {
-    const children = convo.items.length
-      ? convo.items.map(bubble)
-      : [bubble({ who: "bobo", text: GREETING }), quickReplies()]; // empty state (App Flow §4)
+    const items = convo.items.filter((item) => !item.gone);
+    const children = items.length
+      ? items.map(bubble)
+      : askMode
+        ? [bubble({ who: "bobo", text: ASK.greeting })]
+        : [bubble({ who: "bobo", text: GREETING }), quickReplies()]; // empty state (App Flow §4)
     log.replaceChildren(...children, typing);
     scrollDown();
   }
@@ -126,9 +148,10 @@ export function renderChat(ctx) {
     drawLog();
     setBusy(true);
     try {
-      const r = await api.chat(text);
+      const r = await (askMode ? api.ask(text) : api.chat(text));
       const ui = uiFor(r);
       convo.items.push({ who: "bobo", text: ui.text, kind: ui.kind, label: ui.label, retry: ui.retry, sentText: text });
+      if (r.memory_suggestion) convo.items.push({ who: "card", suggestion: r.memory_suggestion });
       convo.times.push(Date.now());
       helpBtn?.toggleAttribute("data-highlight", ui.highlightHelp);
       playFace(ui.frames);
@@ -175,5 +198,9 @@ export function renderChat(ctx) {
 
   drawLog();
   queueMicrotask(() => input.focus({ preventScroll: true }));
-  return el("div", { class: "chat" }, [header, log, form]);
+  // Ask BOBO mode says what it does, and leads back to normal chat.
+  const askBanner = askMode
+    ? el("p", { class: "banner ask-banner" }, [ASK.banner, " ", el("a", { href: "/chat" }, "Back to chat")])
+    : null;
+  return el("div", { class: "chat" }, [header, askBanner, log, form]);
 }

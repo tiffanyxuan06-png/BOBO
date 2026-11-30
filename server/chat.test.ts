@@ -329,7 +329,9 @@ describe("safety mode, HP, memory suggestion, input checks", () => {
   test("a win suggests \"Save this?\" from the user's own words; memory mode Off never suggests", async () => {
     const u = await newUser();
     const r = await chat(u.cookie, "Today I finished my first 5 km run!");
-    expect(r.body.memory_suggestion).toEqual({ summary: "Today I finished my first 5 km run!" });
+    // 3-C adds a short title and the user's message id (the memory's source) for S9 Save.
+    expect(r.body.memory_suggestion).toMatchObject({ summary: "Today I finished my first 5 km run!", title: "Today I finished my first 5 km run!" });
+    expect(typeof r.body.memory_suggestion.message_id).toBe("number");
     await call("PATCH", "/api/settings", { memory_mode: "off" }, u.cookie);
     expect((await chat(u.cookie, "I passed my exam!")).body.memory_suggestion).toBeUndefined();
   });

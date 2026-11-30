@@ -9,6 +9,7 @@ import { openCrisisCard } from "./views/crisis.js";
 import { mountDemoPanel, showDemoPanel } from "./views/demo_panel.js";
 import { renderHome } from "./views/home.js";
 import { renderLog } from "./views/log.js";
+import { renderMemories, renderMemory } from "./views/memories.js";
 import { renderMood } from "./views/mood.js";
 import { renderPreferences } from "./views/preferences.js";
 import { renderStork } from "./views/stork.js";
@@ -151,7 +152,7 @@ function render({ focus = false } = {}) {
   if (redirect) return navigate(redirect, { replace: true });
 
   const showTabs = route.access === "private" && route.tabbar !== false;
-  paint({ ...route, tabbar: showTabs }, buildView(route), focus);
+  paint({ ...route, tabbar: showTabs }, buildView(route, match.params), focus);
 }
 
 function paint(screen, content, focus) {
@@ -174,7 +175,7 @@ function paint(screen, content, focus) {
   if (focus) els.view.focus({ preventScroll: true });
 }
 
-function buildView(route) {
+function buildView(route, params = {}) {
   switch (route.view) {
     case "welcome":
       return renderWelcome();
@@ -190,6 +191,10 @@ function buildView(route) {
       return renderHome(ctx);
     case "chat":
       return renderChat(ctx);
+    case "memories":
+      return renderMemories(ctx);
+    case "memory":
+      return renderMemory(ctx, params);
     case "mood":
       return renderMood(ctx);
     case "log":

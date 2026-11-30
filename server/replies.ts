@@ -14,6 +14,8 @@ export const FIXED = {
   safe_reply: "Let's keep things gentle. Want to tell me a little more about your day?",
   // Rate limit (USER_CHAT_PER_MIN). App Flow Journey 4 wording.
   slow_down: "Let's slow down a little. Try again in a moment.",
+  // Ask BOBO with no matching saved memory (PRD F08, TRD §6.2: say "I don't remember"; never invent one).
+  no_memory: "I don't remember that one. Want to tell me about it?",
 } as const;
 
 export const BACKUP_LABEL = "backup reply";

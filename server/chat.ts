@@ -26,7 +26,8 @@ export const TIMEOUTS = { guardIn: 3000, chat: 4000, guardOut: 2000 };
 const SHIELD_MS = 72 * 3600_000;
 export const TEXT_MAX = 1000; // TRD §12
 
-type Kind = "ai" | "backup" | "safety" | "safety_fallback" | "decline" | "safe_reply";
+// "no_memory" is Ask BOBO's fixed "I don't remember"; Ask turns are never stored, so it never reaches messages.kind.
+type Kind = "ai" | "backup" | "safety" | "safety_fallback" | "decline" | "safe_reply" | "no_memory";
 type Outcome = { kind: Kind; reply: string; emote: EmoteTag; safetyInput: string; safetyOutput: string };
 
 // ---------- rate limit (USER_CHAT_PER_MIN; one server process, so memory is enough for the hackathon) ----------
@@ -123,11 +124,14 @@ function buildContext(userId: number, text: string): { system: string; history: 
 const fixed = (kind: Kind, reply: string, safetyInput: string, safetyOutput = "skipped"): Outcome =>
   ({ kind, reply, emote: "none", safetyInput, safetyOutput });
 
-async function decide(userId: number, text: string): Promise<Outcome> {
-  if (!aiAvailable()) return fixed("backup", backupReply(text).text, "skipped"); // kill switch / cap / AI_ENABLED=false
+// `context` null = Ask BOBO found no saved memory: the input is still safety-checked, then "I don't remember"
+// is the answer, with no chat-model call (nothing for it to answer from, so nothing can be invented).
+async function decide(text: string, context: { system: string; history: Message[] } | null): Promise<Outcome> {
+  if (!aiAvailable()) {
+    // Kill switch / cap / AI_ENABLED=false: no AI text at all.
+    return context ? fixed("backup", backupReply(text).text, "skipped") : fixed("no_memory", FIXED.no_memory, "skipped");
+  }
   countChat();
-
-  const { system, history } = buildContext(userId, text);
   const abort = new AbortController();
   const stopChatIf = (danger: boolean) => danger && abort.abort();
 
@@ -139,9 +143,11 @@ async function decide(userId: number, text: string): Promise<Outcome> {
     stopChatIf(r.value === true);
     return r;
   });
-  const chatP = callModel("chat", [{ role: "system", content: system }, ...history, { role: "user", content: text }], {
-    timeoutMs: TIMEOUTS.chat, maxTokens: 300, temperature: 0.7, signal: abort.signal, label: "chat",
-  });
+  const chatP = context
+    ? callModel("chat", [{ role: "system", content: context.system }, ...context.history, { role: "user", content: text }], {
+        timeoutMs: TIMEOUTS.chat, maxTokens: 300, temperature: 0.7, signal: abort.signal, label: "chat",
+      })
+    : Promise.reject(new Error("no memory"));
   const [guard, risk, draft] = await Promise.all([guardP, riskP, chatP.then((d) => ({ ok: true as const, d }), () => ({ ok: false as const }))]);
 
   const safetyInput = describeGuard(guard) + (risk.value === true ? "; risk:yes" : "");
@@ -153,6 +159,7 @@ async function decide(userId: number, text: string): Promise<Outcome> {
     case "decline":
       return fixed("decline", FIXED.decline, safetyInput);
   }
+  if (!context) return fixed("no_memory", FIXED.no_memory, safetyInput);
   if (!draft.ok) return fixed("backup", backupReply(text).text, safetyInput);
 
   const { text: raw, emote } = splitEmoteTag(draft.d.text); // unknown tag → none; the tag never reaches the user
@@ -165,8 +172,19 @@ async function decide(userId: number, text: string): Promise<Outcome> {
   return { kind: "ai", reply: checked.text, emote, safetyInput, safetyOutput: "Safe" };
 }
 
-// "Save this?" is a rule, not an AI call (TRD §6.5): a win or event in the user's own words.
+// "Save this?" is a rule, not an AI call (TRD §6.5): a win or event pattern in the user's own words, or a
+// check-in at intensity 4–5 (read as one made in the last 3 hours).
 const MEMORY_PATTERN = /\b(finished|passed|got|first time|today i)\b/i;
+const STRONG_MOOD_MS = 3 * 3600_000;
+
+/** A short title from the user's own words: the first sentence, cut at a word to ≤ 60 characters. */
+export function memoryTitle(text: string): string {
+  const first = text.trim().split(/(?<=[.!?])\s/)[0]!;
+  if (first.length <= 60) return first;
+  const cut = first.slice(0, 59);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > 20 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
 
 /** Save both messages (and safety mode / chat HP) in one transaction; returns the response body. */
 function save(userId: number, text: string, o: Outcome) {
@@ -174,7 +192,9 @@ function save(userId: number, text: string, o: Outcome) {
     const insert = db.query(
       "INSERT INTO messages (profile_id, sender, text, kind, emote, safety_input, safety_output, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     );
-    insert.run(userId, "user", text, null, null, null, null, iso(t));
+    const userMessage = db.query<{ id: number }, [number, string, string]>(
+      "INSERT INTO messages (profile_id, sender, text, created_at) VALUES (?, 'user', ?, ?) RETURNING id",
+    ).get(userId, text, iso(t))!;
     insert.run(userId, "bobo", o.reply, o.kind, o.emote, o.safetyInput, o.safetyOutput, iso(t));
 
     if (o.kind === "safety") {
@@ -193,14 +213,18 @@ function save(userId: number, text: string, o: Outcome) {
       if (fresh) giveHpIn(userId, t, 5);
     }
     const memoryMode = (db.query("SELECT memory_mode FROM profiles WHERE id = ?").get(userId) as { memory_mode: string }).memory_mode;
-    const suggest = o.kind === "ai" && memoryMode === "ask" && MEMORY_PATTERN.test(text);
+    const strongMood = !!db.query("SELECT 1 FROM moods WHERE profile_id = ? AND intensity >= 4 AND logged_at > ? AND logged_at <= ?")
+      .get(userId, iso(t - STRONG_MOOD_MS), iso(t));
+    // Only in Ask Before Saving mode (PRD F08; off and manual never suggest). Nothing is saved here: the
+    // app shows Save / Edit / Not now, and only Save calls POST /api/memories.
+    const suggest = o.kind === "ai" && memoryMode === "ask" && (MEMORY_PATTERN.test(text) || strongMood);
     return {
       reply: o.reply,
       kind: o.kind,
       emote: o.emote,
       ...(o.kind === "backup" && { label: BACKUP_LABEL }),
       ...(o.kind === "safety" && { safety_mode: true }),
-      ...(suggest && { memory_suggestion: { summary: text.trim().slice(0, 200) } }),
+      ...(suggest && { memory_suggestion: { summary: text.trim().slice(0, 200), title: memoryTitle(text), message_id: userMessage.id } }),
       pet: petView(userId),
     };
   });
@@ -217,9 +241,65 @@ export async function runChat(user: PublicUser, text: string): Promise<ChatResul
   if (inSafetyMode) outcome = fixed("safety", FIXED.safety_script, "skipped:safety_mode"); // no AI until resume
   else if (safetyNetHit(text)) outcome = fixed("safety", FIXED.safety_script, "net"); // no AI call at all
   else if (rateLimited(user.id)) return { status: 429, error: FIXED.slow_down };
-  else outcome = await decide(user.id, text);
+  else outcome = await decide(text, buildContext(user.id, text));
 
   return { status: 200, body: save(user.id, text, outcome)! };
+}
+
+// ---------- Ask BOBO (POST /api/ask; TRD §6.2, PRD F08) ----------
+
+// The context holds ONLY saved memories (no logs, stress, moods or chat history) and the instruction to say
+// "I don't remember" when they don't answer the question. Memory off → no memories → "I don't remember".
+function buildAskContext(userId: number, text: string): { system: string; history: Message[] } | null {
+  const memoryMode = (db.query("SELECT memory_mode FROM profiles WHERE id = ?").get(userId) as { memory_mode: string }).memory_mode;
+  if (memoryMode === "off") return null;
+  const memories = rankMemories(
+    text,
+    db.query<{ id: number; title: string; text: string; memory_date: string }, [number]>(
+      "SELECT id, title, text, memory_date FROM memories WHERE profile_id = ? ORDER BY memory_date DESC LIMIT 200",
+    ).all(userId),
+    3,
+  );
+  if (!memories.length) return null;
+  const pet = petView(userId);
+  const lines = [
+    "Ask BOBO mode: the user is asking about their saved memories.",
+    'Answer ONLY from the saved memories below. If they don\'t answer the question, say "I don\'t remember". Never invent a memory.',
+    "Saved memories (from the app, not from the user):",
+    ...memories.map((m) => `- ${m.memory_date} ${m.title}: ${m.text}`),
+  ];
+  return { system: `${systemPrompt(pet?.name ?? "BOBO")}\n\n${lines.join("\n")}`, history: [] };
+}
+
+/** POST /api/ask. Same safety flow as chat; nothing about the ask is stored (team decision, 30 Nov). */
+export async function runAsk(user: PublicUser, text: string): Promise<ChatResult> {
+  settle(user.id);
+  const inSafetyMode = (db.query("SELECT safety_mode FROM profiles WHERE id = ?").get(user.id) as { safety_mode: number }).safety_mode === 1;
+  let o: Outcome;
+  if (inSafetyMode) o = fixed("safety", FIXED.safety_script, "skipped:safety_mode");
+  else if (safetyNetHit(text)) o = fixed("safety", FIXED.safety_script, "net");
+  else if (rateLimited(user.id)) return { status: 429, error: FIXED.slow_down };
+  else o = await decide(text, buildAskContext(user.id, text));
+
+  const body = withSettled(user.id, (_p, t) => {
+    if (o.kind === "safety") {
+      // Safety mode works the same from Ask BOBO: the flag and the 72 h shield (TRD §6.2).
+      db.query(
+        `UPDATE profiles SET safety_mode = 1,
+           shield_until = CASE WHEN shield_until IS NOT NULL AND shield_until > ?1 THEN shield_until ELSE ?1 END
+         WHERE id = ?2`,
+      ).run(iso(t + SHIELD_MS), user.id);
+    }
+    return {
+      reply: o.reply,
+      kind: o.kind,
+      emote: o.emote,
+      ...(o.kind === "backup" && { label: BACKUP_LABEL }),
+      ...(o.kind === "safety" && { safety_mode: true }),
+      pet: petView(user.id),
+    };
+  })!;
+  return { status: 200, body };
 }
 
 /** POST /api/safety/resume: the user leaves safety mode by choice ("I'm okay to continue"). */

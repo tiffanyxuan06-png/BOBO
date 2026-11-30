@@ -156,12 +156,11 @@ export const routes = [
 
   // ---------- Memories tab ----------
   {
-    path: "/memories",
-    title: "Memories timeline",
+    path: "/memories", // S11
+    title: "Memories",
     tab: "memories",
     group: "Memories",
-    blurb: "A timeline of moments, milestones and check-ins you've shared with BOBO.",
-    links: ["/memories/1", "/memories/replay", "/memorial"],
+    view: "memories",
   },
   // Listed before /memories/:id so "replay" isn't read as a memory id.
   {
@@ -173,13 +172,13 @@ export const routes = [
     blurb: "A playback of BOBO's whole life story, from delivery day to today.",
   },
   {
-    path: "/memories/:id",
+    path: "/memories/:id", // S12
     sample: "/memories/1",
-    title: "Memory detail",
+    title: "Memory",
     tab: "memories",
     group: "Memories",
     back: "/memories",
-    blurb: "One memory up close: when it happened, what you noted and how BOBO reacted.",
+    view: "memory",
   },
   {
     path: "/memorial",

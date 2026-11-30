@@ -53,4 +53,12 @@ export const api = {
   // Prompt 3-B. Chat (TRD §6.2): one checked reply per message, no streaming.
   chat: (text) => request("POST", "/api/chat", { text }),
   chatWarmup: () => request("POST", "/api/chat/warmup", {}),
+
+  // Prompt 3-C. Memories (own only) and Ask BOBO (answers only from saved memories).
+  memories: (path) => request("GET", path), // path from memory_rules.memoriesPath()
+  memory: (id) => request("GET", `/api/memories/${encodeURIComponent(id)}`),
+  saveMemory: (memory) => request("POST", "/api/memories", memory),
+  updateMemory: (id, patch) => request("PATCH", `/api/memories/${encodeURIComponent(id)}`, patch),
+  deleteMemory: (id) => request("DELETE", `/api/memories/${encodeURIComponent(id)}`, {}), // JSON body: state change
+  ask: (text) => request("POST", "/api/ask", { text }),
 };

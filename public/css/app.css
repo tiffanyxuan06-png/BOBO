@@ -1206,3 +1206,105 @@ legend {
   outline: 3px solid var(--danger);
   outline-offset: 2px;
 }
+
+/* ---------- 3-C: Memories (S11, S12), Save memory card (S9), Ask BOBO (unstyled; tokens only) ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.chips .chip[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--color-primary-soft);
+  font-weight: 700;
+}
+.memory-day {
+  margin-top: var(--space-4);
+}
+.memory-day h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: 14px;
+}
+.memory-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+.memory-item-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+/* User moods and BOBO's guesses look different, never by colour alone: the words differ too. */
+.mood-tag {
+  font-size: 14px;
+  color: var(--muted);
+}
+.mood-tag.mood-ai {
+  font-style: italic;
+}
+.memory-text,
+.memory-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.memory-summary {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--line-strong);
+}
+.memory-card {
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+/* The card is its own box: no chat-bubble frame around it. */
+.msg.card {
+  list-style: none;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.memory-form textarea,
+.memory-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.ask-banner {
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  font-weight: 400;
+}
+.ask-banner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.replay-banner {
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
