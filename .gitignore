@@ -5,3 +5,4 @@ data/
 .env.*
 !.env.example
 seed/demo.local.json
+eval/results/
