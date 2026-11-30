@@ -66,6 +66,8 @@ export function buildMe(user: PublicUser) {
       quests: questsFor(p, t),
       stress: stressView(p, t),
       daily_prompt_due: dailyPromptDue(p, t, s.daily_prompt_dismissed_on),
+      // now(user): demo accounts run ahead after a fast-forward, so countdowns on screen use this, not the browser clock.
+      now: iso(t),
     };
   });
 }

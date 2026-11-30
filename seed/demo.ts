@@ -2,10 +2,11 @@
 // plus private stage copies for the live presentation. Run: `bun seed/demo.ts`.
 // Passwords come from seed/demo.local.json (git-ignored); seed/demo.example.json shows the shape.
 // Safe to run twice: existing demo accounts are updated, never duplicated.
-// This creates the accounts only; the demo week (watch data, logs, tomb, friends) comes in prompt 2-D.
+// After the accounts exist, each gets the demo week from seed/demo.json (server/demo.ts resetDemo, prompt 2-D).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { db, writeTx } from "../server/db";
+import { resetDemo } from "../server/demo";
 
 export const DEMO_SLOTS = ["aina", "jason", "stage_aina", "stage_jason"] as const;
 export type DemoPasswords = Record<(typeof DEMO_SLOTS)[number], string>;
@@ -53,6 +54,11 @@ export function seedDemo(passwords: Record<string, unknown>): void {
       ).run(id, slot);
     });
   });
+  // The demo week, one account at a time (each reset is its own transaction; partners pair up as they load).
+  for (const slot of DEMO_SLOTS) {
+    const { id } = db.query<{ id: number }, [string]>("SELECT id FROM profiles WHERE demo_slot = ?").get(slot)!;
+    resetDemo(id);
+  }
 }
 
 if (import.meta.main) {
@@ -65,5 +71,5 @@ if (import.meta.main) {
     process.exit(1);
   }
   seedDemo(passwords);
-  console.log(`Seeded ${DEMO_SLOTS.length} demo accounts: ${DEMO_SLOTS.join(", ")}.`);
+  console.log(`Seeded ${DEMO_SLOTS.length} demo accounts with the demo week: ${DEMO_SLOTS.join(", ")}.`);
 }

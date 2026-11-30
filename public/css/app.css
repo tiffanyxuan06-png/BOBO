@@ -1054,3 +1054,48 @@ legend {
 .view img {
   max-width: 100%;
 }
+
+/* ---------- 2-D: S27 Demo Controls beside the phone (desktop, demo accounts only) ----------
+   Layout only (the design teammate restyles). Phones never show it (App Flow Journey 2 step 3). */
+.demo-panel {
+  display: none;
+}
+@media (min-width: 760px) {
+  .stage {
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: var(--space-5);
+  }
+  .demo-panel {
+    display: block;
+    width: 280px;
+    padding: var(--space-4);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+}
+.demo-panel h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 18px;
+}
+.demo-panel input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+}
+.demo-panel output {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.field-label {
+  margin: 0 0 var(--space-1);
+  font-weight: 650;
+}
+.demo-days {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 0;
+}
+.stress-word .demo-badge {
+  vertical-align: middle;
+}

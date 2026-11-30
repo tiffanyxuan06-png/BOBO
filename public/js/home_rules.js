@@ -48,7 +48,12 @@ export function normalizeMe(me = {}) {
     nudges: Array.isArray(me.nudges) ? me.nudges : [],
     daily_prompt: !!me.daily_prompt_due,
     stress_level: me.stress?.level ?? stressLevel(stressScore),
-    has_watch_data: !!me.has_watch_data || stressScore != null,
+    stress_value: stressScore,
+    has_watch_data: stressScore != null,
+    demo_refreshed: !!me.demo_refreshed, // the lazy nightly demo reset ran on this request (2-D)
+    // BOBO's clock minus the browser's: 0 for real accounts, + days after a demo fast-forward.
+    // Countdowns (revive, rest mode, shield) use Date.now() + clock_offset_ms.
+    clock_offset_ms: me.now ? Date.parse(me.now) - Date.now() : 0,
     settings: {
       ...SETTINGS_DEFAULTS,
       ...pick(s, ["quiet_start", "quiet_end", "memory_mode"]),

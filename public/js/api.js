@@ -44,4 +44,9 @@ export const api = {
   settings: (patch) => request("PATCH", "/api/settings", patch),
   skipQuest: (id) => request("POST", `/api/quests/${encodeURIComponent(id)}/skip`, {}),
   dismissDailyPrompt: () => request("POST", "/api/daily-prompt/dismiss", {}),
+
+  // Prompt 2-D. Demo Controls: the server refuses these (403) for real accounts. Each returns /api/me.
+  demoStress: (value) => request("POST", "/api/demo/stress", { value }),
+  demoFastForward: (days) => request("POST", "/api/demo/fast-forward", { days }),
+  loadDemoWeek: () => request("POST", "/api/demo/load-week", {}),
 };

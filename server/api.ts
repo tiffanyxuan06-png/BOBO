@@ -12,6 +12,7 @@ import {
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
+import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -196,11 +197,79 @@ async function signOut(req: Request): Promise<Response> {
 
 // The app routes on these: no pet → S2, otherwise Home (App Flow §4). Signed out → user: null.
 // Signed in: settles the pet and returns settings, pet, warnings, growth, colours, quests, stress (TRD §10).
-function me(req: Request): Response {
+// demoRefreshed: this request ran the lazy nightly demo reset → the app shows "Demo data was refreshed".
+function me(req: Request, demoRefreshed = false): Response {
   const user = getSessionUser(req);
   if (!user) return json({ user: null });
   const view = buildMe(user);
-  return view ? json(view) : json({ user: null });
+  if (!view) return json({ user: null });
+  return json(demoRefreshed ? { ...view, demo_refreshed: true } : view);
+}
+
+// ---------- Demo (prompt 2-D; TRD §7, PRD F15) ----------
+// Every route here except load-week runs only after requireDemo (is_demo checked on the server).
+
+async function demoRoute(req: Request, user: PublicUser, action: string): Promise<Response> {
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  switch (action) {
+    case "reset":
+      resetDemo(user.id);
+      break;
+    case "stress": {
+      const v = body.value;
+      if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 100) return fail(400, "Choose a stress score from 0 to 100.", "value");
+      demoStress(user.id, v);
+      break;
+    }
+    case "fast-forward": {
+      const d = body.days;
+      if (typeof d !== "number" || !Number.isInteger(d) || d < 1 || d > 7) return fail(400, "Choose 1 to 7 days.", "days");
+      demoFastForward(user.id, d);
+      break;
+    }
+    default:
+      return fail(404, "Not found.");
+  }
+  const view = buildMe(user); // settles the pet with the new clock / reading
+  return view ? json(view) : fail(404, "Account not found.");
+}
+
+// Lazy nightly demo reset (TRD §7): the first request from a demo account after real MYT midnight.
+// A cheap primary-key lookup for everyone; real accounts stop at is_demo = 0. If the reset fails (e.g. the
+// seed file is missing after a deploy), the app keeps serving yesterday's demo data instead of failing every
+// request; the next request tries again. Only the error code is logged, never user data.
+function lazyDemoReset(req: Request): boolean {
+  const user = getSessionUser(req);
+  if (!user) return false;
+  try {
+    return ensureDemoFresh(user.id);
+  } catch (err) {
+    console.error("demo reset failed:", (err as { code?: unknown }).code ?? (err as Error)?.name ?? "unknown error");
+    return false;
+  }
+}
+
+// The /api/demo/* family. "Load demo week" is for real accounts too, so it is the one path outside the
+// demo guard; every other path needs a demo account (401 signed out, 403 real: the server check, not hidden UI).
+async function demoFamily(req: Request, url: URL): Promise<Response> {
+  if (url.pathname === "/api/demo/load-week") return req.method === "POST" ? loadWeek(req) : fail(404, "Not found.");
+  const user = requireDemo(req);
+  if (user instanceof Response) return user;
+  const action = /^\/api\/demo\/(reset|stress|fast-forward)$/.exec(url.pathname)?.[1];
+  if (!action || req.method !== "POST") return fail(404, "Not found.");
+  return demoRoute(req, user, action);
+}
+
+// "Load demo week" (PRD F01): any signed-in account with no watch data yet; the data is labelled demo.
+async function loadWeek(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  const r = loadDemoWeek(user.id);
+  if (!r.ok) return r.reason === "not_empty" ? fail(409, "Watch data is already here.") : fail(404, "Account not found.");
+  const view = buildMe(user);
+  return view ? json(view, 201) : fail(404, "Account not found.");
 }
 
 // ---------- Care actions (prompt 2-B) ----------
@@ -355,12 +424,9 @@ async function restMode(req: Request): Promise<Response> {
 }
 
 export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise<Response> {
+  const demoRefreshed = lazyDemoReset(req);
   // Guards for whole route families run before any route under them (Backend Schema §4 rules 6, 7).
-  if (url.pathname.startsWith("/api/demo/")) {
-    const user = requireDemo(req);
-    if (user instanceof Response) return user;
-    return fail(404, "Not found."); // Demo Controls routes arrive in prompt 2-D
-  }
+  if (url.pathname.startsWith("/api/demo/")) return demoFamily(req, url);
   if (url.pathname.startsWith("/api/admin/")) {
     const user = requireTeamAdmin(req);
     if (user instanceof Response) return user;
@@ -374,7 +440,7 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     case "GET /api/health":
       return json({ ok: true, time: new Date().toISOString() });
     case "GET /api/me":
-      return me(req);
+      return me(req, demoRefreshed);
     case "POST /api/signup":
       return signUp(req);
     case "POST /api/signin":

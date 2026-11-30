@@ -171,6 +171,30 @@ describe("Aina's Home shows the demo week", () => {
     expect(count("SELECT count(*) AS n FROM pets WHERE profile_id = ? AND status = 'alive'", id)).toBe(1);
   });
 
+  test("if the nightly reset fails, requests still work with yesterday's data (and it retries next time)", async () => {
+    at(NOON);
+    const id = idOf("aina");
+    resetDemo(id);
+    const cookie = await demoCookie("aina");
+    const before = count("SELECT count(*) AS n FROM body_signals WHERE profile_id = ?", id);
+    db.query("UPDATE profiles SET last_demo_reset_on = '2026-11-01' WHERE id = ?").run(id);
+    db.run("CREATE TEMP TRIGGER demo_reset_breaks BEFORE DELETE ON logs BEGIN SELECT RAISE(ABORT, 'broken'); END");
+    const errors: unknown[] = [];
+    const realError = console.error;
+    console.error = (...a: unknown[]) => void errors.push(a);
+    try {
+      const r = await call("GET", "/api/me", undefined, cookie);
+      expect(r.status).toBe(200);
+      expect(r.body.demo_refreshed).toBeFalsy();
+      expect(count("SELECT count(*) AS n FROM body_signals WHERE profile_id = ?", id)).toBe(before); // rolled back
+      expect(JSON.stringify(errors)).not.toContain("aina"); // the log line has no user data
+    } finally {
+      console.error = realError;
+      db.run("DROP TRIGGER demo_reset_breaks");
+    }
+    expect((await call("GET", "/api/me", undefined, cookie)).body.demo_refreshed).toBe(true); // next request retries
+  });
+
   test("resetting Aina never touches Jason's or a real user's rows", async () => {
     at(NOON);
     const real = await realUser();
@@ -253,6 +277,18 @@ describe("fast-forward 3 days from 100% → fainted", () => {
     expect(r.body.pet).toMatchObject({ hp: 0, status: "fainted" });
     expect(r.body.pet.revive.deadline).toBeTruthy();
     expect((db.query("SELECT clock_offset_ms AS o FROM profiles WHERE id = ?").get(idOf("jason")) as any).o).toBe(3 * DAY);
+  });
+
+  test("/api/me reports BOBO's clock (now(user)), so the revive countdown reads 24 h, not 96 h", async () => {
+    at(NOON);
+    resetDemo(idOf("jason"));
+    const cookie = await demoCookie("jason");
+    const me = (await call("POST", "/api/demo/fast-forward", { days: 3 }, cookie)).body;
+    expect(Date.parse(me.now)).toBe(Date.parse(NOON) + 3 * DAY);
+    const { normalizeMe, pickBanner } = await import("../public/js/home_rules.js");
+    const model = normalizeMe(me);
+    const banner = pickBanner(model, Date.now() + model.clock_offset_ms);
+    expect(banner!.detail).toBe("24 h 0 min left");
   });
 
   test("days must be a whole number 1–7", async () => {

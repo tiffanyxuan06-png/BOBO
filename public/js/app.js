@@ -5,6 +5,7 @@ import { createStore } from "./store.js";
 import { renderAuth } from "./views/auth.js";
 import { renderColours } from "./views/colours.js";
 import { openCrisisCard } from "./views/crisis.js";
+import { mountDemoPanel, showDemoPanel } from "./views/demo_panel.js";
 import { renderHome } from "./views/home.js";
 import { renderLog } from "./views/log.js";
 import { renderMood } from "./views/mood.js";
@@ -30,6 +31,7 @@ const els = {
   demoBadge: document.getElementById("demo-badge"),
   help: document.getElementById("help-btn"),
   phone: document.querySelector(".phone"),
+  demoPanel: document.getElementById("demo-panel"),
 };
 
 // ---------- Need help: the crisis card on every screen, signed in or not, with no server call ----------
@@ -52,13 +54,23 @@ const meDot = el("span", { class: "dot", "aria-hidden": "true", hidden: true });
 const meDotLabel = el("span", { class: "visually-hidden", hidden: true }, ", new colour");
 meTab.querySelector("span").append(meDotLabel);
 meTab.append(meDot);
+let demoRefreshShown = false;
 store.subscribe((s) => {
   // Silent colour unlock → dot on Me (App Flow §7 "where hidden items show"; D21: no sound).
   meDot.hidden = !s.colourDot;
   meDotLabel.hidden = !s.colourDot;
   // BOBO's own reduced-motion setting, on top of the phone's (CSS handles both).
   document.documentElement.dataset.reducedMotion = String(!!s.model?.settings.reduced_motion);
+  // The lazy nightly demo reset ran (App Flow §4): say so once per reset.
+  if (!s.model?.demo_refreshed) demoRefreshShown = false;
+  else if (!demoRefreshShown) {
+    demoRefreshShown = true;
+    toast("Demo data was refreshed");
+  }
 });
+
+// S27 Demo Controls: built once, shown only for a demo account (CSS hides it on phones).
+mountDemoPanel(els.demoPanel, { api, store, toast });
 
 // Queued offline logs go out as soon as the network is back (App Flow decision 3).
 window.addEventListener("online", () => {
@@ -149,6 +161,7 @@ function paint(screen, content, focus) {
   if (screen.back) els.back.dataset.to = screen.back;
 
   els.demoBadge.hidden = !(state.user && state.is_demo);
+  els.demoPanel.hidden = !showDemoPanel(state);
   els.tabbar.hidden = !screen.tabbar;
   for (const tab of els.tabbar.querySelectorAll("[data-tab]")) {
     if (tab.dataset.tab === screen.tab) tab.setAttribute("aria-current", "page");

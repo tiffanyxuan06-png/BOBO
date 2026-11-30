@@ -267,6 +267,11 @@ export function createStore({
     flush,
     clear,
     queued: () => queue().length,
+    /** Show a full /api/me reply at once (Demo Controls return one), without another round trip. */
+    applyMe(me) {
+      apply(me);
+      emit();
+    },
     clearColourDot() {
       state.colourDot = false;
       emit();

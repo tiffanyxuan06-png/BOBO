@@ -251,8 +251,8 @@ describe("Demo Login and guards", () => {
     const real = await signUp("real_user");
     expect((await call("POST", "/api/demo/fast-forward", { cookie: cookieFrom(real), body: {} })).status).toBe(403);
     const demo = await call("POST", "/api/demo-login", { body: { slot: "jason" } });
-    // The route itself comes in prompt 2-D; the guard lets a demo account through to it.
-    expect((await call("POST", "/api/demo/fast-forward", { cookie: cookieFrom(demo), body: {} })).status).toBe(404);
+    // The guard lets a demo account through to the route (2-D), which then checks the body: no `days` → 400.
+    expect((await call("POST", "/api/demo/fast-forward", { cookie: cookieFrom(demo), body: {} })).status).toBe(400);
   });
 
   test("/api/admin/* needs a team admin", async () => {

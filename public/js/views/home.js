@@ -5,6 +5,9 @@ import { COPY, HP_RULES_TEXT, hpBand, pickBanner, questTarget, reviveStars } fro
 import { emoteFor, frameAt, growthLevel, reactionLength, STRESS_LOOKS } from "../pet.js";
 import { petImage, setEmote } from "./pet_figure.js";
 
+// BOBO's clock: the browser's plus the demo fast-forward offset from /api/me (0 for real accounts).
+const petNow = (model) => Date.now() + (model.clock_offset_ms ?? 0);
+
 export function renderHome(ctx) {
   const { store, onLeave } = ctx;
   const root = el("div", { class: "home" });
@@ -96,10 +99,10 @@ export function renderHome(ctx) {
 
     const statusLines = [];
     if (pet.resting_until) {
-      const days = Math.max(1, Math.ceil((Date.parse(pet.resting_until) - Date.now()) / 86_400_000));
+      const days = Math.max(1, Math.ceil((Date.parse(pet.resting_until) - petNow(model)) / 86_400_000));
       statusLines.push(`Rest mode · ${days} ${days === 1 ? "day" : "days"} left`);
     }
-    if (model.shield_until && Date.parse(model.shield_until) > Date.now()) statusLines.push("BOBO is staying close to you");
+    if (model.shield_until && Date.parse(model.shield_until) > petNow(model)) statusLines.push("BOBO is staying close to you");
 
     return el("section", { class: "status-header", "aria-labelledby": "pet-name" }, [
       el("div", { class: "status-top" }, [
@@ -153,7 +156,7 @@ export function renderHome(ctx) {
 
   // ---------- One banner slot (App Flow §7) ----------
   function bannerSlot(model) {
-    const banner = pickBanner(model);
+    const banner = pickBanner(model, petNow(model));
     if (!banner) return el("div", { class: "banner-slot", hidden: true });
     return el("section", { class: "banner-slot", "aria-label": "Banner", "data-kind": banner.kind }, [
       el("a", { class: "banner", href: banner.to, "data-key": "banner" }, [
@@ -212,12 +215,36 @@ export function renderHome(ctx) {
       tapBtn,
       el("p", { class: "pet-line", "aria-live": "polite" }, petLine),
       model.has_watch_data
-        ? el("p", { class: "stress-word" }, `Watch stress score: ${look.word}`)
+        ? // F13: emote + coloured ring + word; every watch value is demo data until file import (P1) exists.
+          el("p", { class: "stress-word" }, [`Watch stress score: ${look.word} `, el("span", { class: "demo-badge" }, "demo")])
         : el("div", { class: "empty-state" }, [
             el("p", { class: "empty" }, COPY.empty),
-            el("a", { class: "btn", href: "/home/log", "data-key": "empty-log" }, "Log something"),
+            el("div", { class: "actions" }, [
+              loadWeekButton(),
+              el("a", { class: "btn", href: "/home/log", "data-key": "empty-log" }, "Log something"),
+            ]),
           ]),
     ]);
+  }
+
+  // "Load demo week" (PRD F01): the labelled watch week, into this account's empty state.
+  function loadWeekButton() {
+    const b = el("button", { class: "btn primary", type: "button", "data-key": "load-week" }, "Load demo week");
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      b.setAttribute("aria-busy", "true");
+      b.textContent = "Loading the demo week…";
+      try {
+        store.applyMe(await ctx.api.loadDemoWeek());
+        ctx.toast("Demo week loaded");
+      } catch (err) {
+        ctx.toast(err.status ? err.message : "Couldn't connect. Try again.");
+        b.disabled = false;
+        b.removeAttribute("aria-busy");
+        b.textContent = "Load demo week";
+      }
+    });
+    return b;
   }
 
   // ---------- 3 quests with Skip ----------

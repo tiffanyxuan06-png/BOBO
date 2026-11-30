@@ -1,0 +1,250 @@
+// Demo week, lazy nightly reset and Demo Controls (prompt 2-D; TRD §7, PRD F01 / F15).
+//
+// - resetDemo(): deletes every row a demo account owns and reloads seed/demo.json with the week moved to end
+//   now, in ONE write transaction (if anything fails, nothing is deleted).
+// - ensureDemoFresh(): the lazy nightly reset. On any request from a demo account, if its last reset was
+//   before today in REAL Malaysian time, reset it. Real time on purpose: fast-forward moves only BOBO's clock
+//   (clock_offset_ms), so it must never trigger a reset that would undo the faint the presenter just showed.
+// - demoStress(), demoFastForward(): Demo Controls. The route guard (requireDemo) has already checked
+//   is_demo on the server; these act on the caller's own profile only.
+// - loadDemoWeek(): "Load demo week" for a real account's empty state: the labelled WATCH week only
+//   (body_signals, source 'demo'), never logs, moods or memories in a real person's journal (PRD F01).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { db, writeTx } from "./db";
+import { iso, localDate } from "./clock";
+import { COLOURS, LEVELS } from "./care";
+
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+const BLOCK = 15 * MINUTE;
+const RESET_TZ = "Asia/Kuala_Lumpur"; // "first request after midnight MYT" (TRD §7)
+
+type Day = { day: number; stress: (number | null)[]; steps: (number | null)[]; sleep: number[]; hrv: number; hrv_at: string; workouts: [string, string][] };
+type Account = {
+  growth_points: number;
+  pet: { name: string; colour: string };
+  past_pet: { name: string; colour: string; born_days_ago: number; died_days_ago: number; cause: string; best_memory: string; items: string[]; revives_used: number };
+  days: Day[];
+  logs: { day: number; time: string; type: string; value: string | null }[];
+  moods: { day: number; time: string; mood: string; intensity: number; note: string | null; tags: string[] }[];
+  memories: { day: number; title: string; text: string; mood: string }[];
+};
+export type Seed = { timezone: string; partners: Record<string, string>; accounts: Record<string, Account> };
+
+let cached: Seed | null = null;
+export function loadSeed(): Seed {
+  cached ??= JSON.parse(readFileSync(join(import.meta.dir, "..", "seed", "demo.json"), "utf8")) as Seed;
+  return cached;
+}
+
+// ---------- local time → UTC (works for any IANA zone, including ones with daylight saving) ----------
+
+function offsetMs(t: number, timeZone: string): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      .formatToParts(t)
+      .map((x) => [x.type, x.value]),
+  );
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(t / 1000) * 1000;
+}
+
+/** UTC ms for local `date` ("YYYY-MM-DD") + `minutes` after local midnight, in `timeZone`. */
+function localToUtc(date: string, minutes: number, timeZone: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  const guess = Date.UTC(y, m - 1, d, 0, minutes);
+  return guess - offsetMs(guess - offsetMs(guess, timeZone), timeZone);
+}
+
+const toMinutes = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/** Local calendar date `d` days from the local date of `t` (d ≤ 0). */
+function dayFrom(t: number, d: number, timeZone: string): string {
+  const today = localDate(t, timeZone);
+  const [y, m, day] = today.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, day + d)).toISOString().slice(0, 10);
+}
+
+// ---------- inserting the week ----------
+
+const insertSignal = () =>
+  db.query(
+    `INSERT INTO body_signals (profile_id, measured_at, stress, hrv, sleep_block, steps, workout, source)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'demo')`,
+  );
+
+/** The watch week (stress / steps / sleep every 15 min, HRV, workouts) ending at `t`; nothing in the future. */
+function insertWatchWeek(profileId: number, account: Account, t: number, timeZone: string): number {
+  const stmt = insertSignal();
+  let rows = 0;
+  for (const day of account.days) {
+    const date = dayFrom(t, day.day, timeZone);
+    const hrvBlock = Math.floor(toMinutes(day.hrv_at) / 15);
+    const workoutBlocks = new Set<number>();
+    for (const [from, to] of day.workouts) {
+      for (let b = Math.floor(toMinutes(from) / 15); b < Math.ceil(toMinutes(to) / 15); b++) workoutBlocks.add(b);
+    }
+    for (let b = 0; b < 96; b++) {
+      const stress = day.stress[b];
+      const steps = day.steps[b];
+      if (stress == null && steps == null) continue; // a gap: no reading, never a 0 (PRD F01)
+      const at = localToUtc(date, b * 15, timeZone);
+      if (at > t) continue;
+      stmt.run(profileId, iso(at), stress, b === hrvBlock ? day.hrv : null, day.sleep[b] ? 1 : 0, steps, workoutBlocks.has(b) ? 1 : 0);
+      rows++;
+    }
+  }
+  return rows;
+}
+
+const OWNED_TABLES = ["logs", "body_signals", "moods", "reminders", "quests", "reward_events", "messages", "memories", "replays"] as const;
+
+/** Delete every row the account owns. Table names come from the fixed list above, never from a request. */
+function deleteOwned(profileId: number): void {
+  for (const table of OWNED_TABLES) db.query(`DELETE FROM ${table} WHERE profile_id = ?`).run(profileId);
+  db.query("DELETE FROM flowers WHERE from_profile_id = ?").run(profileId);
+  db.query("DELETE FROM nudges WHERE from_profile_id = ?1 OR to_profile_id = ?1").run(profileId);
+  db.query("DELETE FROM friendships WHERE requester_id = ?1 OR addressee_id = ?1").run(profileId);
+  db.query("DELETE FROM pets WHERE profile_id = ?").run(profileId); // cascades hp_windows, memorials, their flowers
+}
+
+/** Profile back to the demo start: growth 70 and the colours it reached, default settings, real clock. */
+function resetProfile(profileId: number, account: Account, tz: string, t: number): void {
+  const reached = LEVELS.filter((needed) => account.growth_points >= needed).length;
+  db.query(
+    `UPDATE profiles SET clock_offset_ms = 0, last_demo_reset_on = ?, timezone = ?, quiet_start = '23:00', quiet_end = '08:00',
+       rest_from = NULL, rest_to = NULL, rest_used_month = NULL, shield_until = NULL, safety_mode = 0,
+       growth_points = ?, unlocked_colours = ?, unlocked_accessories = '[]', stress_checks_on = NULL, stress_checks_count = 0,
+       daily_prompt_dismissed_on = NULL, memory_mode = 'ask', music_on = 1, sfx_on = 1, reduced_motion = 0, mode = NULL,
+       updated_at = ?
+     WHERE id = ?`,
+  ).run(localDate(Date.now(), RESET_TZ), tz, account.growth_points, JSON.stringify(COLOURS.slice(0, reached)), iso(t), profileId);
+  // The levels already reached are recorded, so growing past them never unlocks the same colour twice (care.ts).
+  for (let i = 0; i < reached; i++) {
+    db.query("INSERT INTO reward_events (profile_id, kind, ref_id, amount, created_at) VALUES (?, 'colour', ?, 0, ?)").run(profileId, `level:${i + 1}`, iso(t));
+  }
+}
+
+/**
+ * The past pet and its tomb, then today's BOBO at 100 HP. Its HP windows start now, so the week of history
+ * never costs HP; the old pet is dead before the new one is inserted (transaction rule 2).
+ */
+function insertPets(profileId: number, account: Account, t: number): void {
+  const past = account.past_pet;
+  const born = iso(t - past.born_days_ago * DAY);
+  const died = iso(t - past.died_days_ago * DAY);
+  const pastId = (db.query(
+    `INSERT INTO pets (profile_id, name, colour, hp, revives_left, status, window_anchor, born_at, died_at, cause, unlocked_items)
+     VALUES (?, ?, ?, 0, ?, 'dead', ?, ?, ?, ?, ?) RETURNING id`,
+  ).get(profileId, past.name, past.colour, 3 - past.revives_used, born, born, died, past.cause, JSON.stringify(past.items)) as { id: number }).id;
+  db.query(
+    `INSERT INTO memorials (profile_id, pet_id, name, colour, born_at, died_at, cause, best_memory, items, revives_used)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(profileId, pastId, past.name, past.colour, born, died, past.cause, past.best_memory, JSON.stringify(past.items), past.revives_used);
+  db.query(
+    `INSERT INTO pets (profile_id, name, colour, hp, revives_left, status, window_anchor, born_at)
+     VALUES (?, ?, ?, 100, 3, 'alive', ?, ?)`,
+  ).run(profileId, account.pet.name, account.pet.colour, iso(t), iso(t - 8 * DAY));
+}
+
+/** Logs, moods and memories of the week (only those already in the past). */
+function insertJournal(profileId: number, account: Account, t: number, tz: string): void {
+  const logStmt = db.query("INSERT INTO logs (profile_id, type, value, source, logged_at) VALUES (?, ?, ?, 'demo', ?)");
+  for (const l of account.logs) {
+    const at = localToUtc(dayFrom(t, l.day, tz), toMinutes(l.time), tz);
+    if (at <= t) logStmt.run(profileId, l.type, l.value, iso(at));
+  }
+  const moodStmt = db.query("INSERT INTO moods (profile_id, mood, intensity, note, tags, source, logged_at) VALUES (?, ?, ?, ?, ?, 'user', ?)");
+  for (const m of account.moods) {
+    const at = localToUtc(dayFrom(t, m.day, tz), toMinutes(m.time), tz);
+    if (at <= t) moodStmt.run(profileId, m.mood, m.intensity, m.note, JSON.stringify(m.tags), iso(at));
+  }
+  const memStmt = db.query("INSERT INTO memories (profile_id, title, text, mood, mood_source, memory_date, created_at, updated_at) VALUES (?, ?, ?, ?, 'user', ?, ?, ?)");
+  for (const m of account.memories) memStmt.run(profileId, m.title, m.text, m.mood, dayFrom(t, m.day, tz), iso(t), iso(t));
+}
+
+/** Aina ↔ Jason (and the stage pair) are friends. The partner may not be seeded yet; then its own reset adds it. */
+function ensurePartner(profileId: number, partnerSlot: string | undefined, t: number): void {
+  const partner = db.query<{ id: number }, [string]>("SELECT id FROM profiles WHERE demo_slot = ? AND is_demo = 1").get(partnerSlot ?? "");
+  if (!partner) return;
+  db.query(
+    `INSERT OR IGNORE INTO friendships (requester_id, addressee_id, status, can_see_vibe, faint_alert, created_at, accepted_at)
+     VALUES (?, ?, 'accepted', 1, 1, ?, ?)`,
+  ).run(Math.min(profileId, partner.id), Math.max(profileId, partner.id), iso(t), iso(t));
+}
+
+/** Inside ONE transaction: delete everything the demo account owns, then load its seed ending at `t`. */
+function resetIn(profileId: number, slot: string, seed: Seed, t: number): void {
+  const account = seed.accounts[slot.replace(/^stage_/, "")];
+  if (!account) throw new Error(`demo seed has no account for "${slot}"`);
+  deleteOwned(profileId);
+  resetProfile(profileId, account, seed.timezone, t);
+  insertPets(profileId, account, t);
+  insertWatchWeek(profileId, account, t, seed.timezone);
+  insertJournal(profileId, account, t, seed.timezone);
+  ensurePartner(profileId, seed.partners[slot], t);
+}
+
+const demoSlotOf = (profileId: number) =>
+  db.query<{ demo_slot: string | null; last_demo_reset_on: string | null }, [number]>(
+    "SELECT demo_slot, last_demo_reset_on FROM profiles WHERE id = ? AND is_demo = 1",
+  ).get(profileId);
+
+/** Reset one demo account now (also POST /api/demo/reset). Throws, changing nothing, if anything fails. */
+export function resetDemo(profileId: number, seed: Seed = loadSeed()): void {
+  writeTx(() => {
+    const row = demoSlotOf(profileId);
+    if (!row?.demo_slot) throw new Error("not a demo account");
+    resetIn(profileId, row.demo_slot, seed, Date.now());
+  });
+}
+
+/** Lazy nightly reset: true if this request reset the account (first request after real MYT midnight). */
+export function ensureDemoFresh(profileId: number): boolean {
+  const today = localDate(Date.now(), RESET_TZ);
+  const quick = demoSlotOf(profileId);
+  if (!quick?.demo_slot || quick.last_demo_reset_on === today) return false; // real accounts stop here
+  return writeTx(() => {
+    const row = demoSlotOf(profileId); // re-check under the write lock: two tabs at midnight reset once
+    if (!row?.demo_slot || row.last_demo_reset_on === today) return false;
+    resetIn(profileId, row.demo_slot, loadSeed(), Date.now());
+    return true;
+  });
+}
+
+// ---------- Demo Controls (the caller is a demo account: checked by requireDemo before these run) ----------
+
+/** A demo watch reading at now(user) (TRD §7). */
+export function demoStress(profileId: number, value: number): void {
+  writeTx(() => {
+    const p = db.query<{ clock_offset_ms: number }, [number]>("SELECT clock_offset_ms FROM profiles WHERE id = ? AND is_demo = 1").get(profileId);
+    if (!p) throw new Error("not a demo account");
+    db.query("INSERT INTO body_signals (profile_id, measured_at, stress, source) VALUES (?, ?, ?, 'demo')")
+      .run(profileId, iso(Date.now() + p.clock_offset_ms), value);
+  });
+}
+
+/** Move BOBO's clock forward by whole days; the next settle (buildMe) recalculates HP (TRD §7). */
+export function demoFastForward(profileId: number, days: number): void {
+  writeTx(() => {
+    const r = db.query("UPDATE profiles SET clock_offset_ms = clock_offset_ms + ? WHERE id = ? AND is_demo = 1").run(days * DAY, profileId);
+    if (r.changes !== 1) throw new Error("not a demo account");
+  });
+}
+
+/** "Load demo week" for an empty account: the labelled watch week only, ending now. */
+export function loadDemoWeek(profileId: number): { ok: true } | { ok: false; reason: "not_empty" | "no_profile" } {
+  return writeTx(() => {
+    const p = db.query<{ timezone: string; is_demo: number; clock_offset_ms: number }, [number]>(
+      "SELECT timezone, is_demo, clock_offset_ms FROM profiles WHERE id = ?",
+    ).get(profileId);
+    if (!p) return { ok: false as const, reason: "no_profile" as const };
+    if (db.query("SELECT 1 FROM body_signals WHERE profile_id = ? LIMIT 1").get(profileId)) return { ok: false as const, reason: "not_empty" as const };
+    const t = Date.now() + (p.is_demo ? p.clock_offset_ms : 0);
+    insertWatchWeek(profileId, loadSeed().accounts.aina, t, p.timezone);
+    return { ok: true as const };
+  });
+}
