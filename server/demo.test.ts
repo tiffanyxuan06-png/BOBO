@@ -251,6 +251,33 @@ describe("stress slider changes BOBO within 1 s", () => {
   });
 });
 
+describe("the 40% warning (team decision 30 Nov)", () => {
+  // Exercise gives +20 once a day; a day with no meal and no sleep logged costs 40, so each day is −20 net.
+  test("log only a walk / exercise each day: 100 → 60 → 40, the 40% warning (23 drowsy + rest mode offer) shows", async () => {
+    at(NOON);
+    resetDemo(idOf("jason"));
+    const cookie = await demoCookie("jason");
+    const days: { hp: number; warning: number | null }[] = [];
+    for (let day = 1; day <= 2; day++) {
+      const me = (await call("GET", "/api/me", undefined, cookie)).body;
+      const log = await call("POST", "/api/logs", { type: "exercise", client_time: me.now, client_id: `walk-day-${day}` }, cookie);
+      expect(log.status).toBe(201);
+      const r = await call("POST", "/api/demo/fast-forward", { days: 1 }, cookie);
+      days.push({ hp: r.body.pet.hp, warning: r.body.pet.warning });
+    }
+    expect(days).toEqual([{ hp: 60, warning: null }, { hp: 40, warning: 40 }]);
+
+    // What Home shows at 40%: 23 drowsy and the 40% banner with the rest mode offer.
+    const { normalizeMe, pickBanner } = await import("../public/js/home_rules.js");
+    const { emoteFor } = await import("../public/js/pet.js");
+    const model = normalizeMe((await call("GET", "/api/me", undefined, cookie)).body);
+    expect(emoteFor({ hp: model.pet!.hp, status: model.pet!.status, stressLevel: model.stress_level })).toBe(23);
+    const banner = pickBanner(model, Date.now() + model.clock_offset_ms)!;
+    expect(banner.kind).toBe("hp40");
+    expect(banner.extra!.label).toBe("Rest mode");
+  });
+});
+
 describe("fast-forward 3 days from 100% → fainted", () => {
   test("+1 day each: 100 → 60 → 20 → 0: only the 20% warning shows (team decision 30 Nov), then fainted (04 dizzy)", async () => {
     at(NOON);

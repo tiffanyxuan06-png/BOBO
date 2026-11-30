@@ -183,6 +183,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] Log another meal within 3 h → the log is saved but HP doesn't change
 - [x] Tap **Log** twice very fast → one reward only (TRD §14: F06, NFR07)
 - [x] Fast-forward 3 quiet days: 100 → 60 → 20 → 0, the 20% warning (06 sleepy) shows, then BOBO faints (04 dizzy) (TRD §14: F14 "HP drops only by the rules")
+- [x] Log only a walk / exercise each day: 100 → 60 → 40, the 40% warning (23 drowsy + rest mode offer) shows (TRD §14: F14)
 - [x] A day with only a meal logged → −20 (sleep missing); a fully quiet day → −40, never more
 - [ ] With rest mode on, fast-forward 2 days → HP unchanged (TRD §14: F14 "protected windows")
 - [ ] A low check-in (Sad 4) → fast-forward 3 days → HP unchanged (shield) (TRD §14: F14 "shield")
