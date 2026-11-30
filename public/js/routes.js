@@ -141,6 +141,7 @@ export const routes = [
     title: "Chat",
     tab: "chat",
     group: "Chat",
+    view: "chat",
     blurb: "Talk to BOBO about your day.",
     links: ["/chat/safety"],
   },

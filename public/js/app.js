@@ -3,6 +3,7 @@ import { el } from "./dom.js";
 import { findRoute, groups, redirectFor, routes } from "./routes.js";
 import { createStore } from "./store.js";
 import { renderAuth } from "./views/auth.js";
+import { renderChat } from "./views/chat.js";
 import { renderColours } from "./views/colours.js";
 import { openCrisisCard } from "./views/crisis.js";
 import { mountDemoPanel, showDemoPanel } from "./views/demo_panel.js";
@@ -187,6 +188,8 @@ function buildView(route) {
       return renderPreferences(ctx);
     case "home":
       return renderHome(ctx);
+    case "chat":
+      return renderChat(ctx);
     case "mood":
       return renderMood(ctx);
     case "log":

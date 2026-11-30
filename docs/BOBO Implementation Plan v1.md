@@ -215,9 +215,9 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] **BE** Budget tracker + automatic kill switch at US$18; daily cap; per-user rate limit; warm-up route (throttled); admin budget page (team only)
 - [ ] **BE** `messages` saved with `kind`, `emote`, both safety results on **every** exit path
 - [ ] **BE** Memory suggestion rule; Save / Edit / Not now; `POST /api/ask` (Ask BOBO from saved memories only)
-- [ ] **FE** S8 Chat: dialogue boxes with BOBO's face from the emote tag (1.5 s, then comfort), user bubbles, typing dots, quick replies, "backup reply" label + Retry
+- [x] **FE** S8 Chat: dialogue boxes with BOBO's face from the emote tag (1.5 s, then comfort), user bubbles, typing dots, quick replies, "backup reply" label + Retry
 - [ ] **FE** S9 Save memory card; S11 timeline + S12 memory detail (edit, delete)
-- [ ] **FE** Chat shows the crisis card (built in Phase 2) whenever the server returns safety mode; Phase 5 completes safety mode
+- [x] **FE** Chat shows the crisis card (built in Phase 2) whenever the server returns safety mode; Phase 5 completes safety mode
 - [ ] **DS** Replay slides, memorial card and tomb art for Phase 4
 
 **Tests**
