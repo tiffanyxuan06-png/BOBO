@@ -1,0 +1,3 @@
+[test]
+# db/schema_test.mjs is a Node script run on its own (see CLAUDE.md), not a bun test file.
+pathIgnorePatterns = ["db/**"]

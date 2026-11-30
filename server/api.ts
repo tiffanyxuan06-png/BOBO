@@ -118,6 +118,8 @@ async function signOut(req: Request): Promise<Response> {
 
 export async function handleApi(req: Request, url: URL): Promise<Response> {
   switch (`${req.method} ${url.pathname}`) {
+    case "GET /api/health":
+      return json({ ok: true, time: new Date().toISOString() });
     case "GET /api/me":
       // 200 with user: null when signed out, so the app can check without a console error.
       return json({ user: getSessionUser(req) });
