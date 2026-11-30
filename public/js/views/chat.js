@@ -21,6 +21,12 @@ import { petImage, setEmote } from "./pet_figure.js";
 const fresh = (userId) => ({ userId, items: [], times: [], breakShown: false });
 const convos = { chat: fresh(null), ask: fresh(null) };
 
+/** After "Delete chat history" (Me): the conversation on screen goes too, not just the server rows (7-A review). */
+export function resetChat() {
+  convos.chat = fresh(null);
+  convos.ask = fresh(null);
+}
+
 export function renderChat(ctx) {
   const { api, store, state, onLeave } = ctx;
   const askMode = new URLSearchParams(location.search).get("mode") === "ask";

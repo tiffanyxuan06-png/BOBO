@@ -28,23 +28,19 @@ async function serveAsset(pathname: string): Promise<Response> {
   return new Response(file, { headers: noCache });
 }
 
+// Hardening headers on every response (7-A security review). No X-Frame-Options / frame-ancestors: Santai's
+// editor shows the app in a preview frame.
+function harden(res: Response): Response {
+  res.headers.set("X-Content-Type-Options", "nosniff");
+  res.headers.set("Referrer-Policy", "same-origin");
+  return res;
+}
+
 export default {
   port: Number(process.env.PORT) || 3000,
   hostname: "0.0.0.0",
   async fetch(req: Request, server: Server): Promise<Response> {
-    const url = new URL(req.url);
-
-    if (url.pathname.startsWith("/api/")) return handleApi(req, url, clientIp(req, server.requestIP(req)?.address));
-    if (req.method !== "GET" && req.method !== "HEAD") {
-      return new Response("Method not allowed", { status: 405 });
-    }
-
-    // Paths with a file extension are assets; every other path is a screen the
-    // client-side router handles, so it gets the app shell.
-    if (/\.[a-z0-9]+$/i.test(url.pathname)) return serveAsset(url.pathname);
-    return new Response(Bun.file(indexFile), {
-      headers: { "Content-Type": "text/html; charset=utf-8", ...noCache },
-    });
+    return harden(await route(req, server));
   },
 
   // Any error a route didn't handle (CLAUDE.md rule 5, prompt 5-A): a generic reply, no stack trace, and a log
@@ -52,8 +48,24 @@ export default {
   error(err: Error): Response {
     const code = (err as { code?: unknown })?.code;
     console.error("request failed:", err?.name ?? "Error", typeof code === "string" ? code : "");
-    return Response.json({ error: "Something went wrong. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+    return harden(Response.json({ error: "Something went wrong. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } }));
   },
 };
+
+async function route(req: Request, server: Server): Promise<Response> {
+  const url = new URL(req.url);
+
+  if (url.pathname.startsWith("/api/")) return handleApi(req, url, clientIp(req, server.requestIP(req)?.address));
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return new Response("Method not allowed", { status: 405 });
+  }
+
+  // Paths with a file extension are assets; every other path is a screen the
+  // client-side router handles, so it gets the app shell.
+  if (/\.[a-z0-9]+$/i.test(url.pathname)) return serveAsset(url.pathname);
+  return new Response(Bun.file(indexFile), {
+    headers: { "Content-Type": "text/html; charset=utf-8", ...noCache },
+  });
+}
 
 console.log(`BOBO is running on port ${Number(process.env.PORT) || 3000}`);

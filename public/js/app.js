@@ -78,6 +78,13 @@ meTab.querySelector("span").append(meDotLabel);
 meTab.append(meDot);
 let demoRefreshShown = false;
 let faintShownThisVisit = false;
+// The session ended on the server (expired, or deleted in another tab): back to S1, never a stuck screen (7-A review).
+store.subscribe((s) => {
+  if (state.user && s.model && !s.model.user) {
+    toast("Please sign in again");
+    signedOut();
+  }
+});
 store.subscribe((s) => {
   // 4-C (App Flow §4, Journey 6): on Home, a dead BOBO → S21b; a fainted one → S21 once per app open.
   // Never in quiet hours (PRD F14). Home itself shows a calm note then.

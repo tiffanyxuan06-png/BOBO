@@ -213,7 +213,8 @@ function save(userId: number, text: string, o: Outcome) {
       const day = localDate(t, p.timezone);
       const fresh = db.query("INSERT INTO reward_events (profile_id, kind, ref_id, amount, created_at) VALUES (?, 'hp', ?, 5, ?) ON CONFLICT DO NOTHING RETURNING id")
         .get(userId, `chat:${day}`, iso(t));
-      if (fresh) giveHpIn(userId, t, 5);
+      // A fainted, un-revived BOBO can't take HP: give the day's slot back (7-A review).
+      if (fresh && !giveHpIn(userId, t, 5).received) db.query("DELETE FROM reward_events WHERE id = ?").run((fresh as { id: number }).id);
     }
     const memoryMode = (db.query("SELECT memory_mode FROM profiles WHERE id = ?").get(userId) as { memory_mode: string }).memory_mode;
     const strongMood = !!db.query("SELECT 1 FROM moods WHERE profile_id = ? AND intensity >= 4 AND logged_at > ? AND logged_at <= ?")
@@ -233,20 +234,41 @@ function save(userId: number, text: string, o: Outcome) {
   });
 }
 
-export type ChatResult = { status: 200; body: Record<string, unknown> } | { status: 429; error: string };
+export type ChatResult = { status: 200; body: Record<string, unknown> } | { status: 429 | 401; error: string };
 
-export async function runChat(user: PublicUser, text: string): Promise<ChatResult> {
+// Per-IP limit on AI-backed messages (7-A security review): many throwaway accounts from one place can't burn
+// the US$20 budget or the shared daily cap. Like the per-user limit, it never applies to the safety paths.
+const ipRecent = new Map<string, number[]>();
+function ipLimited(ip: string): boolean {
+  const limit = Number(process.env.CHAT_PER_IP_PER_MIN || 30);
+  const t = Date.now();
+  const times = (ipRecent.get(ip) ?? []).filter((x) => t - x < 60_000);
+  const over = times.length >= limit;
+  if (!over) times.push(t);
+  ipRecent.set(ip, times);
+  if (ipRecent.size > 10_000) for (const [k, v] of ipRecent) if (!v.some((x) => t - x < 60_000)) ipRecent.delete(k);
+  return over;
+}
+const tooFast = (userId: number, ip: string) => rateLimited(userId) || ipLimited(ip);
+const SIGNED_OUT = { status: 401 as const, error: "Please sign in again." };
+
+const profileGone = (userId: number) => !db.query("SELECT 1 FROM profiles WHERE id = ?").get(userId);
+
+export async function runChat(user: PublicUser, text: string, ip = "unknown"): Promise<ChatResult> {
+  if (profileGone(user.id)) return SIGNED_OUT; // deleted between the session check and here
   settle(user.id);
-  // The two safety paths make no AI call and cost nothing, so they are decided BEFORE the rate limit:
+  // The two safety paths make no AI call and cost nothing, so they are decided BEFORE the rate limits:
   // a person in crisis who sends many messages must never get "slow down" instead of the safety script.
-  const inSafetyMode = (db.query("SELECT safety_mode FROM profiles WHERE id = ?").get(user.id) as { safety_mode: number }).safety_mode === 1;
+  const inSafetyMode = (db.query("SELECT safety_mode FROM profiles WHERE id = ?").get(user.id) as { safety_mode: number } | null)?.safety_mode === 1;
   let outcome: Outcome;
   if (inSafetyMode) outcome = fixed("safety", FIXED.safety_script, "skipped:safety_mode"); // no AI until resume
   else if (safetyNetHit(text)) outcome = fixed("safety", FIXED.safety_script, "net"); // no AI call at all
-  else if (rateLimited(user.id)) return { status: 429, error: FIXED.slow_down };
+  else if (tooFast(user.id, ip)) return { status: 429, error: FIXED.slow_down };
   else outcome = await decide(text, buildContext(user.id, text));
 
-  return { status: 200, body: save(user.id, text, outcome)! };
+  // The account can be deleted in another tab while the AI is thinking: then nothing is saved (7-A review).
+  const body = save(user.id, text, outcome);
+  return body ? { status: 200, body } : SIGNED_OUT;
 }
 
 // ---------- Ask BOBO (POST /api/ask; TRD §6.2, PRD F08) ----------
@@ -275,13 +297,14 @@ function buildAskContext(userId: number, text: string): { system: string; histor
 }
 
 /** POST /api/ask. Same safety flow as chat; nothing about the ask is stored (team decision, 30 Nov). */
-export async function runAsk(user: PublicUser, text: string): Promise<ChatResult> {
+export async function runAsk(user: PublicUser, text: string, ip = "unknown"): Promise<ChatResult> {
+  if (profileGone(user.id)) return SIGNED_OUT;
   settle(user.id);
-  const inSafetyMode = (db.query("SELECT safety_mode FROM profiles WHERE id = ?").get(user.id) as { safety_mode: number }).safety_mode === 1;
+  const inSafetyMode = (db.query("SELECT safety_mode FROM profiles WHERE id = ?").get(user.id) as { safety_mode: number } | null)?.safety_mode === 1;
   let o: Outcome;
   if (inSafetyMode) o = fixed("safety", FIXED.safety_script, "skipped:safety_mode");
   else if (safetyNetHit(text)) o = fixed("safety", FIXED.safety_script, "net");
-  else if (rateLimited(user.id)) return { status: 429, error: FIXED.slow_down };
+  else if (tooFast(user.id, ip)) return { status: 429, error: FIXED.slow_down };
   else o = await decide(text, buildAskContext(user.id, text));
 
   const body = withSettled(user.id, (_p, t) => {
@@ -301,8 +324,8 @@ export async function runAsk(user: PublicUser, text: string): Promise<ChatResult
       ...(o.kind === "safety" && { safety_mode: true }),
       pet: petView(user.id),
     };
-  })!;
-  return { status: 200, body };
+  });
+  return body ? { status: 200, body } : SIGNED_OUT;
 }
 
 /** POST /api/safety/resume: the user leaves safety mode by choice ("I'm okay to continue"). */

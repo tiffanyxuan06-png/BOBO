@@ -1,3 +1,5 @@
 [test]
 # db/schema_test.mjs is a Node script run on its own (see CLAUDE.md), not a bun test file.
 pathIgnorePatterns = ["db/**"]
+# Test-only settings (per-IP limits raised: tests sign up many accounts from one fake IP).
+preload = ["./test/setup.ts"]

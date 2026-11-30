@@ -341,9 +341,9 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 **Tasks**
 
 - [ ] **PM + all** Try every page on 2 real phones (Android + iPhone) and a desktop
-- [ ] **FE** Every main screen has its loading, empty and error state (App Flow §4)
-- [ ] **BE** No API key in the code or the browser bundle: `git grep` for key patterns; search the built JS for `RUNPOD`
-- [ ] **BE** Run ECC's **database-reviewer** agent on the final SQL; fix findings
+- [x] **FE** Every main screen has its loading, empty and error state (App Flow §4)
+- [x] **BE** No API key in the code or the browser bundle: `git grep` for key patterns; search the built JS for `RUNPOD`
+- [x] **BE** Run ECC's **database-reviewer** agent on the final SQL; fix findings
 - [ ] **PM** 5 outside testers try the app (Clarity & UX target: tutorial + sign-up + first check-in in under 3 minutes)
 - [ ] **PM** 10 clean demo runs in a row on the stage accounts (TRD §14: NFR02)
 - [ ] **PM** Check the real RunPod balance vs the app's estimate; plan the 1 always-on worker for the presentation slot only
@@ -353,10 +353,10 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 **Tests**
 
 - [ ] Every page opens on both phones without errors
-- [ ] With the network off, the app shows offline messages and Need help still works
-- [ ] With AI switched off, every screen still works (backup replies) (TRD §14: NFR02)
+- [x] With the network off, the app shows offline messages and Need help still works
+- [x] With AI switched off, every screen still works (backup replies) (TRD §14: NFR02)
 - [ ] Screens load in under 2 s on 4G; taps respond in under 100 ms (TRD §14: NFR01)
-- [ ] Real-account queries never return demo or tutorial rows (TRD §14: NFR09)
+- [x] Real-account queries never return demo or tutorial rows (TRD §14: NFR09)
 - [ ] 10 / 10 clean demo runs
 - [ ] Submission sent and confirmed
 

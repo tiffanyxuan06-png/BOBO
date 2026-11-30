@@ -155,7 +155,13 @@ export function sendNudge(senderId: number, body: Record<string, unknown>) {
         for (let slot = 1; slot <= HUGS_PER_DAY && !given; slot++) {
           const fresh = db.query("INSERT INTO reward_events (profile_id, kind, ref_id, amount, created_at) VALUES (?, 'hp', ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id")
             .get(target.id, `hug:${day}:${slot}`, HUG_HP, iso(t));
-          if (fresh) given = giveHpIn(target.id, t, HUG_HP).received ? HUG_HP : 0;
+          if (!fresh) continue;
+          if (giveHpIn(target.id, t, HUG_HP).received) given = HUG_HP;
+          else {
+            // A fainted, un-revived BOBO can't take HP: give the slot back so later hugs still count (7-A review).
+            db.query("DELETE FROM reward_events WHERE id = ?").run((fresh as { id: number }).id);
+            break;
+          }
         }
       }
       db.query("INSERT INTO nudges (from_profile_id, to_profile_id, type, hp_given, created_at) VALUES (?, ?, ?, ?, ?)")
