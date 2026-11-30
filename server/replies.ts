@@ -12,8 +12,8 @@ export const FIXED = {
   safety_script: "I'm really glad you told me. Are you safe right now?",
   // Shown instead of an AI reply that failed the post-check or the output guard.
   safe_reply: "Let's keep things gentle. Want to tell me a little more about your day?",
-  // Rate limit (USER_CHAT_PER_MIN).
-  slow_down: "Let's slow down a little. Send me another message in a minute?",
+  // Rate limit (USER_CHAT_PER_MIN). App Flow Journey 4 wording.
+  slow_down: "Let's slow down a little. Try again in a moment.",
 } as const;
 
 export const BACKUP_LABEL = "backup reply";
