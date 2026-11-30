@@ -116,7 +116,7 @@ describe("logging a meal updates HP, growth and BOBO's face within 1 s (real ser
     const r = store.state.reaction!;
     expect(frameAt(r.frames, 0)).toBe(26);
     expect(frameAt(r.frames, 1500)).toBe(15);
-    expect(await p).toEqual({ ok: true });
+    expect(await p).toEqual({ ok: true, offerHardDayNudge: true }); // 4-D: Sad 4 offers S19 (nothing is sent)
     expect(store.state.model!.growth_points).toBe(5);
   });
 

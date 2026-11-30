@@ -40,7 +40,9 @@ export function mountWatch(container, { api, store, toast }) {
             el("button", { class: "btn", type: "button", onclick: (e) => act(e.currentTarget, async () => {
               try {
                 await api.sendHug(n.from); // TRD §8: POST /api/nudges { to, type: "hug" }
-                toast?.("Hug sent");
+                await api.readNudge(n.id); // answered on the watch: it leaves the phone too
+                await store.load({ userId: store.state.model?.user?.id });
+                toast?.("Hug sent 🤗");
                 return { ok: true };
               } catch (err) {
                 return { error: err?.status ? err.message : "Couldn't connect. Try again." };

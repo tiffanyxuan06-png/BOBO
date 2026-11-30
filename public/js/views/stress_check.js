@@ -1,10 +1,11 @@
 // S17 1-tap stress check sheet (prompt 4-B; PRD F13; App Flow S17, Journey 5). Opens over any screen when
 // /api/me says stress_check_due. Every answer counts toward 3 a day; closing the sheet counts as Not now.
 // calm / stressed are saved as the user's own mood (intensity 3); "stressed" never starts the shield.
-// The hard-day nudge offer (S19) arrives with Care Circle in prompt 4-D.
+// "stressed" OFFERS the hard-day nudge (S19, prompt 4-D) after the sheet closes; nothing is sent without a tick.
 import { el } from "../dom.js";
 import { breathePhase, STRESS_CHECK } from "../body_rules.js";
 import { petImage } from "./pet_figure.js";
+import { openHardDaySheet } from "./care_circle.js";
 
 let open = false;
 let closedAt = 0; // a failed "Not now" (e.g. offline) must not reopen the sheet straight away
@@ -16,6 +17,7 @@ export function openStressCheck({ api, store, toast, navigate }) {
   if (open) return;
   open = true;
   let answered = false;
+  let offerHardDay = false;
   let timer = null;
   const error = el("p", { class: "form-error", role: "alert", hidden: true });
   const body = el("div", { class: "stress-check-body" });
@@ -30,7 +32,8 @@ export function openStressCheck({ api, store, toast, navigate }) {
     answered = true;
     for (const b of dialog.querySelectorAll("button")) b.disabled = true;
     try {
-      await api.stressCheck(answer);
+      const r = await api.stressCheck(answer);
+      offerHardDay = !!r?.offerHardDayNudge;
       return true;
     } catch (err) {
       answered = false;
@@ -89,6 +92,7 @@ export function openStressCheck({ api, store, toast, navigate }) {
     open = false;
     closedAt = Date.now();
     store.load({ userId: store.state.model?.user?.id });
+    if (offerHardDay) openHardDaySheet({ api, toast });
   });
   document.body.append(dialog);
   dialog.showModal();

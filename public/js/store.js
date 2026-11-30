@@ -153,9 +153,10 @@ export function createStore({
     bumpGrowth(POINTS.checkin);
     emit();
     try {
-      await api.mood({ mood, intensity, ...(note ? { note } : {}), ...(tags?.length ? { tags } : {}) });
+      const r = await api.mood({ mood, intensity, ...(note ? { note } : {}), ...(tags?.length ? { tags } : {}) });
       await refresh();
-      return { ok: true };
+      // 4-D: the server says when to OFFER the hard-day nudge (S19); nothing is sent until the user ticks friends.
+      return { ok: true, offerHardDayNudge: !!r?.offerHardDayNudge };
     } catch (err) {
       await refresh();
       return { error: err?.status ? err.message : "Couldn't connect. Try again." };

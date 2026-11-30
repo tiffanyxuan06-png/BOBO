@@ -2,6 +2,7 @@
 import { db } from "./db";
 import { inQuietHours, iso, isTimeZone, localDate } from "./clock";
 import { lastPet } from "./memorial";
+import { unreadNudges } from "./friends";
 import { livingPet, petView, withSettled, type Profile } from "./hp";
 import { ensureQuests, growthView, questsFor, REMINDER_TYPES } from "./care";
 import { dueReminders, REMINDER_DEFAULTS, reminderSettings } from "./reminders";
@@ -82,6 +83,7 @@ export function buildMe(user: PublicUser) {
       ...safetyFlags(p.id),
       // After a death (no living BOBO): the last one and its tomb, for S21b and then S22.
       last_pet: petView(p.id) ? null : lastPet(p.id) ?? null,
+      nudges: unreadNudges(p.id), // 4-D: unread "would like to talk" / "could use some company" (banner 4, 👥 dot, watch)
       // now(user): demo accounts run ahead after a fast-forward, so countdowns on screen use this, not the browser clock.
       now: iso(t),
     };

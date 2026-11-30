@@ -230,7 +230,8 @@ export const routes = [
     blurb: "What BOBO is, how it uses your data, and who made it.",
   },
   {
-    path: "/me/care-circle",
+    path: "/me/care-circle", // S18
+    view: "careCircle",
     title: "Care Circle",
     tab: "me",
     group: "Me",
@@ -239,7 +240,8 @@ export const routes = [
     links: ["/me/care-circle/nudge"],
   },
   {
-    path: "/me/care-circle/nudge",
+    path: "/me/care-circle/nudge", // S20
+    view: "nudgeInbox",
     title: "Friend nudge",
     tab: "me",
     group: "Me",

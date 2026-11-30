@@ -1,6 +1,7 @@
 // S7 Reminder card and S15 watch simulator rules, with no DOM so `bun test` can check them (prompt 4-A).
 // PRD F03, F09; App Flow S7, S15, Journey 3. The server decides what is due (TRD §5.7); this only draws it.
 import { emoteFor } from "./pet.js";
+import { nudgeLine } from "./friends_rules.js";
 
 export const WATCH_LABEL = "simulated"; // App Flow §6: "the watch shows simulated"
 
@@ -25,8 +26,6 @@ export const REMINDER_COPY = {
   snoozed: (m) => `Okay, I'll remind you in ${m} min.`,
 };
 
-/** A friend nudge as one line (same words as the Home banner, App Flow §7). */
-const nudgeText = (n) => `${n.from ?? "A friend"} ${n.type === "talk" ? "would like to talk" : "could use some company"}`;
 
 /**
  * What the watch shows (PRD F09 P0-lite): BOBO's current look, HP with its number, ONE reminder (the
@@ -45,6 +44,6 @@ export function watchModel(model) {
     hpText: `${pet.hp}%`,
     status: pet.status,
     reminder: reminder && { type: reminder.type, text: reminder.text },
-    nudges: (model.nudges ?? []).map((n) => ({ id: n.id, from: n.from ?? null, text: nudgeText(n) })),
+    nudges: (model.nudges ?? []).map((n) => ({ id: n.id, from: n.from ?? null, text: nudgeLine(n) })),
   };
 }

@@ -64,7 +64,7 @@ describe("S15 watch model (P0-lite: pet, HP, one reminder, nudges; labelled simu
 
   test("friend nudges are listed with who sent them", () => {
     const w = watchModel(model({ nudges: [{ id: 3, type: "hard_day", from: "aina" }] }));
-    expect(w!.nudges).toEqual([{ id: 3, from: "aina", text: "aina could use some company" }]);
+    expect(w!.nudges).toEqual([{ id: 3, from: "aina", text: "aina's BOBO could use some company" }]); // PRD F07 wording (4-D)
   });
 });
 

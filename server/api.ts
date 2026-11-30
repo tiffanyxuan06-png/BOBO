@@ -11,6 +11,7 @@ import {
 } from "./auth";
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 import { getMemorial, listMemorials, revivePet, sendFlowers, welcomeNewPet } from "./memorial";
+import { acceptFriend, declineFriend, friendsView, markNudgeRead, pollNudges, requestFriend, searchUser, sendNudge } from "./friends";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
@@ -539,6 +540,57 @@ async function memorialById(req: Request, id: number, flowers: boolean): Promise
   return r ? json(r) : fail(404, "Memorial not found.");
 }
 
+// ---------- Care Circle (prompt 4-D; TRD §8, §10, §12) ----------
+
+type Out = { status: number; error?: string; field?: string; [k: string]: unknown };
+function reply(r: Out): Response {
+  if (r.error) return fail(r.status as 400, r.error, r.field);
+  const { status, error, field, ...rest } = r;
+  return json(rest, status);
+}
+
+function getSearch(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  return reply(searchUser(user.id, url.searchParams.get("username")));
+}
+
+function getFriends(req: Request): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  return json(friendsView(user.id));
+}
+
+async function friendAction(req: Request, action: "request" | "accept" | "decline"): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (action === "request") return reply(requestFriend(user.id, body.username));
+  return reply(action === "accept" ? acceptFriend(user.id, body.id) : declineFriend(user.id, body.id));
+}
+
+async function postNudge(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  return reply(sendNudge(user.id, body));
+}
+
+function getNudges(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  return reply(pollNudges(user.id, url.searchParams.get("since")));
+}
+
+async function readNudge(req: Request, id: number): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  return reply(markNudgeRead(user.id, id));
+}
+
 // POST /api/quests/:id/complete · /skip (TRD §5.5). The quest must be the user's own.
 async function questAction(req: Request, id: number, action: "complete" | "skip"): Promise<Response> {
   const user = requireUser(req);
@@ -656,6 +708,8 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     return adminRoute(req, url);
   }
 
+  const nudgeRead = /^\/api\/nudges\/(\d{1,12})\/read$/.exec(url.pathname);
+  if (nudgeRead && req.method === "POST") return readNudge(req, Number(nudgeRead[1]));
   const memorial = /^\/api\/memorials\/(\d{1,12})(\/flowers)?$/.exec(url.pathname);
   if (memorial) return memorialById(req, Number(memorial[1]), !!memorial[2]);
   const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);
@@ -699,6 +753,20 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return postNewPet(req);
     case "GET /api/memorials":
       return getMemorials(req, url);
+    case "GET /api/users/search":
+      return getSearch(req, url);
+    case "GET /api/friends":
+      return getFriends(req);
+    case "POST /api/friends/request":
+      return friendAction(req, "request");
+    case "POST /api/friends/accept":
+      return friendAction(req, "accept");
+    case "POST /api/friends/decline":
+      return friendAction(req, "decline");
+    case "POST /api/nudges":
+      return postNudge(req);
+    case "GET /api/nudges":
+      return getNudges(req, url);
     case "GET /api/body":
       return getBody(req, url);
     case "POST /api/stress-check":

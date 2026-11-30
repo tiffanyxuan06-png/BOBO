@@ -1616,3 +1616,69 @@ body.watch-open .watch:not([hidden]) {
   padding: 0;
   list-style: none;
 }
+
+/* ---------- 4-D: S18 Care Circle, S19 hard-day share, S20 nudges (layout only; tokens only) ---------- */
+
+.friend-search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+.friend-search .btn {
+  width: auto;
+}
+.friend-card {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.friend-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.friend-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 0;
+}
+.friend-actions .btn {
+  width: auto;
+  flex: 1 1 auto;
+}
+.friend-picks {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  border: 0;
+}
+/* A received hug: a heart lands on BOBO (App Flow Journey 5). Reduced motion: it just shows. */
+.room.hugged::after {
+  content: "❤";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  font-size: 40px;
+  color: var(--color-error);
+  animation: heart-land 1.4s ease-out forwards;
+}
+.room {
+  position: relative;
+}
+@keyframes heart-land {
+  from { transform: translate(-50%, -30px); opacity: 0; }
+  40% { opacity: 1; }
+  to { transform: translate(-50%, 60px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room.hugged::after { animation: none; transform: translate(-50%, 40px); }
+}
+:root[data-reduced-motion="true"] .room.hugged::after {
+  animation: none;
+  transform: translate(-50%, 40px);
+}

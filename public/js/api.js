@@ -79,4 +79,15 @@ export const api = {
   memorials: (user) => request("GET", user ? `/api/memorials?user=${encodeURIComponent(user)}` : "/api/memorials"),
   memorial: (id) => request("GET", `/api/memorials/${encodeURIComponent(id)}`),
   sendFlowers: (id) => request("POST", `/api/memorials/${encodeURIComponent(id)}/flowers`, {}),
+
+  // Prompt 4-D. Care Circle (TRD §8): exact username search, requests, hugs / talk / hard-day, polling.
+  searchUser: (username) => request("GET", `/api/users/search?username=${encodeURIComponent(username)}`),
+  friends: () => request("GET", "/api/friends"),
+  friendRequest: (username) => request("POST", "/api/friends/request", { username }),
+  friendAccept: (id) => request("POST", "/api/friends/accept", { id }),
+  friendDecline: (id) => request("POST", "/api/friends/decline", { id }),
+  sendNudge: (to, type) => request("POST", "/api/nudges", { to, type }),
+  hardDay: (usernames) => request("POST", "/api/nudges", { to: usernames, type: "hard_day" }), // only the ticked friends
+  nudges: (since) => request("GET", since ? `/api/nudges?since=${encodeURIComponent(since)}` : "/api/nudges"),
+  readNudge: (id) => request("POST", `/api/nudges/${encodeURIComponent(id)}/read`, {}),
 };

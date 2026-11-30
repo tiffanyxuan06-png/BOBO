@@ -1,0 +1,202 @@
+// Care Circle P0-lite (prompt 4-D; PRD F07; TRD §8, §12; App Flow S18–S20; Backend Schema §4 rules 4 and 7).
+//
+// Friends see only friend_cards_full (username, pet name, colour, look, vibe weather, last check-in): never HP,
+// stress, notes, chats, memories or causes. Friends are added only by exact username search (no invite links or
+// QR). NO nudge is ever sent by the server on its own: only POST /api/nudges, after the user taps (TRD §8).
+// Demo accounts are isolated from real ones (PRD D17): neither can find or befriend the other.
+import { db, writeTx } from "./db";
+import { iso, localDate, now } from "./clock";
+import { giveHpIn } from "./care";
+import { withSettled } from "./hp";
+
+const MAX_FRIENDS = 8;
+const HUG_HP = 10;
+const HUGS_PER_DAY = 3;
+const NUDGES_PER_HOUR = 20; // TRD §12
+const FULL = "Your Care Circle is full (8)."; // App Flow Journey 8
+const NOT_FOUND = "No one with that username."; // App Flow Journey 8
+
+type Fail = { status: 400 | 404 | 409 | 429; error: string; field?: string };
+const fail = (status: Fail["status"], error: string, field?: string): Fail => ({ status, error, field });
+
+type Who = { id: number; username: string; is_demo: number };
+const who = (id: number) =>
+  db.query<Who, [number]>("SELECT u.id, u.username, p.is_demo FROM users u JOIN profiles p ON p.id = u.id WHERE u.id = ?").get(id);
+
+/** Exact, case-insensitive match within the same world (demo with demo, real with real). */
+function findByUsername(viewer: Who, username: unknown): Who | null {
+  if (typeof username !== "string" || !username.trim()) return null;
+  const u = db.query<Who, [string]>(
+    "SELECT u.id, u.username, p.is_demo FROM users u JOIN profiles p ON p.id = u.id WHERE u.username = ?",
+  ).get(username.trim().toLowerCase());
+  return u && u.is_demo === viewer.is_demo ? u : null;
+}
+
+const pairRow = (a: number, b: number) =>
+  db.query<{ id: number; requester_id: number; addressee_id: number; status: string }, [number, number, number, number]>(
+    `SELECT id, requester_id, addressee_id, status FROM friendships
+      WHERE (requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?)`,
+  ).get(a, b, b, a);
+
+const friendCount = (id: number) =>
+  (db.query<{ n: number }, [number, number]>(
+    "SELECT count(*) AS n FROM friendships WHERE status = 'accepted' AND (requester_id = ? OR addressee_id = ?)",
+  ).get(id, id)!).n;
+
+const isFriend = (a: number, b: number) => pairRow(a, b)?.status === "accepted";
+
+/** GET /api/users/search?username= : username + pet look (name, colour) only, and how they relate to you. */
+export function searchUser(viewerId: number, username: unknown) {
+  const viewer = who(viewerId)!;
+  if (typeof username === "string" && username.trim().toLowerCase() === viewer.username.toLowerCase()) {
+    return fail(400, "That's you!", "username");
+  }
+  const u = findByUsername(viewer, username);
+  if (!u) return fail(404, NOT_FOUND, "username");
+  const pet = db.query<{ name: string; colour: string }, [number]>(
+    "SELECT name, colour FROM pets WHERE profile_id = ? AND status IN ('alive', 'fainted')",
+  ).get(u.id);
+  const pair = pairRow(viewerId, u.id);
+  const relation = !pair ? "none" : pair.status === "accepted" ? "friend" : pair.requester_id === viewerId ? "requested" : "asked_you";
+  return { status: 200 as const, user: { username: u.username, pet: pet ? { name: pet.name, colour: pet.colour } : null, relation } };
+}
+
+/** POST /api/friends/request { username } */
+export function requestFriend(viewerId: number, username: unknown) {
+  return writeTx(() => {
+    const viewer = who(viewerId)!;
+    const u = findByUsername(viewer, username);
+    if (!u || u.id === viewerId) return fail(404, NOT_FOUND, "username");
+    if (pairRow(viewerId, u.id)) return fail(409, "You've already asked, or you're already friends.");
+    if (friendCount(viewerId) >= MAX_FRIENDS) return fail(409, FULL);
+    db.query("INSERT INTO friendships (requester_id, addressee_id, status) VALUES (?, ?, 'pending')").run(viewerId, u.id);
+    return { status: 201 as const, message: "Request sent" };
+  });
+}
+
+/** POST /api/friends/accept { id }: only the person who was asked; both sides must have room (max 8). */
+export function acceptFriend(viewerId: number, id: unknown) {
+  return writeTx(() => {
+    const row = Number.isInteger(id)
+      ? db.query<{ id: number; requester_id: number }, [number, number]>(
+          "SELECT id, requester_id FROM friendships WHERE id = ? AND addressee_id = ? AND status = 'pending'",
+        ).get(id as number, viewerId)
+      : null;
+    if (!row) return fail(404, "Request not found.");
+    if (friendCount(viewerId) >= MAX_FRIENDS || friendCount(row.requester_id) >= MAX_FRIENDS) return fail(409, FULL);
+    db.query("UPDATE friendships SET status = 'accepted', accepted_at = ? WHERE id = ?").run(new Date().toISOString(), row.id);
+    return { status: 200 as const };
+  });
+}
+
+/** POST /api/friends/decline { id }: the person asked declines, or the asker cancels. */
+export function declineFriend(viewerId: number, id: unknown) {
+  if (!Number.isInteger(id)) return fail(404, "Request not found.");
+  const r = db.query("DELETE FROM friendships WHERE id = ? AND status = 'pending' AND (addressee_id = ? OR requester_id = ?)")
+    .run(id as number, viewerId, viewerId);
+  return r.changes ? { status: 200 as const } : fail(404, "Request not found.");
+}
+
+/** GET /api/friends: friend_cards_full only (Backend Schema §4 rule 4), plus pending requests (usernames). */
+export function friendsView(viewerId: number) {
+  const friends = db.query<Record<string, unknown>, [number]>(
+    `SELECT username, pet_name, colour, pet_status, vibe, last_check_in
+       FROM friend_cards_full WHERE viewer_id = ? ORDER BY username`,
+  ).all(viewerId);
+  const pending = (dir: "incoming" | "outgoing") =>
+    db.query<{ id: number; username: string }, [number]>(
+      dir === "incoming"
+        ? "SELECT f.id, u.username FROM friendships f JOIN users u ON u.id = f.requester_id WHERE f.addressee_id = ? AND f.status = 'pending' ORDER BY f.id"
+        : "SELECT f.id, u.username FROM friendships f JOIN users u ON u.id = f.addressee_id WHERE f.requester_id = ? AND f.status = 'pending' ORDER BY f.id",
+    ).all(viewerId);
+  return { friends, incoming: pending("incoming"), outgoing: pending("outgoing"), max: MAX_FRIENDS };
+}
+
+// ---------- nudges ----------
+
+const sentRecently = new Map<number, number[]>(); // one server process: memory is enough (TRD §9.1 / §12)
+function rateLimited(senderId: number): boolean {
+  const t = Date.now();
+  const times = (sentRecently.get(senderId) ?? []).filter((x) => t - x < 3600_000);
+  sentRecently.set(senderId, times);
+  if (times.length >= NUDGES_PER_HOUR) return true;
+  times.push(t);
+  return false;
+}
+
+/**
+ * POST /api/nudges { to, type }. hug / talk: `to` is one friend's username. hard_day: `to` is the list of friends
+ * the user TICKED on S19 (all must be friends, or nothing is sent). A hug gives the friend +10 HP, up to 3 hug
+ * rewards on their day, through reward_events insert-then-reward (transaction rule 3).
+ */
+export function sendNudge(senderId: number, body: Record<string, unknown>) {
+  const type = body.type;
+  if (type !== "hug" && type !== "talk" && type !== "hard_day") return fail(400, "Choose a hug, Want to talk? or a hard-day note.", "type");
+  const names = type === "hard_day" ? body.to : [body.to];
+  if (!Array.isArray(names) || names.length < 1 || names.length > MAX_FRIENDS || (type !== "hard_day" && typeof body.to !== "string")) {
+    return fail(400, type === "hard_day" ? "Pick at least one friend." : "Choose a friend.", "to");
+  }
+  const sender = who(senderId)!;
+  const targets: Who[] = [];
+  for (const name of names) {
+    const u = findByUsername(sender, name);
+    if (!u || !isFriend(senderId, u.id)) return fail(404, "That person isn't in your Care Circle.", "to");
+    if (!targets.some((t) => t.id === u.id)) targets.push(u);
+  }
+  if (rateLimited(senderId)) return fail(429, "That's a lot of nudges. Try again a bit later.");
+
+  let hpGiven = 0;
+  for (const target of targets) {
+    // Settle the friend first, in one transaction with their nudge and its HP (their clock, their day).
+    withSettled(target.id, (p, t) => {
+      let given = 0;
+      if (type === "hug") {
+        const day = localDate(t, p.timezone);
+        for (let slot = 1; slot <= HUGS_PER_DAY && !given; slot++) {
+          const fresh = db.query("INSERT INTO reward_events (profile_id, kind, ref_id, amount, created_at) VALUES (?, 'hp', ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id")
+            .get(target.id, `hug:${day}:${slot}`, HUG_HP, iso(t));
+          if (fresh) given = giveHpIn(target.id, t, HUG_HP).received ? HUG_HP : 0;
+        }
+      }
+      db.query("INSERT INTO nudges (from_profile_id, to_profile_id, type, hp_given, created_at) VALUES (?, ?, ?, ?, ?)")
+        .run(senderId, target.id, type, given, iso(t));
+      hpGiven = given;
+    });
+  }
+  return { status: 201 as const, sent: targets.length, ...(type === "hug" ? { hp_given: hpGiven } : {}) };
+}
+
+const viewerNow = (id: number) => {
+  const p = db.query<{ is_demo: number; clock_offset_ms: number }, [number]>("SELECT is_demo, clock_offset_ms FROM profiles WHERE id = ?").get(id)!;
+  return now(p).getTime();
+};
+
+/** GET /api/nudges?since=: nudges TO me after `since` (my clock), oldest first, and `now` for the next poll. */
+export function pollNudges(viewerId: number, since: string | null) {
+  const t = viewerNow(viewerId);
+  if (since === null) return { status: 200 as const, nudges: [], now: iso(t) }; // the first call just gets a cursor
+  if (Number.isNaN(Date.parse(since))) return fail(400, "Invalid request.", "since");
+  const nudges = db.query<{ id: number; type: string; from: string; created_at: string; hp_given: number; read_at: string | null }, [number, string, string]>(
+    `SELECT n.id, n.type, u.username AS "from", n.created_at, n.hp_given, n.read_at
+       FROM nudges n JOIN users u ON u.id = n.from_profile_id
+      WHERE n.to_profile_id = ? AND n.created_at > ? AND n.created_at <= ? ORDER BY n.created_at, n.id`,
+  ).all(viewerId, iso(Date.parse(since)), iso(t))
+    .map(({ read_at, ...n }) => ({ ...n, read: !!read_at }));
+  return { status: 200 as const, nudges, now: iso(t) };
+}
+
+/** Unread talk / hard-day nudges for /api/me (Home banner 4, the 👥 dot, the watch). Hugs show as a toast instead. */
+export function unreadNudges(viewerId: number) {
+  return db.query<{ id: number; type: string; from: string; created_at: string }, [number]>(
+    `SELECT n.id, n.type, u.username AS "from", n.created_at
+       FROM nudges n JOIN users u ON u.id = n.from_profile_id
+      WHERE n.to_profile_id = ? AND n.read_at IS NULL AND n.type IN ('talk', 'hard_day') ORDER BY n.created_at DESC, n.id DESC`,
+  ).all(viewerId);
+}
+
+/** POST /api/nudges/:id/read: only the receiver. */
+export function markNudgeRead(viewerId: number, id: number) {
+  const r = db.query("UPDATE nudges SET read_at = COALESCE(read_at, ?) WHERE id = ? AND to_profile_id = ?")
+    .run(iso(viewerNow(viewerId)), id, viewerId);
+  return r.changes ? { status: 200 as const } : fail(404, "Not found.");
+}

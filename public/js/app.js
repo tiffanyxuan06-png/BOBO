@@ -16,6 +16,9 @@ import { renderBody } from "./views/body.js";
 import { renderFaint } from "./views/faint.js";
 import { renderDeath, renderMemorial, renderTomb } from "./views/memorial.js";
 import { faintBannerTo, homeRedirect } from "./memorial_rules.js";
+import { renderCareCircle, renderNudgeInbox } from "./views/care_circle.js";
+import { createNudgePoller } from "./nudges.js";
+import { hugToast } from "./friends_rules.js";
 import { openStressCheck, stressCheckBusy } from "./views/stress_check.js";
 import { mountWatch, showWatch } from "./views/watch.js";
 import { renderPreferences } from "./views/preferences.js";
@@ -159,7 +162,32 @@ els.back.addEventListener("click", () => {
 
 // ---------- Rendering ----------
 
+// ---------- Care Circle polling (TRD §8): every 2 s while visible, 30 s hidden; only while signed in ----------
+let poller = null;
+function syncPoller() {
+  if (state.user && !poller) {
+    poller = createNudgePoller({
+      api,
+      onNudges: (nudges) => {
+        for (const n of nudges) {
+          if (n.type !== "hug") continue;
+          toast(hugToast(n.from)); // App Flow Journey 5 step 5: a heart lands on BOBO; HP +10 (3 a day)
+          const room = document.querySelector(".room");
+          room?.classList.add("hugged");
+          setTimeout(() => room?.classList.remove("hugged"), 1600);
+        }
+        store.load({ userId: state.user?.id }); // HP, the banner and the watch update from the server
+      },
+    });
+    poller.start();
+  } else if (!state.user && poller) {
+    poller.stop();
+    poller = null;
+  }
+}
+
 function render({ focus = false } = {}) {
+  syncPoller();
   leaveView();
   const { pathname } = location;
 
@@ -225,6 +253,10 @@ function buildView(route, params = {}) {
       return renderBody(ctx);
     case "faint":
       return renderFaint(ctx);
+    case "careCircle":
+      return renderCareCircle(ctx);
+    case "nudgeInbox":
+      return renderNudgeInbox(ctx);
     case "death":
       return renderDeath(ctx);
     case "memorial":
