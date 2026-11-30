@@ -90,4 +90,8 @@ export const api = {
   hardDay: (usernames) => request("POST", "/api/nudges", { to: usernames, type: "hard_day" }), // only the ticked friends
   nudges: (since) => request("GET", since ? `/api/nudges?since=${encodeURIComponent(since)}` : "/api/nudges"),
   readNudge: (id) => request("POST", `/api/nudges/${encodeURIComponent(id)}/read`, {}),
+
+  // Prompt 4-E. Life Replay (own data; default = the last 7 days) and the eye toggles per week.
+  replay: (week) => request("GET", week ? `/api/replay?week=${encodeURIComponent(week)}` : "/api/replay"),
+  replayHidden: (week, hidden) => request("PATCH", "/api/replay/hidden", { week, hidden }),
 };

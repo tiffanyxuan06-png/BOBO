@@ -165,12 +165,13 @@ export const routes = [
   },
   // Listed before /memories/:id so "replay" isn't read as a memory id.
   {
-    path: "/memories/replay",
+    path: "/memories/replay", // S13
     title: "Life Replay",
     tab: "memories",
     group: "Memories",
     back: "/memories",
-    blurb: "A playback of BOBO's whole life story, from delivery day to today.",
+    view: "replay",
+    blurb: "Your week with BOBO as share cards.",
   },
   {
     path: "/memories/:id", // S12

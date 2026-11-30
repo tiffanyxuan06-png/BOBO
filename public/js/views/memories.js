@@ -200,8 +200,8 @@ export function renderMemories({ api }) {
   drawChips();
   load();
   return el("div", { class: "memories" }, [
-    // Replay banner: a placeholder until Life Replay is built (prompt 4-E).
-    el("a", { class: "banner replay-banner", href: "/memories/replay" }, "Your week with BOBO ›"),
+    // Replay banner (App Flow Journey 7 step 1; S13 handles "not enough this week yet").
+    el("a", { class: "banner replay-banner", href: "/memories/replay" }, "✨ Your Week with BOBO is ready ›"),
     el("div", { class: "field" }, [el("label", { for: "memory-search" }, "Search memories"), search]),
     chips,
     results,

@@ -5,7 +5,7 @@ import { el } from "../dom.js";
 import { cardLines, deathText, lifeSpan, MEMORIAL_TEXT, tombText } from "../memorial_rules.js";
 import { ROOM_ITEMS } from "../home_rules.js";
 import { openCrisisCard } from "./crisis.js";
-import { drawMemorialCard, shareCard } from "./card.js";
+import { drawMemorialCard, loadFooterAssets, shareCard } from "./card.js";
 
 const tzOf = (store) => store.state.model?.settings?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 const errorText = (err) => (err?.status ? err.message : "Couldn't connect. Try again.");
@@ -116,7 +116,7 @@ export function renderTomb({ api, store, toast }, params) {
     shareBtn.addEventListener("click", async () => {
       shareBtn.disabled = true;
       try {
-        const canvas = drawMemorialCard(cardLines(m, tz)); // never the cause (PRD F14)
+        const canvas = drawMemorialCard(cardLines(m, tz), await loadFooterAssets()); // never the cause (PRD F14)
         const how = await shareCard(canvas, `${m.name}-memorial.png`);
         toast?.(how === "shared" ? "Shared" : "Card saved");
       } catch (err) {

@@ -249,7 +249,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] **BE + FE** S16 Body (pixel bars, stepped HRV line, summary) and S17 stress check (due rules, chips save intensity 3, "stressed" offers the hard-day nudge)
 - [x] **BE + FE** Faint and revive (S21): revive countdown from the faint, **rest mode pauses it and resumes the time left**, care action wakes BOBO at 60; death screen (S21b); cause of death; memorial (S22, S23); flowers once a day; "Welcome a new BOBO" (old pet set dead first) (TRD §5.3)
 - [x] **BE + FE** Care Circle P0-lite (S18–S20): username search, request / accept, hug (+10, 3 a day), "Want to talk?", hard-day nudge only after a tap, friend view (`friend_cards_full`), polling every 2 s
-- [ ] **FE + BE** Life Replay (S13): 5 slides, eye toggles, 9:16 / 1:1 canvas, URL + QR + "Meet your own BOBO" footer, Share / Download; memorial card that never shows the cause
+- [x] **FE + BE** Life Replay (S13): 5 slides, eye toggles, 9:16 / 1:1 canvas, URL + QR + "Meet your own BOBO" footer, Share / Download; memorial card that never shows the cause
 - [ ] **FE** Onboarding tutorial (S25): Part 1 no skip, Part 2 notice + Skip; browser only
 - [ ] **FE** Home banner priority (App Flow §7) and the "where hidden items show" places
 - [ ] **PM** Run demo scenes 1–10 on the stage accounts and time them (target 2 min 50 s)

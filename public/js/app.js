@@ -4,6 +4,7 @@ import { findRoute, groups, redirectFor, routes } from "./routes.js";
 import { createStore } from "./store.js";
 import { renderAuth } from "./views/auth.js";
 import { renderChat } from "./views/chat.js";
+import { renderReplay } from "./views/replay.js";
 import { renderColours } from "./views/colours.js";
 import { openCrisisCard } from "./views/crisis.js";
 import { mountDemoPanel, showDemoPanel } from "./views/demo_panel.js";
@@ -241,6 +242,8 @@ function buildView(route, params = {}) {
       return renderHome(ctx);
     case "chat":
       return renderChat(ctx);
+    case "replay":
+      return renderReplay(ctx);
     case "memories":
       return renderMemories(ctx);
     case "memory":
