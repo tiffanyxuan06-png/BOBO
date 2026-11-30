@@ -13,22 +13,17 @@
 export const routes = [
   // ---------- Signed out ----------
   {
-    path: "/welcome",
+    path: "/welcome", // S1
     title: "Welcome",
     access: "public",
-    blurb: "The first screen: meet BOBO and choose to sign up or sign in.",
-    actions: [
-      { to: "/auth?mode=signup", label: "Sign up", primary: true },
-      { to: "/auth?mode=signin", label: "Sign in" },
-      { to: "/demo-login", label: "Demo Login" },
-    ],
+    view: "welcome",
   },
   {
-    path: "/demo-login",
+    path: "/demo-login", // S1b
     title: "Demo Login",
     access: "public",
     back: "/welcome",
-    blurb: "One tap into a ready-made demo account, for showing BOBO to others.",
+    view: "demoLogin",
   },
   {
     path: "/auth",
@@ -44,6 +39,7 @@ export const routes = [
     title: "Stork delivery and name",
     group: "Onboarding",
     tabbar: false,
+    view: "stork", // placeholder + Sign out until S2 is built (prompt 2-C)
     blurb: "A stork delivers your BOBO, and you give your new pet a name.",
     actions: [{ to: "/preferences", label: "Next: Preferences", primary: true }],
   },
@@ -267,4 +263,15 @@ export function findRoute(pathname) {
     return { route, params };
   }
   return null;
+}
+
+// Where a screen sends you instead, or null to show it (App Flow §4 "Access and accounts").
+//   signed out + private screen  → S1 Welcome
+//   signed in, no pet yet        → S2 Stork, from anywhere
+//   signed in + S1 / S1b / S26   → S4 Home
+// There is no "return to where you were" after sign-in: users always go to Home (decision 6).
+export function redirectFor(route, state) {
+  if (!state.user) return route.access === "private" ? "/welcome" : null;
+  if (!state.has_pet) return route.path === "/stork" ? null : "/stork";
+  return route.access === "public" ? "/home" : null;
 }

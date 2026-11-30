@@ -1,13 +1,20 @@
-import { db } from "./db";
+import { db, writeTx } from "./db";
 import {
   clearSessionCookie,
   createSessionCookie,
   destroySession,
   getSessionUser,
+  requireDemo,
+  requireTeamAdmin,
+  requireUser,
   type PublicUser,
 } from "./auth";
+import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 
-const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+// Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
+const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+// Reserved for the seeded demo accounts (seed/demo.ts DEMO_SLOTS).
+const DEMO_USERNAMES = new Set(["aina", "jason", "stage_aina", "stage_jason"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 128;
@@ -39,14 +46,15 @@ async function signUp(req: Request): Promise<Response> {
   const body = await readJson(req);
   if (!body) return fail(400, "Invalid request.");
 
-  const username = String(body.username ?? "").trim();
+  const username = String(body.username ?? "").trim().toLowerCase();
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
 
   if (!USERNAME_RE.test(username)) {
-    return fail(400, "Username must be 3–20 letters, numbers or underscores.", "username");
+    return fail(400, "Username must be 3–20 lowercase letters, numbers or underscores.", "username");
   }
-  if (email.length > 254 || !EMAIL_RE.test(email)) {
+  // Demo accounts are made only by seed/demo.ts; nobody can register one first and keep a session in it.
+  if (email.length > 254 || !EMAIL_RE.test(email) || email.endsWith("@demo.invalid")) {
     return fail(400, "Enter a valid email address.", "email");
   }
   if (password.length < PASSWORD_MIN) {
@@ -62,50 +70,118 @@ async function signUp(req: Request): Promise<Response> {
     return fail(400, "Please agree to how BOBO uses your data.", "pdpaConsent");
   }
 
-  if (db.query("SELECT 1 FROM users WHERE username = ?").get(username)) {
-    return fail(409, "That username is already taken.", "username");
+  if (DEMO_USERNAMES.has(username) || db.query("SELECT 1 FROM users WHERE username = ?").get(username)) {
+    return fail(409, "That username is taken. Try another.", "username");
   }
   if (db.query("SELECT 1 FROM users WHERE email = ?").get(email)) {
-    return fail(409, "An account with that email already exists.", "email");
+    return fail(409, "This email already has an account. Sign in instead?", "email");
   }
 
   const passwordHash = await Bun.password.hash(password);
   const now = new Date().toISOString();
   let user: PublicUser | null;
   try {
-    user = db
-      .query<PublicUser, [string, string, string, string, string, string]>(
-        `INSERT INTO users (username, email, password_hash, age_confirmed_at, pdpa_consent_at, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)
-         RETURNING id, username, email`,
-      )
-      .get(username, email, passwordHash, now, now, now);
-  } catch {
-    // Lost a race with another sign-up for the same username or email.
-    return fail(409, "That username or email is already registered.");
+    // Transaction rule 6: users + profiles in one transaction, so there is never a user
+    // without a profile. No pet yet: it is created on S2 (B5).
+    user = writeTx(() => {
+      const row = db
+        .query<PublicUser, [string, string, string, string, string, string]>(
+          `INSERT INTO users (username, email, password_hash, age_confirmed_at, pdpa_consent_at, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           RETURNING id, username, email`,
+        )
+        .get(username, email, passwordHash, now, now, now);
+      if (row) db.query("INSERT INTO profiles (id) VALUES (?)").run(row.id);
+      return row;
+    });
+  } catch (err) {
+    if (String((err as { code?: unknown }).code ?? "").startsWith("SQLITE_CONSTRAINT_UNIQUE")) {
+      // Lost a race with another sign-up for the same username or email.
+      return fail(409, "That username or email is already registered.");
+    }
+    console.error("signup failed:", (err as { code?: unknown }).code ?? "unknown error"); // code only, never user data
+    return fail(500, "Couldn't create your account. Please try again.");
   }
   if (!user) return fail(500, "Couldn't create your account. Please try again.");
 
   return json({ user }, 201, { "Set-Cookie": createSessionCookie(req, user.id) });
 }
 
-async function signIn(req: Request): Promise<Response> {
+// ---------- Sign-in rate limit (TRD §9.1, §12): 5 failed tries / 10 min → 429 ----------
+// Per username in profiles.failed_signins / locked_until; per IP in server memory (enough for
+// the hackathon: one server process, resets on redeploy).
+
+const MAX_FAILED = 5;
+const LOCK_MS = 10 * 60 * 1000;
+const TOO_MANY = "Too many tries. Please wait 10 minutes.";
+const failedByIp = new Map<string, { count: number; since: number }>();
+
+function ipLocked(ip: string, now: number): boolean {
+  const entry = failedByIp.get(ip);
+  return !!entry && now - entry.since < LOCK_MS && entry.count >= MAX_FAILED;
+}
+
+function recordIpFailure(ip: string, now: number): void {
+  const entry = failedByIp.get(ip);
+  if (!entry || now - entry.since >= LOCK_MS) failedByIp.set(ip, { count: 1, since: now });
+  else entry.count++;
+  if (failedByIp.size > 10_000) {
+    for (const [key, e] of failedByIp) if (now - e.since >= LOCK_MS) failedByIp.delete(key);
+    // Still too big (e.g. many spoofed IPs): drop the oldest, so memory stays bounded.
+    for (const key of failedByIp.keys()) {
+      if (failedByIp.size <= 10_000) break;
+      failedByIp.delete(key);
+    }
+  }
+}
+
+function undoIpFailure(ip: string): void {
+  const entry = failedByIp.get(ip);
+  if (entry) entry.count = Math.max(0, entry.count - 1);
+}
+
+// One UPDATE, so two wrong tries at the same moment can't both slip under the limit.
+// SET expressions read the old row, so the 5th failure sets the lock and resets the counter.
+function recordUserFailure(userId: number, now: number): void {
+  db.query(
+    `UPDATE profiles
+        SET locked_until   = CASE WHEN failed_signins + 1 >= ? THEN ? ELSE locked_until END,
+            failed_signins = CASE WHEN failed_signins + 1 >= ? THEN 0 ELSE failed_signins + 1 END
+      WHERE id = ?`,
+  ).run(MAX_FAILED, new Date(now + LOCK_MS).toISOString(), MAX_FAILED, userId);
+}
+
+async function signIn(req: Request, ip: string): Promise<Response> {
   const body = await readJson(req);
   if (!body) return fail(400, "Invalid request.");
 
-  const username = String(body.username ?? "").trim();
+  const username = String(body.username ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
   if (!username || !password) return fail(400, "Enter your username and password.");
 
+  const now = Date.now();
   const row = db
-    .query<PublicUser & { password_hash: string }, [string]>(
-      "SELECT id, username, email, password_hash FROM users WHERE username = ?",
+    .query<PublicUser & { password_hash: string; locked_until: string | null }, [string]>(
+      `SELECT u.id, u.username, u.email, u.password_hash, p.locked_until
+         FROM users u LEFT JOIN profiles p ON p.id = u.id
+        WHERE u.username = ?`,
     )
     .get(username);
+
+  if (ipLocked(ip, now) || (row?.locked_until && Date.parse(row.locked_until) > now)) {
+    return fail(429, TOO_MANY);
+  }
+
+  // Count this try as failed BEFORE the slow password check, so guesses sent in parallel can't
+  // all pass the lock check while the first ones are still being verified. A success undoes it.
+  recordIpFailure(ip, now);
+  if (row) recordUserFailure(row.id, now);
 
   const valid = await Bun.password.verify(password, row?.password_hash ?? (await getDummyHash()));
   if (!row || !valid) return fail(401, "Incorrect username or password.");
 
+  undoIpFailure(ip);
+  db.query("UPDATE profiles SET failed_signins = 0, locked_until = NULL WHERE id = ?").run(row.id);
   const user: PublicUser = { id: row.id, username: row.username, email: row.email };
   return json({ user }, 200, { "Set-Cookie": createSessionCookie(req, user.id) });
 }
@@ -116,19 +192,119 @@ async function signOut(req: Request): Promise<Response> {
   return json({ ok: true }, 200, { "Set-Cookie": clearSessionCookie(req) });
 }
 
-export async function handleApi(req: Request, url: URL): Promise<Response> {
+// The app routes on these: no pet → S2, otherwise Home (App Flow §4). Signed out → user: null.
+function me(req: Request): Response {
+  const user = getSessionUser(req);
+  if (!user) return json({ user: null });
+  const row = db
+    .query<{ is_demo: number | null; has_pet: number }, [number, number]>(
+      `SELECT (SELECT is_demo FROM profiles WHERE id = ?) AS is_demo,
+              EXISTS (SELECT 1 FROM pets WHERE profile_id = ?) AS has_pet`,
+    )
+    .get(user.id, user.id);
+  return json({ user, has_pet: row?.has_pet === 1, is_demo: row?.is_demo === 1 });
+}
+
+// Demo Login (F15, D17): only the two judge accounts, no password. The stage copies
+// (stage_aina / stage_jason) sign in with their passwords through /api/signin.
+const DEMO_LOGIN_SLOTS = new Set(["aina", "jason"]);
+
+async function demoLogin(req: Request): Promise<Response> {
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const slot = body.slot;
+  if (typeof slot !== "string" || !DEMO_LOGIN_SLOTS.has(slot)) {
+    return fail(400, "Choose Aina or Jason.", "slot");
+  }
+  const user = db
+    .query<PublicUser, [string]>(
+      `SELECT u.id, u.username, u.email
+         FROM profiles p JOIN users u ON u.id = p.id
+        WHERE p.demo_slot = ? AND p.is_demo = 1`,
+    )
+    .get(slot);
+  if (!user) return fail(404, "The demo isn't ready yet. Please try again later.");
+  return json({ user }, 200, { "Set-Cookie": createSessionCookie(req, user.id) });
+}
+
+// ---------- Pet (S2) and rest mode (TRD §5.2) ----------
+
+// S2 Next: creates the first BOBO, or renames the living one. Empty → "BOBO"; 1–20 characters.
+async function petName(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const name = (typeof body.name === "string" ? body.name : "").trim() || "BOBO";
+  if ([...name].length > 20) return fail(400, "Keep it under 20 characters.", "name");
+  if (/\p{Cc}/u.test(name)) return fail(400, "Use letters, numbers, spaces or emoji.", "name");
+  const r = nameOrCreatePet(user.id, name);
+  if (!r.ok) {
+    return r.reason === "pet_dead"
+      ? fail(409, "A new BOBO arrives from the Memorial with \"Welcome a new BOBO\".")
+      : fail(404, "Account not found.");
+  }
+  return json({ pet: petView(user.id) }, r.created ? 201 : 200);
+}
+
+const REST_ERRORS: Record<string, [number, string, string?]> = {
+  bad_days: [400, "Choose 1, 2 or 3 days.", "days"],
+  already_on: [409, "Rest mode is already on."],
+  used_this_month: [409, "Rest mode can be used once a month. It will be ready again next month."],
+  not_on: [409, "Rest mode isn't on right now."],
+  no_profile: [404, "Account not found."],
+};
+
+// { action: "start", days: 1–3 } or { action: "end" }. Pauses HP and a fainted BOBO's revive countdown.
+async function restMode(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  let r;
+  if (body.action === "start") r = startRest(user.id, typeof body.days === "number" ? body.days : NaN);
+  else if (body.action === "end") r = endRest(user.id);
+  else return fail(400, "Choose to start or end rest mode.", "action");
+  if (!r.ok) {
+    const [status, message, field] = REST_ERRORS[r.reason];
+    return fail(status, message, field);
+  }
+  const rest = db.query<{ from: string; to: string }, [number]>(
+    "SELECT rest_from AS \"from\", rest_to AS \"to\" FROM profiles WHERE id = ?",
+  ).get(user.id);
+  return json({ rest, pet: petView(user.id) });
+}
+
+export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise<Response> {
+  // Guards for whole route families run before any route under them (Backend Schema §4 rules 6, 7).
+  if (url.pathname.startsWith("/api/demo/")) {
+    const user = requireDemo(req);
+    if (user instanceof Response) return user;
+    return fail(404, "Not found."); // Demo Controls routes arrive in prompt 2-D
+  }
+  if (url.pathname.startsWith("/api/admin/")) {
+    const user = requireTeamAdmin(req);
+    if (user instanceof Response) return user;
+    return fail(404, "Not found."); // budget routes arrive in Phase 3
+  }
+
   switch (`${req.method} ${url.pathname}`) {
     case "GET /api/health":
       return json({ ok: true, time: new Date().toISOString() });
     case "GET /api/me":
-      // 200 with user: null when signed out, so the app can check without a console error.
-      return json({ user: getSessionUser(req) });
+      return me(req);
     case "POST /api/signup":
       return signUp(req);
     case "POST /api/signin":
-      return signIn(req);
+      return signIn(req, ip);
     case "POST /api/signout":
       return signOut(req);
+    case "POST /api/demo-login":
+      return demoLogin(req);
+    case "POST /api/pet/name":
+      return petName(req);
+    case "POST /api/rest-mode":
+      return restMode(req);
     default:
       return fail(404, "Not found.");
   }

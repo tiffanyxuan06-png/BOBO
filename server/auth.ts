@@ -68,6 +68,43 @@ export function getSessionUser(req: Request): PublicUser | null {
   return { id: row.id, username: row.username, email: row.email };
 }
 
+// ---------- Guards (Backend Schema §4 rules 2, 6, 7) ----------
+// Each returns the signed-in user, or the error Response to send. The user id always comes
+// from the session cookie, never from the request body or URL.
+
+const denied = (status: number, error: string) =>
+  Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+
+export function requireUser(req: Request): PublicUser | Response {
+  return getSessionUser(req) ?? denied(401, "Please sign in again.");
+}
+
+/** Demo-only routes (`/api/demo/*`): the account must be flagged `profiles.is_demo = 1` by the seed. */
+export function requireDemo(req: Request): PublicUser | Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const demo = db.query("SELECT 1 FROM profiles WHERE id = ? AND is_demo = 1").get(user.id);
+  return demo ? user : denied(403, "This is only for demo accounts.");
+}
+
+/** Team-only routes (`/api/admin/*`): the profile must be in `team_admins` (B6). */
+export function requireTeamAdmin(req: Request): PublicUser | Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const admin = db.query("SELECT 1 FROM team_admins WHERE profile_id = ?").get(user.id);
+  return admin ? user : denied(403, "This is only for the BOBO team.");
+}
+
+/**
+ * The client's IP for the sign-in rate limit. Behind Santai's proxy the socket address is the
+ * proxy's, so the last X-Forwarded-For entry (added by that proxy) is used when present.
+ */
+export function clientIp(req: Request, socketIp: string | undefined): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  const last = forwarded?.split(",").at(-1)?.trim();
+  return last || socketIp || "unknown";
+}
+
 export function destroySession(req: Request): void {
   const token = readCookie(req, COOKIE_NAME);
   if (token) db.query("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));

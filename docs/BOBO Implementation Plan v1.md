@@ -122,26 +122,26 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 - [x] **BE** Save Backend Schema v1.1 §6 as `server/schema.sql` and run it from `server/db.ts` after Santai's tables (safe on every start)
 - [x] **BE** `node db/schema_test.mjs "docs/BOBO Backend Schema v1.1.md"` → 41/41, plus the same rules checked once with `bun test` on the real `server/db.ts`
-- [ ] **BE** Sign-up route: username + email + password, 18+ tick, PDPA consent → Santai's route already exists; add the `profiles` row **in the same transaction** and save usernames in lowercase (no pet yet) (B5)
-- [ ] **BE** Sign-in (username + password) and sign-out; Santai's `/api/signin` + `/api/signout` are kept; add the sign-in rate limit (5 / 10 min → 429) (TRD §9.1)
-- [ ] **BE** Demo Login route for `aina` / `jason`; stage copies `stage_aina` / `stage_jason`; seed with `@demo.invalid` emails, both consent times set, `profiles.is_demo = 1`
-- [ ] **BE** `is_demo` check on every `/api/demo/*` route (403 for real accounts)
+- [x] **BE** Sign-up route: username + email + password, 18+ tick, PDPA consent → Santai's route already exists; add the `profiles` row **in the same transaction** and save usernames in lowercase (no pet yet) (B5)
+- [x] **BE** Sign-in (username + password) and sign-out; Santai's `/api/signin` + `/api/signout` are kept; add the sign-in rate limit (5 / 10 min → 429) (TRD §9.1)
+- [x] **BE** Demo Login route for `aina` / `jason`; stage copies `stage_aina` / `stage_jason`; seed with `@demo.invalid` emails, both consent times set, `profiles.is_demo = 1`
+- [x] **BE** `is_demo` check on every `/api/demo/*` route (403 for real accounts)
 - [ ] **BE** API permission tests (G3, TRD §14 E1 / G3): own data only, settings allow-list, friend data has no private fields
-- [ ] **FE** S1 Welcome, S1b Demo Login sheet, S26 Sign up / Sign in (labels above fields, errors under fields, button disabled until valid)
-- [ ] **FE** Route guard: signed-out users → S1; signed-in users opening S1 / S26 → Home; after sign-in → Home, or S2 if there is no pet yet (App Flow S26); never back to a friend or card link (decision 6)
+- [x] **FE** S1 Welcome, S1b Demo Login sheet, S26 Sign up / Sign in (labels above fields, errors under fields, button disabled until valid)
+- [x] **FE** Route guard: signed-out users → S1; signed-in users opening S1 / S26 → Home; after sign-in → Home, or S2 if there is no pet yet (App Flow S26); never back to a friend or card link (decision 6)
 - [ ] **FE** Sign out in Me (S14)
 - [ ] **DS** Stork + box + room art ready for Phase 2
 
 **Tests**
 
-- [ ] A new username + email + password with both ticks creates an account and lands on S2 (no pet yet)
-- [ ] The same username in different case is rejected: "That username is taken. Try another."
-- [ ] Without the 18+ tick or the PDPA tick, **Create account** stays disabled
-- [ ] Sign out, then open the Home link directly → sent to S1
+- [x] A new username + email + password with both ticks creates an account and lands on S2 (no pet yet)
+- [x] The same username in different case is rejected: "That username is taken. Try another."
+- [x] Without the 18+ tick or the PDPA tick, **Create account** stays disabled
+- [x] Sign out, then open the Home link directly → sent to S1
 - [ ] Sign in → Home (never back to an old page)
-- [ ] **Enter as Aina** signs in with no password and shows the "demo" label
-- [ ] A real account calling `/api/demo/fast-forward` gets 403 (TRD §14: F15 "Demo Controls refused")
-- [ ] The password is never in any API response or log
+- [x] **Enter as Aina** signs in with no password and shows the "demo" label
+- [x] A real account calling `/api/demo/fast-forward` gets 403 (TRD §14: F15 "Demo Controls refused")
+- [x] The password is never in any API response or log
 - [ ] `db/schema_test.mjs` passes on Santai's database (or the differences are written down)
 
 **You check:** [ ] Phase 1 approved · name ______ · date ______
@@ -155,13 +155,13 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 **Tasks**
 
 - [ ] **FE** S2 stork delivery (still image first; skip button) + name field (default "BOBO", default ginger colour, 7 locked swatches)
-- [ ] **BE** Create the pet when S2 **Next** is tapped
-- [ ] **BE** `now(user)` (clock offset only for demo accounts) (TRD §5.1)
-- [ ] **BE** HP engine `settle()` in **one `BEGIN IMMEDIATE` transaction** (E2, G4): 24 h windows, −20 sleep, −20 meal, −10 nothing, **max 40**; rest mode and shield protect a window; **quiet hours hold** deductions (`applied_at = null`) until they end; faint at 0 (TRD §5.2)
+- [x] **BE** Create the pet when S2 **Next** is tapped
+- [x] **BE** `now(user)` (clock offset only for demo accounts) (TRD §5.1)
+- [x] **BE** HP engine `settle()` in **one `BEGIN IMMEDIATE` transaction** (E2, G4): 24 h windows, −20 sleep, −20 meal, −10 nothing, **max 40**; rest mode and shield protect a window; **quiet hours hold** deductions (`applied_at = null`) until they end; faint at 0 (TRD §5.2)
 - [ ] **BE** `POST /api/logs` with `client_time` + `client_id`; HP recovery and its limits (once per 3 h, chat once a day, exercise once a day, hugs 3 a day); `hp_given = 0` when limited
 - [ ] **BE** Growth points (quest 10, check-in 5, log 2) via `reward_events` **insert-then-reward** (E3); colour unlock at 30 / 80 / 150 / 250 / 400 / 600 / 850
 - [ ] **BE** `GET /api/me` (pet settled, warnings, growth, colours, stress state)
-- [ ] **BE** `POST /api/rest-mode` (start / end; once a month, up to 3 days; pauses HP and a fainted BOBO's revive countdown) (moved from Phase 5 so Phase 2 and 4 tests can use it)
+- [x] **BE** `POST /api/rest-mode` (start / end; once a month, up to 3 days; pauses HP and a fainted BOBO's revive countdown) (moved from Phase 5 so Phase 2 and 4 tests can use it)
 - [ ] **BE** `PATCH /api/settings` (allow-listed fields only: timezone, quiet hours, reminders, memory mode, music, sound, reduced motion, colour / accessory) and `POST /api/daily-prompt/dismiss`
 - [ ] **BE** Demo seed: 7 days of labelled watch data, logs, moods, memories, a past tomb, growth 70, Aina ↔ Jason friends; lazy nightly reset in one transaction
 - [ ] **BE** `/api/demo/stress` and `/api/demo/fast-forward`
@@ -183,17 +183,17 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] Log another meal within 3 h → the log is saved but HP doesn't change
 - [ ] Tap **Log** twice very fast → one reward only (TRD §14: F06, NFR07)
 - [ ] Fast-forward 3 quiet days from 100% → 60 → 20 → 0, warnings at 40% (23 drowsy) and 20% (06 sleepy) → BOBO faints (04 dizzy) (TRD §14: F14 "HP drops only by the rules")
-- [ ] A day with only a meal logged → −20 (sleep missing); a fully quiet day → −40, never more
+- [x] A day with only a meal logged → −20 (sleep missing); a fully quiet day → −40, never more
 - [ ] With rest mode on, fast-forward 2 days → HP unchanged (TRD §14: F14 "protected windows")
 - [ ] A low check-in (Sad 4) → fast-forward 3 days → HP unchanged (shield) (TRD §14: F14 "shield")
-- [ ] A window ending during quiet hours → HP unchanged until quiet hours end, then the deduction applies (TRD §14: F14)
+- [x] A window ending during quiet hours → HP unchanged until quiet hours end, then the deduction applies (TRD §14: F14)
 - [ ] Moving the stress slider changes BOBO's look within 1 s (TRD §14: F13)
 - [ ] Picking Sad at 4 shows 26 crying, then 15 loving; low HP never shows 25 or 26
 - [ ] Growth reaching 80 unlocks the next colour silently
 - [ ] Home works at 360 px with no sideways scroll; tapping BOBO always reacts; reduced motion stops animation (TRD §14: F02)
 - [ ] Demo week loads for Aina; data resets the next day (TRD §14: F15 "nightly")
 - [ ] S3 saves quiet hours and memory mode; `PATCH /api/settings` rejects any field not on the allow-list (e.g. `growth_points`)
-- [ ] `POST /api/rest-mode` twice in one month → the second is refused
+- [x] `POST /api/rest-mode` twice in one month → the second is refused
 - [ ] Need help opens the crisis card from Home
 
 **You check:** [ ] Phase 2 approved · name ______ · date ______

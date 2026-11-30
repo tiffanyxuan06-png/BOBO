@@ -1,12 +1,14 @@
 import { api } from "./api.js";
 import { el } from "./dom.js";
-import { findRoute, groups, routes } from "./routes.js";
+import { findRoute, groups, redirectFor, routes } from "./routes.js";
 import { renderAuth } from "./views/auth.js";
+import { renderDemoLogin, renderWelcome } from "./views/welcome.js";
 
 // In-memory app state. The signed-in user comes from the server session on every load.
 const state = {
   user: null,
-  returnTo: null, // a private screen someone tried to open while signed out
+  has_pet: false, // no pet yet → S2 Stork (App Flow §4)
+  is_demo: false, // shows the "demo" label (F15)
 };
 
 const els = {
@@ -14,6 +16,7 @@ const els = {
   back: document.getElementById("back-btn"),
   view: document.getElementById("view"),
   tabbar: document.getElementById("tabbar"),
+  demoBadge: document.getElementById("demo-badge"),
 };
 
 // ---------- Navigation ----------
@@ -26,7 +29,21 @@ function navigate(to, { replace = false } = {}) {
   render({ focus: !replace });
 }
 
-const ctx = { state, api, navigate };
+// Reload who is signed in (user, has_pet, is_demo) from the server session.
+async function loadMe() {
+  const me = await api.me();
+  state.user = me.user;
+  state.has_pet = !!me.has_pet;
+  state.is_demo = !!me.is_demo;
+}
+
+// After sign-up, sign-in or Demo Login: always Home (decision 6); the guard sends a user with no pet to S2.
+async function afterSignIn() {
+  await loadMe();
+  navigate("/home", { replace: true });
+}
+
+const ctx = { state, api, navigate, afterSignIn };
 
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href]");
@@ -48,7 +65,7 @@ els.back.addEventListener("click", () => {
 // ---------- Rendering ----------
 
 function render({ focus = false } = {}) {
-  const { pathname, search } = location;
+  const { pathname } = location;
 
   if (pathname === "/") return navigate(state.user ? "/home" : "/welcome", { replace: true });
 
@@ -56,11 +73,8 @@ function render({ focus = false } = {}) {
   if (!match) return paint({ title: "Page not found", tabbar: !!state.user }, notFoundView(), focus);
 
   const { route } = match;
-  if (route.access === "private" && !state.user) {
-    state.returnTo = pathname + search;
-    return navigate("/welcome", { replace: true });
-  }
-  if (route.access === "public" && state.user) return navigate("/home", { replace: true });
+  const redirect = redirectFor(route, state);
+  if (redirect) return navigate(redirect, { replace: true });
 
   const showTabs = route.access === "private" && route.tabbar !== false;
   paint({ ...route, tabbar: showTabs }, buildView(route), focus);
@@ -73,6 +87,7 @@ function paint(screen, content, focus) {
   els.back.hidden = !screen.back;
   if (screen.back) els.back.dataset.to = screen.back;
 
+  els.demoBadge.hidden = !(state.user && state.is_demo);
   els.tabbar.hidden = !screen.tabbar;
   for (const tab of els.tabbar.querySelectorAll("[data-tab]")) {
     if (tab.dataset.tab === screen.tab) tab.setAttribute("aria-current", "page");
@@ -86,8 +101,14 @@ function paint(screen, content, focus) {
 
 function buildView(route) {
   switch (route.view) {
+    case "welcome":
+      return renderWelcome();
+    case "demoLogin":
+      return renderDemoLogin(ctx);
     case "auth":
       return renderAuth(ctx);
+    case "stork":
+      return storkView(route);
     case "me":
       return meView(route);
     case "demo":
@@ -142,26 +163,41 @@ function placeholderView(route) {
   return frag;
 }
 
-function meView(route) {
-  const { user } = state;
+// Sign out button + its error line, used on Me (S14) and on the S2 placeholder.
+function signOutBlock() {
   const error = el("p", { class: "form-error inline", role: "alert", hidden: true });
   const signOutBtn = el("button", { class: "btn danger", type: "button" }, "Sign out");
 
   signOutBtn.addEventListener("click", async () => {
     signOutBtn.disabled = true;
+    signOutBtn.setAttribute("aria-busy", "true");
     signOutBtn.textContent = "Signing out…";
     error.hidden = true;
     try {
       await api.signOut();
-      state.user = null;
+      Object.assign(state, { user: null, has_pet: false, is_demo: false });
       navigate("/welcome", { replace: true });
     } catch (err) {
-      error.textContent = err.message;
+      error.textContent = err.status ? err.message : "Couldn't connect. Try again.";
       error.hidden = false;
       signOutBtn.disabled = false;
+      signOutBtn.removeAttribute("aria-busy");
       signOutBtn.textContent = "Sign out";
     }
   });
+  return [el("div", { class: "actions" }, signOutBtn), error];
+}
+
+// S2 placeholder until prompt 2-C builds the stork and pet naming. Without a pet the guard keeps a
+// user here, so Sign out must be reachable from this page.
+function storkView(route) {
+  const frag = document.createDocumentFragment();
+  frag.append(placeholderCard(route), ...signOutBlock());
+  return frag;
+}
+
+function meView(route) {
+  const { user } = state;
 
   const frag = document.createDocumentFragment();
   const blocks = [
@@ -176,8 +212,7 @@ function meView(route) {
     ]),
     placeholderCard(route),
     linkList("Settings and more", route.links),
-    el("div", { class: "actions" }, signOutBtn),
-    error,
+    ...signOutBlock(),
   ];
   frag.append(...blocks.filter(Boolean));
   return frag;
@@ -218,8 +253,7 @@ async function boot() {
   history.replaceState({ idx: history.state?.idx ?? 0 }, "", location.href);
   paint({ title: "BOBO", tabbar: false }, loadingView(), false);
   try {
-    const { user } = await api.me();
-    state.user = user;
+    await loadMe();
     render();
   } catch (err) {
     paint({ title: "BOBO", tabbar: false }, errorView(err.message, boot), false);

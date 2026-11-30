@@ -34,4 +34,5 @@ export const api = {
   signUp: (details) => request("POST", "/api/signup", details),
   signIn: (details) => request("POST", "/api/signin", details),
   signOut: () => request("POST", "/api/signout", {}),
+  demoLogin: (slot) => request("POST", "/api/demo-login", { slot }),
 };

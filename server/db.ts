@@ -41,6 +41,10 @@ db.exec(`
 // so this is safe on every start. Never edit schema.sql by hand: it is copied unchanged from the doc.
 db.exec(readFileSync(join(import.meta.dir, "schema.sql"), "utf8"));
 
+// Accounts created before profiles existed (e.g. the V14 redeploy test account) get their
+// default profile, so there is never a user without a profile (transaction rule 6).
+db.exec("INSERT OR IGNORE INTO profiles (id) SELECT id FROM users;");
+
 // Write transactions for HP, rewards and budget (G4, transaction rule 1): BEGIN IMMEDIATE takes
 // the write lock before anything is read. fn must be synchronous: an async fn would commit at its
 // first await and run the rest without the lock, so it is refused (and rolled back) here.
