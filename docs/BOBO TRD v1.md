@@ -172,7 +172,7 @@ function causeOfDeath(pet) {
 
 - Points: quest done 10, mood check-in 5, log 2. Each award is written to `reward_events` first with `INSERT … ON CONFLICT DO NOTHING RETURNING id`; growth, HP or items are added **only if a row came back**, in the same transaction (NFR07). Flowers and the 3-a-day hug reward use the same pattern; the AI budget row is locked and updated in one statement.
 - Level thresholds: 30, 80, 150, 250, 400, 600, 850. Crossing a threshold adds the next of the 7 tints to `profiles.unlocked_colours` (no sound). Growth never decreases.
-- The demo seed sets growth to 70, so a quest during the demo unlocks the first tint live.
+- The demo seed sets growth to 70 (colour 1 already unlocked), so a quest during the demo unlocks the next colour live (at 80).
 
 ### 5.5 Quests and rewards (F06)
 

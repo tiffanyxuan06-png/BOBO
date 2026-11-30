@@ -163,7 +163,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] **BE** `GET /api/me` (pet settled, warnings, growth, colours, stress state)
 - [x] **BE** `POST /api/rest-mode` (start / end; once a month, up to 3 days; pauses HP and a fainted BOBO's revive countdown) (moved from Phase 5 so Phase 2 and 4 tests can use it)
 - [x] **BE** `PATCH /api/settings` (allow-listed fields only: timezone, quiet hours, reminders, memory mode, music, sound, reduced motion, colour / accessory) and `POST /api/daily-prompt/dismiss`
-- [ ] **BE** Demo seed: 7 days of labelled watch data, logs, moods, memories, a past tomb, growth 70, Aina ↔ Jason friends; lazy nightly reset in one transaction
+- [ ] **BE** Demo seed: 7 days of labelled watch data, logs, moods, memories, a past tomb, growth 70 (the next colour unlocks live at 80), Aina ↔ Jason friends; lazy nightly reset in one transaction
 - [ ] **BE** `/api/demo/stress` and `/api/demo/fast-forward`
 - [ ] **FE** S4 Home: status header (name, HP bar + number + stars, growth bar, 🔔, 👥, Need help), one banner slot, room with BOBO, 3 quest rows, **Check in** + **Log**, tab bar
 - [ ] **FE** S6 Quick log with the matching reaction (11 eating, 12 drinking, 17 snacking)
@@ -182,7 +182,8 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] Log a meal → HP +20, growth +2 and BOBO's eating face appear within 1 s (TRD §14: F01)
 - [x] Log another meal within 3 h → the log is saved but HP doesn't change
 - [x] Tap **Log** twice very fast → one reward only (TRD §14: F06, NFR07)
-- [ ] Fast-forward 3 quiet days from 100% → 60 → 20 → 0, warnings at 40% (23 drowsy) and 20% (06 sleepy) → BOBO faints (04 dizzy) (TRD §14: F14 "HP drops only by the rules")
+- [x] Fast-forward 3 quiet days: 100 → 60 → 20 → 0, the 20% warning (06 sleepy) shows, then BOBO faints (04 dizzy) (TRD §14: F14 "HP drops only by the rules")
+- [x] Log only a walk / exercise each day: 100 → 60 → 40, the 40% warning (23 drowsy + rest mode offer) shows (TRD §14: F14)
 - [x] A day with only a meal logged → −20 (sleep missing); a fully quiet day → −40, never more
 - [ ] With rest mode on, fast-forward 2 days → HP unchanged (TRD §14: F14 "protected windows")
 - [ ] A low check-in (Sad 4) → fast-forward 3 days → HP unchanged (shield) (TRD §14: F14 "shield")

@@ -192,7 +192,7 @@ describe("POST /api/moods", () => {
 });
 
 describe("growth and colour unlocks", () => {
-  test("growth 79 → +2 → the first colour unlocks once, silently", async () => {
+  test("growth 79 → +2 → the next colour (at 80) unlocks once, silently", async () => {
     const u = await newUser();
     // At 79 the account already passed level 1 (30) and holds its colour; 80 is level 2.
     db.query("UPDATE profiles SET growth_points = 79, unlocked_colours = '[\"red\"]' WHERE id = ?").run(u.id);
