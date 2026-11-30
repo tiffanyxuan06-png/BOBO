@@ -84,4 +84,14 @@ describe("splitEmoteTag (TRD §6.5)", () => {
   test("no tag → none, text unchanged", () => {
     expect(splitEmoteTag("Hi there")).toEqual({ text: "Hi there", emote: "none" });
   });
+  test("tag mid-text is removed, with no leftover spaces (30 Nov eval)", () => {
+    expect(splitEmoteTag("You did great! [emote:happy] Let's rest.")).toEqual({ text: "You did great! Let's rest.", emote: "happy" });
+    expect(splitEmoteTag("That's amazing! [emote:happy]  \nLet me know.")).toEqual({ text: "That's amazing!\nLet me know.", emote: "happy" });
+  });
+  test("several tags: all removed, the last valid one wins", () => {
+    expect(splitEmoteTag("[emote:sad] Oh no. [emote:calm] Rest now. [emote:sparkly]")).toEqual({ text: "Oh no. Rest now.", emote: "calm" });
+  });
+  test("a cut-off tag at the end is removed", () => {
+    expect(splitEmoteTag("Well done! [emote:cel")).toEqual({ text: "Well done!", emote: "none" });
+  });
 });

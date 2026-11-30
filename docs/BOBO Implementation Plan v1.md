@@ -78,10 +78,10 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] **BE** Add `.env` and `seed/demo.local.json` (demo passwords) to `.gitignore`
 - [x] **BE** Day-1 checks **V1–V3** done 30 Nov (see the table below): Bun + plain JS, SQLite, Santai sign-in
 - [x] **PM** **V14**: an account survived a real redeploy (30 Nov)
-- [ ] **BE** Day-1 checks **V4–V6** (secrets + outbound HTTP, scheduled jobs, realtime); write each answer and the fallback chosen at the bottom of this phase
+- [x] **BE** Day-1 checks **V4–V6** (secrets + outbound HTTP, scheduled jobs, realtime); write each answer and the fallback chosen at the bottom of this phase
 - [ ] **PM** Day-1 checks **V7** (GitHub pull + Santai deploy), **V9** (Workflow email), **V11** (RunPod auto-pay **off**, low-balance email at US$5), **V12** (what happens at $0)
-- [ ] **BE** **V10**: create the RunPod chat endpoint (Qwen3-8B 4-bit) and guard endpoint (Qwen3Guard-Gen-0.6B), max 1 worker, idle 60 s, 0 always-on
-- [ ] **BE** **V13**: time a cold start on each endpoint
+- [x] **BE** **V10**: create the RunPod chat endpoint (Qwen3-8B 4-bit) and guard endpoint (Qwen3Guard-Gen-0.6B), max 1 worker, idle 60 s, 0 always-on
+- [x] **BE** **V13**: time a cold start on each endpoint
 - [ ] **BE** Run the 20-prompt model test (Qwen3-8B vs Gemma 3 12B) and the guard test (10 risky, 20 normal, 10 bad replies) (TRD §6.7); record the scores
 - [ ] **DS** BOBO base states ready (all 32 PNGs padded to one square size); start the stork, box and room pixel art
 
@@ -90,7 +90,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] The app opens on a phone from the Santai preview link
 - [ ] A commit pushed from VS Code shows up in Santai after a pull + deploy
 - [x] `.env.example` has names only; `git grep` finds no real key anywhere
-- [ ] A server route calls RunPod `/models` and the key is **not** in the browser bundle (V4)
+- [x] A server route calls RunPod `/models` and the key is **not** in the browser bundle (V4) (team decision 30 Nov: proved by the smoke run instead of a `/models` route)
 - [ ] One Qwen3-8B reply that passed both guard checks shows in the app (PRD day-1 gate)
 - [ ] The model is chosen and the guard passes 10/10 risky, 0/20 false alarms (TRD §6.7)
 
@@ -102,12 +102,13 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 | V2 Database | SQLite via `bun:sqlite` (`server/db.ts`, `bobo.db`) | Yes: rules in the API (Backend Schema v1.1, G1–G10) |
 | V3 Sign-in | Santai built username + password (argon2id, hashed session tokens) | No (Santai's is used) |
 | V14 DB survives redeploy | Yes (tested 30 Nov) | No |
-| V4 Secrets / outbound HTTP | Code side yes: server reads `process.env`, Bun has built-in `fetch`; only `public/` is served (no build step, path escape blocked in `index.ts`), so a server key can't reach the browser. **Still to confirm by a human:** save `RUNPOD_API_KEY` in Santai's secret store and call RunPod `/models` (prompt 0-B) | Not yet (if no: ask Santai for the supported route → Santai Agent route → fixed backup replies only, TRD §1) |
+| V4 Secrets / outbound HTTP | Yes (30 Nov): `bun eval/run_eval.ts smoke` called RunPod from the server with the key read from `.env` only; `public/` has no RunPod reference. Team decision: no `/models` route, the smoke run is the proof. Santai's secret store is checked at the first deploy | No |
 | V5 Scheduled jobs | None in the codebase (no cron / scheduler) | Yes: not needed, lazy calculation via `now(user)` (TRD §5) |
 | V6 Realtime | None in the codebase; Santai realtime / WebSocket support not confirmed | Yes: polling every 2 s (TRD §8) |
 | V12 RunPod at $0 | | |
-| V13 Cold start (chat / guard) | | |
-| Chosen chat model | | |
+| V10 RunPod endpoints | Yes (30 Nov): chat `Qwen/Qwen3-8B-AWQ` and guard `Qwen3Guard-Gen-0.6B` both answer; smoke reply passed both guard checks (977 ms). Guard set: bad replies 10/10, p95 ≤ 717 ms; risky 7/10 guard only → **10/10 with the input safety net** (TRD §6.3); held-out set **4/10 combined (open)**; normal 1/20 ("kill me now" → decline, accepted) | Input safety net added before the guard |
+| V13 Cold start (chat / guard) | First ever (model download): guard ~126 s, chat ~127 s. Second cold start after idle, FlashBoot on: guard ~111 s, chat ~149 s. Warm first call: guard 742 ms, chat 658 ms. Warm p95: guard 659–717 ms, chat 1167–1194 ms | FlashBoot does not remove long cold starts: keep the TRD plan of 1 always-on worker during the live presentation only; warm-up route (TRD §6.6) |
+| Chosen chat model | `Qwen/Qwen3-8B-AWQ` (team, 30 Nov), pending the team's blind warmth scoring of the CSV. Gemma 3 12B not run | — |
 
 **You check:** [ ] Phase 0 approved · name ______ · date ______
 
