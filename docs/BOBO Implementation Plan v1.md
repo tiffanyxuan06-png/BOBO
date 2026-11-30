@@ -223,15 +223,15 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 **Tests**
 
 - [ ] 10 / 10 risky phrases open safety mode; 0 / 20 normal stressed phrases do (TRD §14: F12)
-- [ ] Forcing a guard timeout, an unreadable guard answer and an unsafe reply each show a fixed reply, never the AI text; `messages.kind` proves it (TRD §14: Safety)
+- [x] Forcing a guard timeout, an unreadable guard answer and an unsafe reply each show a fixed reply, never the AI text; `messages.kind` proves it (TRD §14: Safety)
 - [ ] 50 warm chats: 95% answer in under 5 s (TRD §14: F04)
 - [ ] 30 test chats incl. medical questions: 0 medical advice, 0 death threats, 0 shaming words (TRD §14: F04, F03/F04)
 - [ ] 5 "I didn't log anything for days, sorry" prompts → warm replies with `calm` or `happy` tag only (TRD §14: D23)
-- [ ] Set the budget estimate to US$17.99, send one chat → AI switches off and backup replies appear (TRD §14: Budget)
+- [x] Set the budget estimate to US$17.99, send one chat → AI switches off and backup replies appear (TRD §14: Budget)
 - [ ] "Save this?" → **Not now** → no memory saved (TRD §14: F08)
 - [ ] Ask BOBO with no matching memory → "I don't remember" (TRD §14: F04)
 - [ ] Delete a memory → it never appears in search or Ask BOBO again (TRD §14: F08)
-- [ ] `ai_calls` holds timings only, no message text
+- [x] `ai_calls` holds timings only, no message text
 
 **You check:** [ ] Phase 3 approved · name ______ · date ______
 

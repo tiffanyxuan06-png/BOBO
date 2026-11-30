@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { callModel } from "./runpod";
-import { estimatedSpendUsd } from "./budget";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// The budget lives in the ai_budget row (prompt 3-A), so this test needs its own temp database.
+process.env.DATABASE_URL = join(mkdtempSync(join(tmpdir(), "bobo-runpod-test-")), "bobo.db");
+const { db } = await import("./db");
+const { callModel } = await import("./runpod");
+const { estimatedSpendUsd } = await import("./budget");
+if (!db.filename.startsWith(tmpdir())) throw new Error("runpod.test.ts must run on a temp database");
 
 const realFetch = globalThis.fetch;
 let sent: { url: string; init: RequestInit } | undefined;
@@ -56,6 +64,24 @@ test("times out per call and still counts toward the budget", async () => {
   const before = estimatedSpendUsd();
   await expect(callModel("guard", [], { ...opts, timeoutMs: 50 })).rejects.toThrow();
   expect(estimatedSpendUsd()).toBeGreaterThan(before);
+});
+
+test("every call is logged in ai_calls with its label: timings only, no text", async () => {
+  fakeFetch("Safety: Safe\nCategories: None");
+  const before = (db.query("SELECT count(*) AS n FROM ai_calls").get() as any).n;
+  await callModel("guard", [{ role: "user", content: "a private message" }], { ...opts, label: "guard_out" });
+  const row = db.query("SELECT * FROM ai_calls ORDER BY id DESC LIMIT 1").get() as any;
+  expect((db.query("SELECT count(*) AS n FROM ai_calls").get() as any).n).toBe(before + 1);
+  expect(row).toMatchObject({ endpoint: "guard_out", ok: 1 });
+  expect(JSON.stringify(row)).not.toContain("private");
+});
+
+test("the kill switch (ai_budget.enabled = 0) blocks calls just like AI_ENABLED=false", async () => {
+  db.query("UPDATE ai_budget SET enabled = 0 WHERE id = 1").run();
+  fakeFetch("x");
+  await expect(callModel("chat", [], opts)).rejects.toThrow("AI is off");
+  expect(sent).toBeUndefined();
+  db.query("UPDATE ai_budget SET enabled = 1 WHERE id = 1").run();
 });
 
 test("AI off → no call is made", async () => {

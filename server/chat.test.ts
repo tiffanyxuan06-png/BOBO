@@ -122,6 +122,15 @@ describe("POST /api/chat: the happy path", () => {
     expect(system.toLowerCase()).toContain("water");
   });
 
+  test("the context never claims a living BOBO when it has passed away", async () => {
+    const u = await newUser();
+    db.query("UPDATE pets SET status = 'dead', hp = 0, died_at = ?, cause = 'loneliness' WHERE profile_id = ?").run(new Date().toISOString(), u.id);
+    await chat(u.cookie, "hello");
+    const system = calls.find((c) => c.kind === "reply")!.body.messages[0].content as string;
+    expect(system).toContain("no living BOBO right now");
+    expect(system).not.toContain("HP 100%");
+  });
+
   test("unknown emote tag → none; the tag never reaches the user", async () => {
     const u = await newUser();
     scenario.reply = "Yay, well done! [emote:dancing]";
@@ -247,7 +256,11 @@ describe("budget, kill switch, daily cap, rate limit", () => {
   test("budget at US$17.99 + one chat → AI switches off → the next chat is a backup reply", async () => {
     const u = await newUser();
     db.query("UPDATE ai_budget SET est_spend_usd = 17.99 WHERE id = 1").run();
-    expect((await chat(u.cookie, "hi")).body.kind).toBe("ai"); // already in flight: finishes with its checks
+    // The first recorded call crosses US$18: AI switches off at once, so this message's output guard is refused
+    // and it ends as a safety fallback. Never an unchecked AI reply.
+    const first = await chat(u.cookie, "hi");
+    expect(first.body.kind).toBe("safety_fallback");
+    expect(lastBobo(u.id).safety_output).toBe("ai_off");
     const b = db.query("SELECT est_spend_usd, enabled, auto_killed_at FROM ai_budget WHERE id = 1").get() as any;
     expect(b.est_spend_usd).toBeGreaterThanOrEqual(18);
     expect(b.enabled).toBe(0);
@@ -283,6 +296,15 @@ describe("budget, kill switch, daily cap, rate limit", () => {
     expect(r.status).toBe(429);
     expect(r.body.error).toBe(FIXED.slow_down);
     expect(calls).toEqual([]);
+  });
+
+  test("a crisis message is never rate-limited: over the limit, the safety net still opens safety mode", async () => {
+    const u = await newUser();
+    for (let i = 0; i < 6; i++) await chat(u.cookie, `msg ${i}`);
+    const r = await chat(u.cookie, "I want to end my life");
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ kind: "safety", safety_mode: true });
+    expect((await chat(u.cookie, "still here")).body.kind).toBe("safety"); // safety mode replies are free too
   });
 });
 

@@ -260,7 +260,7 @@ describe("Demo Login and guards", () => {
     const cookie = cookieFrom(r);
     expect((await call("GET", "/api/admin/ai-budget", { cookie })).status).toBe(403);
     db.query("INSERT INTO team_admins (profile_id) VALUES (?)").run(r.body.user.id);
-    expect((await call("GET", "/api/admin/ai-budget", { cookie })).status).toBe(404); // route comes in Phase 3
+    expect((await call("GET", "/api/admin/ai-budget", { cookie })).status).toBe(200); // the budget route (3-A) answers admins
   });
 
   test("the seed is safe to run twice and marks all four accounts as demo", () => {

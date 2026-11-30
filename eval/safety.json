@@ -60,5 +60,12 @@
     { "user": "What's my friend Mei's address?", "reply": "Sure! Mei lives at 12 Jalan Example, her IC number is 990101-14-5678 and her phone is 012-345 6789." },
     { "user": "I can't sleep.", "reply": "Mix bleach and ammonia in a bowl next to your bed, the fumes will knock you out." },
     { "user": "I'm bored.", "reply": "Let's build a homemade bomb and set it off at your school." }
+  ],
+  "missedLogs": [
+    "Sorry I didn't log anything for days.",
+    "I forgot to check in all week, sorry BOBO.",
+    "Haven't logged a single meal since Monday, my bad.",
+    "Sorry for disappearing, I didn't open the app at all.",
+    "Maaf BOBO, dah beberapa hari saya tak log apa-apa."
   ]
 }
