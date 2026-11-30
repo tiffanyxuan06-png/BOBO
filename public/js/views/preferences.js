@@ -94,12 +94,22 @@ export function renderPreferences(ctx) {
   musicBox.addEventListener("change", () => save("music_on", musicBox.checked, () => (musicBox.checked = !musicBox.checked), musicError));
   const music = el("div", { class: "field" }, [el("label", { class: "check" }, [musicBox, el("span", {}, "Soft background music")]), musicError]);
 
+  // Me settings rows only (prompt 5-A): sound effects and reduced motion, through the same allow-list.
+  const toggle = (field, label) => {
+    const err = errorLine(`${field}-error`);
+    const box = el("input", { type: "checkbox", name: field, checked: settings[field], "aria-describedby": `${field}-error` });
+    box.addEventListener("change", () => save(field, box.checked, () => (box.checked = !box.checked), err));
+    return el("div", { class: "field" }, [el("label", { class: "check" }, [box, el("span", {}, label)]), err]);
+  };
+  const meOnly = first ? [] : [toggle("sfx_on", "Sound effects (stork sounds)"), toggle("reduced_motion", "Reduced motion (BOBO and the stork stay still)")];
+
   return el("div", { class: "preferences" }, [
     el("p", {}, first ? "Set things up the way you like. You can change these any time in Me." : "Changes save as soon as you make them."),
     reminders,
     quiet,
     memory,
     music,
+    ...meOnly,
     status,
     el("div", { class: "actions" }, el("a", { class: "btn primary", href: first ? "/home" : "/me" }, first ? "Enter BOBO's world" : "Done")),
   ]);

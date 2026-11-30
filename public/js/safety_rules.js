@@ -1,0 +1,60 @@
+// S10 safety mode, music, delete controls and S24 About: rules and wording with no DOM (prompt 5-A;
+// PRD F12, §12; App Flow S10, S14, S24, Journey 10–11, decisions 2 and 4). `bun test` checks them.
+import { CRISIS_LINES } from "./crisis.js";
+
+// PRD §12 safety mode script.
+export const SAFETY_TEXT = {
+  fromChat: "I'm really glad you told me.",
+  fromHelp: "You're not alone. I'm here with you.",
+  question: "Are you safe right now?",
+  answers: ["Yes", "No", "Not sure"],
+  danger: "If you might be in danger right now, call 999.",
+  trusted: "Reaching someone you trust can help. A friend, family member or counsellor.",
+  friend: "Message a friend I trust",
+  friendHint: "Edit it if you like, then send it yourself from your own messaging app.",
+  leave: "I'm okay to continue",
+};
+
+/** "with No, 999 moves to the top" (App Flow Journey 11 step 2); otherwise it is listed last. */
+export function crisisOrder(answer) {
+  const emergency = CRISIS_LINES.filter((l) => l.tel === "999");
+  const others = CRISIS_LINES.filter((l) => l.tel !== "999");
+  return answer === "No" ? [...emergency, ...others] : [...others, ...emergency];
+}
+
+// "BOBO helps write a short message the user sends themselves" (Journey 11 step 4). It shares no details.
+export const FRIEND_MESSAGE = "Hi, I'm having a hard time right now. Could you check in with me when you can?";
+
+/** Music (PRD F15, TRD §11): only after the first tap, while visible, music on, and never in safety mode. */
+export const musicShouldPlay = ({ tapped, on, hidden, safety }) => !!(tapped && on && !hidden && !safety);
+
+// App Flow decision 4.
+export const DELETE_EVERYTHING = {
+  question: "Are you sure you want to delete everything? This can't be undone.",
+  goes: "This deletes:",
+  items: ["Chats", "Memories", "Memorial", "All data"],
+  no: "No",
+  yes: "Yes, delete",
+  demoLocked: "Demo accounts reset every night",
+};
+
+export const DELETE_PART = {
+  chats: { label: "Delete chat history", question: "Delete your whole chat history? Your memories stay. This can't be undone.", done: "Chat history deleted" },
+  memories: { label: "Delete all memories", question: "Delete all your memories? Your chats stay. This can't be undone.", done: "All memories deleted" },
+};
+
+// S24 About BOBO (PRD §9 S24 row; TRD §12 licences; prompt 5-A known limits).
+export const ABOUT = {
+  problem: "Self-care apps can feel like homework. BOBO makes caring for yourself feel like caring for a small life.",
+  is: "BOBO is a virtual pet and an AI companion for everyday care, emotional check-ins and little moments of connection.",
+  isNot: "BOBO is an AI, not a doctor, therapist, medical device or emergency service, and not a substitute for professional support. In an emergency, call 999.",
+  uses: "Built on Santai (Codebase, Knowledge Base, Workflow). Chat replies come from Qwen3-8B, and every message and reply is checked by Qwen3Guard. Watch data in the demo is labelled demo data.",
+  credits: "Made by the BOBO team for Santai Hackathon #1. Qwen3 and Qwen3Guard are used under the Apache-2.0 licence.",
+};
+export const ABOUT_LIMITS = [
+  "There is no password reset yet. Keep your password somewhere safe.",
+  "The watch is simulated: there is no live watch sync.",
+  "Watch data comes from a labelled demo data week (file import comes later).",
+  "BOBO speaks English only for now (a little Malay is understood).",
+  "When the AI is slow, off or out of credit, BOBO shows labelled backup replies.",
+];

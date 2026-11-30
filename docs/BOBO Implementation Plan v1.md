@@ -282,25 +282,25 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 **Tasks**
 
-- [ ] **FE + BE** Full S10 safety mode: calm screen, BOBO 09 still, music off, Yes / No / Not sure (999 first for No), "Message a friend I trust", HP frozen (72 h shield), leave only by "I'm okay to continue"
-- [ ] **FE** **Need help** in the top bar of every screen, opening S10 with **no AI call**; crisis numbers stored in the app so they work offline (decision 2)
-- [ ] **FE** Rest mode screen in Me (uses the Phase 2 route) and the Home "resting" state
-- [ ] **FE** Me settings rows (reminders, quiet hours, memory mode, music, sound, reduced motion) using `PATCH /api/settings`
-- [ ] **FE** Music behaviour: starts after the first tap, pauses when the tab is hidden, stops in safety mode (the design teammate chooses the track and the control's look)
-- [ ] **FE + BE** Delete controls: chats, memories, everything; **Delete everything** = one popup ("Are you sure you want to delete everything? This can't be undone.", lists what goes, **No** bigger and default, **Yes, delete** red) → signed out (decision 4)
-- [ ] **FE** S24 About BOBO (problem, what BOBO is and is not, credits, known limits incl. no password reset)
-- [ ] **BE** Logs and error reports contain no chat text, moods, memories or passwords
+- [x] **FE + BE** Full S10 safety mode: calm screen, BOBO 09 still, music off, Yes / No / Not sure (999 first for No), "Message a friend I trust", HP frozen (72 h shield), leave only by "I'm okay to continue"
+- [x] **FE** **Need help** in the top bar of every screen, opening S10 with **no AI call**; crisis numbers stored in the app so they work offline (decision 2)
+- [x] **FE** Rest mode screen in Me (uses the Phase 2 route) and the Home "resting" state
+- [x] **FE** Me settings rows (reminders, quiet hours, memory mode, music, sound, reduced motion) using `PATCH /api/settings`
+- [x] **FE** Music behaviour: starts after the first tap, pauses when the tab is hidden, stops in safety mode (the design teammate chooses the track and the control's look)
+- [x] **FE + BE** Delete controls: chats, memories, everything; **Delete everything** = one popup ("Are you sure you want to delete everything? This can't be undone.", lists what goes, **No** bigger and default, **Yes, delete** red) → signed out (decision 4)
+- [x] **FE** S24 About BOBO (problem, what BOBO is and is not, credits, known limits incl. no password reset)
+- [x] **BE** Logs and error reports contain no chat text, moods, memories or passwords
 - [ ] **PM** Santai Workflow: 8 PM generic check-in email to the fixed opt-in list only
 - [ ] **PM** Confirm Talian HEAL hours; add the UTM counselling number
 
 **Tests**
 
 - [ ] 10 / 10 risky phrases → full safety mode; 0 / 20 false alarms (TRD §14: F12)
-- [ ] Need help works from every tab, and with the network off
-- [ ] Delete everything → 0 rows for that user in every table; other users untouched (TRD §14: F12, NFR05; Backend Schema test)
-- [ ] **No** on the delete popup deletes nothing
-- [ ] Safety mode stops music and freezes HP for 72 h
-- [ ] About BOBO lists the known limits
+- [x] Need help works from every tab, and with the network off
+- [x] Delete everything → 0 rows for that user in every table; other users untouched (TRD §14: F12, NFR05; Backend Schema test)
+- [x] **No** on the delete popup deletes nothing
+- [x] Safety mode stops music and freezes HP for 72 h
+- [x] About BOBO lists the known limits
 
 **You check:** [ ] Phase 5 approved · name ______ · date ______
 

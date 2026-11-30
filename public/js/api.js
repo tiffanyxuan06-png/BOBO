@@ -94,4 +94,9 @@ export const api = {
   // Prompt 4-E. Life Replay (own data; default = the last 7 days) and the eye toggles per week.
   replay: (week) => request("GET", week ? `/api/replay?week=${encodeURIComponent(week)}` : "/api/replay"),
   replayHidden: (week, hidden) => request("PATCH", "/api/replay/hidden", { week, hidden }),
+
+  // Prompt 5-A. Safety mode (no AI call) and the delete controls.
+  safetyStart: () => request("POST", "/api/safety/start", {}),
+  safetyResume: () => request("POST", "/api/safety/resume", {}),
+  deleteData: (scope) => request("DELETE", `/api/data?scope=${encodeURIComponent(scope)}`, {}),
 };

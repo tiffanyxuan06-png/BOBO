@@ -13,6 +13,7 @@ export const SETTINGS_DEFAULTS = {
   quiet_end: "08:00",
   memory_mode: "ask",
   music_on: true,
+  sfx_on: true,
   reduced_motion: false,
   reminders: { meal: true, water: true, rest: true, sleep_winddown: true, checkin: true },
 };
@@ -58,10 +59,13 @@ export function normalizeMe(me = {}) {
     // BOBO's clock minus the browser's: 0 for real accounts, + days after a demo fast-forward.
     // Countdowns (revive, rest mode, shield) use Date.now() + clock_offset_ms.
     clock_offset_ms: me.now ? Date.parse(me.now) - Date.now() : 0,
+    // 5-A: Me > Rest mode (on until when; this month's one use spent?).
+    rest: { active_until: me.rest?.active_until ?? null, used_this_month: !!me.rest?.used_this_month },
     settings: {
       ...SETTINGS_DEFAULTS,
       ...pick(s, ["quiet_start", "quiet_end", "memory_mode"]),
       ...(s.music_on == null ? {} : { music_on: !!s.music_on }),
+      ...(s.sfx_on == null ? {} : { sfx_on: !!s.sfx_on }),
       ...(s.reduced_motion == null ? {} : { reduced_motion: !!s.reduced_motion }),
       reminders: { ...SETTINGS_DEFAULTS.reminders, ...(s.reminders ?? {}) },
     },
@@ -212,6 +216,7 @@ export function settingsPatch(field, value) {
     case "memory_mode":
       return MEMORY_MODES.includes(value) ? { memory_mode: value } : null;
     case "music_on":
+    case "sfx_on":
     case "reduced_motion":
       return typeof value === "boolean" ? { [field]: value } : null;
     case "colour":

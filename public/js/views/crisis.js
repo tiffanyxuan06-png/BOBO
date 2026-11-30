@@ -1,41 +1,115 @@
-// Basic S10 crisis card behind "Need help" (App Flow Journey 11, decision 2; PRD §12).
-// Opens straight away from any screen: no AI call, nothing to type, numbers stored in the app so it
-// works offline. BOBO shows 09 relieved, still. Phase 5 (prompt 5-A) completes safety mode
-// (Yes / No / Not sure, message a friend, HP freeze, music off).
-import { CRISIS_LINES } from "../crisis.js";
+// S10 Safety mode (prompt 5-A; PRD F12, §12 safety script + crisis card; App Flow S10, Journey 11, decision 2).
+// Opened by Need help on every screen, or when the chat server returns safety mode. It shows straight away:
+// no AI call, nothing to type, the crisis numbers are bundled in the app, so it works offline and signed out.
+//   1. Calm full screen, BOBO 09 relieved and still, music off.
+//   2. "Are you safe right now?" Yes / No / Not sure → the crisis card (999 first for No), tap-to-call.
+//   3. "Message a friend I trust": a short message the user copies or shares and sends themselves.
+//   4. HP frozen: the server sets the 72 h shield (POST /api/safety/start; failures are ignored, e.g. offline).
+//   5. It closes only through "I'm okay to continue" (POST /api/safety/resume).
+import { api } from "../api.js";
 import { el } from "../dom.js";
+import { crisisOrder, FRIEND_MESSAGE, SAFETY_TEXT } from "../safety_rules.js";
 import { petImage } from "./pet_figure.js";
 
 let dialog = null;
 
-function build() {
-  const close = el("button", { class: "btn", type: "button", onclick: () => dialog.close() }, "Close");
-  const d = el("dialog", { class: "sheet crisis-card", "aria-labelledby": "crisis-title", "aria-describedby": "crisis-intro" }, [
-    el("h2", { id: "crisis-title" }, "You're not alone"),
-    petImage({ emote: 9, still: true, size: "small" }),
-    el("p", { id: "crisis-intro" }, "If you might be in danger right now, call 999. These lines in Malaysia are here to listen:"),
-    el(
-      "ul",
-      { class: "plain-list crisis-lines" },
-      CRISIS_LINES.map((line) =>
-        el("li", {}, [
-          el("a", { class: "btn crisis-call", href: `tel:${line.tel}` }, [`${line.name}: `, el("strong", {}, line.display)]),
-          el("span", { class: "hint" }, ` ${line.hours}`),
-        ]),
-      ),
+function crisisList(answer) {
+  return el("ul", { class: "plain-list crisis-lines", "aria-label": "Help lines in Malaysia" },
+    crisisOrder(answer).map((line) =>
+      el("li", {}, [
+        el("a", { class: "btn crisis-call", href: `tel:${line.tel}` }, [`${line.name}: `, el("strong", {}, line.display)]),
+        el("span", { class: "hint" }, ` ${line.hours}`),
+      ]),
     ),
+  );
+}
+
+function friendMessage() {
+  const box = el("textarea", { id: "friend-message", rows: 3, "aria-describedby": "friend-hint" });
+  box.value = FRIEND_MESSAGE;
+  const status = el("p", { class: "hint", role: "status" });
+  const copy = el("button", { class: "btn", type: "button" }, "Copy message");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(box.value);
+      status.textContent = "Copied. Paste it into your messaging app.";
+    } catch {
+      box.select();
+      status.textContent = "Select the text and copy it.";
+    }
+  });
+  const parts = [
+    el("label", { for: "friend-message" }, "Your message"),
+    box,
+    el("p", { class: "hint", id: "friend-hint" }, SAFETY_TEXT.friendHint),
+    el("div", { class: "actions" }, [copy]),
+    status,
+  ];
+  if (navigator.share) {
+    const share = el("button", { class: "btn", type: "button" }, "Send with…");
+    share.addEventListener("click", () => navigator.share({ text: box.value }).catch(() => {}));
+    parts[3].append(share);
+  }
+  return el("section", { class: "friend-message", "aria-label": SAFETY_TEXT.friend }, parts);
+}
+
+function build({ fromChat, onClose }) {
+  const answerArea = el("div", { class: "safety-answer", "aria-live": "polite" });
+  const showAnswer = (answer) => {
+    answerArea.replaceChildren(
+      answer === "No" ? el("p", { class: "safety-danger" }, el("strong", {}, SAFETY_TEXT.danger)) : el("p", {}, SAFETY_TEXT.trusted),
+      crisisList(answer),
+    );
+    answerArea.querySelector(".crisis-call")?.focus();
+  };
+  const friendArea = el("div");
+  const friendBtn = el("button", { class: "btn", type: "button", "aria-expanded": "false" }, SAFETY_TEXT.friend);
+  friendBtn.addEventListener("click", () => {
+    friendArea.replaceChildren(friendMessage());
+    friendBtn.setAttribute("aria-expanded", "true");
+    friendArea.querySelector("textarea")?.focus();
+  });
+  const leave = el("button", { class: "btn primary", type: "button" }, SAFETY_TEXT.leave);
+  leave.addEventListener("click", onClose);
+
+  const d = el("dialog", { class: "safety-screen", "aria-labelledby": "safety-title", "aria-describedby": "safety-intro" }, [
+    petImage({ emote: 9, still: true }), // 09 relieved, no animation (PRD §12 step 1)
+    el("p", { id: "safety-intro" }, fromChat ? SAFETY_TEXT.fromChat : SAFETY_TEXT.fromHelp),
+    el("h2", { id: "safety-title" }, SAFETY_TEXT.question),
+    el("div", { class: "safety-answers", role: "group", "aria-label": SAFETY_TEXT.question },
+      SAFETY_TEXT.answers.map((a) => el("button", { class: "btn", type: "button", onclick: () => showAnswer(a) }, a))),
+    answerArea,
+    friendBtn,
+    friendArea,
     el("p", { class: "hint" }, "BOBO is an AI, not a therapist or an emergency service."),
-    el("div", { class: "actions" }, close),
+    el("div", { class: "actions" }, leave),
   ]);
+  // Leaving is only by choice (PRD §12 step 5): Escape doesn't close it.
+  d.addEventListener("cancel", (e) => e.preventDefault());
   return d;
 }
 
-/** Opens the crisis card over whatever screen is showing; focus returns to Need help on close. */
-export function openCrisisCard(opener) {
-  dialog ??= build();
-  if (!dialog.isConnected) document.body.append(dialog);
-  if (dialog.open) return;
-  dialog.addEventListener("close", () => opener?.focus(), { once: true });
+/**
+ * Open S10 over whatever is on screen. `fromChat`: the chat server already turned safety mode on.
+ * Focus returns to `opener` (Need help) when the user chooses "I'm okay to continue".
+ */
+export function openCrisisCard(opener, { fromChat = false } = {}) {
+  if (dialog?.open) return;
+  document.documentElement.dataset.safety = "true"; // music.js stops the music (PRD §12 step 1)
+  document.dispatchEvent(new CustomEvent("bobo:safety", { detail: { on: true } }));
+  const close = () => {
+    dialog.close();
+    dialog.remove();
+    dialog = null;
+    delete document.documentElement.dataset.safety;
+    document.dispatchEvent(new CustomEvent("bobo:safety", { detail: { on: false } }));
+    api.safetyResume().catch(() => {}); // signed out or offline: nothing to resume
+    opener?.focus();
+  };
+  dialog = build({ fromChat, onClose: close });
+  document.body.append(dialog);
   dialog.showModal();
-  dialog.querySelector(".crisis-call")?.focus();
+  dialog.querySelector(".safety-answers button")?.focus();
+  // HP frozen for 72 h on the server. Never waited for: the screen already works offline.
+  if (!fromChat) api.safetyStart().catch(() => {});
 }

@@ -1,6 +1,6 @@
 // GET /api/me, PATCH /api/settings, POST /api/daily-prompt/dismiss (prompt 2-B; TRD §5.6, §10).
 import { db } from "./db";
-import { inQuietHours, iso, isTimeZone, localDate } from "./clock";
+import { inQuietHours, iso, isTimeZone, localDate, localMonth } from "./clock";
 import { lastPet } from "./memorial";
 import { unreadNudges } from "./friends";
 import { livingPet, petView, withSettled, type Profile } from "./hp";
@@ -81,6 +81,11 @@ export function buildMe(user: PublicUser) {
       // 4-C: no faint, death or warning is shown in quiet hours (PRD F14); the app reads these.
       quiet_now: inQuietHours(t, p),
       ...safetyFlags(p.id),
+      // Me > Rest mode (5-A): on until when, and whether this month's one use is spent (TRD §5.2).
+      rest: {
+        active_until: p.rest_from && p.rest_to && Date.parse(p.rest_from) <= t && t < Date.parse(p.rest_to) ? p.rest_to : null,
+        used_this_month: p.rest_used_month === localMonth(t, p.timezone),
+      },
       // After a death (no living BOBO): the last one and its tomb, for S21b and then S22.
       last_pet: petView(p.id) ? null : lastPet(p.id) ?? null,
       nudges: unreadNudges(p.id), // 4-D: unread "would like to talk" / "could use some company" (banner 4, 👥 dot, watch)

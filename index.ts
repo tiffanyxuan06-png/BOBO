@@ -46,6 +46,14 @@ export default {
       headers: { "Content-Type": "text/html; charset=utf-8", ...noCache },
     });
   },
+
+  // Any error a route didn't handle (CLAUDE.md rule 5, prompt 5-A): a generic reply, no stack trace, and a log
+  // line with the error's name and code only. The message is never logged, because it can carry user text.
+  error(err: Error): Response {
+    const code = (err as { code?: unknown })?.code;
+    console.error("request failed:", err?.name ?? "Error", typeof code === "string" ? code : "");
+    return Response.json({ error: "Something went wrong. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
+  },
 };
 
 console.log(`BOBO is running on port ${Number(process.env.PORT) || 3000}`);
