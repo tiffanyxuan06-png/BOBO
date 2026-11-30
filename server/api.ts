@@ -6,8 +6,10 @@ import {
   getSessionUser,
   requireDemo,
   requireTeamAdmin,
+  requireUser,
   type PublicUser,
 } from "./auth";
+import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -225,6 +227,54 @@ async function demoLogin(req: Request): Promise<Response> {
   return json({ user }, 200, { "Set-Cookie": createSessionCookie(req, user.id) });
 }
 
+// ---------- Pet (S2) and rest mode (TRD §5.2) ----------
+
+// S2 Next: creates the first BOBO, or renames the living one. Empty → "BOBO"; 1–20 characters.
+async function petName(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const name = (typeof body.name === "string" ? body.name : "").trim() || "BOBO";
+  if ([...name].length > 20) return fail(400, "Keep it under 20 characters.", "name");
+  if (/\p{Cc}/u.test(name)) return fail(400, "Use letters, numbers, spaces or emoji.", "name");
+  const r = nameOrCreatePet(user.id, name);
+  if (!r.ok) {
+    return r.reason === "pet_dead"
+      ? fail(409, "A new BOBO arrives from the Memorial with \"Welcome a new BOBO\".")
+      : fail(404, "Account not found.");
+  }
+  return json({ pet: petView(user.id) }, r.created ? 201 : 200);
+}
+
+const REST_ERRORS: Record<string, [number, string, string?]> = {
+  bad_days: [400, "Choose 1, 2 or 3 days.", "days"],
+  already_on: [409, "Rest mode is already on."],
+  used_this_month: [409, "Rest mode can be used once a month. It will be ready again next month."],
+  not_on: [409, "Rest mode isn't on right now."],
+  no_profile: [404, "Account not found."],
+};
+
+// { action: "start", days: 1–3 } or { action: "end" }. Pauses HP and a fainted BOBO's revive countdown.
+async function restMode(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  let r;
+  if (body.action === "start") r = startRest(user.id, typeof body.days === "number" ? body.days : NaN);
+  else if (body.action === "end") r = endRest(user.id);
+  else return fail(400, "Choose to start or end rest mode.", "action");
+  if (!r.ok) {
+    const [status, message, field] = REST_ERRORS[r.reason];
+    return fail(status, message, field);
+  }
+  const rest = db.query<{ from: string; to: string }, [number]>(
+    "SELECT rest_from AS \"from\", rest_to AS \"to\" FROM profiles WHERE id = ?",
+  ).get(user.id);
+  return json({ rest, pet: petView(user.id) });
+}
+
 export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise<Response> {
   // Guards for whole route families run before any route under them (Backend Schema §4 rules 6, 7).
   if (url.pathname.startsWith("/api/demo/")) {
@@ -251,6 +301,10 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return signOut(req);
     case "POST /api/demo-login":
       return demoLogin(req);
+    case "POST /api/pet/name":
+      return petName(req);
+    case "POST /api/rest-mode":
+      return restMode(req);
     default:
       return fail(404, "Not found.");
   }

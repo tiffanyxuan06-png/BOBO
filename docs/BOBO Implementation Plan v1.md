@@ -155,13 +155,13 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 **Tasks**
 
 - [ ] **FE** S2 stork delivery (still image first; skip button) + name field (default "BOBO", default ginger colour, 7 locked swatches)
-- [ ] **BE** Create the pet when S2 **Next** is tapped
-- [ ] **BE** `now(user)` (clock offset only for demo accounts) (TRD §5.1)
-- [ ] **BE** HP engine `settle()` in **one `BEGIN IMMEDIATE` transaction** (E2, G4): 24 h windows, −20 sleep, −20 meal, −10 nothing, **max 40**; rest mode and shield protect a window; **quiet hours hold** deductions (`applied_at = null`) until they end; faint at 0 (TRD §5.2)
+- [x] **BE** Create the pet when S2 **Next** is tapped
+- [x] **BE** `now(user)` (clock offset only for demo accounts) (TRD §5.1)
+- [x] **BE** HP engine `settle()` in **one `BEGIN IMMEDIATE` transaction** (E2, G4): 24 h windows, −20 sleep, −20 meal, −10 nothing, **max 40**; rest mode and shield protect a window; **quiet hours hold** deductions (`applied_at = null`) until they end; faint at 0 (TRD §5.2)
 - [ ] **BE** `POST /api/logs` with `client_time` + `client_id`; HP recovery and its limits (once per 3 h, chat once a day, exercise once a day, hugs 3 a day); `hp_given = 0` when limited
 - [ ] **BE** Growth points (quest 10, check-in 5, log 2) via `reward_events` **insert-then-reward** (E3); colour unlock at 30 / 80 / 150 / 250 / 400 / 600 / 850
 - [ ] **BE** `GET /api/me` (pet settled, warnings, growth, colours, stress state)
-- [ ] **BE** `POST /api/rest-mode` (start / end; once a month, up to 3 days; pauses HP and a fainted BOBO's revive countdown) (moved from Phase 5 so Phase 2 and 4 tests can use it)
+- [x] **BE** `POST /api/rest-mode` (start / end; once a month, up to 3 days; pauses HP and a fainted BOBO's revive countdown) (moved from Phase 5 so Phase 2 and 4 tests can use it)
 - [ ] **BE** `PATCH /api/settings` (allow-listed fields only: timezone, quiet hours, reminders, memory mode, music, sound, reduced motion, colour / accessory) and `POST /api/daily-prompt/dismiss`
 - [ ] **BE** Demo seed: 7 days of labelled watch data, logs, moods, memories, a past tomb, growth 70, Aina ↔ Jason friends; lazy nightly reset in one transaction
 - [ ] **BE** `/api/demo/stress` and `/api/demo/fast-forward`
@@ -183,17 +183,17 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] Log another meal within 3 h → the log is saved but HP doesn't change
 - [ ] Tap **Log** twice very fast → one reward only (TRD §14: F06, NFR07)
 - [ ] Fast-forward 3 quiet days from 100% → 60 → 20 → 0, warnings at 40% (23 drowsy) and 20% (06 sleepy) → BOBO faints (04 dizzy) (TRD §14: F14 "HP drops only by the rules")
-- [ ] A day with only a meal logged → −20 (sleep missing); a fully quiet day → −40, never more
+- [x] A day with only a meal logged → −20 (sleep missing); a fully quiet day → −40, never more
 - [ ] With rest mode on, fast-forward 2 days → HP unchanged (TRD §14: F14 "protected windows")
 - [ ] A low check-in (Sad 4) → fast-forward 3 days → HP unchanged (shield) (TRD §14: F14 "shield")
-- [ ] A window ending during quiet hours → HP unchanged until quiet hours end, then the deduction applies (TRD §14: F14)
+- [x] A window ending during quiet hours → HP unchanged until quiet hours end, then the deduction applies (TRD §14: F14)
 - [ ] Moving the stress slider changes BOBO's look within 1 s (TRD §14: F13)
 - [ ] Picking Sad at 4 shows 26 crying, then 15 loving; low HP never shows 25 or 26
 - [ ] Growth reaching 80 unlocks the next colour silently
 - [ ] Home works at 360 px with no sideways scroll; tapping BOBO always reacts; reduced motion stops animation (TRD §14: F02)
 - [ ] Demo week loads for Aina; data resets the next day (TRD §14: F15 "nightly")
 - [ ] S3 saves quiet hours and memory mode; `PATCH /api/settings` rejects any field not on the allow-list (e.g. `growth_points`)
-- [ ] `POST /api/rest-mode` twice in one month → the second is refused
+- [x] `POST /api/rest-mode` twice in one month → the second is refused
 - [ ] Need help opens the crisis card from Home
 
 **You check:** [ ] Phase 2 approved · name ______ · date ______
