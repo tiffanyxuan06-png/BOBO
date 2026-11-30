@@ -127,19 +127,19 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] **BE** Demo Login route for `aina` / `jason`; stage copies `stage_aina` / `stage_jason`; seed with `@demo.invalid` emails, both consent times set, `profiles.is_demo = 1`
 - [x] **BE** `is_demo` check on every `/api/demo/*` route (403 for real accounts)
 - [ ] **BE** API permission tests (G3, TRD §14 E1 / G3): own data only, settings allow-list, friend data has no private fields
-- [ ] **FE** S1 Welcome, S1b Demo Login sheet, S26 Sign up / Sign in (labels above fields, errors under fields, button disabled until valid)
-- [ ] **FE** Route guard: signed-out users → S1; signed-in users opening S1 / S26 → Home; after sign-in → Home, or S2 if there is no pet yet (App Flow S26); never back to a friend or card link (decision 6)
+- [x] **FE** S1 Welcome, S1b Demo Login sheet, S26 Sign up / Sign in (labels above fields, errors under fields, button disabled until valid)
+- [x] **FE** Route guard: signed-out users → S1; signed-in users opening S1 / S26 → Home; after sign-in → Home, or S2 if there is no pet yet (App Flow S26); never back to a friend or card link (decision 6)
 - [ ] **FE** Sign out in Me (S14)
 - [ ] **DS** Stork + box + room art ready for Phase 2
 
 **Tests**
 
-- [ ] A new username + email + password with both ticks creates an account and lands on S2 (no pet yet)
+- [x] A new username + email + password with both ticks creates an account and lands on S2 (no pet yet)
 - [x] The same username in different case is rejected: "That username is taken. Try another."
-- [ ] Without the 18+ tick or the PDPA tick, **Create account** stays disabled
-- [ ] Sign out, then open the Home link directly → sent to S1
+- [x] Without the 18+ tick or the PDPA tick, **Create account** stays disabled
+- [x] Sign out, then open the Home link directly → sent to S1
 - [ ] Sign in → Home (never back to an old page)
-- [ ] **Enter as Aina** signs in with no password and shows the "demo" label
+- [x] **Enter as Aina** signs in with no password and shows the "demo" label
 - [x] A real account calling `/api/demo/fast-forward` gets 403 (TRD §14: F15 "Demo Controls refused")
 - [x] The password is never in any API response or log
 - [ ] `db/schema_test.mjs` passes on Santai's database (or the differences are written down)

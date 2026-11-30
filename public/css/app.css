@@ -1,22 +1,24 @@
 /* BOBO skeleton styles — deliberately neutral. The real visual design comes later. */
 
+/* Every colour and font comes from tokens.css (CLAUDE.md rule 11). The aliases below only
+   rename or mix those tokens, so the design teammate changes everything from one file. */
 :root {
-  --bg: #e9e9ee;
-  --surface: #ffffff;
-  --surface-2: #f5f5f7;
-  --text: #1d1d22;
-  --muted: #5f5f68;
-  --line: #e2e2e8;
-  --line-strong: #c9c9d2;
-  --primary: #1d1d22;
-  --on-primary: #ffffff;
-  --danger: #b42318;
-  --danger-bg: #fdeceb;
-  --radius: 14px;
+  --bg: var(--color-bg);
+  --surface: var(--color-surface);
+  --surface-2: color-mix(in srgb, var(--color-ink) 4%, var(--color-surface));
+  --text: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: color-mix(in srgb, var(--color-ink) 12%, var(--color-surface));
+  --line-strong: color-mix(in srgb, var(--color-ink) 25%, var(--color-surface));
+  --primary: var(--color-primary);
+  --on-primary: var(--color-surface);
+  --danger: var(--color-error);
+  --danger-bg: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
+  --shadow: color-mix(in srgb, var(--color-ink) 35%, transparent);
   --topbar-h: 56px;
   --tabbar-h: 62px;
 
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
   color: var(--text);
@@ -77,9 +79,9 @@ body {
   .phone {
     width: 390px;
     height: min(844px, 100%);
-    border: 10px solid #18181b;
+    border: 10px solid var(--text);
     border-radius: 46px;
-    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 30px 60px -24px var(--shadow);
   }
 }
 
@@ -111,8 +113,8 @@ body {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   margin-left: -10px;
   padding: 0;
   border: 0;
@@ -139,7 +141,7 @@ body {
 
 .help-btn {
   flex: none;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -240,9 +242,9 @@ body {
 code {
   padding: 2px 6px;
   border-radius: 6px;
-  background: #e9e9ee;
+  background: var(--surface-2);
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-body);
   font-size: 12.5px;
 }
 
@@ -340,7 +342,7 @@ code {
 }
 
 .btn.primary:hover {
-  background: #33333b;
+  background: color-mix(in srgb, var(--primary) 85%, var(--surface));
 }
 
 .btn.danger {
@@ -402,7 +404,7 @@ code {
 }
 
 .segmented button {
-  min-height: 40px;
+  min-height: 44px;
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -415,7 +417,7 @@ code {
 .segmented button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .form {
@@ -534,4 +536,94 @@ code {
   .spinner {
     animation-duration: 2.4s;
   }
+}
+
+/* ---------- 1-C: shared bits for S1, S1b, S26 (unstyled; the design teammate restyles) ---------- */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+
+.demo-badge {
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-demo-bg);
+  color: var(--color-demo);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.welcome h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.welcome p {
+  margin: 0 0 var(--space-3);
+}
+
+.notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-secondary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.center {
+  text-align: center;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Tick rows sit inside .field so their hint and error can follow them; keep them in one row. */
+.field label.check {
+  display: flex;
+  margin-bottom: 0;
+  font-size: 15px;
+  font-weight: 400;
 }

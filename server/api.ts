@@ -72,7 +72,7 @@ async function signUp(req: Request): Promise<Response> {
     return fail(409, "That username is taken. Try another.", "username");
   }
   if (db.query("SELECT 1 FROM users WHERE email = ?").get(email)) {
-    return fail(409, "An account with that email already exists.", "email");
+    return fail(409, "This email already has an account. Sign in instead?", "email");
   }
 
   const passwordHash = await Bun.password.hash(password);
