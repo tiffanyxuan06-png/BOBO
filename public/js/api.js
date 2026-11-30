@@ -35,4 +35,18 @@ export const api = {
   signIn: (details) => request("POST", "/api/signin", details),
   signOut: () => request("POST", "/api/signout", {}),
   demoLogin: (slot) => request("POST", "/api/demo-login", { slot }),
+
+  // Prompt 2-C screens. Routes from TRD §10; /api/logs, /api/moods, /api/settings and
+  // /api/daily-prompt/dismiss are built in prompt 2-B, quest skip in 4-A.
+  petName: (name) => request("POST", "/api/pet/name", { name }),
+  log: (entry) => request("POST", "/api/logs", entry),
+  mood: (checkIn) => request("POST", "/api/moods", checkIn),
+  settings: (patch) => request("PATCH", "/api/settings", patch),
+  skipQuest: (id) => request("POST", `/api/quests/${encodeURIComponent(id)}/skip`, {}),
+  dismissDailyPrompt: () => request("POST", "/api/daily-prompt/dismiss", {}),
+
+  // Prompt 2-D. Demo Controls: the server refuses these (403) for real accounts. Each returns /api/me.
+  demoStress: (value) => request("POST", "/api/demo/stress", { value }),
+  demoFastForward: (days) => request("POST", "/api/demo/fast-forward", { days }),
+  loadDemoWeek: () => request("POST", "/api/demo/load-week", {}),
 };

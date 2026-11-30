@@ -191,7 +191,7 @@ describe("session, /api/me and sign-out", () => {
     const r = await signUp("me_user");
     const cookie = cookieFrom(r);
     const me = await call("GET", "/api/me", { cookie });
-    expect(me.body).toEqual({
+    expect(me.body).toMatchObject({ // 2-B adds settings, pet, growth, quests and stress to this
       user: { id: r.body.user.id, username: "me_user", email: "me_user@example.invalid" },
       has_pet: false,
       is_demo: false,
@@ -251,8 +251,8 @@ describe("Demo Login and guards", () => {
     const real = await signUp("real_user");
     expect((await call("POST", "/api/demo/fast-forward", { cookie: cookieFrom(real), body: {} })).status).toBe(403);
     const demo = await call("POST", "/api/demo-login", { body: { slot: "jason" } });
-    // The route itself comes in prompt 2-D; the guard lets a demo account through to it.
-    expect((await call("POST", "/api/demo/fast-forward", { cookie: cookieFrom(demo), body: {} })).status).toBe(404);
+    // The guard lets a demo account through to the route (2-D), which then checks the body: no `days` → 400.
+    expect((await call("POST", "/api/demo/fast-forward", { cookie: cookieFrom(demo), body: {} })).status).toBe(400);
   });
 
   test("/api/admin/* needs a team admin", async () => {

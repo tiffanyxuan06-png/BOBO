@@ -1,0 +1,112 @@
+// S2 Stork delivery + name (App Flow Journey 1 step 5, §3 Onboarding; PRD F02).
+// Still images for now (box opens with 22 shocked, BOBO jumps out with 32 greeting); the final
+// 5 s stork animation is the design teammate's. Skip jumps to the end frame.
+import { el } from "../dom.js";
+import { COPY, nameError, petNameFrom } from "../home_rules.js";
+import { TINTS } from "../pet.js";
+import { petImage } from "./pet_figure.js";
+
+const DELIVERY_MS = 1500;
+
+// Default ginger-cream selected and 7 locked circles (App Flow Journey 1 step 5).
+function colourRow() {
+  return el("fieldset", { class: "colour-row" }, [
+    el("legend", {}, "Colour"),
+    el("ul", { class: "swatches" }, [
+      el("li", { class: "swatch", "data-colour": "ginger", "aria-current": "true" }, "Ginger-cream (selected)"),
+      ...TINTS.map((id, i) =>
+        el("li", { class: "swatch locked", "data-colour": id }, [
+          el("span", { "aria-hidden": "true" }, "🔒"),
+          el("span", { class: "visually-hidden" }, `Colour ${i + 1}, locked`),
+        ]),
+      ),
+    ]),
+    el("p", { class: "hint" }, COPY.colourLocked),
+  ]);
+}
+
+/** The name form. Next saves the name (empty → "BOBO"), then S3 the first time, otherwise Home. */
+function nameForm({ api, state, navigate }) {
+  const input = el("input", { id: "pet-name-input", name: "name", value: "BOBO", autocomplete: "off", "aria-describedby": "pet-name-hint pet-name-error" });
+  const fieldError = el("p", { class: "field-error", id: "pet-name-error", hidden: true });
+  const formError = el("p", { class: "form-error", role: "alert", hidden: true });
+  const next = el("button", { class: "btn primary", type: "submit" }, "Next");
+
+  const showFieldError = (msg) => {
+    fieldError.textContent = msg ?? "";
+    fieldError.hidden = !msg;
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+  };
+  const setBusy = (busy) => {
+    next.disabled = busy;
+    next.toggleAttribute("aria-busy", busy);
+    next.textContent = busy ? "Saving…" : "Next";
+  };
+  input.addEventListener("input", () => showFieldError(nameError(input.value)));
+
+  async function submit(event) {
+    event.preventDefault();
+    const problem = nameError(input.value);
+    if (problem) {
+      showFieldError(problem);
+      input.focus();
+      return;
+    }
+    const firstTime = !state.has_pet;
+    setBusy(true);
+    formError.hidden = true;
+    try {
+      await api.petName(petNameFrom(input.value));
+      state.has_pet = true;
+      navigate(firstTime ? "/preferences?first=1" : "/home", { replace: true });
+    } catch (err) {
+      if (err.field === "name") showFieldError(err.message);
+      else {
+        formError.textContent = err.status ? err.message : "Couldn't connect. Try again.";
+        formError.hidden = false;
+      }
+      setBusy(false);
+    }
+  }
+
+  const form = el("form", { class: "form", novalidate: true, onsubmit: submit }, [
+    el("div", { class: "field" }, [
+      el("label", { for: "pet-name-input" }, "Name your BOBO"),
+      input,
+      el("p", { class: "hint", id: "pet-name-hint" }, "Leave it as BOBO, or pick any name up to 20 characters."),
+      fieldError,
+    ]),
+    colourRow(),
+    formError,
+    next,
+  ]);
+  return { form, input };
+}
+
+export function renderStork(ctx) {
+  const { onLeave, signOutBlock } = ctx;
+  const root = el("div", { class: "stork" });
+  let timer = null;
+
+  function showName() {
+    clearTimeout(timer);
+    const { form, input } = nameForm(ctx);
+    root.replaceChildren(
+      el("section", { class: "stork-name", "aria-labelledby": "stork-hello" }, [el("h2", { id: "stork-hello" }, "BOBO is here!"), petImage({ emote: 32 }), form]),
+      ...signOutBlock(), // without a pet the guard keeps the user on S2, so Sign out must be here
+    );
+    input.focus();
+    input.select();
+  }
+
+  root.append(
+    el("section", { class: "stork-delivery", "aria-labelledby": "stork-title" }, [
+      el("h2", { id: "stork-title" }, "A stork is bringing your BOBO…"),
+      petImage({ emote: 22, still: true }),
+      el("div", { class: "actions" }, el("button", { class: "btn", type: "button", onclick: showName }, "Skip")),
+    ]),
+  );
+  timer = setTimeout(showName, DELIVERY_MS);
+  onLeave(() => clearTimeout(timer));
+  return root;
+}

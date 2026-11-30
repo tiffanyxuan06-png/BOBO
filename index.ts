@@ -4,18 +4,24 @@ import { handleApi } from "./server/api";
 import { clientIp } from "./server/auth";
 
 const publicDir = join(import.meta.dir, "public");
+// BOBO's emote PNGs live in assets/emotes/ (the team's art folder); only that folder is served.
+const emoteDir = join(import.meta.dir, "assets", "emotes");
 const indexFile = join(publicDir, "index.html");
 const noCache = { "Cache-Control": "no-cache" };
 
 async function serveAsset(pathname: string): Promise<Response> {
+  const isEmote = pathname.startsWith("/assets/emotes/");
+  const baseDir = isEmote ? emoteDir : publicDir;
+  const relative = isEmote ? pathname.slice("/assets/emotes".length) : pathname;
   let filePath: string;
   try {
-    filePath = normalize(join(publicDir, decodeURIComponent(pathname)));
+    filePath = normalize(join(baseDir, decodeURIComponent(relative)));
   } catch {
     return new Response("Bad request", { status: 400 });
   }
-  // Refuse anything that escapes public/ (e.g. /../index.ts).
-  if (!filePath.startsWith(publicDir + sep)) return new Response("Not found", { status: 404 });
+  // Refuse anything that escapes its folder (e.g. /../index.ts or /assets/emotes/../../.env).
+  if (!filePath.startsWith(baseDir + sep)) return new Response("Not found", { status: 404 });
+  if (isEmote && !filePath.endsWith(".png")) return new Response("Not found", { status: 404 });
 
   const file = Bun.file(filePath);
   if (!(await file.exists())) return new Response("Not found", { status: 404 });

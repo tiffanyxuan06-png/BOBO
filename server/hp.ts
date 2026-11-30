@@ -145,6 +145,24 @@ function settleIn(p: Profile, t: number): { applied: number; created: number } {
   return { applied, created };
 }
 
+/**
+ * Run `fn` in one write transaction after settling the pet, with the fresh profile and now(user).
+ * Every route that reads or changes pet state uses this (TRD §5.2: settle at the start of the request).
+ * `fn` must be synchronous. Returns null when the profile doesn't exist.
+ */
+export function withSettled<T>(profileId: number, fn: (p: Profile, t: number) => T): T | null {
+  return writeTx(() => {
+    const p = loadProfile(profileId);
+    if (!p) return null;
+    const t = now(p).getTime();
+    settleIn(p, t);
+    return fn(loadProfile(profileId)!, t);
+  });
+}
+
+export type { Profile };
+export { livingPet };
+
 /** Bring the user's pet up to date with now(user). Idempotent: running it twice changes nothing. */
 export function settle(profileId: number): { applied: number; created: number } {
   return writeTx(() => {

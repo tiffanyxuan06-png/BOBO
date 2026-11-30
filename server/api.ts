@@ -10,6 +10,9 @@ import {
   type PublicUser,
 } from "./auth";
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
+import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
+import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
+import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -193,16 +196,161 @@ async function signOut(req: Request): Promise<Response> {
 }
 
 // The app routes on these: no pet → S2, otherwise Home (App Flow §4). Signed out → user: null.
-function me(req: Request): Response {
+// Signed in: settles the pet and returns settings, pet, warnings, growth, colours, quests, stress (TRD §10).
+// demoRefreshed: this request ran the lazy nightly demo reset → the app shows "Demo data was refreshed".
+function me(req: Request, demoRefreshed = false): Response {
   const user = getSessionUser(req);
   if (!user) return json({ user: null });
-  const row = db
-    .query<{ is_demo: number | null; has_pet: number }, [number, number]>(
-      `SELECT (SELECT is_demo FROM profiles WHERE id = ?) AS is_demo,
-              EXISTS (SELECT 1 FROM pets WHERE profile_id = ?) AS has_pet`,
-    )
-    .get(user.id, user.id);
-  return json({ user, has_pet: row?.has_pet === 1, is_demo: row?.is_demo === 1 });
+  const view = buildMe(user);
+  if (!view) return json({ user: null });
+  return json(demoRefreshed ? { ...view, demo_refreshed: true } : view);
+}
+
+// ---------- Demo (prompt 2-D; TRD §7, PRD F15) ----------
+// Every route here except load-week runs only after requireDemo (is_demo checked on the server).
+
+async function demoRoute(req: Request, user: PublicUser, action: string): Promise<Response> {
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  switch (action) {
+    case "reset":
+      resetDemo(user.id);
+      break;
+    case "stress": {
+      const v = body.value;
+      if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 100) return fail(400, "Choose a stress score from 0 to 100.", "value");
+      demoStress(user.id, v);
+      break;
+    }
+    case "fast-forward": {
+      const d = body.days;
+      if (typeof d !== "number" || !Number.isInteger(d) || d < 1 || d > 7) return fail(400, "Choose 1 to 7 days.", "days");
+      demoFastForward(user.id, d);
+      break;
+    }
+    default:
+      return fail(404, "Not found.");
+  }
+  const view = buildMe(user); // settles the pet with the new clock / reading
+  return view ? json(view) : fail(404, "Account not found.");
+}
+
+// Lazy nightly demo reset (TRD §7): the first request from a demo account after real MYT midnight.
+// A cheap primary-key lookup for everyone; real accounts stop at is_demo = 0. If the reset fails (e.g. the
+// seed file is missing after a deploy), the app keeps serving yesterday's demo data instead of failing every
+// request; the next request tries again. Only the error code is logged, never user data.
+function lazyDemoReset(req: Request): boolean {
+  const user = getSessionUser(req);
+  if (!user) return false;
+  try {
+    return ensureDemoFresh(user.id);
+  } catch (err) {
+    console.error("demo reset failed:", (err as { code?: unknown }).code ?? (err as Error)?.name ?? "unknown error");
+    return false;
+  }
+}
+
+// The /api/demo/* family. "Load demo week" is for real accounts too, so it is the one path outside the
+// demo guard; every other path needs a demo account (401 signed out, 403 real: the server check, not hidden UI).
+async function demoFamily(req: Request, url: URL): Promise<Response> {
+  if (url.pathname === "/api/demo/load-week") return req.method === "POST" ? loadWeek(req) : fail(404, "Not found.");
+  const user = requireDemo(req);
+  if (user instanceof Response) return user;
+  const action = /^\/api\/demo\/(reset|stress|fast-forward)$/.exec(url.pathname)?.[1];
+  if (!action || req.method !== "POST") return fail(404, "Not found.");
+  return demoRoute(req, user, action);
+}
+
+// "Load demo week" (PRD F01): any signed-in account with no watch data yet; the data is labelled demo.
+async function loadWeek(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  const r = loadDemoWeek(user.id);
+  if (!r.ok) return r.reason === "not_empty" ? fail(409, "Watch data is already here.") : fail(404, "Account not found.");
+  const view = buildMe(user);
+  return view ? json(view, 201) : fail(404, "Account not found.");
+}
+
+// ---------- Care actions (prompt 2-B) ----------
+
+const CLIENT_ID_RE = /^[A-Za-z0-9-]{1,64}$/;
+
+// POST /api/logs { type, value?, client_time, client_id } (TRD §10).
+async function postLog(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!(LOG_TYPES as readonly string[]).includes(body.type as string)) return fail(400, "Choose what to log.", "type");
+  if (typeof body.client_id !== "string" || !CLIENT_ID_RE.test(body.client_id)) return fail(400, "Invalid request.", "client_id");
+  if (body.value != null && (typeof body.value !== "string" || [...body.value].length > 100)) {
+    return fail(400, "Keep it under 100 characters.", "value");
+  }
+  const r = createLog(user.id, {
+    type: body.type as string,
+    value: typeof body.value === "string" && body.value.trim() ? body.value.trim() : null,
+    client_time: body.client_time,
+    client_id: body.client_id,
+  });
+  if (!r) return fail(404, "Account not found.");
+  return json(r, r.duplicate ? 200 : 201);
+}
+
+// POST /api/moods { mood, intensity, note?, tags? } (PRD F08).
+async function postMood(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!(MOODS as readonly string[]).includes(body.mood as string)) return fail(400, "Choose a mood.", "mood");
+  if (!Number.isInteger(body.intensity) || (body.intensity as number) < 1 || (body.intensity as number) > 5) {
+    return fail(400, "Choose 1 to 5.", "intensity");
+  }
+  if (body.note != null && (typeof body.note !== "string" || [...body.note].length > 500)) {
+    return fail(400, "Keep the note under 500 characters.", "note");
+  }
+  const tags = body.tags ?? [];
+  if (!Array.isArray(tags) || tags.length > 10 || !tags.every((x) => typeof x === "string" && x.length >= 1 && x.length <= 30)) {
+    return fail(400, "Up to 10 short tags.", "tags");
+  }
+  const r = createMood(user.id, {
+    mood: body.mood as string,
+    intensity: body.intensity as number,
+    note: typeof body.note === "string" && body.note.trim() ? body.note.trim() : null,
+    tags: tags as string[],
+  });
+  return r ? json(r, 201) : fail(404, "Account not found.");
+}
+
+// POST /api/quests/:id/complete · /skip (TRD §5.5). The quest must be the user's own.
+async function questAction(req: Request, id: number, action: "complete" | "skip"): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  const r = action === "complete" ? completeQuest(user.id, id) : skipQuest(user.id, id);
+  if (!r || r.status === 404) return fail(404, "Quest not found.");
+  if (r.status === 409) return fail(409, "hint" in r ? r.hint : "This quest is already done.");
+  const { status, ...rest } = r;
+  return json(rest);
+}
+
+async function patchSettings(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const r = updateSettings(user.id, body);
+  if (!r) return fail(404, "Account not found.");
+  if (r.status !== 200) return fail(r.status, r.error, r.field);
+  return json({ settings: r.settings, pet: r.pet });
+}
+
+async function dismissPrompt(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  return dismissDailyPrompt(user.id) ? json({ ok: true }) : fail(404, "Account not found.");
 }
 
 // Demo Login (F15, D17): only the two judge accounts, no password. The stage copies
@@ -276,23 +424,23 @@ async function restMode(req: Request): Promise<Response> {
 }
 
 export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise<Response> {
+  const demoRefreshed = lazyDemoReset(req);
   // Guards for whole route families run before any route under them (Backend Schema §4 rules 6, 7).
-  if (url.pathname.startsWith("/api/demo/")) {
-    const user = requireDemo(req);
-    if (user instanceof Response) return user;
-    return fail(404, "Not found."); // Demo Controls routes arrive in prompt 2-D
-  }
+  if (url.pathname.startsWith("/api/demo/")) return demoFamily(req, url);
   if (url.pathname.startsWith("/api/admin/")) {
     const user = requireTeamAdmin(req);
     if (user instanceof Response) return user;
     return fail(404, "Not found."); // budget routes arrive in Phase 3
   }
 
+  const quest = /^\/api\/quests\/(\d{1,12})\/(complete|skip)$/.exec(url.pathname);
+  if (quest && req.method === "POST") return questAction(req, Number(quest[1]), quest[2] as "complete" | "skip");
+
   switch (`${req.method} ${url.pathname}`) {
     case "GET /api/health":
       return json({ ok: true, time: new Date().toISOString() });
     case "GET /api/me":
-      return me(req);
+      return me(req, demoRefreshed);
     case "POST /api/signup":
       return signUp(req);
     case "POST /api/signin":
@@ -305,6 +453,14 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return petName(req);
     case "POST /api/rest-mode":
       return restMode(req);
+    case "POST /api/logs":
+      return postLog(req);
+    case "POST /api/moods":
+      return postMood(req);
+    case "PATCH /api/settings":
+      return patchSettings(req);
+    case "POST /api/daily-prompt/dismiss":
+      return dismissPrompt(req);
     default:
       return fail(404, "Not found.");
   }

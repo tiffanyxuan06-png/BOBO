@@ -1,7 +1,16 @@
 import { api } from "./api.js";
 import { el } from "./dom.js";
 import { findRoute, groups, redirectFor, routes } from "./routes.js";
+import { createStore } from "./store.js";
 import { renderAuth } from "./views/auth.js";
+import { renderColours } from "./views/colours.js";
+import { openCrisisCard } from "./views/crisis.js";
+import { mountDemoPanel, showDemoPanel } from "./views/demo_panel.js";
+import { renderHome } from "./views/home.js";
+import { renderLog } from "./views/log.js";
+import { renderMood } from "./views/mood.js";
+import { renderPreferences } from "./views/preferences.js";
+import { renderStork } from "./views/stork.js";
 import { renderDemoLogin, renderWelcome } from "./views/welcome.js";
 
 // In-memory app state. The signed-in user comes from the server session on every load.
@@ -11,15 +20,77 @@ const state = {
   is_demo: false, // shows the "demo" label (F15)
 };
 
+// Pet, HP, growth, quests: optimistic UI, then reconciled with GET /api/me (store.js).
+const store = createStore({ api });
+
 const els = {
   title: document.getElementById("page-title"),
   back: document.getElementById("back-btn"),
   view: document.getElementById("view"),
   tabbar: document.getElementById("tabbar"),
   demoBadge: document.getElementById("demo-badge"),
+  help: document.getElementById("help-btn"),
+  phone: document.querySelector(".phone"),
+  demoPanel: document.getElementById("demo-panel"),
 };
 
+// ---------- Need help: the crisis card on every screen, signed in or not, with no server call ----------
+els.help.addEventListener("click", () => openCrisisCard(els.help));
+
+// ---------- Toasts: short, bottom of screen, 3 s, never blaming (App Flow §6) ----------
+const toastEl = el("div", { class: "toast", role: "status", "aria-live": "polite", hidden: true });
+els.phone.append(toastEl);
+let toastTimer = null;
+function toast(text) {
+  toastEl.textContent = text;
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toastEl.hidden = true), 3000);
+}
+
+// ---------- Things the store changes outside the current view ----------
+const meTab = els.tabbar.querySelector('[data-tab="me"]');
+const meDot = el("span", { class: "dot", "aria-hidden": "true", hidden: true });
+const meDotLabel = el("span", { class: "visually-hidden", hidden: true }, ", new colour");
+meTab.querySelector("span").append(meDotLabel);
+meTab.append(meDot);
+let demoRefreshShown = false;
+store.subscribe((s) => {
+  // Silent colour unlock → dot on Me (App Flow §7 "where hidden items show"; D21: no sound).
+  meDot.hidden = !s.colourDot;
+  meDotLabel.hidden = !s.colourDot;
+  // BOBO's own reduced-motion setting, on top of the phone's (CSS handles both).
+  document.documentElement.dataset.reducedMotion = String(!!s.model?.settings.reduced_motion);
+  // The lazy nightly demo reset ran (App Flow §4): say so once per reset.
+  if (!s.model?.demo_refreshed) demoRefreshShown = false;
+  else if (!demoRefreshShown) {
+    demoRefreshShown = true;
+    toast("Demo data was refreshed");
+  }
+});
+
+// S27 Demo Controls: built once, shown only for a demo account (CSS hides it on phones).
+mountDemoPanel(els.demoPanel, { api, store, toast });
+
+// Queued offline logs go out as soon as the network is back (App Flow decision 3).
+window.addEventListener("online", () => {
+  if (state.user) store.flush().catch(() => {});
+});
+
 // ---------- Navigation ----------
+
+// Views register clean-up (timers, store listeners) here; it runs before the next screen is built.
+let leaveFns = [];
+const onLeave = (fn) => leaveFns.push(fn);
+function leaveView() {
+  for (const fn of leaveFns.splice(0)) {
+    try {
+      fn();
+    } catch {
+      /* a failed clean-up must not block navigation */
+    }
+  }
+}
 
 // history.state.idx counts in-app steps, so Back knows whether it can go back
 // or should fall to the screen's parent (e.g. when a deep link was opened directly).
@@ -39,11 +110,12 @@ async function loadMe() {
 
 // After sign-up, sign-in or Demo Login: always Home (decision 6); the guard sends a user with no pet to S2.
 async function afterSignIn() {
+  store.clear(); // never show the previous account's cached Home
   await loadMe();
   navigate("/home", { replace: true });
 }
 
-const ctx = { state, api, navigate, afterSignIn };
+const ctx = { state, api, store, navigate, afterSignIn, onLeave, toast, signOutBlock };
 
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href]");
@@ -65,6 +137,7 @@ els.back.addEventListener("click", () => {
 // ---------- Rendering ----------
 
 function render({ focus = false } = {}) {
+  leaveView();
   const { pathname } = location;
 
   if (pathname === "/") return navigate(state.user ? "/home" : "/welcome", { replace: true });
@@ -88,6 +161,7 @@ function paint(screen, content, focus) {
   if (screen.back) els.back.dataset.to = screen.back;
 
   els.demoBadge.hidden = !(state.user && state.is_demo);
+  els.demoPanel.hidden = !showDemoPanel(state);
   els.tabbar.hidden = !screen.tabbar;
   for (const tab of els.tabbar.querySelectorAll("[data-tab]")) {
     if (tab.dataset.tab === screen.tab) tab.setAttribute("aria-current", "page");
@@ -108,7 +182,17 @@ function buildView(route) {
     case "auth":
       return renderAuth(ctx);
     case "stork":
-      return storkView(route);
+      return renderStork(ctx);
+    case "preferences":
+      return renderPreferences(ctx);
+    case "home":
+      return renderHome(ctx);
+    case "mood":
+      return renderMood(ctx);
+    case "log":
+      return renderLog(ctx);
+    case "colours":
+      return renderColours(ctx);
     case "me":
       return meView(route);
     case "demo":
@@ -163,7 +247,7 @@ function placeholderView(route) {
   return frag;
 }
 
-// Sign out button + its error line, used on Me (S14) and on the S2 placeholder.
+// Sign out button + its error line, used on Me (S14) and on S2.
 function signOutBlock() {
   const error = el("p", { class: "form-error inline", role: "alert", hidden: true });
   const signOutBtn = el("button", { class: "btn danger", type: "button" }, "Sign out");
@@ -176,6 +260,7 @@ function signOutBlock() {
     try {
       await api.signOut();
       Object.assign(state, { user: null, has_pet: false, is_demo: false });
+      store.clear(); // forget this account's cached Home (queued logs stay tagged to this user)
       navigate("/welcome", { replace: true });
     } catch (err) {
       error.textContent = err.status ? err.message : "Couldn't connect. Try again.";
@@ -186,14 +271,6 @@ function signOutBlock() {
     }
   });
   return [el("div", { class: "actions" }, signOutBtn), error];
-}
-
-// S2 placeholder until prompt 2-C builds the stork and pet naming. Without a pet the guard keeps a
-// user here, so Sign out must be reachable from this page.
-function storkView(route) {
-  const frag = document.createDocumentFragment();
-  frag.append(placeholderCard(route), ...signOutBlock());
-  return frag;
 }
 
 function meView(route) {
