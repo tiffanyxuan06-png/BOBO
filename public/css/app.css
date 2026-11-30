@@ -1308,3 +1308,377 @@ legend {
   border-radius: var(--radius);
   text-decoration: none;
 }
+
+/* ---------- 4-A: S7 reminder card, S15 watch simulator, room items (layout only; tokens only) ---------- */
+
+.reminder-card {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.reminder-text {
+  margin: 0 0 var(--space-2);
+  font-size: 18px;
+  font-weight: 650;
+}
+.later-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 0;
+}
+.room-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.room-items li {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* The watch: on phones it is an overlay opened by ⌚ on Home; on desktop it sits beside the phone. */
+.watch {
+  display: none;
+}
+body.watch-open .watch:not([hidden]) {
+  display: block;
+  position: fixed;
+  right: var(--space-3);
+  bottom: calc(var(--tabbar-h) + var(--space-3));
+  z-index: 20;
+  width: min(220px, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px var(--shadow);
+}
+@media (min-width: 760px) {
+  .watch:not([hidden]) {
+    display: block;
+    position: static;
+    width: 220px;
+    padding: var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: 28px;
+    background: var(--surface);
+  }
+  .watch-toggle {
+    display: none;
+  }
+}
+.watch-label {
+  margin: 0 0 var(--space-2);
+  font-size: 16px;
+}
+.watch-face {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.watch-hp {
+  margin: 0;
+  font-weight: 700;
+}
+.watch-reminder p,
+.watch-nudges p {
+  margin: var(--space-2) 0;
+}
+.watch-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.watch-nudges {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- 4-B: S16 Body graphs and the S17 stress check (layout only; tokens only) ---------- */
+
+.body-tab .card {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.body-tab h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 18px;
+}
+.stress-grid {
+  display: grid;
+  gap: var(--space-1);
+}
+.stress-row {
+  display: grid;
+  grid-template-columns: 3.2em 1fr;
+  align-items: center;
+  gap: var(--space-1);
+}
+.row-label {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.1;
+}
+.squares {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 1px;
+}
+/* Square bars coloured by level; the level is also in words in the detail line (never colour alone). */
+.sq {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  background: transparent; /* no reading: an empty square, never 0 */
+  cursor: pointer;
+}
+.sq.level-relaxed { background: var(--color-ring-relaxed); }
+.sq.level-steady { background: var(--color-ring-steady); }
+.sq.level-busy { background: var(--color-ring-busy); }
+.sq.level-high { background: var(--color-ring-high); }
+/* Sleep: the lower part of the square is shaded (and the border darkens), on top of its level colour. */
+.sq.sleep {
+  background-image: linear-gradient(to top, color-mix(in srgb, var(--color-ink) 35%, transparent) 45%, transparent 45%);
+  border-color: var(--color-ink);
+}
+.sq.selected {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.mood-dot {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.legend {
+  margin: var(--space-2) 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bar-picker {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: var(--space-2);
+}
+.bar-picker input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+}
+.bar-picker .icon-btn {
+  margin: 0;
+  font-size: 22px;
+}
+.bar-detail {
+  margin: var(--space-2) 0 0;
+  font-weight: 600;
+}
+.hrv-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hrv-line {
+  stroke: var(--color-secondary);
+  stroke-width: 2.5;
+}
+.hrv-point {
+  fill: var(--color-secondary);
+}
+.hrv-day {
+  fill: var(--muted);
+  font-size: 11px;
+  font-family: var(--font-body);
+}
+.summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+.summary dt {
+  color: var(--muted);
+}
+.summary dd {
+  margin: 0;
+  font-weight: 650;
+}
+.skeleton-chart {
+  height: 120px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.stress-check h2 {
+  font-size: 18px;
+}
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.breathe-circle {
+  width: 96px;
+  height: 96px;
+  margin: var(--space-3) auto;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  transform: scale(0.7);
+  transition: transform 4s ease-in-out;
+}
+.breathe-circle[data-phase="in"] {
+  transform: scale(1);
+}
+.breathe-circle[data-phase="out"] {
+  transition-duration: 6s;
+}
+.breathe-phase {
+  margin: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .breathe-circle { transition: none; }
+}
+:root[data-reduced-motion="true"] .breathe-circle {
+  transition: none;
+}
+
+/* ---------- 4-C: S21 faint, S21b death, S22 Memorial, S23 tomb (layout only; tokens only) ---------- */
+
+.faint,
+.death,
+.tomb {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.faint .actions,
+.death .actions,
+.tomb .actions {
+  width: 100%;
+}
+.countdown {
+  margin: 0;
+  font-weight: 650;
+}
+.death-message {
+  margin: var(--space-4) 0;
+  font-size: 18px;
+}
+.tomb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.tomb-tile {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.tomb-stone {
+  font-size: 40px;
+}
+.tomb-cause {
+  color: var(--muted);
+  font-size: 14px;
+}
+.list-plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- 4-D: S18 Care Circle, S19 hard-day share, S20 nudges (layout only; tokens only) ---------- */
+
+.friend-search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+.friend-search .btn {
+  width: auto;
+}
+.friend-card {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.friend-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.friend-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 0;
+}
+.friend-actions .btn {
+  width: auto;
+  flex: 1 1 auto;
+}
+.friend-picks {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  border: 0;
+}
+/* A received hug: a heart lands on BOBO (App Flow Journey 5). Reduced motion: it just shows. */
+.room.hugged::after {
+  content: "❤";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  font-size: 40px;
+  color: var(--color-error);
+  animation: heart-land 1.4s ease-out forwards;
+}
+.room {
+  position: relative;
+}
+@keyframes heart-land {
+  from { transform: translate(-50%, -30px); opacity: 0; }
+  40% { opacity: 1; }
+  to { transform: translate(-50%, 60px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room.hugged::after { animation: none; transform: translate(-50%, 40px); }
+}
+:root[data-reduced-motion="true"] .room.hugged::after {
+  animation: none;
+  transform: translate(-50%, 40px);
+}

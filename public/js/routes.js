@@ -92,22 +92,21 @@ export const routes = [
     blurb: "Log water, meals, sleep or movement in a couple of taps.",
   },
   {
-    path: "/home/reminder",
-    title: "Reminder card",
+    path: "/home/reminder", // S7
+    title: "Reminders",
     tab: "home",
     group: "Home",
     back: "/home",
-    blurb: "A gentle card from BOBO when a self-care habit is due.",
+    view: "reminder",
   },
 
   // ---------- Body tab ----------
   {
-    path: "/body",
+    path: "/body", // S16
     title: "Body",
     tab: "body",
     group: "Body",
-    blurb: "BOBO's health and energy, shaped by how well you've been looking after yourself.",
-    links: ["/body/stress", "/body/faint"],
+    view: "body",
   },
   {
     path: "/body/stress",
@@ -118,7 +117,8 @@ export const routes = [
     blurb: "A short check-in that gauges your stress and suggests a calming break.",
   },
   {
-    path: "/body/faint",
+    path: "/body/faint", // S21
+    view: "faint",
     title: "Faint and revive",
     tab: "body",
     group: "Life events",
@@ -126,7 +126,8 @@ export const routes = [
     blurb: "When self-care slips, BOBO faints; a small act of care brings it back.",
   },
   {
-    path: "/death",
+    path: "/death", // S21b
+    view: "death",
     title: "Death screen",
     group: "Life events",
     tabbar: false,
@@ -181,7 +182,8 @@ export const routes = [
     view: "memory",
   },
   {
-    path: "/memorial",
+    path: "/memorial", // S22
+    view: "memorial",
     title: "Memorial",
     tab: "memories",
     group: "Memories",
@@ -190,7 +192,8 @@ export const routes = [
     links: ["/memorial/1"],
   },
   {
-    path: "/memorial/:id",
+    path: "/memorial/:id", // S23
+    view: "tomb",
     sample: "/memorial/1",
     title: "Tomb detail",
     tab: "memories",
@@ -227,7 +230,8 @@ export const routes = [
     blurb: "What BOBO is, how it uses your data, and who made it.",
   },
   {
-    path: "/me/care-circle",
+    path: "/me/care-circle", // S18
+    view: "careCircle",
     title: "Care Circle",
     tab: "me",
     group: "Me",
@@ -236,7 +240,8 @@ export const routes = [
     links: ["/me/care-circle/nudge"],
   },
   {
-    path: "/me/care-circle/nudge",
+    path: "/me/care-circle/nudge", // S20
+    view: "nudgeInbox",
     title: "Friend nudge",
     tab: "me",
     group: "Me",

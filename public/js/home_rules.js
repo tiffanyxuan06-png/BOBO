@@ -1,12 +1,13 @@
 // Home (S4), S2 and S3 rules with no DOM, so `bun test` can check them (App Flow §3, §4, §7).
 import { DEFAULT_COLOUR, stressLevel } from "./pet.js";
+import { nudgeLine } from "./friends_rules.js";
 
 // ---------- /api/me → the Home model ----------
 //
 // The ONE place that knows the GET /api/me shape (server/me.ts buildMe, prompt 2-B):
 //   { user, has_pet, is_demo, settings, pet, growth: { points, level, next_at, colours, accessories },
 //     quests: [{ id, type, status }], stress: { level, value, measured_at }, daily_prompt_due }
-// Reminders (4-A) and nudges (4-D) aren't in it yet; they default to empty.
+//   + reminders_due: [{ type, text, slot }] (4-A); nudges: unread talk / hard-day [{ id, type, from, created_at }] (4-D).
 export const SETTINGS_DEFAULTS = {
   quiet_start: "23:00",
   quiet_end: "08:00",
@@ -33,6 +34,7 @@ export function normalizeMe(me = {}) {
       warning: pet.warning ?? null, // 20 / 40 / null (server already hides it in quiet hours)
       revive: pet.revive ?? null,
       resting_until: pet.resting_until ?? null,
+      items: Array.isArray(pet.items) ? pet.items : [], // room unlocks (F10, 4-A)
     },
     quiet: !!me.quiet_now,
     safety: !!me.safety_mode,
@@ -47,6 +49,8 @@ export function normalizeMe(me = {}) {
     reminders_due: Array.isArray(me.reminders_due) ? me.reminders_due : [],
     nudges: Array.isArray(me.nudges) ? me.nudges : [],
     daily_prompt: !!me.daily_prompt_due,
+    stress_check_due: !!me.stress_check_due, // 4-B: S17 opens when true (TRD §5.6)
+    last_pet: me.last_pet ?? null, // 4-C: after a death, the last BOBO and its tomb (S21b, then S22)
     stress_level: me.stress?.level ?? stressLevel(stressScore),
     stress_value: stressScore,
     has_watch_data: stressScore != null,
@@ -121,9 +125,7 @@ export function pickBanner(model, nowMs = Date.now()) {
   }
   const nudge = model.nudges[0];
   if (nudge) {
-    const from = nudge.from ?? "A friend";
-    const text = nudge.type === "talk" ? `${from} would like to talk` : `${from} could use some company`;
-    return { kind: "nudge", priority: 4, text, to: "/me/care-circle/nudge" };
+    return { kind: "nudge", priority: 4, text: nudgeLine(nudge), to: "/me/care-circle/nudge" };
   }
   const reminder = model.reminders_due[0];
   if (reminder) {
@@ -135,6 +137,14 @@ export function pickBanner(model, nowMs = Date.now()) {
   }
   return null;
 }
+
+// ---------- Room (PRD F10; TRD §5.5) ----------
+
+// Server item ids → what Home says. Words for now: the design teammate draws the pixel items.
+export const ROOM_ITEMS = {
+  picnic_blanket: "🧺 Picnic blanket",
+  cozy_bedroom: "🛏️ Cozy bedroom (bed and moon lamp)",
+};
 
 // ---------- Quests (App Flow §3: a quest opens the matching log or check-in) ----------
 

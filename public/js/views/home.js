@@ -1,7 +1,7 @@
 // S4 Home (App Flow §3 "Home and logging", §4 states, §7 banner order; PRD F02, F06, F13, F14).
 // Unstyled on purpose: the design teammate owns the look (CLAUDE.md rule 11).
 import { el } from "../dom.js";
-import { COPY, HP_RULES_TEXT, hpBand, pickBanner, questTarget, reviveStars } from "../home_rules.js";
+import { COPY, HP_RULES_TEXT, hpBand, pickBanner, questTarget, reviveStars, ROOM_ITEMS } from "../home_rules.js";
 import { emoteFor, frameAt, growthLevel, reactionLength, STRESS_LOOKS } from "../pet.js";
 import { petImage, setEmote } from "./pet_figure.js";
 
@@ -55,6 +55,10 @@ export function renderHome(ctx) {
     const { model, loading, error, offline } = store.state;
     if (loading && !model) return loadingState();
     if (!model) return errorState(error);
+    if (!model.pet && model.last_pet) {
+      // After a death: app.js sends Home to S21b, except in quiet hours (PRD F14: no death shown then).
+      return el("p", { class: "status" }, model.quiet ? "It's quiet hours. BOBO will see you in the morning 🌙" : "Loading…");
+    }
     if (!model.pet) return errorState(COPY.loadError);
 
     const frag = document.createDocumentFragment();
@@ -112,6 +116,18 @@ export function renderHome(ctx) {
             "a",
             { class: "icon-btn", href: "/home/reminder", "data-key": "bell", "aria-label": remindersWaiting ? `Reminders, ${remindersWaiting} waiting` : "Reminders" },
             ["🔔", remindersWaiting ? el("span", { class: "dot", "aria-hidden": "true" }) : null],
+          ),
+          el(
+            "button",
+            {
+              class: "icon-btn watch-toggle", type: "button", "data-key": "watch", "aria-controls": "watch",
+              "aria-expanded": String(document.body.classList.contains("watch-open")), "aria-label": "Watch (simulated)",
+              onclick: (e) => {
+                const open = document.body.classList.toggle("watch-open");
+                e.currentTarget.setAttribute("aria-expanded", String(open));
+              },
+            },
+            "⌚",
           ),
           el(
             "a",
@@ -211,8 +227,11 @@ export function renderHome(ctx) {
       },
       petImage({ emote: currentEmote(), name: pet.name, colour: pet.colour, ring: model.has_watch_data ? model.stress_level : null }),
     );
+    // Room unlocks (F10): never removed while BOBO lives. Words for now; the design teammate draws them.
+    const items = pet.items.map((id) => ROOM_ITEMS[id]).filter(Boolean);
     return el("section", { class: "room", "aria-label": `${pet.name}'s room` }, [
       tapBtn,
+      items.length ? el("ul", { class: "room-items", "aria-label": "In the room" }, items.map((t) => el("li", {}, t))) : null,
       el("p", { class: "pet-line", "aria-live": "polite" }, petLine),
       model.has_watch_data
         ? // F13: emote + coloured ring + word; every watch value is demo data until file import (P1) exists.

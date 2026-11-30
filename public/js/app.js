@@ -11,6 +11,16 @@ import { renderHome } from "./views/home.js";
 import { renderLog } from "./views/log.js";
 import { renderMemories, renderMemory } from "./views/memories.js";
 import { renderMood } from "./views/mood.js";
+import { renderReminder } from "./views/reminder.js";
+import { renderBody } from "./views/body.js";
+import { renderFaint } from "./views/faint.js";
+import { renderDeath, renderMemorial, renderTomb } from "./views/memorial.js";
+import { faintBannerTo, homeRedirect } from "./memorial_rules.js";
+import { renderCareCircle, renderNudgeInbox } from "./views/care_circle.js";
+import { createNudgePoller } from "./nudges.js";
+import { hugToast } from "./friends_rules.js";
+import { openStressCheck, stressCheckBusy } from "./views/stress_check.js";
+import { mountWatch, showWatch } from "./views/watch.js";
 import { renderPreferences } from "./views/preferences.js";
 import { renderStork } from "./views/stork.js";
 import { renderDemoLogin, renderWelcome } from "./views/welcome.js";
@@ -34,6 +44,7 @@ const els = {
   help: document.getElementById("help-btn"),
   phone: document.querySelector(".phone"),
   demoPanel: document.getElementById("demo-panel"),
+  watch: document.getElementById("watch"),
 };
 
 // ---------- Need help: the crisis card on every screen, signed in or not, with no server call ----------
@@ -57,7 +68,17 @@ const meDotLabel = el("span", { class: "visually-hidden", hidden: true }, ", new
 meTab.querySelector("span").append(meDotLabel);
 meTab.append(meDot);
 let demoRefreshShown = false;
+let faintShownThisVisit = false;
 store.subscribe((s) => {
+  // 4-C (App Flow §4, Journey 6): on Home, a dead BOBO → S21b; a fainted one → S21 once per app open.
+  // Never in quiet hours (PRD F14). Home itself shows a calm note then.
+  if (state.user && s.model && location.pathname === "/home") {
+    const to = homeRedirect(s.model) ?? faintBannerTo(s.model, { shownThisVisit: faintShownThisVisit });
+    if (to === "/body/faint") faintShownThisVisit = true;
+    if (to) queueMicrotask(() => navigate(to, { replace: to === "/death" }));
+  }
+  // S17: the server says a check is due (TRD §5.6) → the sheet opens over whatever screen is showing.
+  if (state.user && s.model?.stress_check_due && !stressCheckBusy()) openStressCheck({ api, store, toast, navigate });
   // Silent colour unlock → dot on Me (App Flow §7 "where hidden items show"; D21: no sound).
   meDot.hidden = !s.colourDot;
   meDotLabel.hidden = !s.colourDot;
@@ -73,6 +94,9 @@ store.subscribe((s) => {
 
 // S27 Demo Controls: built once, shown only for a demo account (CSS hides it on phones).
 mountDemoPanel(els.demoPanel, { api, store, toast });
+
+// S15 watch: one store with the phone, so an action on either updates both at once (PRD F09).
+mountWatch(els.watch, { api, store, toast });
 
 // Queued offline logs go out as soon as the network is back (App Flow decision 3).
 window.addEventListener("online", () => {
@@ -138,7 +162,32 @@ els.back.addEventListener("click", () => {
 
 // ---------- Rendering ----------
 
+// ---------- Care Circle polling (TRD §8): every 2 s while visible, 30 s hidden; only while signed in ----------
+let poller = null;
+function syncPoller() {
+  if (state.user && !poller) {
+    poller = createNudgePoller({
+      api,
+      onNudges: (nudges) => {
+        for (const n of nudges) {
+          if (n.type !== "hug") continue;
+          toast(hugToast(n.from)); // App Flow Journey 5 step 5: a heart lands on BOBO; HP +10 (3 a day)
+          const room = document.querySelector(".room");
+          room?.classList.add("hugged");
+          setTimeout(() => room?.classList.remove("hugged"), 1600);
+        }
+        store.load({ userId: state.user?.id }); // HP, the banner and the watch update from the server
+      },
+    });
+    poller.start();
+  } else if (!state.user && poller) {
+    poller.stop();
+    poller = null;
+  }
+}
+
 function render({ focus = false } = {}) {
+  syncPoller();
   leaveView();
   const { pathname } = location;
 
@@ -164,6 +213,7 @@ function paint(screen, content, focus) {
 
   els.demoBadge.hidden = !(state.user && state.is_demo);
   els.demoPanel.hidden = !showDemoPanel(state);
+  els.watch.hidden = !showWatch(state);
   els.tabbar.hidden = !screen.tabbar;
   for (const tab of els.tabbar.querySelectorAll("[data-tab]")) {
     if (tab.dataset.tab === screen.tab) tab.setAttribute("aria-current", "page");
@@ -197,6 +247,22 @@ function buildView(route, params = {}) {
       return renderMemory(ctx, params);
     case "mood":
       return renderMood(ctx);
+    case "reminder":
+      return renderReminder(ctx);
+    case "body":
+      return renderBody(ctx);
+    case "faint":
+      return renderFaint(ctx);
+    case "careCircle":
+      return renderCareCircle(ctx);
+    case "nudgeInbox":
+      return renderNudgeInbox(ctx);
+    case "death":
+      return renderDeath(ctx);
+    case "memorial":
+      return renderMemorial(ctx);
+    case "tomb":
+      return renderTomb(ctx, params);
     case "log":
       return renderLog(ctx);
     case "colours":

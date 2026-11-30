@@ -10,11 +10,15 @@ import {
   type PublicUser,
 } from "./auth";
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
+import { getMemorial, listMemorials, revivePet, sendFlowers, welcomeNewPet } from "./memorial";
+import { acceptFriend, declineFriend, friendsView, markNudgeRead, pollNudges, requestFriend, searchUser, sendNudge } from "./friends";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
 import { resumeFromSafety, runAsk, runChat, TEXT_MAX, warmup } from "./chat";
 import { createMemory, deleteMemory, getMemory, searchMemories, updateMemory } from "./memories";
+import { isReminderType, LATER_MINUTES, respondToReminder, updateReminder, type Reply } from "./reminders";
+import { answerStressCheck, bodyDay, STRESS_ANSWERS, type StressAnswer } from "./body";
 import { budgetView, resetBudget } from "./budget";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
@@ -432,6 +436,161 @@ async function postMood(req: Request): Promise<Response> {
   return r ? json(r, 201) : fail(404, "Account not found.");
 }
 
+// ---------- Reminders (prompt 4-A; TRD §5.7, §10) ----------
+
+const REPLIES = new Set(["done", "not_yet", "later", "chat"]);
+
+// POST /api/reminders/:type/respond { reply: done | not_yet | later | chat, minutes? (later: 15 / 30 / 60) }
+async function reminderRespond(req: Request, type: string): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!isReminderType(type)) return fail(404, "Reminder not found.");
+  if (!REPLIES.has(body.reply as string)) return fail(400, "Choose a reply.", "reply");
+  if (body.reply === "later" && !(LATER_MINUTES as readonly unknown[]).includes(body.minutes)) {
+    return fail(400, "Choose 15, 30 or 60 minutes.", "minutes");
+  }
+  const r = respondToReminder(user.id, type, body.reply as Reply, body.minutes as number | undefined);
+  if (r.status !== 200) return fail(r.status, r.error);
+  const { status, ...rest } = r;
+  return json(rest);
+}
+
+// PATCH /api/reminders/:type { enabled?, times? }
+async function reminderPatch(req: Request, type: string): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!isReminderType(type)) return fail(404, "Reminder not found.");
+  const r = updateReminder(user.id, type, body);
+  if (r.status !== 200) return fail(r.status, r.error, "field" in r ? r.field : undefined);
+  return json({ reminder: r.reminder });
+}
+
+// ---------- Body tab and the 1-tap stress check (prompt 4-B; TRD §5.6, §10) ----------
+
+// GET /api/body?date=YYYY-MM-DD (default: the user's today). Own data only.
+function getBody(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = bodyDay(user.id, url.searchParams.get("date"));
+  if (r.status === 400) return fail(400, "Choose a day.", "date");
+  if (r.status === 404) return fail(404, "Account not found.");
+  return json(r.body);
+}
+
+// POST /api/stress-check { answer: calm | busy | stressed | not_now }
+async function postStressCheck(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!(STRESS_ANSWERS as readonly string[]).includes(body.answer as string)) return fail(400, "Choose an answer.", "answer");
+  const r = answerStressCheck(user.id, body.answer as StressAnswer);
+  return r ? json(r) : fail(404, "Account not found.");
+}
+
+// ---------- Faint, revive, Welcome a new BOBO, Memorial, flowers (prompt 4-C; TRD §5.3, §10) ----------
+
+async function postRevive(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  const r = revivePet(user.id);
+  return r.status === 200 ? json({ pet: r.pet }) : fail(r.status, r.error);
+}
+
+// POST /api/pet/new { name?, colour? }: "Welcome a new BOBO" (S22 → S2).
+async function postNewPet(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const name = petNameFrom(body);
+  if (name instanceof Response) return name;
+  if (body.colour != null && typeof body.colour !== "string") return fail(400, "Choose a colour.", "colour");
+  const r = welcomeNewPet(user.id, name, (body.colour as string | undefined) ?? null);
+  if (!r) return fail(404, "Account not found.");
+  return r.status === 201 ? json({ pet: r.pet }, 201) : fail(r.status, r.error, "field" in r ? r.field : undefined);
+}
+
+// GET /api/memorials?user= (own by default; an accepted friend's without the cause)
+function getMemorials(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = listMemorials(user.id, url.searchParams.get("user"));
+  return r ? json(r) : fail(404, "Memorial not found.");
+}
+
+async function memorialById(req: Request, id: number, flowers: boolean): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (flowers) {
+    if (req.method !== "POST") return fail(404, "Not found.");
+    if (!(await readJson(req))) return fail(400, "Invalid request.");
+    const r = sendFlowers(user.id, id);
+    if (!r) return fail(404, "Memorial not found.");
+    const { status, ...rest } = r;
+    return json(rest, status);
+  }
+  if (req.method !== "GET") return fail(404, "Not found.");
+  const r = getMemorial(user.id, id);
+  return r ? json(r) : fail(404, "Memorial not found.");
+}
+
+// ---------- Care Circle (prompt 4-D; TRD §8, §10, §12) ----------
+
+type Out = { status: number; error?: string; field?: string; [k: string]: unknown };
+function reply(r: Out): Response {
+  if (r.error) return fail(r.status as 400, r.error, r.field);
+  const { status, error, field, ...rest } = r;
+  return json(rest, status);
+}
+
+function getSearch(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  return reply(searchUser(user.id, url.searchParams.get("username")));
+}
+
+function getFriends(req: Request): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  return json(friendsView(user.id));
+}
+
+async function friendAction(req: Request, action: "request" | "accept" | "decline"): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (action === "request") return reply(requestFriend(user.id, body.username));
+  return reply(action === "accept" ? acceptFriend(user.id, body.id) : declineFriend(user.id, body.id));
+}
+
+async function postNudge(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  return reply(sendNudge(user.id, body));
+}
+
+function getNudges(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  return reply(pollNudges(user.id, url.searchParams.get("since")));
+}
+
+async function readNudge(req: Request, id: number): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  return reply(markNudgeRead(user.id, id));
+}
+
 // POST /api/quests/:id/complete · /skip (TRD §5.5). The quest must be the user's own.
 async function questAction(req: Request, id: number, action: "complete" | "skip"): Promise<Response> {
   const user = requireUser(req);
@@ -487,14 +646,21 @@ async function demoLogin(req: Request): Promise<Response> {
 // ---------- Pet (S2) and rest mode (TRD §5.2) ----------
 
 // S2 Next: creates the first BOBO, or renames the living one. Empty → "BOBO"; 1–20 characters.
+// A pet name from the request: empty → "BOBO"; 1–20 characters; no control characters. A Response on error.
+function petNameFrom(body: Record<string, unknown>): string | Response {
+  const name = (typeof body.name === "string" ? body.name : "").trim() || "BOBO";
+  if ([...name].length > 20) return fail(400, "Keep it under 20 characters.", "name");
+  if (/\p{Cc}/u.test(name)) return fail(400, "Use letters, numbers, spaces or emoji.", "name");
+  return name;
+}
+
 async function petName(req: Request): Promise<Response> {
   const user = requireUser(req);
   if (user instanceof Response) return user;
   const body = await readJson(req);
   if (!body) return fail(400, "Invalid request.");
-  const name = (typeof body.name === "string" ? body.name : "").trim() || "BOBO";
-  if ([...name].length > 20) return fail(400, "Keep it under 20 characters.", "name");
-  if (/\p{Cc}/u.test(name)) return fail(400, "Use letters, numbers, spaces or emoji.", "name");
+  const name = petNameFrom(body);
+  if (name instanceof Response) return name;
   const r = nameOrCreatePet(user.id, name);
   if (!r.ok) {
     return r.reason === "pet_dead"
@@ -542,6 +708,13 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     return adminRoute(req, url);
   }
 
+  const nudgeRead = /^\/api\/nudges\/(\d{1,12})\/read$/.exec(url.pathname);
+  if (nudgeRead && req.method === "POST") return readNudge(req, Number(nudgeRead[1]));
+  const memorial = /^\/api\/memorials\/(\d{1,12})(\/flowers)?$/.exec(url.pathname);
+  if (memorial) return memorialById(req, Number(memorial[1]), !!memorial[2]);
+  const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);
+  if (reminder && req.method === "POST" && reminder[2]) return reminderRespond(req, reminder[1]);
+  if (reminder && req.method === "PATCH" && !reminder[2]) return reminderPatch(req, reminder[1]);
   const memory = /^\/api\/memories\/(\d{1,12})$/.exec(url.pathname);
   if (memory) return memoryById(req, Number(memory[1]));
   const quest = /^\/api\/quests\/(\d{1,12})\/(complete|skip)$/.exec(url.pathname);
@@ -574,6 +747,30 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return dismissPrompt(req);
     case "POST /api/ask":
       return postAsk(req);
+    case "POST /api/pet/revive":
+      return postRevive(req);
+    case "POST /api/pet/new":
+      return postNewPet(req);
+    case "GET /api/memorials":
+      return getMemorials(req, url);
+    case "GET /api/users/search":
+      return getSearch(req, url);
+    case "GET /api/friends":
+      return getFriends(req);
+    case "POST /api/friends/request":
+      return friendAction(req, "request");
+    case "POST /api/friends/accept":
+      return friendAction(req, "accept");
+    case "POST /api/friends/decline":
+      return friendAction(req, "decline");
+    case "POST /api/nudges":
+      return postNudge(req);
+    case "GET /api/nudges":
+      return getNudges(req, url);
+    case "GET /api/body":
+      return getBody(req, url);
+    case "POST /api/stress-check":
+      return postStressCheck(req);
     case "GET /api/memories":
     case "GET /api/memories/search":
       return listMemories(req, url);

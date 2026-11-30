@@ -153,9 +153,10 @@ export function createStore({
     bumpGrowth(POINTS.checkin);
     emit();
     try {
-      await api.mood({ mood, intensity, ...(note ? { note } : {}), ...(tags?.length ? { tags } : {}) });
+      const r = await api.mood({ mood, intensity, ...(note ? { note } : {}), ...(tags?.length ? { tags } : {}) });
       await refresh();
-      return { ok: true };
+      // 4-D: the server says when to OFFER the hard-day nudge (S19); nothing is sent until the user ticks friends.
+      return { ok: true, offerHardDayNudge: !!r?.offerHardDayNudge };
     } catch (err) {
       await refresh();
       return { error: err?.status ? err.message : "Couldn't connect. Try again." };
@@ -171,6 +172,27 @@ export function createStore({
       await api.skipQuest(id);
       await refresh();
       return { ok: true };
+    } catch (err) {
+      state.model = prev;
+      emit();
+      return { error: err?.status ? err.message : "Couldn't connect. Try again." };
+    }
+  }
+
+  /**
+   * S7 / S15 reminder reply (prompt 4-A). The reminder leaves the phone AND the watch at once (one store),
+   * then the server's answer (log, HP, quest) arrives through /api/me. A failure puts the reminder back.
+   */
+  async function respondReminder(type, reply, minutes) {
+    const prev = state.model;
+    if (prev) state.model = { ...prev, reminders_due: prev.reminders_due.filter((r) => r.type !== type) };
+    const logType = { meal: "meal", water: "water", rest: "rest", sleep_winddown: "sleep" }[type];
+    if (reply === "done" && logType) react(logReaction(logType), { bounce: true });
+    emit();
+    try {
+      const r = await api.respondReminder(type, reply, minutes);
+      await refresh();
+      return r;
     } catch (err) {
       state.model = prev;
       emit();
@@ -262,6 +284,7 @@ export function createStore({
     log,
     checkIn,
     skipQuest,
+    respondReminder,
     dismissDailyPrompt,
     tap,
     flush,

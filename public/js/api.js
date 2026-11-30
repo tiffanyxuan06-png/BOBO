@@ -61,4 +61,33 @@ export const api = {
   updateMemory: (id, patch) => request("PATCH", `/api/memories/${encodeURIComponent(id)}`, patch),
   deleteMemory: (id) => request("DELETE", `/api/memories/${encodeURIComponent(id)}`, {}), // JSON body: state change
   ask: (text) => request("POST", "/api/ask", { text }),
+
+  // Prompt 4-A. Reminder replies (S7 / S15): done | not_yet | later (minutes 15 / 30 / 60) | chat.
+  respondReminder: (type, reply, minutes) =>
+    request("POST", `/api/reminders/${encodeURIComponent(type)}/respond`, minutes ? { reply, minutes } : { reply }),
+  // Watch "Send hug" on a friend nudge (TRD §8 POST /api/nudges; the Care Circle routes come in 4-D).
+  sendHug: (to) => request("POST", "/api/nudges", { to, type: "hug" }),
+
+  // Prompt 4-B. Body tab (own data; default = today) and the 1-tap stress check.
+  body: (date) => request("GET", date ? `/api/body?date=${encodeURIComponent(date)}` : "/api/body"),
+  stressCheck: (answer) => request("POST", "/api/stress-check", { answer }),
+
+  // Prompt 4-C. Faint / revive / new BOBO / Memorial / flowers (TRD §10); rest mode (built in 2-A).
+  revive: () => request("POST", "/api/pet/revive", {}),
+  newPet: (name, colour) => request("POST", "/api/pet/new", colour ? { name, colour } : { name }),
+  restMode: (body) => request("POST", "/api/rest-mode", body),
+  memorials: (user) => request("GET", user ? `/api/memorials?user=${encodeURIComponent(user)}` : "/api/memorials"),
+  memorial: (id) => request("GET", `/api/memorials/${encodeURIComponent(id)}`),
+  sendFlowers: (id) => request("POST", `/api/memorials/${encodeURIComponent(id)}/flowers`, {}),
+
+  // Prompt 4-D. Care Circle (TRD §8): exact username search, requests, hugs / talk / hard-day, polling.
+  searchUser: (username) => request("GET", `/api/users/search?username=${encodeURIComponent(username)}`),
+  friends: () => request("GET", "/api/friends"),
+  friendRequest: (username) => request("POST", "/api/friends/request", { username }),
+  friendAccept: (id) => request("POST", "/api/friends/accept", { id }),
+  friendDecline: (id) => request("POST", "/api/friends/decline", { id }),
+  sendNudge: (to, type) => request("POST", "/api/nudges", { to, type }),
+  hardDay: (usernames) => request("POST", "/api/nudges", { to: usernames, type: "hard_day" }), // only the ticked friends
+  nudges: (since) => request("GET", since ? `/api/nudges?since=${encodeURIComponent(since)}` : "/api/nudges"),
+  readNudge: (id) => request("POST", `/api/nudges/${encodeURIComponent(id)}/read`, {}),
 };

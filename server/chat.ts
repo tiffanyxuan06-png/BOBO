@@ -15,6 +15,7 @@ import { checkInput, checkOutput, type GuardResult } from "./guard";
 import { livingPet, petView, settle, withSettled } from "./hp";
 import { systemPrompt, splitEmoteTag, type EmoteTag } from "./prompts";
 import { rankMemories, retrieve } from "./rag";
+import { activeReminderLine } from "./reminders";
 import { BACKUP_LABEL, backupReply, checkReply, FIXED } from "./replies";
 import { combinedDecision, riskCheck } from "./risk_check";
 import { callModel, type Message } from "./runpod";
@@ -96,6 +97,7 @@ function buildContext(userId: number, text: string): { system: string; history: 
     3,
   );
   const passages = retrieve(text, 3);
+  const reminderLine = activeReminderLine(userId, t); // "Chat with BOBO" on a reminder (PRD F03)
 
   const lines = [
     "Context from the app (not from the user):",
@@ -103,6 +105,7 @@ function buildContext(userId: number, text: string): { system: string; history: 
     `- The watch's stress score: ${level}.`,
     `- Last check-ins: ${moods.length ? moods.map((m) => `${m.mood} ${m.intensity}/5`).join(", ") : "none"}.`,
     `- Logged today: ${logsToday.length ? [...new Set(logsToday)].join(", ") : "nothing yet"}.`,
+    ...(reminderLine ? [reminderLine] : []),
     "Saved memories:",
     ...(memories.length ? memories.map((m) => `- ${m.title}: ${m.text}`) : ["- none"]),
     "BOBO's knowledge (use only if it helps):",

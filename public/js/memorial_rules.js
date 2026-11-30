@@ -1,0 +1,89 @@
+// S21 faint, S21b death, S22 Memorial, S23 tomb and the memorial card: rules with no DOM (prompt 4-C).
+// PRD F14 (tomb wording describes the pet, never the user; the cause is never on a card or shown to friends),
+// F11 (card footer); App Flow S21–S23, Journey 6, Journey 8, §4.
+import { ROOM_ITEMS } from "./home_rules.js";
+
+export const MEMORIAL_TEXT = {
+  empty: "No tombs. Long may BOBO live 💛", // App Flow §4, S22 row
+  error: "Couldn't load the Memorial.",
+  loading: "Loading the Memorial…",
+  welcome: "Welcome a new BOBO",
+  flowersSent: "Flowers sent 🌸",
+  flowersAlready: "You already sent flowers today 🌸", // App Flow Journey 8
+  quietNote: "It's quiet hours. BOBO will see you in the morning 🌙",
+  revived: "BOBO is awake! 💛",
+  pickCare: "Now pick one care action",
+  resting: "BOBO is resting with you · revive window paused", // App Flow Journey 6 step 4
+};
+
+// The "Snack / Water / Rest" care tiles on S21 (App Flow Journey 6): each saves a normal log.
+export const CARE_TILES = [
+  { label: "Snack", type: "meal", value: "snack" },
+  { label: "Water", type: "water", value: null },
+  { label: "Rest", type: "rest", value: null },
+];
+
+const dayFormat = (tz) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: tz });
+const day = (iso, tz) => dayFormat(tz).format(new Date(iso));
+
+// PRD F14 "Cause of death": the tomb text describes the pet. Owner only: a friend's tomb has no cause.
+const CAUSE_TEXT = {
+  hunger: (name, date) => `${name} passed away from hunger on ${date}, after 3 days with no meals logged.`,
+  exhaustion: (name, date) => `${name} passed away from exhaustion on ${date}, after 3 days with no rest logged.`,
+  loneliness: (name, date) => `${name} passed away from loneliness on ${date}, after 3 quiet days.`,
+};
+export function tombText(m, tz) {
+  const text = CAUSE_TEXT[m.cause];
+  return text ? text(m.name, day(m.died_at, tz)) : null;
+}
+
+export const lifeSpan = (m, tz) => `${day(m.born_at, tz)} – ${day(m.died_at, tz)}`;
+
+/** S21b (App Flow Journey 6 step 5; PRD F14 death screen). */
+export function deathText(name) {
+  return {
+    message: `${name}'s journey has ended. Thank you for caring for ${name}. Its memory stays in your Memorial.`,
+    question: "How are you doing?",
+    answers: ["I'm okay", "Not great", "Need help"],
+  };
+}
+
+const hm = (ms) => {
+  const h = Math.floor(ms / 3_600_000);
+  const m = Math.floor((ms % 3_600_000) / 60_000);
+  return h > 0 ? `${h} h ${m} min` : `${m} min`;
+};
+
+/** S21: the revive countdown, or "paused" while rest mode is on (TRD §5.3). */
+export function reviveStatus(revive, nowMs) {
+  if (revive?.paused) return `Revive window paused (rest mode) · ${hm(Math.max(0, revive.remaining_ms ?? 0))} left`;
+  if (revive?.deadline) return `${hm(Math.max(0, Date.parse(revive.deadline) - nowMs))} left to revive`;
+  return "";
+}
+
+/** Home → S21b after a death (App Flow §4) — but never in quiet hours (PRD F14). */
+export function homeRedirect(model) {
+  if (!model?.pet && model?.last_pet?.status === "dead" && !model.quiet) return "/death";
+  return null;
+}
+
+/** S21 opens by itself once per app open when BOBO has fainted — never in quiet hours (App Flow Journey 6). */
+export function faintBannerTo(model, { shownThisVisit }) {
+  if (shownThisVisit || model?.quiet || model?.pet?.status !== "fainted") return null;
+  return "/body/faint";
+}
+
+// The footer on every card (PRD F11; Replay cards reuse it in prompt 4-E). No user ids on cards.
+export const CARD_FOOTER = {
+  meet: "Meet your own BOBO",
+  intro: "Meet BOBO, your virtual companion for everyday care, emotional check-ins and little moments of connection.",
+};
+
+/**
+ * The memorial card's lines. It NEVER shows the cause (PRD F14), and nothing private (no best memory, no
+ * revives): name, life span, room items, flowers.
+ */
+export function cardLines(m, tz) {
+  const items = (m.items ?? []).map((i) => ROOM_ITEMS[i]).filter(Boolean);
+  return [m.name, lifeSpan(m, tz), ...items, `🌸 ${m.flowers} ${m.flowers === 1 ? "flower" : "flowers"}`];
+}

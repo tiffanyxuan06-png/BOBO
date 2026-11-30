@@ -1,7 +1,8 @@
 // S5 Mood check-in (PRD F08; App Flow Journey 3 step 4, §3).
 // 6 BOBO-face tiles, intensity 1–5, optional note and tags. Save → Home, where BOBO first feels it
 // with the user (~1.5 s) and then comforts (pet.js feelWith).
-// The hard-day nudge offer (S19) stays hidden until prompt 4-D builds it.
+// A low check-in OFFERS the hard-day nudge (S19, prompt 4-D); nothing is sent until the user ticks friends.
+import { openHardDaySheet } from "./care_circle.js";
 import { el } from "../dom.js";
 import { moodTileEmote, MOODS } from "../pet.js";
 import { petImage, setEmote } from "./pet_figure.js";
@@ -86,7 +87,10 @@ export function renderMood(ctx) {
     if (!mood) return;
     const pending = store.checkIn({ mood, intensity, note: note.value.trim().slice(0, NOTE_MAX), tags: parseTags(tags.value) });
     navigate("/home"); // BOBO's feel-with sequence plays on Home straight away
-    pending.then((r) => toast(r?.error ?? "Saved"));
+    pending.then((r) => {
+      toast(r?.error ?? "Saved");
+      if (r?.offerHardDayNudge) openHardDaySheet(ctx);
+    });
   });
 
   return form;

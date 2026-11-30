@@ -56,7 +56,9 @@ function nameForm({ api, state, navigate }) {
     setBusy(true);
     formError.hidden = true;
     try {
-      await api.petName(petNameFrom(input.value));
+      // "Welcome a new BOBO" (App Flow Journey 6 step 6) arrives here with ?new=1.
+      if (new URLSearchParams(location.search).get("new") === "1") await api.newPet(petNameFrom(input.value));
+      else await api.petName(petNameFrom(input.value));
       state.has_pet = true;
       navigate(firstTime ? "/preferences?first=1" : "/home", { replace: true });
     } catch (err) {

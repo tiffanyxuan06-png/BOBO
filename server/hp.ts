@@ -333,5 +333,6 @@ export function petView(profileId: number) {
       ? { deadline: pet.revive_deadline, paused: countdownPaused(pet), remaining_ms: pet.revive_remaining_ms, revived: !!pet.revive_tapped_at }
       : null,
     resting_until: restActive(p, t) ? p.rest_to : null,
+    items: JSON.parse(pet.unlocked_items) as string[], // room unlocks (F10): picnic_blanket, cozy_bedroom
   };
 }

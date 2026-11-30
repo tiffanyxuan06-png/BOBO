@@ -1,8 +1,12 @@
 // GET /api/me, PATCH /api/settings, POST /api/daily-prompt/dismiss (prompt 2-B; TRD §5.6, §10).
 import { db } from "./db";
-import { iso, isTimeZone, localDate } from "./clock";
+import { inQuietHours, iso, isTimeZone, localDate } from "./clock";
+import { lastPet } from "./memorial";
+import { unreadNudges } from "./friends";
 import { livingPet, petView, withSettled, type Profile } from "./hp";
 import { ensureQuests, growthView, questsFor, REMINDER_TYPES } from "./care";
+import { dueReminders, REMINDER_DEFAULTS, reminderSettings } from "./reminders";
+import { stressCheckDue } from "./body";
 import type { PublicUser } from "./auth";
 
 type SettingsRow = {
@@ -51,6 +55,12 @@ function dailyPromptDue(p: Profile, t: number, dismissedOn: string | null): bool
   return !moods.some((m) => localDate(Date.parse(m.logged_at), p.timezone) === today);
 }
 
+// The 72 h shield ("BOBO is staying close to you") and safety mode, as true / false and a time.
+function safetyFlags(profileId: number) {
+  const r = db.query<{ safety_mode: number; shield_until: string | null }, [number]>("SELECT safety_mode, shield_until FROM profiles WHERE id = ?").get(profileId)!;
+  return { safety_mode: r.safety_mode === 1, shield_until: r.shield_until };
+}
+
 /** GET /api/me for a signed-in user: settles the pet first (TRD §5.2), makes today's quests. */
 export function buildMe(user: PublicUser) {
   return withSettled(user.id, (p, t) => {
@@ -66,6 +76,14 @@ export function buildMe(user: PublicUser) {
       quests: questsFor(p, t),
       stress: stressView(p, t),
       daily_prompt_due: dailyPromptDue(p, t, s.daily_prompt_dismissed_on),
+      reminders_due: dueReminders(p, t), // 4-A: newest first; empty in quiet hours (TRD §5.7)
+      stress_check_due: stressCheckDue(p.id), // 4-B: S17 opens when true (TRD §5.6)
+      // 4-C: no faint, death or warning is shown in quiet hours (PRD F14); the app reads these.
+      quiet_now: inQuietHours(t, p),
+      ...safetyFlags(p.id),
+      // After a death (no living BOBO): the last one and its tomb, for S21b and then S22.
+      last_pet: petView(p.id) ? null : lastPet(p.id) ?? null,
+      nudges: unreadNudges(p.id), // 4-D: unread "would like to talk" / "could use some company" (banner 4, 👥 dot, watch)
       // now(user): demo accounts run ahead after a fast-forward, so countdowns on screen use this, not the browser clock.
       now: iso(t),
     };
@@ -136,8 +154,8 @@ export function updateSettings(profileId: number, body: Record<string, unknown>)
     if (body.reminders) {
       for (const [type, on] of Object.entries(body.reminders as Record<string, boolean>)) {
         db.query(
-          "INSERT INTO reminders (profile_id, type, enabled) VALUES (?, ?, ?) ON CONFLICT (profile_id, type) DO UPDATE SET enabled = excluded.enabled",
-        ).run(p.id, type, on ? 1 : 0);
+          "INSERT INTO reminders (profile_id, type, enabled, times) VALUES (?, ?, ?, ?) ON CONFLICT (profile_id, type) DO UPDATE SET enabled = excluded.enabled",
+        ).run(p.id, type, on ? 1 : 0, JSON.stringify(REMINDER_DEFAULTS[type as keyof typeof REMINDER_DEFAULTS]));
       }
     }
     if ("colour" in body) db.query("UPDATE pets SET colour = ? WHERE id = ?").run(body.colour as string, livingPet(p.id)!.id);
