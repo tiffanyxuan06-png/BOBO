@@ -20,6 +20,7 @@ import { createMemory, deleteMemory, getMemory, searchMemories, updateMemory } f
 import { isReminderType, LATER_MINUTES, respondToReminder, updateReminder, type Reply } from "./reminders";
 import { answerStressCheck, bodyDay, STRESS_ANSWERS, type StressAnswer } from "./body";
 import { budgetView, resetBudget } from "./budget";
+import { buildReplay, saveHidden } from "./replay";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -373,6 +374,30 @@ async function adminRoute(req: Request, url: URL): Promise<Response> {
   }
   return fail(404, "Not found.");
 }
+
+// ---------- Life Replay (prompt 4-E; PRD F11) ----------
+
+// GET /api/replay?week=YYYY-MM-DD (default: the last 7 days ending today). The caller's own data only.
+function getReplay(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const week = url.searchParams.get("week") ?? undefined;
+  const r = buildReplay(user.id, week);
+  return r ? json(r) : fail(400, "Choose a week that has started (a date like 2026-11-25).", "week");
+}
+
+// PATCH /api/replay/hidden { week, hidden: [...] }: the eye toggles, saved per week.
+async function patchReplayHidden(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const r = saveHidden(user.id, body.week ?? undefined, body.hidden);
+  return r.ok ? json({ hidden: r.hidden }) : fail(400, r.error, r.field);
+}
+
+// GET /api/app-info: the public app link for card footers (APP_PUBLIC_URL; placeholder until it exists).
+const appInfo = () => json({ app_url: process.env.APP_PUBLIC_URL || null });
 
 // "Load demo week" (PRD F01): any signed-in account with no watch data yet; the data is labelled demo.
 async function loadWeek(req: Request): Promise<Response> {
@@ -782,6 +807,12 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return postWarmup(req);
     case "POST /api/safety/resume":
       return postSafetyResume(req);
+    case "GET /api/replay":
+      return getReplay(req, url);
+    case "PATCH /api/replay/hidden":
+      return patchReplayHidden(req);
+    case "GET /api/app-info":
+      return appInfo();
     default:
       return fail(404, "Not found.");
   }

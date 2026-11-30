@@ -4,6 +4,8 @@ import { findRoute, groups, redirectFor, routes } from "./routes.js";
 import { createStore } from "./store.js";
 import { renderAuth } from "./views/auth.js";
 import { renderChat } from "./views/chat.js";
+import { renderReplay } from "./views/replay.js";
+import { clearTutorial, renderTutorial } from "./views/tutorial.js";
 import { renderColours } from "./views/colours.js";
 import { openCrisisCard } from "./views/crisis.js";
 import { mountDemoPanel, showDemoPanel } from "./views/demo_panel.js";
@@ -136,6 +138,7 @@ async function loadMe() {
 
 // After sign-up, sign-in or Demo Login: always Home (decision 6); the guard sends a user with no pet to S2.
 async function afterSignIn() {
+  clearTutorial(); // App Flow Journey 1 step 4: tutorial data is cleared from the browser after sign-up
   store.clear(); // never show the previous account's cached Home
   await loadMe();
   navigate("/home", { replace: true });
@@ -241,6 +244,10 @@ function buildView(route, params = {}) {
       return renderHome(ctx);
     case "chat":
       return renderChat(ctx);
+    case "replay":
+      return renderReplay(ctx);
+    case "tutorial":
+      return renderTutorial(ctx);
     case "memories":
       return renderMemories(ctx);
     case "memory":
@@ -366,6 +373,11 @@ function meView(route) {
     ...signOutBlock(),
   ];
   frag.append(...blocks.filter(Boolean));
+  // A silent colour unlock shows as a dot on Me > Colours (App Flow §7 "where hidden items show"; D21).
+  const coloursLink = frag.querySelector('a[href="/me/colours"]');
+  if (coloursLink && store.state.colourDot) {
+    coloursLink.append(el("span", { class: "dot inline-dot", "aria-hidden": "true" }), el("span", { class: "visually-hidden" }, ", new colour"));
+  }
   return frag;
 }
 
