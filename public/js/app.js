@@ -6,6 +6,10 @@ import { renderAuth } from "./views/auth.js";
 import { renderChat } from "./views/chat.js";
 import { renderReplay } from "./views/replay.js";
 import { clearTutorial, renderTutorial } from "./views/tutorial.js";
+import { renderMe } from "./views/me.js";
+import { renderRestMode } from "./views/rest_mode.js";
+import { renderAbout } from "./views/about.js";
+import { mountMusic } from "./music.js";
 import { renderColours } from "./views/colours.js";
 import { openCrisisCard } from "./views/crisis.js";
 import { mountDemoPanel, showDemoPanel } from "./views/demo_panel.js";
@@ -51,6 +55,9 @@ const els = {
 
 // ---------- Need help: the crisis card on every screen, signed in or not, with no server call ----------
 els.help.addEventListener("click", () => openCrisisCard(els.help));
+
+// ---------- Music: after the first tap, paused when hidden, stopped in safety mode (5-A) ----------
+mountMusic({ api, store, state, button: document.getElementById("music-btn") });
 
 // ---------- Toasts: short, bottom of screen, 3 s, never blaming (App Flow §6) ----------
 const toastEl = el("div", { class: "toast", role: "status", "aria-live": "polite", hidden: true });
@@ -144,7 +151,14 @@ async function afterSignIn() {
   navigate("/home", { replace: true });
 }
 
-const ctx = { state, api, store, navigate, afterSignIn, onLeave, toast, signOutBlock };
+// After Sign out or Delete everything: forget the account in this tab and go to S1 Welcome.
+function signedOut() {
+  Object.assign(state, { user: null, has_pet: false, is_demo: false });
+  store.clear(); // forget this account's cached Home (queued logs stay tagged to this user)
+  navigate("/welcome", { replace: true });
+}
+
+const ctx = { state, api, store, navigate, afterSignIn, onLeave, toast, signOutBlock, signedOut };
 
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href]");
@@ -275,7 +289,20 @@ function buildView(route, params = {}) {
     case "colours":
       return renderColours(ctx);
     case "me":
-      return meView(route);
+      return renderMe(ctx);
+    case "restMode":
+      return renderRestMode(ctx);
+    case "about":
+      return renderAbout();
+    case "safety": {
+      // The S10 page in Demo Controls' screen list: S10 itself opens over any screen.
+      const open = () => openCrisisCard(els.help);
+      queueMicrotask(open);
+      return el("div", { class: "status" }, [
+        el("p", {}, "Safety mode opens over any screen from Need help."),
+        el("button", { class: "btn primary", type: "button", onclick: open }, "Open safety mode"),
+      ]);
+    }
     case "demo":
       return demoView(route);
     default:
@@ -340,9 +367,7 @@ function signOutBlock() {
     error.hidden = true;
     try {
       await api.signOut();
-      Object.assign(state, { user: null, has_pet: false, is_demo: false });
-      store.clear(); // forget this account's cached Home (queued logs stay tagged to this user)
-      navigate("/welcome", { replace: true });
+      signedOut();
     } catch (err) {
       error.textContent = err.status ? err.message : "Couldn't connect. Try again.";
       error.hidden = false;
@@ -354,32 +379,6 @@ function signOutBlock() {
   return [el("div", { class: "actions" }, signOutBtn), error];
 }
 
-function meView(route) {
-  const { user } = state;
-
-  const frag = document.createDocumentFragment();
-  const blocks = [
-    el("section", { class: "account", "aria-label": "Your account" }, [
-      el("span", { class: "avatar", "aria-hidden": "true" }, user.username.charAt(0)),
-      el("p", {}, [
-        "Signed in as ",
-        el("strong", {}, `@${user.username}`),
-        el("br"),
-        el("span", { class: "muted" }, user.email),
-      ]),
-    ]),
-    placeholderCard(route),
-    linkList("Settings and more", route.links),
-    ...signOutBlock(),
-  ];
-  frag.append(...blocks.filter(Boolean));
-  // A silent colour unlock shows as a dot on Me > Colours (App Flow §7 "where hidden items show"; D21).
-  const coloursLink = frag.querySelector('a[href="/me/colours"]');
-  if (coloursLink && store.state.colourDot) {
-    coloursLink.append(el("span", { class: "dot inline-dot", "aria-hidden": "true" }), el("span", { class: "visually-hidden" }, ", new colour"));
-  }
-  return frag;
-}
 
 function demoView(route) {
   const frag = document.createDocumentFragment();

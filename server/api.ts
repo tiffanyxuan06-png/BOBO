@@ -21,6 +21,7 @@ import { isReminderType, LATER_MINUTES, respondToReminder, updateReminder, type 
 import { answerStressCheck, bodyDay, STRESS_ANSWERS, type StressAnswer } from "./body";
 import { budgetView, resetBudget } from "./budget";
 import { buildReplay, saveHidden } from "./replay";
+import { DELETE_SCOPES, deleteData, startSafety, type DeleteScope } from "./privacy";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -355,6 +356,28 @@ async function postSafetyResume(req: Request): Promise<Response> {
   if (!(await readJson(req))) return fail(400, "Invalid request.");
   resumeFromSafety(user.id);
   return json({ ok: true, safety_mode: false });
+}
+
+// POST /api/safety/start: Need help → S10 also freezes HP (72 h shield) on the server. No AI call (5-A).
+async function postSafetyStart(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  return startSafety(user.id) ? json({ ok: true, safety_mode: true }) : fail(404, "Account not found.");
+}
+
+// DELETE /api/data?scope=chats|memories|all (5-A; App Flow Journey 10). A JSON body is required like every
+// state change. "all" deletes the account and signs out; demo accounts can't (they reset every night).
+async function deleteMyData(req: Request, url: URL): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  const scope = url.searchParams.get("scope") as DeleteScope;
+  if (!DELETE_SCOPES.includes(scope)) return fail(400, "Choose chats, memories or everything.", "scope");
+  const r = deleteData(user.id, scope);
+  if (!r.ok) return r.reason === "demo" ? fail(403, "Demo accounts reset every night.") : fail(404, "Account not found.");
+  if (scope !== "all") return json({ ok: true, deleted: scope });
+  return json({ ok: true, deleted: "all" }, 200, { "Set-Cookie": clearSessionCookie(req) });
 }
 
 // /api/admin/* (team only, checked by requireTeamAdmin before this runs): the AI budget (TRD §6.6).
@@ -813,6 +836,10 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return patchReplayHidden(req);
     case "GET /api/app-info":
       return appInfo();
+    case "POST /api/safety/start":
+      return postSafetyStart(req);
+    case "DELETE /api/data":
+      return deleteMyData(req, url);
     default:
       return fail(404, "Not found.");
   }

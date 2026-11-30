@@ -148,11 +148,12 @@ export const routes = [
     links: ["/chat/safety"],
   },
   {
-    path: "/chat/safety",
+    path: "/chat/safety", // S10 (it opens over any screen; this page is for Demo Controls' screen list)
     title: "Safety mode",
     tab: "chat",
     group: "Chat",
     back: "/chat",
+    view: "safety",
     blurb: "A calm screen with support options and helplines when a conversation signals distress.",
   },
 
@@ -224,12 +225,22 @@ export const routes = [
     blurb: "Pick a colour BOBO has unlocked by growing.",
   },
   {
-    path: "/me/about",
+    path: "/me/about", // S24
     title: "About BOBO",
     tab: "me",
     group: "Me",
     back: "/me",
+    view: "about",
     blurb: "What BOBO is, how it uses your data, and who made it.",
+  },
+  {
+    path: "/me/rest-mode",
+    title: "Rest mode",
+    tab: "me",
+    group: "Me",
+    back: "/me",
+    view: "restMode",
+    blurb: "Rest for 1 to 3 days, once a month: HP doesn't drop.",
   },
   {
     path: "/me/care-circle", // S18

@@ -1755,3 +1755,58 @@ body.watch-open .watch:not([hidden]) {
   margin-left: var(--space-2);
   vertical-align: middle;
 }
+
+/* ---------- 5-A: S10 safety mode, S14 Me, rest mode, About (layout only; the design teammate restyles) ---------- */
+/* S10 takes over the whole screen: calm, no animation (BOBO is .still). */
+.safety-screen {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: var(--space-5) var(--space-4);
+  border: 0;
+  background: var(--surface);
+  color: var(--text);
+  overflow-y: auto;
+  text-align: center;
+}
+.safety-screen::backdrop {
+  background: var(--surface);
+}
+.safety-screen .pet {
+  margin: 0 auto;
+}
+.safety-answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.safety-answer,
+.friend-message {
+  margin-top: var(--space-3);
+  text-align: left;
+}
+.friend-message textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font: inherit;
+}
+.btn-large {
+  min-height: 56px;
+  font-size: 18px;
+}
+.delete-list {
+  padding: 0;
+  list-style: none;
+}
+.delete-list .btn {
+  width: 100%;
+}
+#music-btn {
+  min-width: 44px;
+  min-height: 44px;
+}

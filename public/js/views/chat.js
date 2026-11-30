@@ -161,7 +161,7 @@ export function renderChat(ctx) {
       }
       setBusy(false);
       drawLog();
-      if (ui.crisis) openCrisisCard(helpBtn); // Phase 5 completes S10 safety mode
+      if (ui.crisis) openCrisisCard(helpBtn, { fromChat: true }); // S10: the server already turned safety mode on
       store.load({ userId: state.user?.id }); // HP (+5 once a day) and BOBO's state, from the server
     } catch (err) {
       // The message wasn't answered: take it back off the list and put the text back in the box.
