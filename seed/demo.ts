@@ -1,0 +1,69 @@
+// Demo accounts (F15, D17; TRD §9.3): Aina and Jason for judges (Demo Login, no password typed),
+// plus private stage copies for the live presentation. Run: `bun seed/demo.ts`.
+// Passwords come from seed/demo.local.json (git-ignored); seed/demo.example.json shows the shape.
+// Safe to run twice: existing demo accounts are updated, never duplicated.
+// This creates the accounts only; the demo week (watch data, logs, tomb, friends) comes in prompt 2-D.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { db, writeTx } from "../server/db";
+
+export const DEMO_SLOTS = ["aina", "jason", "stage_aina", "stage_jason"] as const;
+export type DemoPasswords = Record<(typeof DEMO_SLOTS)[number], string>;
+
+const demoEmail = (slot: string) => `${slot}@demo.invalid`;
+
+export function seedDemo(passwords: Record<string, unknown>): void {
+  // Hash outside the transaction (slow), then write everything in one transaction.
+  const hashes = DEMO_SLOTS.map((slot) => {
+    const pw = passwords[slot];
+    if (typeof pw !== "string" || pw.length < 8 || pw.length > 128 || pw.toLowerCase().includes("change-me")) {
+      throw new Error(`seed/demo.local.json: set a real password (8–128 characters) for "${slot}"`);
+    }
+    return Bun.password.hashSync(pw);
+  });
+
+  writeTx(() => {
+    const now = new Date().toISOString();
+    DEMO_SLOTS.forEach((slot, i) => {
+      const existing = db
+        .query<{ id: number; email: string; is_demo: number | null }, [string]>(
+          "SELECT u.id, u.email, p.is_demo FROM users u LEFT JOIN profiles p ON p.id = u.id WHERE u.username = ?",
+        )
+        .get(slot);
+      // Never take over a real person's account that happens to use a demo username: an existing
+      // account must be one this seed made before (demo email and already flagged is_demo).
+      if (existing && (existing.email.toLowerCase() !== demoEmail(slot) || existing.is_demo !== 1)) {
+        throw new Error(`Username "${slot}" belongs to a real account; demo seed stopped, nothing changed`);
+      }
+      if (existing) {
+        db.query("UPDATE users SET password_hash = ? WHERE id = ?").run(hashes[i], existing.id);
+        db.query("DELETE FROM sessions WHERE user_id = ?").run(existing.id); // new password: old sessions end
+      }
+      const id = existing
+        ? existing.id
+        : (db
+            .query<{ id: number }, [string, string, string, string, string, string]>(
+              `INSERT INTO users (username, email, password_hash, age_confirmed_at, pdpa_consent_at, created_at)
+               VALUES (?, ?, ?, ?, ?, ?) RETURNING id`,
+            )
+            .get(slot, demoEmail(slot), hashes[i], now, now, now) as { id: number }).id;
+      db.query(
+        `INSERT INTO profiles (id, is_demo, demo_slot) VALUES (?, 1, ?)
+         ON CONFLICT (id) DO UPDATE SET is_demo = 1, demo_slot = excluded.demo_slot`,
+      ).run(id, slot);
+    });
+  });
+}
+
+if (import.meta.main) {
+  const file = join(import.meta.dir, "demo.local.json");
+  let passwords: Record<string, unknown>;
+  try {
+    passwords = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    console.error("Missing or invalid seed/demo.local.json: copy seed/demo.example.json and fill in the passwords.");
+    process.exit(1);
+  }
+  seedDemo(passwords);
+  console.log(`Seeded ${DEMO_SLOTS.length} demo accounts: ${DEMO_SLOTS.join(", ")}.`);
+}

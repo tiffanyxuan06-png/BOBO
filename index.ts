@@ -1,5 +1,7 @@
 import { join, normalize, sep } from "node:path";
+import type { Server } from "bun";
 import { handleApi } from "./server/api";
+import { clientIp } from "./server/auth";
 
 const publicDir = join(import.meta.dir, "public");
 const indexFile = join(publicDir, "index.html");
@@ -23,10 +25,10 @@ async function serveAsset(pathname: string): Promise<Response> {
 export default {
   port: Number(process.env.PORT) || 3000,
   hostname: "0.0.0.0",
-  async fetch(req: Request): Promise<Response> {
+  async fetch(req: Request, server: Server): Promise<Response> {
     const url = new URL(req.url);
 
-    if (url.pathname.startsWith("/api/")) return handleApi(req, url);
+    if (url.pathname.startsWith("/api/")) return handleApi(req, url, clientIp(req, server.requestIP(req)?.address));
     if (req.method !== "GET" && req.method !== "HEAD") {
       return new Response("Method not allowed", { status: 405 });
     }

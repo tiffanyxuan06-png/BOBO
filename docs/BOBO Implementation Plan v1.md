@@ -122,10 +122,10 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 - [x] **BE** Save Backend Schema v1.1 §6 as `server/schema.sql` and run it from `server/db.ts` after Santai's tables (safe on every start)
 - [x] **BE** `node db/schema_test.mjs "docs/BOBO Backend Schema v1.1.md"` → 41/41, plus the same rules checked once with `bun test` on the real `server/db.ts`
-- [ ] **BE** Sign-up route: username + email + password, 18+ tick, PDPA consent → Santai's route already exists; add the `profiles` row **in the same transaction** and save usernames in lowercase (no pet yet) (B5)
-- [ ] **BE** Sign-in (username + password) and sign-out; Santai's `/api/signin` + `/api/signout` are kept; add the sign-in rate limit (5 / 10 min → 429) (TRD §9.1)
-- [ ] **BE** Demo Login route for `aina` / `jason`; stage copies `stage_aina` / `stage_jason`; seed with `@demo.invalid` emails, both consent times set, `profiles.is_demo = 1`
-- [ ] **BE** `is_demo` check on every `/api/demo/*` route (403 for real accounts)
+- [x] **BE** Sign-up route: username + email + password, 18+ tick, PDPA consent → Santai's route already exists; add the `profiles` row **in the same transaction** and save usernames in lowercase (no pet yet) (B5)
+- [x] **BE** Sign-in (username + password) and sign-out; Santai's `/api/signin` + `/api/signout` are kept; add the sign-in rate limit (5 / 10 min → 429) (TRD §9.1)
+- [x] **BE** Demo Login route for `aina` / `jason`; stage copies `stage_aina` / `stage_jason`; seed with `@demo.invalid` emails, both consent times set, `profiles.is_demo = 1`
+- [x] **BE** `is_demo` check on every `/api/demo/*` route (403 for real accounts)
 - [ ] **BE** API permission tests (G3, TRD §14 E1 / G3): own data only, settings allow-list, friend data has no private fields
 - [ ] **FE** S1 Welcome, S1b Demo Login sheet, S26 Sign up / Sign in (labels above fields, errors under fields, button disabled until valid)
 - [ ] **FE** Route guard: signed-out users → S1; signed-in users opening S1 / S26 → Home; after sign-in → Home, or S2 if there is no pet yet (App Flow S26); never back to a friend or card link (decision 6)
@@ -135,13 +135,13 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 **Tests**
 
 - [ ] A new username + email + password with both ticks creates an account and lands on S2 (no pet yet)
-- [ ] The same username in different case is rejected: "That username is taken. Try another."
+- [x] The same username in different case is rejected: "That username is taken. Try another."
 - [ ] Without the 18+ tick or the PDPA tick, **Create account** stays disabled
 - [ ] Sign out, then open the Home link directly → sent to S1
 - [ ] Sign in → Home (never back to an old page)
 - [ ] **Enter as Aina** signs in with no password and shows the "demo" label
-- [ ] A real account calling `/api/demo/fast-forward` gets 403 (TRD §14: F15 "Demo Controls refused")
-- [ ] The password is never in any API response or log
+- [x] A real account calling `/api/demo/fast-forward` gets 403 (TRD §14: F15 "Demo Controls refused")
+- [x] The password is never in any API response or log
 - [ ] `db/schema_test.mjs` passes on Santai's database (or the differences are written down)
 
 **You check:** [ ] Phase 1 approved · name ______ · date ______
