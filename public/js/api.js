@@ -61,4 +61,10 @@ export const api = {
   updateMemory: (id, patch) => request("PATCH", `/api/memories/${encodeURIComponent(id)}`, patch),
   deleteMemory: (id) => request("DELETE", `/api/memories/${encodeURIComponent(id)}`, {}), // JSON body: state change
   ask: (text) => request("POST", "/api/ask", { text }),
+
+  // Prompt 4-A. Reminder replies (S7 / S15): done | not_yet | later (minutes 15 / 30 / 60) | chat.
+  respondReminder: (type, reply, minutes) =>
+    request("POST", `/api/reminders/${encodeURIComponent(type)}/respond`, minutes ? { reply, minutes } : { reply }),
+  // Watch "Send hug" on a friend nudge (TRD §8 POST /api/nudges; the Care Circle routes come in 4-D).
+  sendHug: (to) => request("POST", "/api/nudges", { to, type: "hug" }),
 };

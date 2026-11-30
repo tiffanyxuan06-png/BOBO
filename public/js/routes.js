@@ -92,12 +92,12 @@ export const routes = [
     blurb: "Log water, meals, sleep or movement in a couple of taps.",
   },
   {
-    path: "/home/reminder",
-    title: "Reminder card",
+    path: "/home/reminder", // S7
+    title: "Reminders",
     tab: "home",
     group: "Home",
     back: "/home",
-    blurb: "A gentle card from BOBO when a self-care habit is due.",
+    view: "reminder",
   },
 
   // ---------- Body tab ----------

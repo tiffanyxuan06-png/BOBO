@@ -11,6 +11,8 @@ import { renderHome } from "./views/home.js";
 import { renderLog } from "./views/log.js";
 import { renderMemories, renderMemory } from "./views/memories.js";
 import { renderMood } from "./views/mood.js";
+import { renderReminder } from "./views/reminder.js";
+import { mountWatch, showWatch } from "./views/watch.js";
 import { renderPreferences } from "./views/preferences.js";
 import { renderStork } from "./views/stork.js";
 import { renderDemoLogin, renderWelcome } from "./views/welcome.js";
@@ -34,6 +36,7 @@ const els = {
   help: document.getElementById("help-btn"),
   phone: document.querySelector(".phone"),
   demoPanel: document.getElementById("demo-panel"),
+  watch: document.getElementById("watch"),
 };
 
 // ---------- Need help: the crisis card on every screen, signed in or not, with no server call ----------
@@ -73,6 +76,9 @@ store.subscribe((s) => {
 
 // S27 Demo Controls: built once, shown only for a demo account (CSS hides it on phones).
 mountDemoPanel(els.demoPanel, { api, store, toast });
+
+// S15 watch: one store with the phone, so an action on either updates both at once (PRD F09).
+mountWatch(els.watch, { api, store, toast });
 
 // Queued offline logs go out as soon as the network is back (App Flow decision 3).
 window.addEventListener("online", () => {
@@ -164,6 +170,7 @@ function paint(screen, content, focus) {
 
   els.demoBadge.hidden = !(state.user && state.is_demo);
   els.demoPanel.hidden = !showDemoPanel(state);
+  els.watch.hidden = !showWatch(state);
   els.tabbar.hidden = !screen.tabbar;
   for (const tab of els.tabbar.querySelectorAll("[data-tab]")) {
     if (tab.dataset.tab === screen.tab) tab.setAttribute("aria-current", "page");
@@ -197,6 +204,8 @@ function buildView(route, params = {}) {
       return renderMemory(ctx, params);
     case "mood":
       return renderMood(ctx);
+    case "reminder":
+      return renderReminder(ctx);
     case "log":
       return renderLog(ctx);
     case "colours":

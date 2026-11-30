@@ -57,6 +57,11 @@ export function localMonth(ms: number, timeZone: string): string {
   return `${year}-${month}-01`;
 }
 
+/** Minutes since local midnight (0–1439) in the user's time zone (reminder times are local "HH:MM"). */
+export function localMinutes(ms: number, timeZone: string): number {
+  return localParts(ms, timeZone).minutes;
+}
+
 /** The user's local calendar day, "YYYY-MM-DD" ("today" for quests, the daily prompt, once-a-day limits). */
 export function localDate(ms: number, timeZone: string): string {
   const { year, month, day } = localParts(ms, timeZone);

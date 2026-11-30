@@ -243,8 +243,8 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 **Tasks**
 
-- [ ] **BE + FE** Reminders (S7): due logic, 4 replies, snooze 15 / 30 / 60, quiet hours, per-type on/off (TRD §5.7)
-- [ ] **BE + FE** Quests (3 a day, skip) and room unlocks (picnic blanket, cozy bedroom) (TRD §5.5)
+- [x] **BE + FE** Reminders (S7): due logic, 4 replies, snooze 15 / 30 / 60, quiet hours, per-type on/off (TRD §5.7)
+- [x] **BE + FE** Quests (3 a day, skip) and room unlocks (picnic blanket, cozy bedroom) (TRD §5.5)
 - [ ] **FE** S15 watch simulator (P0-lite): pet, HP, one reminder (Done / Later), nudges (Send hug); same store as the phone
 - [ ] **BE + FE** S16 Body (pixel bars, stepped HRV line, summary) and S17 stress check (due rules, chips save intensity 3, "stressed" offers the hard-day nudge)
 - [ ] **BE + FE** Faint and revive (S21): revive countdown from the faint, **rest mode pauses it and resumes the time left**, care action wakes BOBO at 60; death screen (S21b); cause of death; memorial (S22, S23); flowers once a day; "Welcome a new BOBO" (old pet set dead first) (TRD §5.3)
@@ -257,8 +257,8 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 **Tests**
 
-- [ ] Each reminder reply does the right thing; a disabled type never fires (TRD §14: F03)
-- [ ] Tap Done on the watch → the phone updates at once, and back (TRD §14: F09)
+- [x] Each reminder reply does the right thing; a disabled type never fires (TRD §14: F03)
+- [x] Tap Done on the watch → the phone updates at once, and back (TRD §14: F09)
 - [ ] Unlock both room items → let BOBO die → the tomb lists them (TRD §14: F10)
 - [ ] Faint → Revive + water → BOBO wakes at 60%; faint with no care for 24 h → death and a tomb with the right cause (TRD §14: F14)
 - [ ] Faint → turn on rest mode for 1 day → the countdown is paused; after rest mode, the time left continues (decision 1)

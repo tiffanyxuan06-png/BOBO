@@ -6,7 +6,7 @@ import { DEFAULT_COLOUR, stressLevel } from "./pet.js";
 // The ONE place that knows the GET /api/me shape (server/me.ts buildMe, prompt 2-B):
 //   { user, has_pet, is_demo, settings, pet, growth: { points, level, next_at, colours, accessories },
 //     quests: [{ id, type, status }], stress: { level, value, measured_at }, daily_prompt_due }
-// Reminders (4-A) and nudges (4-D) aren't in it yet; they default to empty.
+//   + reminders_due: [{ type, text, slot }] (4-A). Nudges (4-D) aren't in it yet; they default to empty.
 export const SETTINGS_DEFAULTS = {
   quiet_start: "23:00",
   quiet_end: "08:00",
@@ -33,6 +33,7 @@ export function normalizeMe(me = {}) {
       warning: pet.warning ?? null, // 20 / 40 / null (server already hides it in quiet hours)
       revive: pet.revive ?? null,
       resting_until: pet.resting_until ?? null,
+      items: Array.isArray(pet.items) ? pet.items : [], // room unlocks (F10, 4-A)
     },
     quiet: !!me.quiet_now,
     safety: !!me.safety_mode,
@@ -135,6 +136,14 @@ export function pickBanner(model, nowMs = Date.now()) {
   }
   return null;
 }
+
+// ---------- Room (PRD F10; TRD §5.5) ----------
+
+// Server item ids → what Home says. Words for now: the design teammate draws the pixel items.
+export const ROOM_ITEMS = {
+  picnic_blanket: "🧺 Picnic blanket",
+  cozy_bedroom: "🛏️ Cozy bedroom (bed and moon lamp)",
+};
 
 // ---------- Quests (App Flow §3: a quest opens the matching log or check-in) ----------
 

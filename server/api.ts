@@ -15,6 +15,7 @@ import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
 import { resumeFromSafety, runAsk, runChat, TEXT_MAX, warmup } from "./chat";
 import { createMemory, deleteMemory, getMemory, searchMemories, updateMemory } from "./memories";
+import { isReminderType, LATER_MINUTES, respondToReminder, updateReminder, type Reply } from "./reminders";
 import { budgetView, resetBudget } from "./budget";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
@@ -432,6 +433,39 @@ async function postMood(req: Request): Promise<Response> {
   return r ? json(r, 201) : fail(404, "Account not found.");
 }
 
+// ---------- Reminders (prompt 4-A; TRD §5.7, §10) ----------
+
+const REPLIES = new Set(["done", "not_yet", "later", "chat"]);
+
+// POST /api/reminders/:type/respond { reply: done | not_yet | later | chat, minutes? (later: 15 / 30 / 60) }
+async function reminderRespond(req: Request, type: string): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!isReminderType(type)) return fail(404, "Reminder not found.");
+  if (!REPLIES.has(body.reply as string)) return fail(400, "Choose a reply.", "reply");
+  if (body.reply === "later" && !(LATER_MINUTES as readonly unknown[]).includes(body.minutes)) {
+    return fail(400, "Choose 15, 30 or 60 minutes.", "minutes");
+  }
+  const r = respondToReminder(user.id, type, body.reply as Reply, body.minutes as number | undefined);
+  if (r.status !== 200) return fail(r.status, r.error);
+  const { status, ...rest } = r;
+  return json(rest);
+}
+
+// PATCH /api/reminders/:type { enabled?, times? }
+async function reminderPatch(req: Request, type: string): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  if (!isReminderType(type)) return fail(404, "Reminder not found.");
+  const r = updateReminder(user.id, type, body);
+  if (r.status !== 200) return fail(r.status, r.error, "field" in r ? r.field : undefined);
+  return json({ reminder: r.reminder });
+}
+
 // POST /api/quests/:id/complete · /skip (TRD §5.5). The quest must be the user's own.
 async function questAction(req: Request, id: number, action: "complete" | "skip"): Promise<Response> {
   const user = requireUser(req);
@@ -542,6 +576,9 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     return adminRoute(req, url);
   }
 
+  const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);
+  if (reminder && req.method === "POST" && reminder[2]) return reminderRespond(req, reminder[1]);
+  if (reminder && req.method === "PATCH" && !reminder[2]) return reminderPatch(req, reminder[1]);
   const memory = /^\/api\/memories\/(\d{1,12})$/.exec(url.pathname);
   if (memory) return memoryById(req, Number(memory[1]));
   const quest = /^\/api\/quests\/(\d{1,12})\/(complete|skip)$/.exec(url.pathname);

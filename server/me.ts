@@ -3,6 +3,7 @@ import { db } from "./db";
 import { iso, isTimeZone, localDate } from "./clock";
 import { livingPet, petView, withSettled, type Profile } from "./hp";
 import { ensureQuests, growthView, questsFor, REMINDER_TYPES } from "./care";
+import { dueReminders, REMINDER_DEFAULTS, reminderSettings } from "./reminders";
 import type { PublicUser } from "./auth";
 
 type SettingsRow = {
@@ -66,6 +67,7 @@ export function buildMe(user: PublicUser) {
       quests: questsFor(p, t),
       stress: stressView(p, t),
       daily_prompt_due: dailyPromptDue(p, t, s.daily_prompt_dismissed_on),
+      reminders_due: dueReminders(p, t), // 4-A: newest first; empty in quiet hours (TRD §5.7)
       // now(user): demo accounts run ahead after a fast-forward, so countdowns on screen use this, not the browser clock.
       now: iso(t),
     };
@@ -136,8 +138,8 @@ export function updateSettings(profileId: number, body: Record<string, unknown>)
     if (body.reminders) {
       for (const [type, on] of Object.entries(body.reminders as Record<string, boolean>)) {
         db.query(
-          "INSERT INTO reminders (profile_id, type, enabled) VALUES (?, ?, ?) ON CONFLICT (profile_id, type) DO UPDATE SET enabled = excluded.enabled",
-        ).run(p.id, type, on ? 1 : 0);
+          "INSERT INTO reminders (profile_id, type, enabled, times) VALUES (?, ?, ?, ?) ON CONFLICT (profile_id, type) DO UPDATE SET enabled = excluded.enabled",
+        ).run(p.id, type, on ? 1 : 0, JSON.stringify(REMINDER_DEFAULTS[type as keyof typeof REMINDER_DEFAULTS]));
       }
     }
     if ("colour" in body) db.query("UPDATE pets SET colour = ? WHERE id = ?").run(body.colour as string, livingPet(p.id)!.id);
