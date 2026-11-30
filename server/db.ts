@@ -13,6 +13,8 @@ export const db = new Database(dbPath, { create: true });
 db.exec("PRAGMA busy_timeout = 5000;");
 db.exec("PRAGMA journal_mode = WAL;");
 db.exec("PRAGMA foreign_keys = ON;");
+// PDPA "Delete everything" / "Delete chat history": overwrite deleted content instead of leaving it in free pages (7-A review).
+db.exec("PRAGMA secure_delete = ON;");
 
 // Usernames and emails are unique regardless of case ("Mei" and "mei" are the same account).
 // Consent timestamps record when the user ticked the 18+ and PDPA boxes at sign up.

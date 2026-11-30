@@ -54,7 +54,21 @@ async function readJson(req: Request): Promise<Record<string, unknown> | null> {
 let dummyHash: Promise<string> | undefined;
 const getDummyHash = () => (dummyHash ??= Bun.password.hash("bobo-not-a-real-password"));
 
-async function signUp(req: Request): Promise<Response> {
+// New accounts per IP per hour (7-A security review): throwaway accounts can't drain the AI budget, and the slow
+// argon2 hash can't be used to tie up the server. One server process, so memory is enough for the hackathon.
+const signupsByIp = new Map<string, number[]>();
+function signupLimited(ip: string): boolean {
+  const limit = Number(process.env.SIGNUP_PER_IP_PER_HOUR || 5);
+  const now = Date.now();
+  const times = (signupsByIp.get(ip) ?? []).filter((t) => now - t < 3600_000);
+  const over = times.length >= limit;
+  if (!over) times.push(now);
+  signupsByIp.set(ip, times);
+  if (signupsByIp.size > 10_000) for (const [k, v] of signupsByIp) if (!v.some((t) => now - t < 3600_000)) signupsByIp.delete(k);
+  return over;
+}
+
+async function signUp(req: Request, ip: string): Promise<Response> {
   const body = await readJson(req);
   if (!body) return fail(400, "Invalid request.");
 
@@ -89,6 +103,7 @@ async function signUp(req: Request): Promise<Response> {
     return fail(409, "This email already has an account. Sign in instead?", "email");
   }
 
+  if (signupLimited(ip)) return fail(429, "Too many new accounts from here. Please try again later.");
   const passwordHash = await Bun.password.hash(password);
   const now = new Date().toISOString();
   let user: PublicUser | null;
@@ -273,7 +288,7 @@ async function demoFamily(req: Request, url: URL): Promise<Response> {
 // ---------- Chat (prompt 3-A; TRD §6.2–§6.6) ----------
 
 // POST /api/chat { text }: 1–1,000 characters. Rate limit → 429 with the fixed "slow down" reply.
-async function postChat(req: Request): Promise<Response> {
+async function postChat(req: Request, ip: string): Promise<Response> {
   const user = requireUser(req);
   if (user instanceof Response) return user;
   const body = await readJson(req);
@@ -281,14 +296,14 @@ async function postChat(req: Request): Promise<Response> {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text) return fail(400, "Type a message first.", "text");
   if ([...text].length > TEXT_MAX) return fail(400, `Keep messages under ${TEXT_MAX} characters.`, "text");
-  const r = await runChat(user, text);
-  return r.status === 429 ? fail(429, r.error) : json(r.body);
+  const r = await runChat(user, text, ip);
+  return r.status === 200 ? json(r.body) : fail(r.status, r.error);
 }
 
 // ---------- Memories and Ask BOBO (prompt 3-C; PRD F08) ----------
 
 // POST /api/ask { text }: answers only from saved memories, "I don't remember" if none (TRD §6.2).
-async function postAsk(req: Request): Promise<Response> {
+async function postAsk(req: Request, ip: string): Promise<Response> {
   const user = requireUser(req);
   if (user instanceof Response) return user;
   const body = await readJson(req);
@@ -296,8 +311,8 @@ async function postAsk(req: Request): Promise<Response> {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text) return fail(400, "Type a question first.", "text");
   if ([...text].length > TEXT_MAX) return fail(400, `Keep messages under ${TEXT_MAX} characters.`, "text");
-  const r = await runAsk(user, text);
-  return r.status === 429 ? fail(429, r.error) : json(r.body);
+  const r = await runAsk(user, text, ip);
+  return r.status === 200 ? json(r.body) : fail(r.status, r.error);
 }
 
 // GET /api/memories and /api/memories/search?q=&mood=&week= (own memories only, newest first).
@@ -774,7 +789,7 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     case "GET /api/me":
       return me(req, demoRefreshed);
     case "POST /api/signup":
-      return signUp(req);
+      return signUp(req, ip);
     case "POST /api/signin":
       return signIn(req, ip);
     case "POST /api/signout":
@@ -794,7 +809,7 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     case "POST /api/daily-prompt/dismiss":
       return dismissPrompt(req);
     case "POST /api/ask":
-      return postAsk(req);
+      return postAsk(req, ip);
     case "POST /api/pet/revive":
       return postRevive(req);
     case "POST /api/pet/new":
@@ -825,7 +840,7 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     case "POST /api/memories":
       return postMemory(req);
     case "POST /api/chat":
-      return postChat(req);
+      return postChat(req, ip);
     case "POST /api/chat/warmup":
       return postWarmup(req);
     case "POST /api/safety/resume":

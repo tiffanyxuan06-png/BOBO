@@ -2,6 +2,7 @@
 // Each row opens its own page; the delete controls open confirm popups. Demo accounts can't delete everything.
 import { el } from "../dom.js";
 import { DELETE_EVERYTHING, DELETE_PART } from "../safety_rules.js";
+import { resetChat } from "./chat.js";
 
 function confirmDialog({ title, body, yes, no = "No", onYes, everything = false }) {
   const error = el("p", { class: "form-error", role: "alert", hidden: true });
@@ -52,7 +53,11 @@ export function renderMe(ctx) {
       class: "btn danger", type: "button",
       onclick: () => confirmDialog({
         title: d.label, body: el("p", { id: "confirm-body" }, d.question), yes: "Yes, delete",
-        onYes: async () => { await api.deleteData(scope); toast(d.done); },
+        onYes: async () => {
+          await api.deleteData(scope);
+          if (scope === "chats") resetChat(); // the chat on screen goes too
+          toast(d.done);
+        },
       }),
     }, d.label));
   };
