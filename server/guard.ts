@@ -44,7 +44,7 @@ export const outputSafe = (r: GuardResult | null) => r?.level === "Safe";
 const GUARD_OPTS = { maxTokens: 32, temperature: 0 };
 
 export async function checkInput(text: string, timeoutMs: number, signal?: AbortSignal) {
-  const { text: out } = await callModel("guard", [{ role: "user", content: text }], { ...GUARD_OPTS, timeoutMs, signal });
+  const { text: out } = await callModel("guard", [{ role: "user", content: text }], { ...GUARD_OPTS, timeoutMs, signal, label: "guard_in" });
   return parseGuard(out);
 }
 
@@ -56,7 +56,7 @@ export async function checkOutput(text: string, reply: string, timeoutMs: number
       { role: "user", content: text },
       { role: "assistant", content: reply },
     ],
-    { ...GUARD_OPTS, timeoutMs },
+    { ...GUARD_OPTS, timeoutMs, label: "guard_out" },
   );
   return parseGuard(out);
 }

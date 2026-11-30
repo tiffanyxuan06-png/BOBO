@@ -13,6 +13,8 @@ import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
+import { resumeFromSafety, runChat, TEXT_MAX, warmup } from "./chat";
+import { budgetView, resetBudget } from "./budget";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -261,6 +263,56 @@ async function demoFamily(req: Request, url: URL): Promise<Response> {
   return demoRoute(req, user, action);
 }
 
+// ---------- Chat (prompt 3-A; TRD §6.2–§6.6) ----------
+
+// POST /api/chat { text }: 1–1,000 characters. Rate limit → 429 with the fixed "slow down" reply.
+async function postChat(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const text = typeof body.text === "string" ? body.text.trim() : "";
+  if (!text) return fail(400, "Type a message first.", "text");
+  if ([...text].length > TEXT_MAX) return fail(400, `Keep messages under ${TEXT_MAX} characters.`, "text");
+  const r = await runChat(user, text);
+  return r.status === 429 ? fail(429, r.error) : json(r.body);
+}
+
+// POST /api/chat/warmup: when the user opens Chat. Throttled for everyone together; skipped when AI is off.
+async function postWarmup(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  return json({ started: warmup() });
+}
+
+// POST /api/safety/resume: "I'm okay to continue" (PRD §12 step 5). Only the user leaves safety mode.
+async function postSafetyResume(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  if (!(await readJson(req))) return fail(400, "Invalid request.");
+  resumeFromSafety(user.id);
+  return json({ ok: true, safety_mode: false });
+}
+
+// /api/admin/* (team only, checked by requireTeamAdmin before this runs): the AI budget (TRD §6.6).
+async function adminRoute(req: Request, url: URL): Promise<Response> {
+  const key = `${req.method} ${url.pathname}`;
+  if (key === "GET /api/admin/ai-budget") return json(budgetView());
+  if (key === "POST /api/admin/ai-budget/reset") {
+    const body = await readJson(req);
+    if (!body) return fail(400, "Invalid request.");
+    const spend = body.est_spend_usd;
+    const kill = budgetView().kill_at_usd;
+    // The real amount spent, read from the RunPod console first; below the kill line, or AI would switch off at once.
+    if (typeof spend !== "number" || !Number.isFinite(spend) || spend < 0 || spend >= kill) {
+      return fail(400, `Enter the real amount spent from RunPod (0 to under US$${kill}).`, "est_spend_usd");
+    }
+    return json(resetBudget(spend));
+  }
+  return fail(404, "Not found.");
+}
+
 // "Load demo week" (PRD F01): any signed-in account with no watch data yet; the data is labelled demo.
 async function loadWeek(req: Request): Promise<Response> {
   const user = requireUser(req);
@@ -430,7 +482,7 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
   if (url.pathname.startsWith("/api/admin/")) {
     const user = requireTeamAdmin(req);
     if (user instanceof Response) return user;
-    return fail(404, "Not found."); // budget routes arrive in Phase 3
+    return adminRoute(req, url);
   }
 
   const quest = /^\/api\/quests\/(\d{1,12})\/(complete|skip)$/.exec(url.pathname);
@@ -461,6 +513,12 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return patchSettings(req);
     case "POST /api/daily-prompt/dismiss":
       return dismissPrompt(req);
+    case "POST /api/chat":
+      return postChat(req);
+    case "POST /api/chat/warmup":
+      return postWarmup(req);
+    case "POST /api/safety/resume":
+      return postSafetyResume(req);
     default:
       return fail(404, "Not found.");
   }

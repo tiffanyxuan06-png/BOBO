@@ -1099,3 +1099,110 @@ legend {
 .stress-word .demo-badge {
   vertical-align: middle;
 }
+
+/* ---------- 3-B: S8 Chat (layout only; the design teammate restyles) ---------- */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 100%;
+}
+.chat-header {
+  position: sticky;
+  top: calc(-1 * var(--space-5));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.chat-name,
+.chat-disclosure {
+  margin: 0;
+}
+.chat-name {
+  font-weight: 700;
+}
+.chat-disclosure {
+  color: var(--muted);
+  font-size: 14px;
+}
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.msg {
+  max-width: 85%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere; /* long words and links never push the layout sideways at 360 px */
+  white-space: pre-wrap;
+}
+.msg.user {
+  align-self: flex-end;
+  background: var(--color-primary-soft);
+}
+.msg.bobo {
+  align-self: flex-start;
+}
+.msg-text {
+  margin: 0;
+}
+.msg-label {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-size: 13px;
+  color: var(--muted);
+}
+.msg-retry {
+  width: auto;
+  min-height: 44px;
+  margin-top: var(--space-2);
+}
+.quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  width: auto;
+  min-height: 44px;
+  border-radius: 22px;
+}
+.chat-composer {
+  position: sticky;
+  bottom: calc(-1 * var(--space-6));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-2) 0;
+  background: var(--surface);
+}
+.chat-composer textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  resize: vertical;
+}
+.chat-composer .btn {
+  width: auto;
+}
+.chat-composer .field-error {
+  grid-column: 1 / -1;
+}
+/* Safety fallback / safety mode: "Need help highlighted" (PRD §10, App Flow Journey 4). */
+.help-btn[data-highlight] {
+  outline: 3px solid var(--danger);
+  outline-offset: 2px;
+}

@@ -49,4 +49,8 @@ export const api = {
   demoStress: (value) => request("POST", "/api/demo/stress", { value }),
   demoFastForward: (days) => request("POST", "/api/demo/fast-forward", { days }),
   loadDemoWeek: () => request("POST", "/api/demo/load-week", {}),
+
+  // Prompt 3-B. Chat (TRD §6.2): one checked reply per message, no streaming.
+  chat: (text) => request("POST", "/api/chat", { text }),
+  chatWarmup: () => request("POST", "/api/chat/warmup", {}),
 };

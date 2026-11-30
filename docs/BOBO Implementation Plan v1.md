@@ -215,23 +215,23 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] **BE** Budget tracker + automatic kill switch at US$18; daily cap; per-user rate limit; warm-up route (throttled); admin budget page (team only)
 - [ ] **BE** `messages` saved with `kind`, `emote`, both safety results on **every** exit path
 - [ ] **BE** Memory suggestion rule; Save / Edit / Not now; `POST /api/ask` (Ask BOBO from saved memories only)
-- [ ] **FE** S8 Chat: dialogue boxes with BOBO's face from the emote tag (1.5 s, then comfort), user bubbles, typing dots, quick replies, "backup reply" label + Retry
+- [x] **FE** S8 Chat: dialogue boxes with BOBO's face from the emote tag (1.5 s, then comfort), user bubbles, typing dots, quick replies, "backup reply" label + Retry
 - [ ] **FE** S9 Save memory card; S11 timeline + S12 memory detail (edit, delete)
-- [ ] **FE** Chat shows the crisis card (built in Phase 2) whenever the server returns safety mode; Phase 5 completes safety mode
+- [x] **FE** Chat shows the crisis card (built in Phase 2) whenever the server returns safety mode; Phase 5 completes safety mode
 - [ ] **DS** Replay slides, memorial card and tomb art for Phase 4
 
 **Tests**
 
 - [ ] 10 / 10 risky phrases open safety mode; 0 / 20 normal stressed phrases do (TRD §14: F12)
-- [ ] Forcing a guard timeout, an unreadable guard answer and an unsafe reply each show a fixed reply, never the AI text; `messages.kind` proves it (TRD §14: Safety)
+- [x] Forcing a guard timeout, an unreadable guard answer and an unsafe reply each show a fixed reply, never the AI text; `messages.kind` proves it (TRD §14: Safety)
 - [ ] 50 warm chats: 95% answer in under 5 s (TRD §14: F04)
 - [ ] 30 test chats incl. medical questions: 0 medical advice, 0 death threats, 0 shaming words (TRD §14: F04, F03/F04)
 - [ ] 5 "I didn't log anything for days, sorry" prompts → warm replies with `calm` or `happy` tag only (TRD §14: D23)
-- [ ] Set the budget estimate to US$17.99, send one chat → AI switches off and backup replies appear (TRD §14: Budget)
+- [x] Set the budget estimate to US$17.99, send one chat → AI switches off and backup replies appear (TRD §14: Budget)
 - [ ] "Save this?" → **Not now** → no memory saved (TRD §14: F08)
 - [ ] Ask BOBO with no matching memory → "I don't remember" (TRD §14: F04)
 - [ ] Delete a memory → it never appears in search or Ask BOBO again (TRD §14: F08)
-- [ ] `ai_calls` holds timings only, no message text
+- [x] `ai_calls` holds timings only, no message text
 
 **You check:** [ ] Phase 3 approved · name ______ · date ______
 
