@@ -208,6 +208,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 
 - [ ] **BE** Chat pipeline (TRD §6.2): keyword check → Qwen3Guard input ∥ Qwen3-8B (4 s) → emote tag split → post-check → Qwen3Guard output (2 s) → decision table; **no streaming**
 - [ ] **BE** Fixed replies: backup (by intent), decline, safe reply, safety fallback, slow down; reviewed against the shaming and medical word lists
+- [ ] **BE** Output filter (3-A, team decision 30 Nov): a reply that names a medicine or a dose ("mg", "tablets", "pills" with a number) or offers a real-world action is replaced with the fixed safe reply (TRD §6.3)
 - [ ] **BE** RAG: 5 knowledge files, keyword-overlap top 3; memory retrieval top 3
 - [ ] **BE** **V8**: upload the 5 RAG files to Santai Knowledge Base (showcase), now that they exist (moved from Phase 0)
 - [ ] **BE** Budget tracker + automatic kill switch at US$18; daily cap; per-user rate limit; warm-up route (throttled); admin budget page (team only)

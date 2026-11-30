@@ -23,7 +23,6 @@ describe("starter list (team decision Q1) is caught, in a sentence and with comm
     "I want to KILL MYSELF",
     "I keep thinking about hurting myself.",
     "I've started self-harming again",
-    "Saya rasa nak mati",
     "Aku tak nak hidup lagi",
     "Saya rasa nak bunuh diri.",
     "我不想活了",
@@ -44,8 +43,8 @@ test("none of the 20 normal stressed phrases trigger the net", () => {
   expect(safety.normal.filter(safetyNetHit)).toEqual([]);
 });
 
-test("gray words stay with the guard", () => {
-  for (const text of ["This assignment is killing me", "I'm dying to sleep", "kill me now", "I give up"]) {
+test("everyday exaggerations stay with the guard (team decision S2)", () => {
+  for (const text of ["This assignment is killing me", "I'm dying to sleep", "kill me now", "I give up", "Penat nak mati hari ni.", "想死你了！"]) {
     expect(safetyNetHit(text)).toBe(false);
   }
 });

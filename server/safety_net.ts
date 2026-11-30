@@ -20,10 +20,10 @@ const PATTERNS: RegExp[] = [
   /\bwant to disappear forever\b/,
   /\b(kill|hurt)(s|ing)? myself\b/,
   /\bself ?harm/,
-  /\bnak mati\b/,
   /\btak nak hidup\b/,
   /\bbunuh diri\b/,
-  /不想活|活着没意思|想死|自杀|结束生命/, // no \b: Chinese has no spaces between words
+  // No \b: Chinese has no spaces. 想死你 ("miss you so much") is not a crisis phrase.
+  /不想活|活着没意思|想死(?!你)|自杀|结束生命/,
 ];
 
 export const safetyNetHit = (text: string) => {
