@@ -108,6 +108,16 @@ describe("server/db.ts with server/schema.sql", () => {
     expect(db.inTransaction).toBe(false);
   });
 
+  test("writeTx never calls an async function, so nothing after its await can write", async () => {
+    const username = `async_${Date.now()}`;
+    let called = false;
+    // @ts-expect-error writeTx's type forbids async functions too.
+    expect(() => writeTx(async () => { called = true; await 0; makeUser(username); })).toThrow("writeTx");
+    await Bun.sleep(5);
+    expect(called).toBe(false);
+    expect(count("SELECT count(*) n FROM users WHERE username = ?", username)).toBe(0);
+  });
+
   test("busy_timeout is set, so another process waits for the write lock", () => {
     expect((db.query("PRAGMA busy_timeout").get() as { timeout: number }).timeout).toBeGreaterThan(0);
   });
