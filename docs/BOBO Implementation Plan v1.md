@@ -188,13 +188,13 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] A low check-in (Sad 4) → fast-forward 3 days → HP unchanged (shield) (TRD §14: F14 "shield")
 - [x] A window ending during quiet hours → HP unchanged until quiet hours end, then the deduction applies (TRD §14: F14)
 - [ ] Moving the stress slider changes BOBO's look within 1 s (TRD §14: F13)
-- [ ] Picking Sad at 4 shows 26 crying, then 15 loving; low HP never shows 25 or 26
+- [x] Picking Sad at 4 shows 26 crying, then 15 loving; low HP never shows 25 or 26
 - [ ] Growth reaching 80 unlocks the next colour silently
 - [ ] Home works at 360 px with no sideways scroll; tapping BOBO always reacts; reduced motion stops animation (TRD §14: F02)
 - [ ] Demo week loads for Aina; data resets the next day (TRD §14: F15 "nightly")
 - [ ] S3 saves quiet hours and memory mode; `PATCH /api/settings` rejects any field not on the allow-list (e.g. `growth_points`)
 - [x] `POST /api/rest-mode` twice in one month → the second is refused
-- [ ] Need help opens the crisis card from Home
+- [x] Need help opens the crisis card from Home
 
 **You check:** [ ] Phase 2 approved · name ______ · date ______
 

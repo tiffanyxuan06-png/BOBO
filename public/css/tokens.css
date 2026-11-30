@@ -19,6 +19,22 @@
   --color-demo-bg: #fff4d6;       /* background of "demo" labels */
   --color-demo: #6b4e00;          /* text of "demo" labels */
 
+  /* Stress ring behind BOBO (PRD F13; prompt 2-C). Each level also has a word, never colour alone. */
+  --color-ring-none: #9a9aa3;     /* no data: grey */
+  --color-ring-relaxed: #2e7d32;  /* 0–25: green */
+  --color-ring-steady: #3d5a80;   /* 26–50: blue */
+  --color-ring-busy: #c26a00;     /* 51–75: orange */
+  --color-ring-high: #c2477d;     /* 76–100: pink */
+
+  /* 7 colour unlocks: CSS hue-rotate on BOBO's PNG (PRD F02; test on day 2, may become accessories). */
+  --tint-1: 40deg;
+  --tint-2: 90deg;
+  --tint-3: 140deg;
+  --tint-4: 190deg;
+  --tint-5: 240deg;
+  --tint-6: 290deg;
+  --tint-7: 330deg;
+
   /* Fonts */
   --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

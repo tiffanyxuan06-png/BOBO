@@ -39,7 +39,7 @@ export const routes = [
     title: "Stork delivery and name",
     group: "Onboarding",
     tabbar: false,
-    view: "stork", // placeholder + Sign out until S2 is built (prompt 2-C)
+    view: "stork",
     blurb: "A stork delivers your BOBO, and you give your new pet a name.",
     actions: [{ to: "/preferences", label: "Next: Preferences", primary: true }],
   },
@@ -49,6 +49,7 @@ export const routes = [
     group: "Onboarding",
     tabbar: false,
     back: "/me",
+    view: "preferences",
     blurb: "Choose reminder times, check-in style and the self-care areas BOBO should help with.",
     actions: [{ to: "/tutorial", label: "Next: Tutorial", primary: true }],
   },
@@ -68,6 +69,7 @@ export const routes = [
     title: "Home",
     tab: "home",
     group: "Home",
+    view: "home",
     blurb: "BOBO's room: your pet, its mood and today's self-care at a glance.",
     links: ["/home/mood", "/home/log", "/home/reminder"],
   },
@@ -77,6 +79,7 @@ export const routes = [
     tab: "home",
     group: "Home",
     back: "/home",
+    view: "mood",
     blurb: "A quick way to tell BOBO how you're feeling right now.",
   },
   {
@@ -85,6 +88,7 @@ export const routes = [
     tab: "home",
     group: "Home",
     back: "/home",
+    view: "log",
     blurb: "Log water, meals, sleep or movement in a couple of taps.",
   },
   {
@@ -203,7 +207,16 @@ export const routes = [
     group: "Me",
     view: "me",
     blurb: "Your profile, preferences, privacy and account.",
-    links: ["/preferences", "/me/care-circle", "/tutorial", "/me/about", "/me/demo"],
+    links: ["/preferences", "/me/colours", "/me/care-circle", "/tutorial", "/me/about", "/me/demo"],
+  },
+  {
+    path: "/me/colours",
+    title: "Colours & accessories",
+    tab: "me",
+    group: "Me",
+    back: "/me",
+    view: "colours",
+    blurb: "Pick a colour BOBO has unlocked by growing.",
   },
   {
     path: "/me/about",

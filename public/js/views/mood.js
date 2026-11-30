@@ -1,0 +1,93 @@
+// S5 Mood check-in (PRD F08; App Flow Journey 3 step 4, §3).
+// 6 BOBO-face tiles, intensity 1–5, optional note and tags. Save → Home, where BOBO first feels it
+// with the user (~1.5 s) and then comforts (pet.js feelWith).
+// The hard-day nudge offer (S19) stays hidden until prompt 4-D builds it.
+import { el } from "../dom.js";
+import { moodTileEmote, MOODS } from "../pet.js";
+import { petImage, setEmote } from "./pet_figure.js";
+
+const NOTE_MAX = 500; // TRD §12
+const TAG_MAX = 5;
+const TAG_LEN = 30;
+
+export function parseTags(text) {
+  return [...new Set(String(text ?? "").split(",").map((t) => t.trim().slice(0, TAG_LEN)).filter(Boolean))].slice(0, TAG_MAX);
+}
+
+/** Mood tiles: radio buttons, each labelled with a BOBO face and a word. */
+function moodTiles(onPick) {
+  return MOODS.map((m) => {
+    const id = `mood-${m.id}`;
+    const radio = el("input", { type: "radio", id, name: "mood", value: m.id, class: "tile-input" });
+    radio.addEventListener("change", () => onPick(m.id));
+    return el("div", { class: "mood-tile", "data-mood": m.id }, [
+      radio,
+      el("label", { for: id }, [petImage({ emote: m.emote, size: "small", still: true }), el("span", {}, m.label)]),
+    ]);
+  });
+}
+
+/** Intensity 1–5 (default 3). */
+function intensityPicker(initial, onChange) {
+  return [1, 2, 3, 4, 5].map((n) => {
+    const id = `intensity-${n}`;
+    const radio = el("input", { type: "radio", id, name: "intensity", value: String(n), checked: n === initial });
+    radio.addEventListener("change", () => onChange(n));
+    return el("span", { class: "intensity-option" }, [radio, el("label", { for: id }, String(n))]);
+  });
+}
+
+function noteField() {
+  const note = el("textarea", { id: "mood-note", name: "note", maxlength: NOTE_MAX, rows: 3, "aria-describedby": "mood-note-count" });
+  const count = el("p", { class: "hint", id: "mood-note-count" }, `0 / ${NOTE_MAX}`);
+  note.addEventListener("input", () => (count.textContent = `${note.value.length} / ${NOTE_MAX}`));
+  return { note, node: el("div", { class: "field" }, [el("label", { for: "mood-note" }, "Note (optional)"), note, count]) };
+}
+
+export function renderMood(ctx) {
+  const { store, navigate, toast } = ctx;
+  let mood = null;
+  let intensity = 3;
+
+  const save = el("button", { class: "btn primary", type: "submit", disabled: true, "aria-describedby": "mood-save-hint" }, "Save");
+  const saveHint = el("p", { class: "hint", id: "mood-save-hint" }, "Pick how you feel to save.");
+  const tiles = moodTiles((id) => {
+    mood = id;
+    save.disabled = false;
+    saveHint.hidden = true;
+  });
+  const sadTile = tiles.find((t) => t.dataset.mood === "sad");
+  const levels = intensityPicker(intensity, (n) => {
+    intensity = n;
+    setEmote(sadTile, moodTileEmote("sad", n), "BOBO"); // Sad shows 26 crying at 4–5
+  });
+  const { note, node: noteNode } = noteField();
+  const tags = el("input", { id: "mood-tags", name: "tags", autocomplete: "off", "aria-describedby": "mood-tags-hint" });
+
+  const form = el("form", { class: "form mood-form", novalidate: true }, [
+    el("fieldset", { class: "field" }, [el("legend", {}, "How are you feeling?"), el("div", { class: "mood-grid" }, tiles)]),
+    el("fieldset", { class: "field" }, [
+      el("legend", {}, "How strong is it?"),
+      el("p", { class: "hint" }, "1 = a little, 5 = a lot"),
+      el("div", { class: "intensity" }, levels),
+    ]),
+    noteNode,
+    el("div", { class: "field" }, [
+      el("label", { for: "mood-tags" }, "Tags (optional)"),
+      tags,
+      el("p", { class: "hint", id: "mood-tags-hint" }, `Separate with commas, up to ${TAG_MAX}.`),
+    ]),
+    saveHint,
+    save,
+  ]);
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!mood) return;
+    const pending = store.checkIn({ mood, intensity, note: note.value.trim().slice(0, NOTE_MAX), tags: parseTags(tags.value) });
+    navigate("/home"); // BOBO's feel-with sequence plays on Home straight away
+    pending.then((r) => toast(r?.error ?? "Saved"));
+  });
+
+  return form;
+}
