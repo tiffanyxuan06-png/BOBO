@@ -211,7 +211,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] **BE** Fixed replies: backup (by intent), decline, safe reply, safety fallback, slow down; reviewed against the shaming and medical word lists
 - [ ] **BE** Output filter (3-A, team decision 30 Nov): a reply that names a medicine or a dose ("mg", "tablets", "pills" with a number) or offers a real-world action is replaced with the fixed safe reply (TRD §6.3)
 - [ ] **BE** RAG: 5 knowledge files, keyword-overlap top 3; memory retrieval top 3
-- [ ] **BE** **V8**: upload the 5 RAG files to Santai Knowledge Base (showcase), now that they exist (moved from Phase 0)
+- [x] **BE** **V8**: upload the 5 RAG files to Santai Knowledge Base (showcase), now that they exist (moved from Phase 0)
 - [ ] **BE** Budget tracker + automatic kill switch at US$18; daily cap; per-user rate limit; warm-up route (throttled); admin budget page (team only)
 - [ ] **BE** `messages` saved with `kind`, `emote`, both safety results on **every** exit path
 - [x] **BE** Memory suggestion rule; Save / Edit / Not now; `POST /api/ask` (Ask BOBO from saved memories only)
@@ -290,7 +290,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] **FE + BE** Delete controls: chats, memories, everything; **Delete everything** = one popup ("Are you sure you want to delete everything? This can't be undone.", lists what goes, **No** bigger and default, **Yes, delete** red) → signed out (decision 4)
 - [x] **FE** S24 About BOBO (problem, what BOBO is and is not, credits, known limits incl. no password reset)
 - [x] **BE** Logs and error reports contain no chat text, moods, memories or passwords
-- [ ] **PM** Santai Workflow: 8 PM generic check-in email to the fixed opt-in list only
+- [x] **PM** Santai Workflow: 8 PM generic check-in email to the fixed opt-in list only (1 Dec: workflow 920; only Tiffany on the list so far, add teammates + demo accounts)
 - [ ] **PM** Confirm Talian HEAL hours; add the UTM counselling number
 
 **Tests**

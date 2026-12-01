@@ -461,8 +461,8 @@ Test types: **U** = unit test on engines (run with a fake `now`), **A** = API te
 | NFR06 | Labels | Every demo value, backup reply, the watch and Demo Controls are labelled | M |
 | NFR07 | Integrity | Parallel duplicate calls on rewards, flowers, revive → no double effect; HP never < 0 or > 100 | U + A |
 | NFR09 | Isolation | Real-account queries never return demo or tutorial rows | A |
-| E1 / G3 | Own data only (API, replaces database roles) | As Aina, ask for Mei's memory, message, mood, pet and memorial ids → 404; `PATCH /api/settings` with `growth_points`, `is_demo` or `hp` → ignored; the friends list and friend tomb have no HP, note, stress or cause fields | A |
-| E4 / G6 | Log time window (API) | A log 1 h in the future → 400; a log 73 h old → 400; a resent `client_id` → no second row | A |
+| E1 / G3 | Own data only (API, replaces database roles) | As Aina, ask for Mei's memory, message, mood, pet and memorial ids → 404; `PATCH /api/settings` with a server-only field (`growth_points`, `is_demo` and the like) → 400 and nothing is saved; the friends list and friend tomb have no HP, note, stress or cause fields | A |
+| E4 / G6 | Log time window (API) | A log 1 h in the future or 73 h old → saved with the server time (section 10, `POST /api/logs`); a resent `client_id` → no second row | A |
 | Schema | SQLite rules | `node db/schema_test.mjs "docs/BOBO Backend Schema v1.1.md"` → 41/41 | U |
 
 ## 15. Build order and owners
