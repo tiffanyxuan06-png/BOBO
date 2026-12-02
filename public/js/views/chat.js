@@ -42,10 +42,12 @@ export function renderChat(ctx) {
   };
 
   // ---------- header: BOBO's face + the AI disclosure ----------
-  const face = petImage({ emote: stateFace(), name: model()?.pet?.name ?? "BOBO", colour: model()?.pet?.colour, size: "small" });
+  const petName = () => model()?.pet?.name ?? "BOBO";
+  const face = petImage({ emote: stateFace(), name: petName(), colour: model()?.pet?.colour, size: "small" });
+  const nameLine = el("p", { class: "chat-name" }, petName());
   const header = el("header", { class: "chat-header" }, [
     face,
-    el("div", {}, [el("p", { class: "chat-name" }, model()?.pet?.name ?? "BOBO"), el("p", { class: "chat-disclosure" }, CHAT_DISCLOSURE)]),
+    el("div", {}, [nameLine, el("p", { class: "chat-disclosure" }, CHAT_DISCLOSURE)]),
   ]);
 
   // While a reply's frames play, faceTimer is set; afterwards BOBO goes back to its own state face.
@@ -56,7 +58,7 @@ export function renderChat(ctx) {
     const started = Date.now();
     const step = () => {
       const e = frameAt(frames, Date.now() - started);
-      setEmote(face, e ?? stateFace(), model()?.pet?.name);
+      setEmote(face, e ?? stateFace(), petName());
       faceTimer = e == null ? null : setTimeout(step, 250);
     };
     step();
@@ -64,9 +66,10 @@ export function renderChat(ctx) {
 
   // ---------- the message list ----------
   const log = el("ol", { class: "chat-log", "aria-live": "polite", "aria-label": "Messages" });
+  const typingText = el("span", { class: "visually-hidden" });
   const typing = el("li", { class: "msg bobo typing", role: "status", hidden: true }, [
     el("span", { class: "typing-dots", "aria-hidden": "true" }, "• • •"),
-    el("span", { class: "visually-hidden" }, "BOBO is typing…"),
+    typingText,
   ]);
 
   function bubble(item) {
@@ -193,9 +196,15 @@ export function renderChat(ctx) {
   // Silent warm-up so the first reply is faster (TRD §6.6). Throttled and skipped server-side when AI is off.
   api.chatWarmup().catch(() => {});
   if (!model()) store.load({ userId: state.user?.id });
-  const unsubscribe = store.subscribe(() => {
-    if (!faceTimer) setEmote(face, stateFace(), model()?.pet?.name);
-  });
+  // Opened directly, the pet arrives after the first draw: its own name and colour replace the fallback.
+  function drawPet() {
+    nameLine.textContent = petName();
+    typingText.textContent = `${petName()} is typing…`;
+    if (model()?.pet) face.dataset.colour = model().pet.colour;
+    if (!faceTimer) setEmote(face, stateFace(), petName());
+  }
+  drawPet();
+  const unsubscribe = store.subscribe(drawPet);
   onLeave(() => {
     clearTimeout(faceTimer);
     unsubscribe();

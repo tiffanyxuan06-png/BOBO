@@ -26,8 +26,6 @@ export function setEmote(container, emote, name) {
   const img = container?.querySelector(".pet-img");
   if (!img || emote == null) return;
   const src = emoteSrc(emote);
-  if (img.getAttribute("src") !== src) {
-    img.setAttribute("src", src);
-    img.setAttribute("alt", emoteAlt(emote, name));
-  }
+  if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+  img.setAttribute("alt", emoteAlt(emote, name)); // the name can arrive after the picture
 }
