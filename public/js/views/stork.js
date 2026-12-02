@@ -94,7 +94,13 @@ export function renderStork(ctx) {
     clearTimeout(timer);
     const { form, input } = nameForm(ctx);
     root.replaceChildren(
-      el("section", { class: "stork-name", "aria-labelledby": "stork-hello" }, [el("h2", { id: "stork-hello" }, "BOBO is here!"), petImage({ emote: 32 }), form]),
+      // End-frame text from the approved Q7 content (01_approved/first_run_content): tagline + "Meet Your BOBO".
+      el("section", { class: "stork-name", "aria-labelledby": "stork-hello" }, [
+        el("p", { class: "stork-tagline" }, "Your life grows a little life."),
+        el("h2", { id: "stork-hello" }, "Meet Your BOBO"),
+        petImage({ emote: 32 }),
+        form,
+      ]),
       ...signOutBlock(), // without a pet the guard keeps the user on S2, so Sign out must be here
     );
     input.focus();
@@ -103,7 +109,10 @@ export function renderStork(ctx) {
 
   root.append(
     el("section", { class: "stork-delivery", "aria-labelledby": "stork-title" }, [
-      el("h2", { id: "stork-title" }, "A stork is bringing your BOBO…"),
+      // On-screen text of the approved Q7 storyboard (0.2–2.0 s and 2.0–4.0 s), shown together: the 9 s timing
+      // and the stork art are not built yet (art and sounds are placeholders, MISSING_REGISTER M8).
+      el("h2", { id: "stork-title" }, "In a magical kingdom in the sky, storks deliver newborn BOBOs."),
+      el("p", { class: "stork-line" }, "Today, one is on its way to you."),
       petImage({ emote: 22, still: true }),
       el("div", { class: "actions" }, el("button", { class: "btn", type: "button", onclick: showName }, "Skip")),
     ]),

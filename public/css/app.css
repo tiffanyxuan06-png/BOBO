@@ -2641,3 +2641,105 @@ body.watch-open .watch:not([hidden]) {
     scroll-behavior: auto;
   }
 }
+
+/* ---------- Phase 4: S1–S3, S25–S26 onboarding ----------
+   Copy: 01_approved/first_run_content/Q7_origin_story.md. Layout: 02_pending_confirmation/first_run_preview_v5
+   (PENDING DESIGN USED): .center (centred, gap 12), .ttl (Fredoka 600 30 px), .lead (15 px 700, max 320 px),
+   .btns (column, gap 10, max 320 px, 48 px chips), .small (12.5 px 700 muted). */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.welcome .notice {
+  text-align: left;
+}
+.welcome-hero .pet-large {
+  width: 170px;
+  height: 170px;
+}
+.welcome h2 {
+  font-size: 30px;
+}
+.welcome-story,
+.stork-line {
+  max-width: 320px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.welcome > p:not(.notice):not(.welcome-story) {
+  max-width: 320px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.welcome .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+/* S2 stork: Q7 text centred; "Meet Your BOBO" end frame. */
+.stork-delivery h2,
+.stork-name h2 {
+  max-width: 320px;
+  margin-inline: auto;
+  font-size: 24px;
+  line-height: 1.25;
+  text-align: center;
+}
+.stork-line,
+.stork-tagline {
+  margin: 0 auto;
+  text-align: center;
+}
+.stork-tagline {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* S25 tutorial HP bar = the Home HP bar (green fill on a cream track, ink outline). The words "HP" and the
+   percentage stay beside it, so the level never depends on colour. */
+.tutorial-hp .hp-bar {
+  appearance: none;
+  flex: 1;
+  height: 14px;
+  overflow: hidden;
+  border: 2px solid var(--text);
+  border-radius: 999px;
+  background: var(--color-hp-track);
+}
+.tutorial-hp .hp-bar::-webkit-progress-bar {
+  background: var(--color-hp-track);
+}
+.tutorial-hp .hp-bar::-webkit-progress-value {
+  background: var(--color-hp);
+}
+.tutorial-hp .hp-bar::-moz-progress-bar {
+  background: var(--color-hp);
+}
+.tutorial-hp .hp-bar[data-band="low"]::-webkit-progress-value {
+  background: var(--color-heart);
+}
+.tutorial-hp .hp-bar[data-band="low"]::-moz-progress-bar {
+  background: var(--color-heart);
+}
+.tutorial-hp {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  font-weight: 800;
+}
+
+/* S26: field labels 800 like the v5 sign-up. */
+.field label,
+.field legend {
+  font-weight: 800;
+}
