@@ -36,6 +36,7 @@ const state = {
   user: null,
   has_pet: false, // no pet yet → S2 Stork (App Flow §4)
   is_demo: false, // shows the "demo" label (F15)
+  loaded: false, // true once the server has said who is signed in
 };
 
 // Pet, HP, growth, quests: optimistic UI, then reconciled with GET /api/me (store.js).
@@ -54,7 +55,9 @@ const els = {
 };
 
 // ---------- Need help: the crisis card on every screen, signed in or not, with no server call ----------
-els.help.addEventListener("click", () => openCrisisCard(els.help));
+// Only when the server said nobody is signed in is the shield call left out; if unsure, it is still made.
+const openHelp = () => openCrisisCard(els.help, { signedOut: state.loaded && !state.user });
+els.help.addEventListener("click", openHelp);
 
 // ---------- Music: after the first tap, paused when hidden, stopped in safety mode (5-A) ----------
 mountMusic({ api, store, state, button: document.getElementById("music-btn") });
@@ -148,6 +151,7 @@ async function loadMe() {
   state.user = me.user;
   state.has_pet = !!me.has_pet;
   state.is_demo = !!me.is_demo;
+  state.loaded = true;
 }
 
 // After sign-up, sign-in or Demo Login: always Home (decision 6); the guard sends a user with no pet to S2.
@@ -303,15 +307,14 @@ function buildView(route, params = {}) {
       return renderAbout();
     case "safety": {
       // The S10 page in Demo Controls' screen list: S10 itself opens over any screen.
-      const open = () => openCrisisCard(els.help);
-      queueMicrotask(open);
+      queueMicrotask(openHelp);
       return el("div", { class: "status" }, [
         el("p", {}, "Safety mode opens over any screen from Need help."),
-        el("button", { class: "btn primary", type: "button", onclick: open }, "Open safety mode"),
+        el("button", { class: "btn primary", type: "button", onclick: openHelp }, "Open safety mode"),
       ]);
     }
     case "demo":
-      return demoView(route);
+      return state.is_demo ? demoView(route) : notFoundView(); // demo accounts only
     default:
       return placeholderView(route);
   }
@@ -324,11 +327,9 @@ function titleFor(path) {
 }
 
 function placeholderCard(route) {
-  return el("section", { class: "placeholder", "aria-label": "Placeholder" }, [
-    el("p", { class: "eyebrow" }, "Placeholder"),
+  return el("section", { class: "placeholder" }, [
     el("h2", {}, route.title),
     el("p", { class: "blurb" }, route.blurb),
-    el("p", { class: "route" }, el("code", {}, location.pathname)),
   ]);
 }
 

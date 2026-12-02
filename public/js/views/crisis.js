@@ -91,9 +91,10 @@ function build({ fromChat, onClose }) {
 
 /**
  * Open S10 over whatever is on screen. `fromChat`: the chat server already turned safety mode on.
+ * `signedOut`: nobody is signed in, so there is no shield to set and no call is made.
  * Focus returns to `opener` (Need help) when the user chooses "I'm okay to continue".
  */
-export function openCrisisCard(opener, { fromChat = false } = {}) {
+export function openCrisisCard(opener, { fromChat = false, signedOut = false } = {}) {
   if (dialog?.open) return;
   document.documentElement.dataset.safety = "true"; // music.js stops the music (PRD §12 step 1)
   document.dispatchEvent(new CustomEvent("bobo:safety", { detail: { on: true } }));
@@ -103,7 +104,7 @@ export function openCrisisCard(opener, { fromChat = false } = {}) {
     dialog = null;
     delete document.documentElement.dataset.safety;
     document.dispatchEvent(new CustomEvent("bobo:safety", { detail: { on: false } }));
-    api.safetyResume().catch(() => {}); // signed out or offline: nothing to resume
+    if (!signedOut) api.safetyResume().catch(() => {}); // offline: nothing to resume
     opener?.focus();
   };
   dialog = build({ fromChat, onClose: close });
@@ -111,5 +112,5 @@ export function openCrisisCard(opener, { fromChat = false } = {}) {
   dialog.showModal();
   dialog.querySelector(".safety-answers button")?.focus();
   // HP frozen for 72 h on the server. Never waited for: the screen already works offline.
-  if (!fromChat) api.safetyStart().catch(() => {});
+  if (!fromChat && !signedOut) api.safetyStart().catch(() => {});
 }
