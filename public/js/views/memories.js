@@ -197,11 +197,14 @@ export function renderMemories({ api }) {
     typingTimer = setTimeout(() => { filters.q = search.value; load(); }, 300);
   });
 
+  // Replay banner: shown once the week has data (App Flow Journey 7 step 1).
+  const banner = el("a", { class: "banner replay-banner", href: "/memories/replay", hidden: true }, "✨ Your Week with BOBO is ready ›");
+  api.replay().then((r) => (banner.hidden = !r.enough), () => {});
+
   drawChips();
   load();
   return el("div", { class: "memories" }, [
-    // Replay banner (App Flow Journey 7 step 1; S13 handles "not enough this week yet").
-    el("a", { class: "banner replay-banner", href: "/memories/replay" }, "✨ Your Week with BOBO is ready ›"),
+    banner,
     el("div", { class: "field" }, [el("label", { for: "memory-search" }, "Search memories"), search]),
     chips,
     results,

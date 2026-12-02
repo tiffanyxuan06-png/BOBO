@@ -52,7 +52,8 @@ export function renderColours(ctx) {
       ]);
     });
 
-    root.replaceChildren(
+    // replaceChildren() would print a null as the word "null", so empty parts are left out.
+    root.replaceChildren(...[
       el("fieldset", { class: "field" }, [el("legend", {}, "Colours"), ...options]),
       unlocked.length === 1 ? el("p", { class: "hint" }, "New colours unlock as BOBO grows.") : null,
       el("section", { class: "section", "aria-labelledby": "acc-title" }, [
@@ -63,7 +64,7 @@ export function renderColours(ctx) {
       ]),
       status,
       error,
-    );
+    ].filter(Boolean));
   }
 
   const unsubscribe = store.subscribe(draw);
