@@ -46,7 +46,8 @@ export function renderMemorial({ api, store, state }) {
   async function load() {
     root.replaceChildren(el("p", { class: "status", role: "status" }, MEMORIAL_TEXT.loading));
     try {
-      const { memorials, owner } = await api.memorials(friend);
+      // The store holds the account's time zone and whether a BOBO is living; it is empty on a direct load.
+      const [{ memorials, owner }] = await Promise.all([api.memorials(friend), store.state.model ? null : store.load({ userId: state.user?.id })]);
       const tz = tzOf(store);
       const tiles = memorials.map((m) => el("li", {}, el("a", { class: "tomb-tile", href: `/memorial/${m.id}` }, [
         el("span", { class: "tomb-stone", "aria-hidden": "true" }, "🪦"),
@@ -72,20 +73,19 @@ export function renderMemorial({ api, store, state }) {
       ]));
     }
   }
-  if (!store.state.model) store.load({ userId: state.user?.id });
   load();
   return root;
 }
 
 // ---------- S23 ----------
-export function renderTomb({ api, store, toast }, params) {
+export function renderTomb({ api, store, toast, state }, params) {
   const root = el("div", { class: "tomb" });
 
   async function load() {
     root.replaceChildren(el("p", { class: "status", role: "status" }, MEMORIAL_TEXT.loading));
     let r;
     try {
-      r = await api.memorial(params.id);
+      [r] = await Promise.all([api.memorial(params.id), store.state.model ? null : store.load({ userId: state.user?.id })]);
     } catch (err) {
       return root.replaceChildren(el("div", { class: "status", role: "alert" }, [
         el("p", {}, err?.status === 404 ? "This tomb isn't here." : MEMORIAL_TEXT.error),
