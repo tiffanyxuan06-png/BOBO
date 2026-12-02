@@ -214,13 +214,13 @@ Every screen at all three widths: only `GET /favicon.ico 404`, the same as befor
 
 ## Summary
 
-Phases done: 0 inventory, 1 foundation, 2 Home, 3 Care Circle V8, 4 onboarding, 5 Chat / Body / Memories / Memorial / Me / Watch / About, 6 remaining screens, 7 verification. Seven commits on `design/strict-cindy-uiux-prd33`, not pushed.
+Phases done: 0 inventory, 1 foundation, 2 Home, 3 Care Circle V8, 4 onboarding, 5 Chat / Body / Memories / Memorial / Me / Watch / About, 6 remaining screens, 7 verification. Eight commits on `design/strict-cindy-uiux-prd33` (one per phase), not pushed.
 
 Count per log type:
 
 | Type | Count |
 |---|---|
-| CONFLICT (incl. 2 × CONFLICT – nav C8 vs Cindy pending) | 11 |
+| CONFLICT (incl. 2 × CONFLICT – nav C8 vs Cindy pending; S27 logged in two phases) | 11 |
 | PARTIAL MATCH | 26 |
 | NOT DONE – needs behaviour | 7 |
 | PENDING DESIGN USED | 6 |
