@@ -2944,3 +2944,17 @@ body.watch-open .watch:not([hidden]) {
   border: var(--outline);
   border-radius: var(--radius-lg);
 }
+
+/* ---------- Phase 6: screens with no design (tokens and base styles only) ----------
+   S27 Demo Controls was removed by PRD C7; it stays a separate side panel and is not styled into the main UI.
+   Colours (Me), Preferences (S3), Rest mode: shared outline only. */
+.swatch {
+  border: 2px solid var(--text);
+}
+@media (min-width: 900px) {
+  .demo-panel {
+    border-color: var(--text);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+}
