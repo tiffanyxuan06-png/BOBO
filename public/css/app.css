@@ -2361,3 +2361,283 @@ body.watch-open .watch:not([hidden]) {
   font-weight: 700;
   box-shadow: 0 3px 0 var(--shadow);
 }
+
+/* ---------- Phase 3: S18–S20 Care Circle V8 (approved, frozen) ----------
+   Design: 01_approved/care_circle_friends_v8_canvas, official canvas Friends.dc.html, 05_assets/env_friends_v8. */
+
+/* "2 / 8 FRIENDS": Pixelify Sans 13 px 700, brick, letter-spacing .5 px, upper case. */
+.cc-subline {
+  margin: -8px 0 var(--space-3);
+  color: var(--color-brick);
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Letter card: white, 2.5 px ink, radius 12, drop shadow, envelope, 14 px 800 title, 12 px 700 muted sub-line. */
+.cc-letter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  margin-bottom: var(--space-3);
+  padding: 8px 12px;
+  border: var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  text-decoration: none;
+}
+.cc-letter:active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-pressed);
+}
+.cc-letter-icon {
+  flex: none;
+  width: 34px;
+  height: 26px;
+  border: 3px solid var(--text);
+  background:
+    linear-gradient(to bottom right, transparent calc(50% - 2px), var(--text) calc(50% - 2px), var(--text) calc(50% + 1px), transparent calc(50% + 1px)) 0 0 / 50% 60% no-repeat,
+    linear-gradient(to bottom left, transparent calc(50% - 2px), var(--text) calc(50% - 2px), var(--text) calc(50% + 1px), transparent calc(50% + 1px)) 100% 0 / 50% 60% no-repeat,
+    var(--color-white);
+  image-rendering: pixelated;
+}
+.cc-letter-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.cc-letter-text strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+.cc-letter-text span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cc-letter-mark {
+  color: var(--primary);
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Island strip: cards 344 × 330 on a 390 phone (aspect kept on 360–430), 10 px gap, next card peeks. */
+.island {
+  margin: 0 -16px var(--space-2);
+}
+.island-strip {
+  display: flex;
+  gap: 10px;
+  padding: 0 23px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 23px;
+  scrollbar-width: none;
+}
+.island-strip::-webkit-scrollbar {
+  display: none;
+}
+.island-card {
+  position: relative;
+  flex: none;
+  width: calc(100% - 46px);
+  aspect-ratio: 344 / 330;
+  overflow: hidden;
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  scroll-snap-align: start;
+}
+.island-strip > .island-card:only-child {
+  width: 100%;
+}
+.island .island-art {
+  position: absolute;
+  top: 0;
+  left: -6.686%;
+  width: 113.372%;
+  max-width: none; /* .view img caps images at 100%; the art is drawn wider on purpose (V8 spec) */
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.island-friend,
+.island-empty {
+  position: absolute;
+  width: 34.884%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.island-friend .pet {
+  display: block;
+  width: 80%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.island-friend .pet-img {
+  width: 100%;
+  height: 100%;
+}
+/* Name: white tag, 2 px ink, radius 8, Fredoka 600 15 px. Weather: white, radius 10, 11 px 800. */
+.island-name {
+  margin-top: -6px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 10px;
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  background: var(--color-white);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.island-vibe {
+  margin-top: 3px;
+  padding: 1px 7px;
+  border: 2px solid var(--text);
+  border-radius: 10px;
+  background: var(--color-white);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+/* Empty garden: 96 × 56 dashed tag. Not a button here (invite links are out of scope). */
+.island-empty {
+  width: 27.9%;
+  height: 17%;
+  margin: 13.9% 0 0 3.5%;
+  justify-content: center;
+  border: var(--border-w) dashed var(--text);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.island-plus {
+  color: var(--primary);
+  font-family: var(--font-pixel);
+  font-size: 18px;
+}
+.island-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+.island-dot {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--text);
+}
+.island-dot:first-child {
+  background: var(--text);
+}
+.island-dot:last-of-type {
+  margin-right: 6px;
+}
+
+/* Privacy note: 12 px 700 muted, centred. */
+.cc-note {
+  margin: var(--space-3) 4px var(--space-4);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Friend cards = Garden board info card: white, 2.5 px ink, radius 14, drop shadow. */
+.friend-card {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+}
+.friend-card > .friend-actions,
+.friend-card > p,
+.friend-card > .actions {
+  grid-column: 1 / -1;
+}
+.friend-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 18px;
+}
+.friend-info .muted {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.shared-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: 12px;
+  font-weight: 800;
+}
+.friend-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.friend-actions .btn {
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+/* Hug: rose fill, white text and heart (white on rose 6.2:1). */
+.btn.hug-btn {
+  background: var(--color-rose);
+  color: var(--color-white);
+}
+.hug-btn .px-heart {
+  width: 16px;
+  height: 13px;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
+.btn.memorial-btn {
+  background: var(--color-bg);
+}
+.care-circle .friend-search {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.care-circle .friend-search .btn {
+  width: auto;
+}
+.care-circle h2 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 18px;
+}
+
+/* Reduced motion: the strip snaps without smooth scrolling; nothing else here animates. */
+@media (prefers-reduced-motion: reduce) {
+  .island-strip {
+    scroll-behavior: auto;
+  }
+}
