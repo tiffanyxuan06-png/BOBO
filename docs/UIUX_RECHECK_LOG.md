@@ -127,3 +127,132 @@ Design priority used: 1) `01_approved/*`, 2) `02_pending_confirmation` v5 → v4
 | 6 | ~~S27~~ | CONFLICT (PRD vs design / yj vs Cindy) | Demo Controls (`demo_panel.js`, `/me/demo`, desktop side panel) still ship though PRD C7 removed S27. Only its border / background use tokens; not styled into the main UI; Me still lists "Demo Controls" for demo accounts. | – | C7, U8 | demo_panel.js, me.js | Removal is a code decision for later. |
 | 6 | S3, S14 | PARTIAL MATCH (say what differs) | Preferences, Colours, Rest mode: no approved layout; shared chips, fields and 2 px ink swatch outlines only. | – | S3, S14 | app.css | |
 | 6 | all | TOKEN FROM UNAPPROVED FILE | None. No value was taken from `04_design_system/tokens_from_previews.css`; new tokens came from the approved official canvas / V8 source (`--color-peach`, `--color-brick`, `--color-heart-pink`, `--color-line-dash`, radii 12 / 14 / 18 / 22, Pixelify Sans) and Home F (`--color-tab-text`). | – | P12 | tokens.css | |
+| 7 | S4 | PRD CRITERION NOT MET | "4.5:1 text contrast … non-colour status cues": revive stars ★★★ are #E8B54A on white = 1.89:1 (below 3:1 for meaningful graphics). The button's accessible name has the words ("3 of 3 revives left"), but sighted users read the count from the stars. Colour is Concept F's own value, so it was not changed. ♥ glyph = 3.96:1 (passes 3:1 for graphics). | `home_concept_F/index.html` | §9 UI/UX design system | home.js, tokens.css `--color-star` | Needs Cindy: darker star outline or "3/3" text. |
+| 7 | S8, S10 | POSSIBLE FUNCTION LOSS | Locally (no RunPod key) sending "hello BOBO" returned the safety reply "I'm really glad you told me. Are you safe right now?" instead of a normal or backup reply (API 200). Likely the guard failing closed without a model; server code untouched on this branch. | – | §10, D20 | server (not touched) | Recheck with the real AI endpoint before judging Chat. |
+| 7 | all | POSSIBLE FUNCTION LOSS | Automated click-through could not cover: live AI replies + Retry on a real backup, Delete controls (not pressed, destructive), hard-day share sheet, revive / death flows (need HP 0), tutorial Part 2, Watch "Send hug", Life Replay share / download, desktop phone + watch side-by-side layout. | – | §9 acceptance | – | In the recheck checklist below. |
+
+## Phase 7: verification
+
+### Tests
+
+`bun test` → **598 pass, 0 fail** (35 files), identical to the Phase 0 baseline. No TEST FAILURE entries. No test was changed.
+
+### Click-through (puppeteer, Chrome, local DB; same result at 360, 390 and 430 px)
+
+| Step | Result |
+|---|---|
+| S26 Create account disabled until both ticks; sign up with 18+ and PDPA → S2 | PASS |
+| S2 Skip → "Meet Your BOBO" name form → Next → S3 | PASS |
+| S1 AI disclosure visible; Start → /tutorial | PASS |
+| S1b Enter as Aina → Home | PASS |
+| Tab bar: 5 tabs, current one `aria-current` | PASS |
+| Need help opens the crisis card | PASS |
+| 🔊 toggle flips on ↔ off | PASS on a fresh Home (the script's FAIL came from running it while safety mode was open, where music is meant to stop) |
+| S7 "Not yet" in the dialogue box; S5 Happy + Save; S6 Water | PASS |
+| S15 watch opens from Home | PASS |
+| S16 Body stress timeline loads | PASS |
+| S18 island shows; Hug → "Hug sent" | PASS |
+| S8 send → reply shown | Reply shown, but it was the safety reply (see row above) |
+| S11 → S12 detail; S13 Replay loads; S22 tomb listed | PASS |
+| S14 delete controls + Sign out visible; rest mode loads; Sign out → Welcome | PASS |
+
+### Console
+
+Every screen at all three widths: only `GET /favicon.ico 404`, the same as before the change. No script errors (`docs/uiux_screens/after/console.json`).
+
+### Accessibility audit (all screens, 360 / 390 / 430 px)
+
+- Touch targets: no visible control under 44 × 44 px (inline text links inside sentences excluded).
+- Contrast: all text ≥ 4.5:1 (large ≥ 3:1) except the revive stars (logged above).
+- No sideways scrolling at any width; every `<img>` has an `alt`.
+- Focus: global 3 px apricot `:focus-visible` ring kept; new chips (mood tiles, intensity, island strip) show it too.
+- Reduced motion: existing `prefers-reduced-motion` and BOBO's own setting still stop pet animation; nothing new animates.
+- Non-colour cues added: ✓ on the chosen mood, underline on the chosen intensity and memory filter, peach pill shape on the current tab, dashed outline + "backup reply" words on backup replies.
+
+## PRD acceptance checklist (§9 "Frontend screen acceptance criteria")
+
+| Area | Status | Reason |
+|---|---|---|
+| Welcome and onboarding (S1–S3, S25–S26) | Partial | Welcome, AI disclosure, Part 1 / Part 2, sign-up with 18+ and PDPA, stork Skip, naming and preferences all render and work. Stork is still images for 1.5 s (no 9 s storyboard, placeholder art, no sounds); button labels and demo entry follow the app, not C5 / C6. |
+| Home (S4–S7) | Partial | Cottage, emotes, HP + revive stars, growth, quests, reminder replies, quick log and six-mood check-in all work and only display state. Revive-star contrast fails; room art is a placeholder; ♡ hugs pill not added (nav conflict). |
+| Chat (S8–S10) | Partial | AI label, quick replies, typing, labelled backup replies with Retry, memory card and safety mode are present and restyled; no unchecked text path was added. Live AI replies not verifiable locally (safety reply to "hello"). |
+| Memories (S11–S13) | Partial | Timeline, filters, detail / edit / delete, Ask BOBO and Replay entry work; restyled toward the reference board without the polaroid layout. |
+| Life Replay (S13) | Partial | Existing 5 slides, toggles and share / download kept; only outline styling. 9:16 / 1:1 output and hidden-by-default stats not re-verified by hand. |
+| Me (S14) | Met | Preferences, music, colours, data sources, rest mode, delete controls, About and Sign out all present and reachable; restyled as cards. |
+| Watch (S15) | Partial | Labelled simulated watch opens and reflects shared state; no approved design; "Send hug" not clicked. |
+| Body (S16–S17) | Partial | Stress timeline, HRV, sleep / steps, source + demo labels, mood check-in and gaps-not-zero all present. v4 layout and 7-day date navigation (C10) not built; workout correctly not shown (U12). |
+| Care Circle (S18–S20) | Met | Friends, hugs, Want to talk?, username search, accept / decline and hard-day consent all work; V8 island look applied; only pet look, name and mood weather are shown. Recent care, garden page and map not built (missing API / P1). |
+| Faint and Memorial (S21–S23) | Partial | Faint / revive / countdown / goodbye / tombs / flowers / sharing present; cause shown to the owner only. V8 memorial look applied in part (garden art, cards, rose button). Revive and death flows not clicked (need HP 0). |
+| About (S24) | Met | Limits, technology and credits unchanged; card styling from tokens. |
+| Every screen: responsive, accessible controls, feedback, working interactions, states | Partial | 360–430 px pass with no sideways scroll and 44 px targets; empty / loading / error states exist in code for Home, Body, Chat, Memories, Memorial and Replay but were not each forced and viewed; desktop phone + watch preview not re-checked. |
+
+## Recheck checklist (manual click-through per screen)
+
+| Screen | What to click |
+|---|---|
+| S1 Welcome | AI notice at top; Start → tour; Load Demo Experience; Sign in link; 360 px fit |
+| S1b Demo login | Enter as Aina / Jason; error line if demo not seeded |
+| S25 Tutorial | Part 1 Next steps; HP bar colour at ≤ 20 %; Part 2 notice + Skip |
+| S26 Sign up / in | Ticks gate the button; field errors; switch Sign up ↔ Sign in |
+| S2 Stork | Q7 lines; Skip; Meet Your BOBO; name errors; Next; reduced motion |
+| S3 Preferences | Every toggle, quiet hours, memory mode, Save |
+| S4 Home | Every room hotspot; dialogue box buttons incl. Later ▾; quests + Skip; Check in; Log; Weather report → Body; ⌚; Care Circle chip; low-HP and quiet-hours looks |
+| S5 Mood | Each face tile (✓ shows), intensity chips by keyboard, note counter, tags, Save |
+| S6 Quick log | Every type; quest pre-select hint |
+| S7 Reminders | Done / Not yet / Later / Chat with BOBO on each card |
+| S8–S9 Chat | Send, typing, backup reply + Retry (with AI off), memory card Save / Edit / Not now, delete chat confirm, offline state |
+| S10 Safety | Need help from 3 screens; every number dials; message-a-friend text; music stops |
+| S11–S12 Memories | Search, every filter (filled + underline), detail Edit / Delete, Ask BOBO |
+| S13 Replay | 5 slides, eye toggles, 9:16 / 1:1, Share, Download, sensitive stats hidden |
+| S15 Watch | Phone overlay and desktop side panel; reminder Done / Later; Send hug |
+| S16–S17 Body | Slider (apricot), ‹ › bar picker, HRV, gaps, stress check sheet, Breathe |
+| S18–S20 Care Circle | Search + Add friend, Accept / Decline, island swipe with 3+ friends, letter card with a waiting nudge, Hug / Want to talk? / Visit Memorial, hard-day sheet ticks, nudge inbox Send hug / OK |
+| S21–S23 Faint / Memorial | Faint sheet with revive count + countdown, rest mode pause, death screen, tomb detail, Send flowers (rose), share card shows no cause, friend's memorial shows no cause |
+| S14 Me | Music, colours, rest mode on / off, each delete control (on a throwaway account), About, Sign out |
+| S24 About | Text only |
+| Desktop (≥ 600 px) | Phone frame, watch beside the phone, demo panel for demo accounts |
+
+## Summary
+
+Phases done: 0 inventory, 1 foundation, 2 Home, 3 Care Circle V8, 4 onboarding, 5 Chat / Body / Memories / Memorial / Me / Watch / About, 6 remaining screens, 7 verification. Seven commits on `design/strict-cindy-uiux-prd33`, not pushed.
+
+Count per log type:
+
+| Type | Count |
+|---|---|
+| CONFLICT (incl. 2 × CONFLICT – nav C8 vs Cindy pending) | 11 |
+| PARTIAL MATCH | 26 |
+| NOT DONE – needs behaviour | 7 |
+| PENDING DESIGN USED | 6 |
+| POSSIBLE FUNCTION LOSS | 7 |
+| NOT DONE – asset missing | 3 |
+| NOT DONE – missing API | 1 |
+| PRD CRITERION NOT MET | 1 |
+| TOKEN FROM UNAPPROVED FILE | 1 (states that none was used) |
+| TEST FAILURE | 0 |
+
+All CONFLICT items:
+
+1. PRD v3.1 (CLAUDE.md) vs v3.3 as source of truth; v3.3 contradicts itself on approval.
+2. Navigation: v3.1 vs D27 vs C8 (kept current tabs) — CONFLICT – nav C8 vs Cindy pending.
+3. ♡ hugs pill on Home vs current Care Circle chip — CONFLICT – nav C8 vs Cindy pending.
+4. S1 labels: "Take the quick tour" (PRD / v5) vs "Start" (app + test).
+5. Demo accounts on Welcome vs inside Sign in (C6).
+6. S27 Demo Controls removed (C7) but still shipped (logged in Phase 0 and Phase 6).
+7. Busy / high faces: v2.2 drafts 33 / 34 vs code 13 / 28 (C14).
+8. "Invite a friend" in V8 vs no invite links (CLAUDE.md rule 1, F07).
+9. Colour hint "Colours unlock as BOBO grows" vs C4 14-day unlock and the no-streak rule (U17).
+10. Two approved tab-bar looks (Home F flat bar vs V8 floating bar) — logged as PARTIAL MATCH, decided for V8.
+
+Top 10 to recheck first:
+
+1. Chat with the real AI endpoint: normal reply, backup + Retry, and why "hello" gave the safety reply locally.
+2. Team decision on PRD v3.1 vs v3.3 and on the tab bar (D27 vs C8), then the ♡ hugs pill.
+3. Revive-star contrast on Home (1.89:1).
+4. Care Circle with 0, 1, 3 and 8 friends: island pages, empty-garden tags, swipe, letter card with a waiting nudge.
+5. Stork: decide on the 9 s storyboard build (behaviour) once the art exists.
+6. Faint / revive / death / Memorial flows at HP 0, and that friends never see the cause.
+7. Body: v4 layout and 7-day date navigation (C10) need a behaviour task.
+8. Toast position above the new 64 px tab bar (`--tabbar-h` 62 → 76).
+9. Delete controls and Sign out on a throwaway account.
+10. Desktop phone + watch side-by-side and the demo panel at ≥ 900 px.
