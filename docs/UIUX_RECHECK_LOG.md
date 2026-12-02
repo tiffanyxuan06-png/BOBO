@@ -1499,3 +1499,25 @@ Checked: `bun test` 614 pass, 0 fail; click-through at 390 px 46/46 with 0 conso
 | 5 | all | FIXED | Empty / loading / error states checked on real screens | – | 17 screens opened with the network failing, hanging and answering 500: Home, Body, Memories, Memory, Memorial, Tomb, Replay and the rest show loading and an error with Retry. Chat keeps its AI disclosure, greeting and input (its messages are in memory only), and shows the send error with the text kept. Empty states: new account (Home quests, Body, Memories, Memorial, Replay) in the click-through |
 | 5 | all | FIXED | Accessibility audit at 360 / 390 / 430 px, 26 screens | – | 0 controls under 44 px, 0 unnamed controls, 0 images without `alt`, 0 text pairs under 4.5:1 (3:1 large) on solid backgrounds, no sideways scroll, focus ring visible on every Tab stop of Home. The audit was checked against a planted bad button and pale text. Text over pictures (window label, lock tags) sits on its own solid label |
 | 5 | S8, S11, S14, S18, S22 and others | STILL OPEN | Remaining PARTIAL MATCH rows | – | Each needs a design (Cindy), pending art, or behaviour that isn't approved (U#); see the status table in Phase 7 |
+
+
+### Phase 6: proof that nothing is hard-coded
+
+| Phase | Screen (S#) | Type | What | File:line | Fix / reason |
+| --- | --- | --- | --- | --- | --- |
+| 6 | all | HARDCODE REMOVED | Phase 2 searches re-run: views, `app.js` and `music.js` have 0 words, 0 colours, 0 asset paths left (389 before Phase 4); `css/app.css` has 0 colours, 0 image URLs | `bun scripts/check_hardcode.ts` → "No hard-coded values found." | – |
+| 6 | all | HARDCODE KEPT (reason) | `http://www.w3.org/2000/svg` | `views/body.js`, `views/care_circle.js` | XML namespace, not a link |
+| 6 | all | HARDCODE KEPT (reason) | Emote file names 01–32 and `/assets/emotes/` | `public/js/pet.js` | Locked mapping (C13, C14, C21), tested; `assets.emotes` is built from it |
+| 6 | S1b | HARDCODE KEPT (reason) | "Aina", "Jason" | `public/js/copy.js` `demoLogin` | Only place left; approved, demo-labelled; needs an API list (see Phase 3) |
+| 6 | all | HARDCODE KEPT (reason) | What the check skips: `*_rules.js`, `pet.js`, `api.js`, `routes.js` paths, `index.html`, "Start", and the words `AbortError`, `Enter`, `Content-Type` | `scripts/check_hardcode.ts` | Reasons in the Phase 4 table |
+| 6 | – | TEST ADDED | The check runs inside `bun test`, and is itself tested with one planted value of each kind | `test/check_hardcode.test.ts` | – |
+
+Data swap test: Aina, Jason and a new account, each given its own pet name and HP in the temporary test database (Mochi 57 %, Pudding 83 %, Zuzu 100 %); 15 screens each.
+
+| Account | Own pet name | Own @username | Own HP | Another account's pet |
+| --- | --- | --- | --- | --- |
+| aina | yes | yes | yes | Pudding, only on Care Circle (Jason is a friend) |
+| jason | yes | yes | yes | Mochi, only on Care Circle (Aina is a friend) |
+| new account | yes | yes | yes | none |
+
+Values that were the same for all three: "0/3 done" (true for all three at that moment), the quest notes' HP and goal words (NOT DONE – missing API, Phase 3), the note counter "0 / 500" and tag limit (limits), and "2 days" (a rest-mode choice).

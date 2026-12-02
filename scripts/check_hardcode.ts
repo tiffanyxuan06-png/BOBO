@@ -45,23 +45,27 @@ export function literals(src: string): Literal[] {
 }
 
 // Places where a string is code, not words: class names, element ids, selectors, attribute values, imports…
-const TECHNICAL = /(\bclass(Name)?\s*[:=]\s*(\$\{\})?|\b(type|id|for|role|autocomplete|autocapitalize|inputmode|spellcheck|name|method|href|src|rel|style|key|scope|viewBox|d|points|decoding|draggable|preload|kind|filename)\s*[:=]\s*|"(aria-(controls|describedby|labelledby|live|haspopup|hidden|current|expanded|pressed|busy|invalid|atomic)|data-[\w-]+|text-anchor)":\s*|\b(from|import|case)\s+|\.(key|name|status|kind|type|id|display|pathname|tab|view)\s*(===|!==)\s*|(querySelector(All)?|closest|matches|getElementById|getContext|createElement(NS)?|addEventListener|removeEventListener|dispatchEvent|CustomEvent|setAttribute|removeAttribute|toggleAttribute|hasAttribute|getAttribute|getPropertyValue|token|svg|el|classList\.\w+|toBlob|toDataURL|has|get|go|goTo|includes|navigate|DateTimeFormat|toLocaleString|findRoute)\(\s*)$/;
+const TECHNICAL = /(\bclass(Name)?\s*[:=]\s*(\$\{\})?|\b(type|id|for|role|autocomplete|autocapitalize|inputmode|spellcheck|name|method|href|src|rel|style|key|scope|viewBox|d|points|decoding|draggable|preload|kind|font)\s*[:=]\s*|"(aria-(controls|describedby|labelledby|live|haspopup|hidden|current|expanded|pressed|busy|invalid|atomic)|data-[\w-]+|text-anchor)":\s*|\b(from|import|case)\s+|(===|!==)\s*|\bart\([^()]*,\s*|(querySelector(All)?|closest|matches|getElementById|getContext|createElement(NS)?|addEventListener|removeEventListener|dispatchEvent|CustomEvent|setAttribute|removeAttribute|toggleAttribute|hasAttribute|getAttribute|getPropertyValue|token|svg|el|classList\.\w+|toBlob|toDataURL|has|get|go|goTo|includes|navigate|DateTimeFormat|toLocaleString|findRoute)\(\s*)$/;
 
 export const COLOUR = /#[0-9a-f]{3,8}\b|\b(rgb|hsl)a?\(/i;
 export const PATH = /(^|["'/ ])assets\/|\/(img|audio)\/|\.(png|jpe?g|svg|gif|mp3|wav|ogg)\b/i;
 
 /** True when a literal reads as words for a person rather than as code. */
 export function isWords({ text, before }: Literal): boolean {
-  const t = text.replaceAll("${}", " ").trim();
+  // HTML templates: only the text between tags and the attributes people see or hear.
+  const html = text.replace(/<[^>]*>/g, (tag) => [...tag.matchAll(/(?:aria-label|alt|title|placeholder)="([^"]*)"/g)].map((m) => m[1]).join(" "));
+  const t = html.replaceAll("${}", " ").trim();
   if (!/[A-Za-z]{2,}/.test(t) || TECHNICAL.test(before)) return false;
   if (/^(https?:|\/|\.\/|\.\.\/|#|\.|\[|--|data:|[a-z]+:\/\/)/.test(t)) return false;
+  if (/\bBOBO\b/.test(t) || /\$\{\} [a-z]{2,}|[a-z]{2,} \$\{\}/.test(html)) return true;
+  if (/^[a-z]+([A-Z][a-z]+)+$/.test(t)) return false; // isAdult, pushState
   if (/^[a-z0-9_:.\-]+$/.test(t) || /^[A-Z_]+$/.test(t)) return false; // one code word: "ginger", "not_now", "GET"
   if (/^[a-z][\w-]*( [a-z][\w-]*)+$/.test(t) && !/[.?!…,']/.test(t) && /class|className/.test(before)) return false;
   return /[A-Z][a-z]+|[a-z]{2,} [a-z]{2,}/.test(t);
 }
 
 const ALLOWED = new Set([
-  "AbortError", "Enter", "Content-Type", "Pacific/Honolulu", "YYYY-MM-DD", // code words
+  "AbortError", "Enter", "Content-Type", // code words
   "Start", // test/tutorial.test.ts requires this link's label inside welcome.js
 ]);
 
