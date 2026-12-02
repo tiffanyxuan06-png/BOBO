@@ -39,6 +39,7 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
 
   // "Not yet" → one follow-up question and a smaller step (PRD F03; App Flow Journey 3).
   function showFollowUp(card, followUp) {
+    card.setAttribute("data-follow-up", ""); // Home keeps this card on screen while it is open
     const answer = el("p", { class: "follow-up-answer", "aria-live": "polite" });
     const nextStep = el("div", { class: "actions" });
     const options = el("div", { class: "actions", role: "group", "aria-label": followUp.question }, followUp.options.map((o) =>
@@ -57,7 +58,8 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
   }
 
   function stepButtons(card, action) {
-    const close = el("a", { class: "btn", href: "/home" }, "Close");
+    // On Home the link is already the current address, so Close redraws Home itself.
+    const close = el("a", { class: "btn", href: "/home", onclick: (e) => { e.preventDefault(); navigate("/home", { replace: true }); } }, "Close");
     if (!action) return [close];
     if (action.kind === "later") {
       return [el("button", { class: "btn primary", type: "button", onclick: () => reply(card, "later", action.minutes) }, action.label), close];

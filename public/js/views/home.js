@@ -57,6 +57,7 @@ export function renderHome(ctx) {
   const root = el("div", { class: "home" });
   let petLine = ""; // the one cheerful line after tapping BOBO
   let reactionTimer = null;
+  let replyCard = null; // the reminder card being answered: kept across redraws until its follow-up is done
   let lampOn = true; // the lamp is a light switch only: it changes nothing on the server
 
   // Concept F's two top rows: the name pill joins the top bar (beside ♪ and Need help), the HP row sits
@@ -388,11 +389,14 @@ export function renderHome(ctx) {
     if (model.shield_until && Date.parse(model.shield_until) > petNow(model)) sub.push("BOBO is staying close to you");
 
     let body;
-    if (banner?.kind === "reminder") {
+    if (replyCard?.hasAttribute("aria-busy") || replyCard?.hasAttribute("data-follow-up")) {
+      body = [replyCard];
+    } else if (banner?.kind === "reminder") {
       // The waiting reminder with its 4 replies, right under BOBO (PRD F03).
       const reminder = model.reminders_due[0];
+      replyCard = reminderCard({ ...reminder, text: banner.text }, ctx, { done: "Done", later: "Later" });
       body = [
-        reminderCard({ ...reminder, text: banner.text }, ctx, { done: "Done", later: "Later" }),
+        replyCard,
         reminder.type === "meal" || reminder.type === "water"
           ? el("small", { class: "tip" }, `or drag the ${reminder.type === "meal" ? "bowl" : "cup"} to ${pet.name}`)
           : null,

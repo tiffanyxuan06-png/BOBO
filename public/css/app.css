@@ -1484,6 +1484,7 @@ legend {
   left: var(--space-4);
   right: var(--space-4);
   bottom: calc(var(--tabbar-h) + var(--space-3));
+  pointer-events: none; /* a message only: taps reach the controls under it */
   padding: var(--space-3);
   border-radius: var(--radius);
   background: var(--text);
