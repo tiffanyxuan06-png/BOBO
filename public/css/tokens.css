@@ -21,6 +21,14 @@
   font-display: swap;
   src: url("/fonts/fredoka-latin.woff2") format("woff2");
 }
+/* Pixel labels ("2 / 8 FRIENDS", "RECENT CARE") in the official canvas and Care Circle V8 boards. */
+@font-face {
+  font-family: "Pixelify Sans";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/pixelify-sans-latin.woff2") format("woff2");
+}
 
 :root {
   /* Colours (preview name in brackets). Text pairs checked ≥ 4.5:1. */
@@ -73,6 +81,13 @@
   --color-rain: rgba(230, 240, 250, 0.7);
   --color-sticky-shadow: rgba(59, 47, 42, 0.35);
 
+  /* Official canvas + Care Circle V8 extras (values copied from
+     01_approved/official_canvas_cozy_room_latest/source/project/Friends.dc.html). */
+  --color-peach: #f7c9a8;         /* selected tab: pill behind the icon and its label (on ink) */
+  --color-brick: #9e4a28;         /* pixel sub-line "2 / 8 FRIENDS" (6.0:1 on wall) */
+  --color-heart-pink: #e98aa2;    /* pixel hearts (decorative only) */
+  --color-line-dash: #e3d3c0;     /* dashed rows inside Recent care */
+  --color-tab-text: #e9dccb;      /* tab labels on the dark bar (Home F .nav span) */
   /* Stress ring behind BOBO (PRD F13; prompt 2-C). Each level also has a word, never colour alone. */
   --color-ring-none: #9a9aa3;     /* no data: grey */
   --color-ring-relaxed: #2e7d32;  /* 0–25: green */
@@ -92,10 +107,15 @@
   /* Fonts: Fredoka for headings and labels, Nunito for text; system fonts if a file fails to load. */
   --font-heading: "Fredoka", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-pixel: "Pixelify Sans", "Fredoka", system-ui, sans-serif;
 
   /* Shape: chunky ink outline + a solid drop shadow that "presses" on tap (previews' .chip / .card). */
   --radius: 16px;
   --radius-sm: 10px;
+  --radius-md: 12px;    /* letter card, tab pill (official canvas) */
+  --radius-card: 14px;  /* Recent care card (official canvas) */
+  --radius-lg: 18px;    /* garden / island cards (Care Circle V8) */
+  --radius-bar: 22px;   /* bottom tab bar (official canvas) */
   --border-w: 2.5px;
   --shadow-pop: 0 3px 0 var(--color-ink);
   --shadow-pressed: 0 1px 0 var(--color-ink);

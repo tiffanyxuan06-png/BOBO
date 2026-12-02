@@ -162,19 +162,30 @@ h3 {
   stroke-linejoin: round;
 }
 
+/* Official canvas / Care Circle V8 "Need help" chip: 44 px, 0 12 px, 13 px 800, pixel heart before the words. */
 .help-btn {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: var(--outline);
   border-radius: var(--radius-sm);
   background: var(--color-rose-soft);
   color: var(--color-rose);
   box-shadow: var(--shadow-pop);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   cursor: pointer;
+}
+
+.help-btn .px-heart {
+  width: 14px;
+  height: 11px;
+  fill: currentColor;
+  shape-rendering: crispEdges;
 }
 
 .help-btn:hover {
@@ -204,15 +215,19 @@ h3 {
 
 /* ---------- Bottom tab bar ---------- */
 
-/* Dark rounded bar with a soft apricot pill on the current tab (Home F, official canvas). */
+/* Official canvas / Care Circle V8 bar: 64 px dark bar, radius 22, 14 px from the sides and 12 px from the bottom;
+   20 px icons, 11 px 800 labels. The current tab gets a peach pill behind its icon and a peach label, so it is
+   marked by shape and weight too, never by colour alone. (Home F draws a flat bar: logged as PARTIAL MATCH.) */
 .tabbar {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
   gap: 2px;
-  margin: 0 10px calc(10px + env(safe-area-inset-bottom));
-  padding: 6px;
-  border-radius: 24px;
+  min-height: 64px;
+  margin: 0 14px calc(12px + env(safe-area-inset-bottom));
+  padding: 0 6px;
+  border-radius: var(--radius-bar);
   background: var(--text);
 }
 
@@ -222,21 +237,30 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: var(--tabbar-h);
-  border-radius: 16px;
-  color: var(--surface);
-  font-size: 12.5px;
-  font-weight: 700;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  color: var(--color-tab-text);
+  font-size: 11.5px;
+  font-weight: 800;
   text-decoration: none;
 }
 
+.tab svg {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 5px 10px;
+  border-radius: var(--radius-md);
+  stroke-width: 2.4;
+}
+
 .tab[aria-current="page"] {
-  background: var(--color-primary-soft);
-  color: var(--primary);
+  color: var(--color-peach);
 }
 
 .tab[aria-current="page"] svg {
-  stroke-width: 2.3;
+  background: var(--color-peach);
+  stroke: var(--text);
 }
 
 .tab:focus-visible {
