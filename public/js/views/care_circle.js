@@ -57,7 +57,7 @@ function islandStrip(friends) {
 }
 
 // ---------- S18 ----------
-export function renderCareCircle({ api, store, toast }) {
+export function renderCareCircle({ api, store, toast, state }) {
   const root = el("div", { class: "care-circle" });
   const result = el("div", { class: "search-result", "aria-live": "polite" });
   const input = el("input", { id: "friend-search", name: "username", autocomplete: "off", autocapitalize: "none", spellcheck: "false", maxlength: 20, "aria-describedby": "friend-search-error" });
@@ -122,7 +122,8 @@ export function renderCareCircle({ api, store, toast }) {
   async function load() {
     list.setAttribute("aria-busy", "true");
     try {
-      const v = await api.friends();
+      // The waiting letter and the account's clock come from the store, which is empty on a direct load.
+      const [v] = await Promise.all([api.friends(), store.state.model ? null : store.load({ userId: state.user?.id })]);
       const incoming = v.incoming.map((r) => el("li", { class: "friend-card" }, [
         el("p", {}, [el("strong", {}, `@${r.username}`), " wants to join your Care Circle"]),
         el("div", { class: "actions friend-actions" }, [
