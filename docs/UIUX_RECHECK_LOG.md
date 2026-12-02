@@ -316,3 +316,1127 @@ Every fix has a test in `test/ui_debug.test.ts` that failed first (it draws the 
 | 1 | ~~S27~~ | FIXED | B14: `/me/demo` opened for real accounts | `app.js` `buildView` | Demo accounts only; others see "not found" |
 | 1 | S4, S7 | NEW BUG FOUND, FIXED | B15: on Home, "Not yet" lost its follow-up question (PRD F03) because the store update redrew the dialogue box; "Close" did nothing there | `views/home.js` `dialogue`, `views/reminder.js` | The card being answered is kept until its follow-up ends; Close redraws Home |
 | 1 | – | TEST ADDED | 12 tests | `test/ui_debug.test.ts`, `test/fake_dom.ts` | No dependency added |
+
+### Phase 2: hard-code audit
+
+Scanner: `scripts/check_hardcode.ts` (string literals with their file and line) plus a CSS value scan. `tokens.css` is the token file, so it is excluded. CSS lengths are listed once per property and value with the lines they occur on. `copy.js`, `assets.js` and `config.js` did not exist yet.
+
+Hits per category: COPY 775, DATA 26, CONFIG 70, ASSET 41, STYLE 203.
+
+| File:line | Value | Category | Where it should come from |
+|---|---|---|---|
+| js/api.js:19 | `Can't reach BOBO right now. Check your connection and try again.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/api.js:24 | `Something went wrong. Please try again.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/app.js:79 | `, new colour` | COPY | `copy.js` |
+| js/app.js:87 | `Please sign in again` | COPY | `copy.js` |
+| js/app.js:110 | `Demo data was refreshed` | COPY | `copy.js` |
+| js/app.js:225 | `Page not found` | COPY | `copy.js` |
+| js/app.js:237 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/app.js:237 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/app.js:312 | `Safety mode opens over any screen from Need help.` | COPY | `copy.js` |
+| js/app.js:313 | `Open safety mode` | COPY | `copy.js` |
+| js/app.js:316 | `demo` | COPY | `copy.js` |
+| js/app.js:330 | `placeholder` | COPY | `copy.js` |
+| js/app.js:360 | `Screens from here` | COPY | `copy.js` |
+| js/app.js:369 | `Sign out` | COPY | `copy.js` |
+| js/app.js:374 | `Signing out…` | COPY | `copy.js` |
+| js/app.js:380 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/app.js:384 | `Sign out` | COPY | `copy.js` |
+| js/app.js:404 | `There's no screen at this address.` | COPY | `copy.js` |
+| js/app.js:405 | `Go to Home` | COPY | `copy.js` |
+| js/app.js:405 | `Go to Welcome` | COPY | `copy.js` |
+| js/app.js:410 | `Loading BOBO…` | COPY | `copy.js` |
+| js/app.js:416 | `Try again` | COPY | `copy.js` |
+| js/app.js:424 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/app.js:429 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/app.js:73 | `toastTimer = setTimeout(() => (toastEl.hidden = true), 3000);` | CONFIG | `config.js` |
+| js/app.js:205 | `setTimeout(() => room?.classList.remove("hugged"), 1600);` | CONFIG | `config.js` |
+| js/body_rules.js:6 | `No watch data. Load demo week or import a file.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:7 | `Couldn't load your Body data.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:8 | `Loading your Body data…` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:9 | `Long-term trends matter more than single readings.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:10 | `Today's watch stress score, every 15 minutes` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:14 | `BOBO noticed a busy body signal. How do you feel?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:16 | `Calm` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:17 | `Busy` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:18 | `Stressed` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:20 | `Breathe with BOBO` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:21 | `Not now` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:22 | `Saved. Thank you for telling BOBO.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:34 | `No data` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:39 | `${} · No reading (a gap, not zero)` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:40 | `${} · Your watch's stress score: ${} (${})` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:41 | `Sleeping` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:42 | `Mood: ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:59 | `No HRV readings this week.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:80 | ` 1 day has no reading.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:80 | ` ${} days have no reading.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:88 | `No data` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:90 | `Sleep` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:91 | `Steps` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:92 | `Calmest` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:93 | `Busiest` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:101 | `Done` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:103 | `Breathe in` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:103 | `Breathe out` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/body_rules.js:5 | `BODY_TEXT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/body_rules.js:13 | `STRESS_CHECK = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/body_rules.js:98 | `BREATHE = { seconds: 60, inhale: 4, exhale: 6 }` | CONFIG | rules / server mirror: not moved, logged |
+| js/chat_rules.js:5 | `BOBO is an AI, not a therapist.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/chat_rules.js:8 | `Hi! I'm here. How was your day?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/chat_rules.js:9 | `I had a good day` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/chat_rules.js:9 | `I'm feeling tired` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/chat_rules.js:9 | `Can we just chat?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/chat_rules.js:12 | `We've been chatting for a while. How about a little break to stretch or get some water? I'll be right here.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/chat_rules.js:14 | `backup reply` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/chat_rules.js:57 | `You're offline. BOBO will reply when you're back.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/chat_rules.js:15 | `TEXT_LIMIT = 1000` | CONFIG | rules / server mirror: not moved, logged |
+| js/chat_rules.js:61 | `GAP_MS = 10 * 60_000` | CONFIG | rules / server mirror: not moved, logged |
+| js/chat_rules.js:62 | `BREAK_AFTER_MS = 30 * 60_000` | CONFIG | rules / server mirror: not moved, logged |
+| js/crisis.js:7 | `Check opening hours` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:5 | `No friends yet. Find a friend by username.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:6 | `Couldn't load friends.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:7 | `Loading your Care Circle…` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:8 | `Find a friend by username` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:9 | `Request sent` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:10 | `Hug sent 🤗` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:11 | `Sent. They'll see that you'd like to talk.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:12 | `No messages from friends right now.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:16 | `Want me to let your Care Circle know you could use a hug?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:17 | `Sent. They'll only see that BOBO could use some company.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:18 | `Add a friend in your Care Circle first.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:19 | `Not now` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:27 | `${} would like to talk` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:27 | `${}'s BOBO could use some company` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:30 | `${} sent you a hug 🤗` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:32 | `Send` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:32 | `Send to ${} ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:36 | `Sunny` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:37 | `Partly cloudy` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:38 | `Sleepy night` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:39 | `Rainy` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:40 | `Stormy` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:42 | `No check-in yet` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:45 | `No check-in yet` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:47 | `Checked in just now` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:48 | `Checked in ${} min ago` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:50 | `Checked in ${} h ago` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:52 | `Checked in ${} ${} ago` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/friends_rules.js:4 | `FRIEND_TEXT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/friends_rules.js:15 | `HARD_DAY = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/friends_rules.js:22 | `POLL_MS = { visible: 2000, hidden: 30000 }` | CONFIG | rules / server mirror: not moved, logged |
+| js/friends_rules.js:35 | `VIBES = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/home_rules.js:30 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/home_rules.js:89 | `${} of 3 revives left` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:94 | `🍙 Have you eaten yet?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:99 | `${} h ${} min left` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:99 | `${} min left` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:112 | `Countdown paused (rest mode)` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:114 | `BOBO fainted. Revive (${} left)` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:118 | `BOBO is tired, a snack would help 🌻` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:124 | `BOBO is getting hungry and lonely` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:126 | `Rest mode` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:136 | `BOBO has a reminder for you` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:140 | `How are you today?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:149 | `🧺 Picnic blanket` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:150 | `🛏️ Cozy bedroom (bed and moon lamp)` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:157 | `Eat a meal` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:158 | `Drink 4 glasses of water` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:159 | `Take a 10-minute rest` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:172 | `Meal` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:173 | `Water` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:174 | `Walk / exercise` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:175 | `Sleep` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:176 | `Rest` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:177 | `Study break` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:182 | `BOBO starts with 100 HP. The bar always shows the number.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:183 | `A day with no meal logged costs 20 HP, no sleep logged costs 20 HP, and nothing logged at all costs 10 HP. Nev` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:184 | `Care brings HP back: meal or sleep +20, walk or exercise +20 (once a day), rest, water or a check-in +10. Each` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:185 | `Rest mode and quiet hours pause HP loss.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:186 | `At 0 HP BOBO faints. You have 3 revives: tap Revive, then do one care action within 24 hours.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:192 | `Keep it under 20 characters.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:196 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/home_rules.js:232 | `Ask before saving` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:232 | `I'll save myself` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:232 | `Off` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:234 | `Meals` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:235 | `Water` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:236 | `Rest and stretch` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:237 | `Sleep wind-down` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:238 | `Gentle check-in` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:244 | `No watch data. Load demo week or log something.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:245 | `You're offline. Changes will be saved when you're back.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:246 | `Couldn't load BOBO. Check your connection and try again.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:247 | `Saved` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:248 | `🔒 Colours unlock as BOBO grows.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/home_rules.js:11 | `SETTINGS_DEFAULTS = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/home_rules.js:94 | `REMINDER_TEXT = { meal: "🍙 Have you eaten yet?" }` | CONFIG | rules / server mirror: not moved, logged |
+| js/home_rules.js:148 | `ROOM_ITEMS = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/home_rules.js:156 | `QUEST_INFO = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/home_rules.js:191 | `NAME_MAX = 20` | CONFIG | rules / server mirror: not moved, logged |
+| js/home_rules.js:232 | `MEMORY_MODE_LABELS = { ask: "Ask before saving", manual: "I'll save myself", off: "Off" }` | CONFIG | rules / server mirror: not moved, logged |
+| js/home_rules.js:233 | `REMINDER_LABELS = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/home_rules.js:243 | `COPY = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/memorial_rules.js:7 | `No tombs. Long may BOBO live 💛` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:8 | `Couldn't load the Memorial.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:9 | `Loading the Memorial…` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:10 | `Welcome a new BOBO` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:11 | `Flowers sent 🌸` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:12 | `You already sent flowers today 🌸` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:13 | `It's quiet hours. BOBO will see you in the morning 🌙` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:14 | `BOBO is awake! 💛` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:15 | `Now pick one care action` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:16 | `BOBO is resting with you · revive window paused` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:21 | `Snack` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:22 | `Water` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:23 | `Rest` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:31 | `${} passed away from hunger on ${}, after 3 days with no meals logged.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:32 | `${} passed away from exhaustion on ${}, after 3 days with no rest logged.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:33 | `${} passed away from loneliness on ${}, after 3 quiet days.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:45 | `${}'s journey has ended. Thank you for caring for ${}. Its memory stays in your Memorial.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:46 | `How are you doing?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:47 | `Not great` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:47 | `Need help` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:59 | `Revive window paused (rest mode) · ${} left` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:60 | `${} left to revive` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:78 | `Meet your own BOBO` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:79 | `Meet BOBO, your virtual companion for everyday care, emotional check-ins and little moments of connection.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memorial_rules.js:6 | `MEMORIAL_TEXT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/memorial_rules.js:30 | `CAUSE_TEXT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/memorial_rules.js:77 | `CARD_FOOTER = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/memory_rules.js:10 | `No memories yet. When something good happens, BOBO will ask if you want to save it.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:11 | `No memories match. Try another word or mood.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:12 | `Couldn't load memories.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:13 | `Loading memories…` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:15 | `Delete this memory? BOBO won't remember it any more.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:17 | `Save this little win?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:18 | `Saved to your Memories.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:19 | `This memory isn't here any more.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:24 | `Ask BOBO about your memories. BOBO answers only from what you saved.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:25 | `Ask me about something you saved, like \"What did I achieve this week?\"` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:64 | `You felt: ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:74 | `Give this memory a title.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:75 | `Keep it under ${} characters.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:76 | `Write a few words about it.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:77 | `Keep it under ${} characters.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/memory_rules.js:5 | `TITLE_MAX = 80` | CONFIG | rules / server mirror: not moved, logged |
+| js/memory_rules.js:6 | `TEXT_MAX = 1000` | CONFIG | rules / server mirror: not moved, logged |
+| js/memory_rules.js:8 | `MEMORY_TEXT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/memory_rules.js:23 | `ASK = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/music.js:9 | `/audio/bobo-loop.mp3` | ASSET | `assets.js` |
+| js/music.js:20 | `Music on` | COPY | `copy.js` |
+| js/music.js:20 | `Music off` | COPY | `copy.js` |
+| js/music.js:12 | `audio.volume = 0.3;` | CONFIG | `config.js` |
+| js/pet.js:7 | `01_bobo_shy.png` | ASSET | `assets.js` |
+| js/pet.js:8 | `02_bobo_sparkling_happy.png` | ASSET | `assets.js` |
+| js/pet.js:9 | `03_bobo_curious.png` | ASSET | `assets.js` |
+| js/pet.js:10 | `04_bobo_dizzy.png` | ASSET | `assets.js` |
+| js/pet.js:11 | `05_bobo_surprised.png` | ASSET | `assets.js` |
+| js/pet.js:12 | `06_bobo_sleepy.png` | ASSET | `assets.js` |
+| js/pet.js:13 | `07_bobo_sleeping_blanket.png` | ASSET | `assets.js` |
+| js/pet.js:14 | `09_bobo_relieved.png` | ASSET | `assets.js` |
+| js/pet.js:15 | `10_bobo_hungry.png` | ASSET | `assets.js` |
+| js/pet.js:16 | `11_bobo_eating.png` | ASSET | `assets.js` |
+| js/pet.js:17 | `12_bobo_drinking.png` | ASSET | `assets.js` |
+| js/pet.js:18 | `13_bobo_studying.png` | ASSET | `assets.js` |
+| js/pet.js:19 | `14_bobo_waving.png` | ASSET | `assets.js` |
+| js/pet.js:20 | `15_bobo_loving.png` | ASSET | `assets.js` |
+| js/pet.js:21 | `16_bobo_party.png` | ASSET | `assets.js` |
+| js/pet.js:22 | `17_bobo_snacking.png` | ASSET | `assets.js` |
+| js/pet.js:23 | `18_bobo_cheerful.png` | ASSET | `assets.js` |
+| js/pet.js:24 | `19_bobo_excited.png` | ASSET | `assets.js` |
+| js/pet.js:25 | `20_bobo_heart_eyes.png` | ASSET | `assets.js` |
+| js/pet.js:26 | `21_bobo_winking.png` | ASSET | `assets.js` |
+| js/pet.js:27 | `22_bobo_shocked.png` | ASSET | `assets.js` |
+| js/pet.js:28 | `23_bobo_drowsy.png` | ASSET | `assets.js` |
+| js/pet.js:29 | `24_bobo_sleeping.png` | ASSET | `assets.js` |
+| js/pet.js:30 | `25_bobo_sad.png` | ASSET | `assets.js` |
+| js/pet.js:31 | `26_bobo_crying.png` | ASSET | `assets.js` |
+| js/pet.js:32 | `27_bobo_angry.png` | ASSET | `assets.js` |
+| js/pet.js:33 | `28_bobo_anxious.png` | ASSET | `assets.js` |
+| js/pet.js:34 | `30_bobo_confused.png` | ASSET | `assets.js` |
+| js/pet.js:35 | `31_bobo_celebrating.png` | ASSET | `assets.js` |
+| js/pet.js:36 | `32_bobo_greeting.png` | ASSET | `assets.js` |
+| js/pet.js:41 | `sparkling happy` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:42 | `sleeping under a blanket` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:43 | `loving, arms out for a hug` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:44 | `heart eyes` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:48 | `/assets/emotes/${}` | ASSET | `assets.js` |
+| js/pet.js:49 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/pet.js:53 | `No data` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:53 | `Hi! What are you up to?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:54 | `Relaxed` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:54 | `Full of energy today!` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:55 | `Steady` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:55 | `Nice and steady.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:56 | `Busy` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:56 | `Busy day? A 1-minute stretch could help.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:57 | `High` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:57 | `It's okay to pause. Want to breathe with me?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:92 | `Happy` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:93 | `Calm` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:94 | `Tired` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:95 | `Stressed` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:96 | `Sad` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:97 | `Angry` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:167 | `Ginger-cream` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/pet.js:6 | `EMOTES = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/pet.js:40 | `ALT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/pet.js:52 | `STRESS_LOOKS = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/pet.js:89 | `FEEL_MS = 1500` | CONFIG | rules / server mirror: not moved, logged |
+| js/pet.js:152 | `POINTS = { quest: 10, checkin: 5, log: 2 }` | CONFIG | rules / server mirror: not moved, logged |
+| js/reminder_rules.js:6 | `simulated` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:10 | `I've eaten` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:11 | `I had some water` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:13 | `I'm winding down` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:14 | `Check in now` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:16 | `Done` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:22 | `No reminders waiting. BOBO will let you know.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:23 | `Remind me later` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:24 | `Not yet` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:25 | `Chat with BOBO` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:26 | `Okay, I'll remind you in ${} min.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/reminder_rules.js:9 | `DONE_LABELS = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/reminder_rules.js:19 | `WATCH_LATER_MINUTES = 15` | CONFIG | rules / server mirror: not moved, logged |
+| js/reminder_rules.js:21 | `REMINDER_COPY = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/replay_rules.js:12 | `Meals` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:12 | `Rests` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:12 | `Quests` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:12 | `Check-ins` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:12 | `Mood weather` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:13 | `Unlocks` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:13 | `Hugs` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:13 | `Persona` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:13 | `Watch stress` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:14 | `Chats` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:14 | `Memory note` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:18 | `Hello` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:19 | `Top wins` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:20 | `Mood weather` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:21 | `Room and friends` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:22 | `Persona` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:23 | `Summary` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:27 | `Drawing your week…` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:28 | `Not enough this week yet. Log a few things and come back.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:29 | `Couldn't make the card.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:30 | `Saved to your downloads` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:31 | `Shared` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Jan` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Feb` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Mar` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Apr` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `May` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Jun` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Jul` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Aug` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Sep` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Oct` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Nov` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:34 | `Dec` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:35 | `Sunday` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:35 | `Monday` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:35 | `Tuesday` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:35 | `Wednesday` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:35 | `Thursday` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:35 | `Friday` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:35 | `Saturday` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:56 | `A quiet week, no check-ins yet` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:61 | `Mostly ${} with a ${} ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:61 | `Mostly ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:66 | `meal logged` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:66 | `meals logged` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:68 | `quest done` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:68 | `quests done` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:71 | `a picnic blanket` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:71 | `a cozy bedroom` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:95 | `New colour: ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:97 | `hug from friends` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:97 | `hugs from friends` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:105 | `Watch stress: mostly ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:106 | `Average HRV ${} ms` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:108 | `chat with BOBO` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:108 | `chats with BOBO` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:109 | `Best memory: ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:113 | `The ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:117 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/replay_rules.js:121 | `Your week with BOBO` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:121 | `Hello from ${}!` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:124 | `Top wins` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:124 | `Small steps count too` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:127 | `Mood weather` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:130 | `Room and friends` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:130 | `A cozy week at home` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:133 | `This week you were` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:136 | `My week with ${}` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:152 | `Link coming soon (placeholder)` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/replay_rules.js:11 | `STAT_LABELS = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/replay_rules.js:26 | `REPLAY_TEXT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/replay_rules.js:51 | `WEATHER_WORD = { happy: "sunny", calm: "calm", tired: "sleepy", stressed: "rainy", sad: "rainy", angry: "storm` | CONFIG | rules / server mirror: not moved, logged |
+| js/replay_rules.js:65 | `WIN_TEXT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/replay_rules.js:71 | `ROOM_ITEM_TEXT = { picnic_blanket: "a picnic blanket", cozy_bedroom: "a cozy bedroom" }` | CONFIG | rules / server mirror: not moved, logged |
+| js/routes.js:18 | `Welcome` | COPY | `copy.js` |
+| js/routes.js:24 | `Demo Login` | COPY | `copy.js` |
+| js/routes.js:27 | `demoLogin` | COPY | `copy.js` |
+| js/routes.js:31 | `Sign up / Sign in` | COPY | `copy.js` |
+| js/routes.js:40 | `Stork delivery and name` | COPY | `copy.js` |
+| js/routes.js:41 | `Onboarding` | COPY | `copy.js` |
+| js/routes.js:44 | `A stork delivers your BOBO, and you give your new pet a name.` | COPY | `copy.js` |
+| js/routes.js:45 | `Next: Preferences` | COPY | `copy.js` |
+| js/routes.js:49 | `Preferences` | COPY | `copy.js` |
+| js/routes.js:50 | `Onboarding` | COPY | `copy.js` |
+| js/routes.js:54 | `Choose reminder times, check-in style and the self-care areas BOBO should help with.` | COPY | `copy.js` |
+| js/routes.js:55 | `Next: Tutorial` | COPY | `copy.js` |
+| js/routes.js:59 | `Onboarding tutorial` | COPY | `copy.js` |
+| js/routes.js:61 | `Onboarding` | COPY | `copy.js` |
+| js/routes.js:64 | `Meet a practice BOBO and see how caring for yourself keeps BOBO well.` | COPY | `copy.js` |
+| js/routes.js:70 | `Home` | COPY | `copy.js` |
+| js/routes.js:72 | `Home` | COPY | `copy.js` |
+| js/routes.js:74 | `BOBO's room: your pet, its mood and today's self-care at a glance.` | COPY | `copy.js` |
+| js/routes.js:79 | `Mood check-in` | COPY | `copy.js` |
+| js/routes.js:81 | `Home` | COPY | `copy.js` |
+| js/routes.js:84 | `A quick way to tell BOBO how you're feeling right now.` | COPY | `copy.js` |
+| js/routes.js:88 | `Quick log` | COPY | `copy.js` |
+| js/routes.js:90 | `Home` | COPY | `copy.js` |
+| js/routes.js:93 | `Log water, meals, sleep or movement in a couple of taps.` | COPY | `copy.js` |
+| js/routes.js:97 | `Reminders` | COPY | `copy.js` |
+| js/routes.js:99 | `Home` | COPY | `copy.js` |
+| js/routes.js:107 | `Body` | COPY | `copy.js` |
+| js/routes.js:109 | `Body` | COPY | `copy.js` |
+| js/routes.js:114 | `Stress check` | COPY | `copy.js` |
+| js/routes.js:116 | `Body` | COPY | `copy.js` |
+| js/routes.js:118 | `A short check-in that gauges your stress and suggests a calming break.` | COPY | `copy.js` |
+| js/routes.js:123 | `Faint and revive` | COPY | `copy.js` |
+| js/routes.js:125 | `Life events` | COPY | `copy.js` |
+| js/routes.js:127 | `When self-care slips, BOBO faints; a small act of care brings it back.` | COPY | `copy.js` |
+| js/routes.js:132 | `Death screen` | COPY | `copy.js` |
+| js/routes.js:133 | `Life events` | COPY | `copy.js` |
+| js/routes.js:136 | `The moment BOBO passes away after a long stretch of neglect, with a gentle goodbye.` | COPY | `copy.js` |
+| js/routes.js:137 | `Go to Memorial` | COPY | `copy.js` |
+| js/routes.js:143 | `Chat` | COPY | `copy.js` |
+| js/routes.js:145 | `Chat` | COPY | `copy.js` |
+| js/routes.js:147 | `Talk to BOBO about your day.` | COPY | `copy.js` |
+| js/routes.js:152 | `Safety mode` | COPY | `copy.js` |
+| js/routes.js:154 | `Chat` | COPY | `copy.js` |
+| js/routes.js:157 | `A calm screen with support options and helplines when a conversation signals distress.` | COPY | `copy.js` |
+| js/routes.js:163 | `Memories` | COPY | `copy.js` |
+| js/routes.js:165 | `Memories` | COPY | `copy.js` |
+| js/routes.js:171 | `Life Replay` | COPY | `copy.js` |
+| js/routes.js:173 | `Memories` | COPY | `copy.js` |
+| js/routes.js:176 | `Your week with BOBO as share cards.` | COPY | `copy.js` |
+| js/routes.js:181 | `Memory` | COPY | `copy.js` |
+| js/routes.js:183 | `Memories` | COPY | `copy.js` |
+| js/routes.js:190 | `Memorial` | COPY | `copy.js` |
+| js/routes.js:192 | `Memories` | COPY | `copy.js` |
+| js/routes.js:194 | `A quiet place that remembers every BOBO that has passed away.` | COPY | `copy.js` |
+| js/routes.js:201 | `Tomb detail` | COPY | `copy.js` |
+| js/routes.js:203 | `Memories` | COPY | `copy.js` |
+| js/routes.js:205 | `One past BOBO's resting place, with its name, life span and favourite memories.` | COPY | `copy.js` |
+| js/routes.js:211 | `Me / Settings` | COPY | `copy.js` |
+| js/routes.js:213 | `Me` | COPY | `copy.js` |
+| js/routes.js:215 | `Your profile, preferences, privacy and account.` | COPY | `copy.js` |
+| js/routes.js:220 | `Colours & accessories` | COPY | `copy.js` |
+| js/routes.js:222 | `Me` | COPY | `copy.js` |
+| js/routes.js:225 | `Pick a colour BOBO has unlocked by growing.` | COPY | `copy.js` |
+| js/routes.js:229 | `About BOBO` | COPY | `copy.js` |
+| js/routes.js:231 | `Me` | COPY | `copy.js` |
+| js/routes.js:234 | `What BOBO is, how it uses your data, and who made it.` | COPY | `copy.js` |
+| js/routes.js:238 | `Rest mode` | COPY | `copy.js` |
+| js/routes.js:240 | `Me` | COPY | `copy.js` |
+| js/routes.js:242 | `restMode` | COPY | `copy.js` |
+| js/routes.js:243 | `Rest for 1 to 3 days, once a month: HP doesn't drop.` | DATA | backend rule (not moved as a value) → `copy.js` wording |
+| js/routes.js:247 | `careCircle` | COPY | `copy.js` |
+| js/routes.js:248 | `Care Circle` | COPY | `copy.js` |
+| js/routes.js:250 | `Me` | COPY | `copy.js` |
+| js/routes.js:252 | `The trusted friends who can check in on you and BOBO.` | COPY | `copy.js` |
+| js/routes.js:257 | `nudgeInbox` | COPY | `copy.js` |
+| js/routes.js:258 | `Friend nudge` | COPY | `copy.js` |
+| js/routes.js:260 | `Me` | COPY | `copy.js` |
+| js/routes.js:262 | `A friendly nudge sent to, or received from, someone in your Care Circle.` | COPY | `copy.js` |
+| js/routes.js:266 | `Demo Controls` | COPY | `copy.js` |
+| js/routes.js:268 | `Me` | COPY | `copy.js` |
+| js/routes.js:270 | `demo` | COPY | `copy.js` |
+| js/routes.js:271 | `Tools for demos: jump to any screen and set BOBO's state on the spot.` | COPY | `copy.js` |
+| js/routes.js:276 | `Onboarding` | COPY | `copy.js` |
+| js/routes.js:276 | `Home` | COPY | `copy.js` |
+| js/routes.js:276 | `Body` | COPY | `copy.js` |
+| js/routes.js:276 | `Chat` | COPY | `copy.js` |
+| js/routes.js:276 | `Memories` | COPY | `copy.js` |
+| js/routes.js:276 | `Life events` | COPY | `copy.js` |
+| js/routes.js:276 | `Me` | COPY | `copy.js` |
+| js/safety_rules.js:7 | `I'm really glad you told me.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:8 | `You're not alone. I'm here with you.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:9 | `Are you safe right now?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:10 | `Yes` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:10 | `No` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:10 | `Not sure` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:11 | `If you might be in danger right now, call 999.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:12 | `Reaching someone you trust can help. A friend, family member or counsellor.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:13 | `Message a friend I trust` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:14 | `Edit it if you like, then send it yourself from your own messaging app.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:15 | `I'm okay to continue` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:22 | `No` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:26 | `Hi, I'm having a hard time right now. Could you check in with me when you can?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:33 | `Are you sure you want to delete everything? This can't be undone.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:34 | `This deletes:` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:35 | `Chats` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:35 | `Memories` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:35 | `Memorial` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:35 | `All data` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:36 | `No` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:37 | `Yes, delete` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:38 | `Demo accounts reset every night` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:42 | `Delete chat history` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:42 | `Delete your whole chat history? Your memories stay. This can't be undone.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:42 | `Chat history deleted` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:43 | `Delete all memories` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:43 | `Delete all your memories? Your chats stay. This can't be undone.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:43 | `All memories deleted` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:48 | `Self-care apps can feel like homework. BOBO makes caring for yourself feel like caring for a small life.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:49 | `BOBO is a virtual pet and an AI companion for everyday care, emotional check-ins and little moments of connect` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:50 | `BOBO is an AI, not a doctor, therapist, medical device or emergency service, and not a substitute for professi` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:51 | `Built on Santai (Codebase, Knowledge Base, Workflow). Chat replies come from Qwen3-8B, and every message and r` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:52 | `Made by the BOBO team for Santai Hackathon #1. Qwen3 and Qwen3Guard are used under the Apache-2.0 licence.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:55 | `There is no password reset yet. Keep your password somewhere safe.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:56 | `The watch is simulated: there is no live watch sync.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:57 | `Watch data comes from a labelled demo data week (file import comes later).` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:58 | `BOBO speaks English only for now (a little Malay is understood).` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:59 | `When the AI is slow, off or out of credit, BOBO shows labelled backup replies.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/safety_rules.js:6 | `SAFETY_TEXT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/safety_rules.js:32 | `DELETE_EVERYTHING = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/safety_rules.js:41 | `DELETE_PART = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/safety_rules.js:47 | `ABOUT = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/store.js:162 | `Couldn't connect. Try again.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/store.js:178 | `Couldn't connect. Try again.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/store.js:199 | `Couldn't connect. Try again.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/store.js:213 | `Couldn't connect. Try again.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/store.js:17 | `QUEUE_MAX_AGE_MS = 72 * 3_600_000` | CONFIG | rules / server mirror: not moved, logged |
+| js/tutorial_rules.js:6 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/tutorial_rules.js:6 | `demo` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/tutorial_rules.js:10 | `Hi! I'm a practice BOBO. Let me show you how caring for yourself keeps me well.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/tutorial_rules.js:11 | `A reminder appears: “🍙 Have you eaten yet?” Tap Done to log a meal and watch my HP refill.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/tutorial_rules.js:12 | `This part shows what happens if BOBO isn't cared for. Skip anytime.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/tutorial_rules.js:13 | `A few quiet days with nothing logged: HP goes 100 → 60 → 20. BOBO looks sleepy, and the app shows a gentle war` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/tutorial_rules.js:14 | `At 0 HP, BOBO faints. There are 3 revives: tap Revive, then do one care action within 24 hours.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/tutorial_rules.js:15 | `Revive used, 2 left. One care action wakes BOBO: log a glass of water.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/tutorial_rules.js:20 | `If no care comes in time, BOBO passes away and gets a tomb in the Memorial, where friends can leave flowers 🌸` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/tutorial_rules.js:6 | `TUTORIAL_PET = { name: "BOBO", label: "demo" }` | CONFIG | rules / server mirror: not moved, logged |
+| js/tutorial_rules.js:27 | `START_HP = 70` | CONFIG | rules / server mirror: not moved, logged |
+| js/views/about.js:9 | `Why BOBO` | COPY | `copy.js` |
+| js/views/about.js:10 | `What BOBO is` | COPY | `copy.js` |
+| js/views/about.js:11 | `What BOBO is not` | COPY | `copy.js` |
+| js/views/about.js:12 | `What it uses` | COPY | `copy.js` |
+| js/views/about.js:13 | `Known limits` | COPY | `copy.js` |
+| js/views/about.js:14 | `Credits` | COPY | `copy.js` |
+| js/views/auth.js:49 | ` <form class="form" novalidate> <div class="field"> <label for="username">Username</label> <input id="username` | COPY | `copy.js` |
+| js/views/auth.js:81 | ` <div class="segmented" role="group" aria-label="Sign up or sign in"> <button type="button" data-mode="signup"` | COPY | `copy.js` |
+| js/views/auth.js:145 | `Retry` | COPY | `copy.js` |
+| js/views/auth.js:160 | `Creating account…` | COPY | `copy.js` |
+| js/views/auth.js:160 | `Signing in…` | COPY | `copy.js` |
+| js/views/auth.js:178 | `Sign in` | COPY | `copy.js` |
+| js/views/auth_rules.js:10 | `Username must be 3–20 lowercase letters, numbers or underscores.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:11 | `That username is taken. Try another.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:12 | `Enter a valid email address.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:13 | `This email already has an account. Sign in instead?` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:14 | `Use at least ${} characters.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:15 | `BOBO is for people aged 18 and over.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:16 | `Fill in every field and tick both boxes to create your account.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:17 | `Enter your username and password to sign in.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:18 | `Couldn't connect. Try again.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/auth_rules.js:7 | `PASSWORD_MIN = 8` | CONFIG | rules / server mirror: not moved, logged |
+| js/views/auth_rules.js:9 | `MESSAGES = {` | CONFIG | rules / server mirror: not moved, logged |
+| js/views/body.js:60 | `Stress timeline ` | COPY | `copy.js` |
+| js/views/body.js:62 | `Squares: relaxed, steady, busy, high, or empty for no reading. Shaded = sleep. Dot = your check-in.` | COPY | `copy.js` |
+| js/views/body.js:64 | `15 minutes earlier` | COPY | `copy.js` |
+| js/views/body.js:65 | `Time of day` | COPY | `copy.js` |
+| js/views/body.js:67 | `15 minutes later` | COPY | `copy.js` |
+| js/views/body.js:90 | `HRV by day (ms)` | COPY | `copy.js` |
+| js/views/body.js:91 | `No reading` | COPY | `copy.js` |
+| js/views/body.js:98 | `Today ` | COPY | `copy.js` |
+| js/views/body.js:104 | `Load demo week` | COPY | `copy.js` |
+| js/views/body.js:113 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/body.js:130 | `Retry` | COPY | `copy.js` |
+| js/views/card.js:40 | `/img/qr.png` | ASSET | `assets.js` |
+| js/views/card.js:63 | `QR` | COPY | `copy.js` |
+| js/views/card.js:65 | `placeholder` | COPY | `copy.js` |
+| js/views/card.js:119 | `FORMATS = { story: { w: 1080, h: 1920, label: "9:16" }, square: { w: 1080, h: 1080, label: "1:1" } }` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/card.js:135 | `SIZES = { title: [700, 76, "--font-heading"], big: [700, 52, "--font-body"], body: [400, 40, "--font-body"], s` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/card.js:206 | `setTimeout(() => URL.revokeObjectURL(a.href), 1000);` | CONFIG | `config.js` |
+| js/views/care_circle.js:8 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/care_circle.js:14 | `/assets/friends_v8/island` | ASSET | `assets.js` |
+| js/views/care_circle.js:16 | `${}/island_page_a.png` | ASSET | `assets.js` |
+| js/views/care_circle.js:17 | `${}/island_page_b.png` | ASSET | `assets.js` |
+| js/views/care_circle.js:19 | `Tap to open · only this message is shared` | COPY | `copy.js` |
+| js/views/care_circle.js:20 | `Friends see only your BOBO, its name and your mood weather.` | COPY | `copy.js` |
+| js/views/care_circle.js:43 | `Empty garden` | COPY | `copy.js` |
+| js/views/care_circle.js:46 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/views/care_circle.js:54 | `Your Care Circle island. Swipe for more gardens` | COPY | `copy.js` |
+| js/views/care_circle.js:54 | `Your Care Circle island` | COPY | `copy.js` |
+| js/views/care_circle.js:55 | `Swipe for more gardens` | COPY | `copy.js` |
+| js/views/care_circle.js:88 | `Add friend` | COPY | `copy.js` |
+| js/views/care_circle.js:89 | `Already in your Care Circle` | COPY | `copy.js` |
+| js/views/care_circle.js:89 | `Request sent` | COPY | `copy.js` |
+| js/views/care_circle.js:89 | `They asked you: accept below` | COPY | `copy.js` |
+| js/views/care_circle.js:108 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/views/care_circle.js:112 | `Shared: mood weather` | COPY | `copy.js` |
+| js/views/care_circle.js:115 | `Hug` | COPY | `copy.js` |
+| js/views/care_circle.js:116 | `Want to talk?` | COPY | `copy.js` |
+| js/views/care_circle.js:117 | `Visit Memorial ›` | COPY | `copy.js` |
+| js/views/care_circle.js:128 | ` wants to join your Care Circle` | COPY | `copy.js` |
+| js/views/care_circle.js:130 | `Added to your Care Circle` | COPY | `copy.js` |
+| js/views/care_circle.js:130 | `Accept` | COPY | `copy.js` |
+| js/views/care_circle.js:131 | `Decline` | COPY | `copy.js` |
+| js/views/care_circle.js:144 | `Requests` | COPY | `copy.js` |
+| js/views/care_circle.js:148 | `Friends (${} of ${})` | COPY | `copy.js` |
+| js/views/care_circle.js:151 | `Waiting for: ${}` | COPY | `copy.js` |
+| js/views/care_circle.js:154 | `Retry` | COPY | `copy.js` |
+| js/views/care_circle.js:165 | `Search` | COPY | `copy.js` |
+| js/views/care_circle.js:178 | `Care Circle` | COPY | `copy.js` |
+| js/views/care_circle.js:196 | `Send hug` | COPY | `copy.js` |
+| js/views/care_circle.js:197 | `OK` | COPY | `copy.js` |
+| js/views/care_circle.js:234 | `Friends` | COPY | `copy.js` |
+| js/views/chat.js:45 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/views/chat.js:68 | `Messages` | COPY | `copy.js` |
+| js/views/chat.js:89 | `Retry` | COPY | `copy.js` |
+| js/views/chat.js:96 | `Quick replies` | COPY | `copy.js` |
+| js/views/chat.js:121 | `Send` | COPY | `copy.js` |
+| js/views/chat.js:124 | `Message BOBO` | COPY | `copy.js` |
+| js/views/chat.js:202 | `${} is typing…` | COPY | `copy.js` |
+| js/views/chat.js:218 | `Back to chat` | COPY | `copy.js` |
+| js/views/chat.js:62 | `faceTimer = e == null ? null : setTimeout(step, 250);` | CONFIG | `config.js` |
+| js/views/colours.js:18 | `Loading…` | COPY | `copy.js` |
+| js/views/colours.js:20 | `Couldn't load your colours.` | COPY | `copy.js` |
+| js/views/colours.js:21 | `Try again` | COPY | `copy.js` |
+| js/views/colours.js:36 | `Saving…` | COPY | `copy.js` |
+| js/views/colours.js:39 | `Saved` | COPY | `copy.js` |
+| js/views/colours.js:43 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/colours.js:57 | `Colours` | COPY | `copy.js` |
+| js/views/colours.js:58 | `New colours unlock as BOBO grows.` | COPY | `copy.js` |
+| js/views/colours.js:60 | `Accessories` | COPY | `copy.js` |
+| js/views/colours.js:63 | `No accessories yet.` | COPY | `copy.js` |
+| js/views/crisis.js:17 | `Help lines in Malaysia` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/crisis.js:31 | `Copy message` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/crisis.js:35 | `Copied. Paste it into your messaging app.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/crisis.js:38 | `Select the text and copy it.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/crisis.js:42 | `Your message` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/crisis.js:49 | `Send with…` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/crisis.js:60 | `No` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/crisis.js:84 | `BOBO is an AI, not a therapist or an emergency service.` | COPY | locked rules file: re-exported by `copy.js` (kept) |
+| js/views/demo_panel.js:26 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/demo_panel.js:42 | `Watch stress set to ${} (demo)` | COPY | `copy.js` |
+| js/views/demo_panel.js:63 | `Watch stress score (demo)` | COPY | `copy.js` |
+| js/views/demo_panel.js:77 | `Moved ${} ${} ahead (demo). ${}` | COPY | `copy.js` |
+| js/views/demo_panel.js:91 | `Fast-forward BOBO's clock` | COPY | `copy.js` |
+| js/views/demo_panel.js:98 | `Demo Controls ` | COPY | `copy.js` |
+| js/views/demo_panel.js:98 | `demo` | COPY | `copy.js` |
+| js/views/demo_panel.js:99 | `For the presentation. Changes here are demo data and reset every night.` | COPY | `copy.js` |
+| js/views/demo_panel.js:11 | `SLIDER_WAIT_MS = 150` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/faint.js:9 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/faint.js:17 | `Loading…` | COPY | `copy.js` |
+| js/views/faint.js:18 | `Home` | COPY | `copy.js` |
+| js/views/faint.js:21 | `${} is awake.` | COPY | `copy.js` |
+| js/views/faint.js:21 | `There's no BOBO here right now.` | COPY | `copy.js` |
+| js/views/faint.js:21 | `Home` | COPY | `copy.js` |
+| js/views/faint.js:50 | `No revives left` | COPY | `copy.js` |
+| js/views/faint.js:50 | `Revive ${} (uses 1 of ${})` | DATA | backend rule (not moved as a value) → `copy.js` wording |
+| js/views/faint.js:71 | `Rest for` | COPY | `copy.js` |
+| js/views/faint.js:80 | `Turn on rest mode` | COPY | `copy.js` |
+| js/views/home.js:35 | `Eat a meal` | COPY | `copy.js` |
+| js/views/home.js:36 | `Drink water` | COPY | `copy.js` |
+| js/views/home.js:37 | `Take a rest` | COPY | `copy.js` |
+| js/views/home.js:41 | `Revive` | COPY | `copy.js` |
+| js/views/home.js:41 | `Log something` | COPY | `copy.js` |
+| js/views/home.js:41 | `Log something` | COPY | `copy.js` |
+| js/views/home.js:41 | `Open` | COPY | `copy.js` |
+| js/views/home.js:41 | `Check in` | COPY | `copy.js` |
+| js/views/home.js:116 | `It's quiet hours. BOBO will see you in the morning 🌙` | COPY | `copy.js` |
+| js/views/home.js:116 | `Loading…` | COPY | `copy.js` |
+| js/views/home.js:124 | `${} has passed away.` | COPY | `copy.js` |
+| js/views/home.js:125 | `Go to Memorial` | COPY | `copy.js` |
+| js/views/home.js:139 | `Loading BOBO…` | COPY | `copy.js` |
+| js/views/home.js:146 | `Try again` | COPY | `copy.js` |
+| js/views/home.js:163 | `Growth level ${}, ${}` | COPY | `copy.js` |
+| js/views/home.js:175 | `HP ${}%. ${}. Opens how HP works` | COPY | `copy.js` |
+| js/views/home.js:186 | `Reminders, ${} waiting` | COPY | `copy.js` |
+| js/views/home.js:186 | `Reminders` | COPY | `copy.js` |
+| js/views/home.js:193 | `Watch (simulated)` | COPY | `copy.js` |
+| js/views/home.js:204 | `Care Circle, ${} new` | COPY | `copy.js` |
+| js/views/home.js:204 | `Care Circle` | COPY | `copy.js` |
+| js/views/home.js:213 | `How HP works` | COPY | `copy.js` |
+| js/views/home.js:215 | `Close` | COPY | `copy.js` |
+| js/views/home.js:234 | `/img/room/${}.png` | ASSET | `assets.js` |
+| js/views/home.js:253 | `/img/room/f_base.png` | ASSET | `assets.js` |
+| js/views/home.js:260 | `watch score · demo` | DATA | no field in `/api/me` (quest HP, reading source) → approved copy, logged |
+| js/views/home.js:261 | `No watch data` | COPY | `copy.js` |
+| js/views/home.js:261 | `add or load demo` | COPY | `copy.js` |
+| js/views/home.js:268 | `🔒 Take a rest` | COPY | `copy.js` |
+| js/views/home.js:272 | `🔒 Eat a meal` | COPY | `copy.js` |
+| js/views/home.js:299 | `Tap ${}` | COPY | `copy.js` |
+| js/views/home.js:310 | `Window: weather report` | COPY | `copy.js` |
+| js/views/home.js:311 | `Lamp: lights ${}` | COPY | `copy.js` |
+| js/views/home.js:315 | `Food bowl: log a meal` | COPY | `copy.js` |
+| js/views/home.js:316 | `Water cup: log water` | COPY | `copy.js` |
+| js/views/home.js:318 | `Bed: take a rest` | COPY | `copy.js` |
+| js/views/home.js:319 | `Locked: cozy bedroom` | COPY | `copy.js` |
+| js/views/home.js:319 | `🔒 Cozy bedroom: finish “Take a rest” to unlock it` | COPY | `copy.js` |
+| js/views/home.js:321 | `Picnic blanket` | COPY | `copy.js` |
+| js/views/home.js:321 | `Picnic spot! My favourite place ♡` | COPY | `copy.js` |
+| js/views/home.js:322 | `Locked: picnic blanket` | COPY | `copy.js` |
+| js/views/home.js:322 | `🔒 Picnic blanket: finish “Eat a meal” to unlock it` | COPY | `copy.js` |
+| js/views/home.js:334 | `Meal logged` | COPY | `copy.js` |
+| js/views/home.js:334 | `Water logged` | COPY | `copy.js` |
+| js/views/home.js:334 | `Rest logged` | COPY | `copy.js` |
+| js/views/home.js:339 | `Saved. It will sync when you're back online.` | COPY | `copy.js` |
+| js/views/home.js:387 | `Rest mode · ${} ${} left` | COPY | `copy.js` |
+| js/views/home.js:389 | `BOBO is staying close to you` | COPY | `copy.js` |
+| js/views/home.js:397 | `Done` | COPY | `copy.js` |
+| js/views/home.js:397 | `Later` | COPY | `copy.js` |
+| js/views/home.js:401 | `or drag the ${} to ${}` | COPY | `copy.js` |
+| js/views/home.js:408 | `Open` | COPY | `copy.js` |
+| js/views/home.js:417 | `Not today` | COPY | `copy.js` |
+| js/views/home.js:439 | `Today's tiny things` | COPY | `copy.js` |
+| js/views/home.js:445 | `Today's quests will appear here.` | COPY | `copy.js` |
+| js/views/home.js:447 | `Check in` | COPY | `copy.js` |
+| js/views/home.js:448 | `Log` | COPY | `copy.js` |
+| js/views/home.js:451 | `Weather report` | COPY | `copy.js` |
+| js/views/home.js:456 | `demo` | COPY | `copy.js` |
+| js/views/home.js:456 | ` Demo values reset every night.` | COPY | `copy.js` |
+| js/views/home.js:462 | `Done` | COPY | `copy.js` |
+| js/views/home.js:462 | `Skipped` | COPY | `copy.js` |
+| js/views/home.js:469 | `Skip ${} for today` | COPY | `copy.js` |
+| js/views/home.js:474 | `Skip` | COPY | `copy.js` |
+| js/views/home.js:486 | `No watch data` | COPY | `copy.js` |
+| js/views/home.js:486 | `Load demo week` | COPY | `copy.js` |
+| js/views/home.js:491 | `Loading the demo week…` | COPY | `copy.js` |
+| js/views/home.js:494 | `Demo week loaded` | COPY | `copy.js` |
+| js/views/home.js:496 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/home.js:16 | `PX = 3` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:17 | `CX = 12` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:18 | `BASE_W = 144` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:19 | `ROOM_H = 102` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:20 | `SZ = {` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:28 | `PET_SIZE = 150` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:31 | `SKY = { none: "none", busy: "busy", high: "high" }` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:34 | `NOTE = {` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:41 | `BANNER_ACTION = { fainted: "Revive", hp20: "Log something", hp40: "Log something", nudge: "Open", daily: "Chec` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/home.js:334 | `LOGGED = { meal: "Meal logged", water: "Water logged", rest: "Rest logged" }` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/log.js:20 | `Saved` | COPY | `copy.js` |
+| js/views/log.js:32 | `What did you do? One tap saves it.` | COPY | `copy.js` |
+| js/views/log.js:33 | `This one completes your quest.` | COPY | `copy.js` |
+| js/views/me.js:7 | `No` | COPY | `copy.js` |
+| js/views/me.js:27 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/me.js:47 | `, new colour` | COPY | `copy.js` |
+| js/views/me.js:55 | `Yes, delete` | COPY | `copy.js` |
+| js/views/me.js:67 | `Delete everything` | COPY | `copy.js` |
+| js/views/me.js:73 | `Delete everything` | COPY | `copy.js` |
+| js/views/me.js:87 | `Delete everything` | COPY | `copy.js` |
+| js/views/me.js:90 | `Your account` | COPY | `copy.js` |
+| js/views/me.js:92 | `Signed in as ` | COPY | `copy.js` |
+| js/views/me.js:94 | `Settings` | COPY | `copy.js` |
+| js/views/me.js:95 | `Settings` | COPY | `copy.js` |
+| js/views/me.js:97 | `Reminders, quiet hours, memory mode, music, sound and motion` | COPY | `copy.js` |
+| js/views/me.js:98 | `Colours & accessories` | COPY | `copy.js` |
+| js/views/me.js:99 | `Rest mode` | COPY | `copy.js` |
+| js/views/me.js:100 | `Care Circle` | COPY | `copy.js` |
+| js/views/me.js:101 | `Onboarding tutorial` | COPY | `copy.js` |
+| js/views/me.js:102 | `About BOBO` | COPY | `copy.js` |
+| js/views/me.js:103 | `Demo Controls` | COPY | `copy.js` |
+| js/views/me.js:107 | `Your data` | COPY | `copy.js` |
+| js/views/memorial.js:11 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/memorial.js:18 | `Loading…` | COPY | `copy.js` |
+| js/views/memorial.js:21 | `Home` | COPY | `copy.js` |
+| js/views/memorial.js:33 | `Visit Memorial` | COPY | `copy.js` |
+| js/views/memorial.js:65 | `Visiting @${}'s Memorial` | COPY | `copy.js` |
+| js/views/memorial.js:72 | `Retry` | COPY | `copy.js` |
+| js/views/memorial.js:91 | `This tomb isn't here.` | COPY | `copy.js` |
+| js/views/memorial.js:92 | `Memorial` | COPY | `copy.js` |
+| js/views/memorial.js:92 | `Retry` | COPY | `copy.js` |
+| js/views/memorial.js:99 | `Send flowers` | COPY | `copy.js` |
+| js/views/memorial.js:115 | `Share memorial card` | COPY | `copy.js` |
+| js/views/memorial.js:120 | `${}-memorial.png` | ASSET | `assets.js` |
+| js/views/memorial.js:121 | `Shared` | COPY | `copy.js` |
+| js/views/memorial.js:121 | `Card saved` | COPY | `copy.js` |
+| js/views/memorial.js:123 | `Couldn't make the card.` | COPY | `copy.js` |
+| js/views/memorial.js:130 | `Visiting @${}'s Memorial` | COPY | `copy.js` |
+| js/views/memorial.js:136 | `Life story` | COPY | `copy.js` |
+| js/views/memorial.js:138 | `Best memory: ${}` | COPY | `copy.js` |
+| js/views/memorial.js:139 | `Room: ${}` | COPY | `copy.js` |
+| js/views/memorial.js:140 | `Revives used: ${} of 3` | DATA | backend rule (not moved as a value) → `copy.js` wording |
+| js/views/memories.js:11 | `You're offline. Try again when you're back.` | COPY | `copy.js` |
+| js/views/memories.js:15 | `Cancel` | COPY | `copy.js` |
+| js/views/memories.js:20 | `No mood` | COPY | `copy.js` |
+| js/views/memories.js:46 | `Title` | COPY | `copy.js` |
+| js/views/memories.js:47 | `What happened` | COPY | `copy.js` |
+| js/views/memories.js:48 | `Mood (optional)` | COPY | `copy.js` |
+| js/views/memories.js:87 | `See Memories` | COPY | `copy.js` |
+| js/views/memories.js:93 | `Save` | COPY | `copy.js` |
+| js/views/memories.js:111 | `Edit` | COPY | `copy.js` |
+| js/views/memories.js:113 | `Not now` | COPY | `copy.js` |
+| js/views/memories.js:122 | `Edit this memory` | COPY | `copy.js` |
+| js/views/memories.js:123 | `Save` | COPY | `copy.js` |
+| js/views/memories.js:137 | `Filter by mood or week` | COPY | `copy.js` |
+| js/views/memories.js:145 | `This week` | COPY | `copy.js` |
+| js/views/memories.js:187 | `Retry` | COPY | `copy.js` |
+| js/views/memories.js:201 | `✨ Your Week with BOBO is ready ›` | COPY | `copy.js` |
+| js/views/memories.js:208 | `Search memories` | COPY | `copy.js` |
+| js/views/memories.js:212 | `Ask BOBO about your memories…` | COPY | `copy.js` |
+| js/views/memories.js:213 | `Memorial ›` | COPY | `copy.js` |
+| js/views/memories.js:234 | `Edit` | COPY | `copy.js` |
+| js/views/memories.js:235 | `Delete` | COPY | `copy.js` |
+| js/views/memories.js:244 | `Save` | COPY | `copy.js` |
+| js/views/memories.js:249 | `Saved` | COPY | `copy.js` |
+| js/views/memories.js:258 | `Keep it` | COPY | `copy.js` |
+| js/views/memories.js:259 | `Delete` | COPY | `copy.js` |
+| js/views/memories.js:273 | `Memory deleted` | COPY | `copy.js` |
+| js/views/memories.js:296 | `Back to Memories` | COPY | `copy.js` |
+| js/views/memories.js:296 | `Retry` | COPY | `copy.js` |
+| js/views/mood.js:45 | `Note (optional)` | COPY | `copy.js` |
+| js/views/mood.js:53 | `Save` | COPY | `copy.js` |
+| js/views/mood.js:54 | `Pick how you feel to save.` | COPY | `copy.js` |
+| js/views/mood.js:63 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/views/mood.js:69 | `How are you feeling?` | COPY | `copy.js` |
+| js/views/mood.js:71 | `How strong is it?` | COPY | `copy.js` |
+| js/views/mood.js:77 | `Tags (optional)` | COPY | `copy.js` |
+| js/views/mood.js:79 | `Separate with commas, up to ${}.` | COPY | `copy.js` |
+| js/views/mood.js:91 | `Saved` | COPY | `copy.js` |
+| js/views/mood.js:10 | `NOTE_MAX = 500` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/mood.js:11 | `TAG_MAX = 5` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/mood.js:12 | `TAG_LEN = 30` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/pet_figure.js:12 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/views/preferences.js:14 | `Loading…` | COPY | `copy.js` |
+| js/views/preferences.js:22 | `Try again` | COPY | `copy.js` |
+| js/views/preferences.js:39 | `That value can't be saved. Please check it.` | COPY | `copy.js` |
+| js/views/preferences.js:44 | `Saving…` | COPY | `copy.js` |
+| js/views/preferences.js:47 | `Saved` | COPY | `copy.js` |
+| js/views/preferences.js:52 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/preferences.js:62 | `Reminders` | COPY | `copy.js` |
+| js/views/preferences.js:85 | `Quiet hours` | COPY | `copy.js` |
+| js/views/preferences.js:86 | `No reminders, checks or warnings during these hours.` | COPY | `copy.js` |
+| js/views/preferences.js:87 | `From` | COPY | `copy.js` |
+| js/views/preferences.js:88 | `To` | COPY | `copy.js` |
+| js/views/preferences.js:96 | `Memory mode` | COPY | `copy.js` |
+| js/views/preferences.js:116 | `Soft background music` | COPY | `copy.js` |
+| js/views/preferences.js:125 | `Sound effects (stork sounds)` | COPY | `copy.js` |
+| js/views/preferences.js:125 | `Reduced motion (BOBO and the stork stay still)` | COPY | `copy.js` |
+| js/views/preferences.js:128 | `Set things up the way you like. You can change these any time in Me.` | COPY | `copy.js` |
+| js/views/preferences.js:128 | `Changes save as soon as you make them.` | COPY | `copy.js` |
+| js/views/preferences.js:135 | `Enter BOBO's world` | COPY | `copy.js` |
+| js/views/preferences.js:135 | `Done` | COPY | `copy.js` |
+| js/views/reminder.js:34 | `Saved` | COPY | `copy.js` |
+| js/views/reminder.js:62 | `Close` | COPY | `copy.js` |
+| js/views/reminder.js:73 | `Saved. It will sync when you're back online.` | COPY | `copy.js` |
+| js/views/reminder.js:73 | `Saved` | COPY | `copy.js` |
+| js/views/reminder.js:78 | `Remind me in` | COPY | `copy.js` |
+| js/views/reminder.js:108 | `Loading…` | COPY | `copy.js` |
+| js/views/reminder.js:111 | `Couldn't load reminders.` | COPY | `copy.js` |
+| js/views/reminder.js:112 | `Retry` | COPY | `copy.js` |
+| js/views/reminder.js:118 | `Back to Home` | COPY | `copy.js` |
+| js/views/replay.js:25 | `Log something` | COPY | `copy.js` |
+| js/views/replay.js:33 | `Try again` | COPY | `copy.js` |
+| js/views/replay.js:59 | `Previous slide` | COPY | `copy.js` |
+| js/views/replay.js:60 | `Next slide` | COPY | `copy.js` |
+| js/views/replay.js:70 | `The pet is the hero. Your stats come next.` | COPY | `copy.js` |
+| js/views/replay.js:72 | `Show on the card` | COPY | `copy.js` |
+| js/views/replay.js:93 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/replay.js:99 | `Card format` | COPY | `copy.js` |
+| js/views/replay.js:105 | `my-bobo-week-${}-${}.png` | ASSET | `assets.js` |
+| js/views/replay.js:121 | `Share` | COPY | `copy.js` |
+| js/views/replay.js:123 | `Download` | COPY | `copy.js` |
+| js/views/rest_mode.js:19 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/rest_mode.js:26 | `Loading…` | COPY | `copy.js` |
+| js/views/rest_mode.js:27 | `For exams, travel or a busy week: BOBO rests with you and HP doesn't drop. Once a month, for 1 to 3 days.` | DATA | backend rule (not moved as a value) → `copy.js` wording |
+| js/views/rest_mode.js:30 | `Rest mode is on until ${}.` | COPY | `copy.js` |
+| js/views/rest_mode.js:31 | `Rest mode ended` | COPY | `copy.js` |
+| js/views/rest_mode.js:31 | `End rest mode` | COPY | `copy.js` |
+| js/views/rest_mode.js:36 | `Rest mode was used this month. It will be ready again next month.` | COPY | `copy.js` |
+| js/views/rest_mode.js:41 | `Start rest mode` | COPY | `copy.js` |
+| js/views/rest_mode.js:43 | `How long?` | COPY | `copy.js` |
+| js/views/rest_mode.js:44 | `Available this month: 1 rest of up to 3 days.` | DATA | backend rule (not moved as a value) → `copy.js` wording |
+| js/views/rest_mode.js:51 | `Rest mode is on for ${} ${}` | COPY | `copy.js` |
+| js/views/stork.js:14 | `Colour` | COPY | `copy.js` |
+| js/views/stork.js:16 | `Ginger-cream (selected)` | COPY | `copy.js` |
+| js/views/stork.js:20 | `Colour ${}, locked` | COPY | `copy.js` |
+| js/views/stork.js:30 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/views/stork.js:33 | `Next` | COPY | `copy.js` |
+| js/views/stork.js:43 | `Saving…` | COPY | `copy.js` |
+| js/views/stork.js:43 | `Next` | COPY | `copy.js` |
+| js/views/stork.js:68 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/stork.js:77 | `Name your BOBO` | COPY | `copy.js` |
+| js/views/stork.js:79 | `Leave it as BOBO, or pick any name up to 20 characters.` | COPY | `copy.js` |
+| js/views/stork.js:100 | `Your life grows a little life.` | COPY | `copy.js` |
+| js/views/stork.js:101 | `Meet Your BOBO` | COPY | `copy.js` |
+| js/views/stork.js:115 | `In a magical kingdom in the sky, storks deliver newborn BOBOs.` | COPY | `copy.js` |
+| js/views/stork.js:116 | `Today, one is on its way to you.` | COPY | `copy.js` |
+| js/views/stork.js:118 | `Skip` | COPY | `copy.js` |
+| js/views/stork.js:9 | `DELIVERY_MS = 1500` | CONFIG | `config.js` (sprite sizes: `assets.js`) |
+| js/views/stress_check.js:25 | `BOBO` | DATA | the pet's own name from `/api/me` / `/api/friends`; product name only when there is no pet |
+| js/views/stress_check.js:40 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/stress_check.js:60 | `Stop` | COPY | `copy.js` |
+| js/views/stress_check.js:67 | `Breathe in` | COPY | `copy.js` |
+| js/views/stress_check.js:68 | `Done` | COPY | `copy.js` |
+| js/views/stress_check.js:80 | `How do you feel?` | COPY | `copy.js` |
+| js/views/stress_check.js:75 | `timer = setInterval(tick, 250);` | CONFIG | `config.js` |
+| js/views/tutorial.js:25 | `Practice BOBO's HP` | DATA | no field in `/api/me` (quest HP, reading source) → approved copy, logged |
+| js/views/tutorial.js:31 | `A tomb with flowers` | COPY | `copy.js` |
+| js/views/tutorial.js:38 | `Next` | COPY | `copy.js` |
+| js/views/tutorial.js:42 | `Meal logged. HP refilled and BOBO is celebrating!` | COPY | `copy.js` |
+| js/views/tutorial.js:42 | `Continue` | COPY | `copy.js` |
+| js/views/tutorial.js:43 | `Done` | COPY | `copy.js` |
+| js/views/tutorial.js:45 | `Continue` | COPY | `copy.js` |
+| js/views/tutorial.js:48 | `Three quiet days` | COPY | `copy.js` |
+| js/views/tutorial.js:49 | ` · gentle warning` | COPY | `copy.js` |
+| js/views/tutorial.js:49 | `Day ${}: ${}%${}` | COPY | `copy.js` |
+| js/views/tutorial.js:53 | `Revive` | COPY | `copy.js` |
+| js/views/tutorial.js:56 | `BOBO woke up with 60 HP!` | COPY | `copy.js` |
+| js/views/tutorial.js:57 | `Log water` | COPY | `copy.js` |
+| js/views/tutorial.js:59 | `Back to BOBO` | COPY | `copy.js` |
+| js/views/tutorial.js:59 | `Create my account` | COPY | `copy.js` |
+| js/views/tutorial.js:67 | `Part 1 of 2` | COPY | `copy.js` |
+| js/views/tutorial.js:67 | `Part 2 of 2` | COPY | `copy.js` |
+| js/views/tutorial.js:78 | `Skip anytime` | COPY | `copy.js` |
+| js/views/watch.js:17 | `Done` | COPY | `copy.js` |
+| js/views/watch.js:24 | `Watch ` | COPY | `copy.js` |
+| js/views/watch.js:24 | `simulated` | COPY | `copy.js` |
+| js/views/watch.js:28 | `Reminder` | COPY | `copy.js` |
+| js/views/watch.js:31 | `Done` | COPY | `copy.js` |
+| js/views/watch.js:32 | `Later` | COPY | `copy.js` |
+| js/views/watch.js:37 | `Friend nudges` | COPY | `copy.js` |
+| js/views/watch.js:45 | `Hug sent 🤗` | COPY | `copy.js` |
+| js/views/watch.js:48 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/watch.js:50 | `Send hug` | COPY | `copy.js` |
+| js/views/watch.js:55 | `Watch ` | COPY | `copy.js` |
+| js/views/watch.js:60 | `No reminders` | COPY | `copy.js` |
+| js/views/welcome.js:7 | `In a distant, magical kingdom in the sky, storks deliver newborn BOBOs to the people waiting for them. One is ` | COPY | `copy.js` |
+| js/views/welcome.js:14 | `BOBO is an AI, not a therapist. ` | COPY | `copy.js` |
+| js/views/welcome.js:15 | `It's a wellness companion, not a doctor or an emergency service. For people aged 18 and over.` | COPY | `copy.js` |
+| js/views/welcome.js:18 | `Your life grows a little life.` | COPY | `copy.js` |
+| js/views/welcome.js:20 | `BOBO is a little hamster that feels your day. Look after yourself, and BOBO grows with you.` | COPY | `copy.js` |
+| js/views/welcome.js:23 | `Start` | COPY | `copy.js` |
+| js/views/welcome.js:24 | `Load Demo Experience` | COPY | `copy.js` |
+| js/views/welcome.js:27 | `Already have an account? ` | COPY | `copy.js` |
+| js/views/welcome.js:28 | `Sign in` | COPY | `copy.js` |
+| js/views/welcome.js:41 | `Opening the demo…` | COPY | `copy.js` |
+| js/views/welcome.js:47 | `Couldn't connect. Try again.` | COPY | `copy.js` |
+| js/views/welcome.js:55 | `Enter as Aina` | DATA | demo account list (no API) → `copy.js`, logged |
+| js/views/welcome.js:55 | `Enter as Jason` | DATA | demo account list (no API) → `copy.js`, logged |
+| js/views/welcome.js:63 | `Load Demo Experience ` | COPY | `copy.js` |
+| js/views/welcome.js:63 | `demo` | COPY | `copy.js` |
+| js/views/welcome.js:64 | `Close` | COPY | `copy.js` |
+| js/views/welcome.js:66 | `Try BOBO without signing up. Aina and Jason are ready-made demo friends with a week of demo data. Demo data re` | DATA | demo account list (no API) → `copy.js`, logged |
+| js/views/welcome.js:67 | `To try friends, open a second browser window and enter as the other person.` | COPY | `copy.js` |
+| index.html:6 | `BOBO — a virtual pet that grows with your self-care.` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:7 | `BOBO` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:18 | `Back` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:21 | `BOBO` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:22 | `demo` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:24 | `Music on` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:26 | `Need help` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:31 | `Main` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:34 | `Home` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:38 | `Body` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:42 | `Chat` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:46 | `Memories` | COPY | static shell (works before and without JavaScript): kept |
+| index.html:59 | `BOBO needs JavaScript turned on to run.` | COPY | static shell (works before and without JavaScript): kept |
+| css/app.css:2888 | `/assets/friends_v8/garden/memorial_garden.png` | ASSET | `tokens.css` variable (CSS can't read `assets.js`), listed in `assets.js` |
+| css/app.css:22 | `--tabbar-h 76px` | STYLE | one-off layout value: kept |
+| css/app.css:21 | `--topbar-h 56px` | STYLE | one-off layout value: kept |
+| css/app.css:14 | `--wallpaper 1.6px` | STYLE | one-off layout value: kept |
+| css/app.css:14 | `--wallpaper 1.7px` | STYLE | one-off layout value: kept |
+| css/app.css:14, 14 | `--wallpaper 18px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:754 | `animation 0.5s` | STYLE | one-off layout value: kept |
+| css/app.css:757, 988 | `animation 0.6s` | STYLE | `tokens.css` (repeated) |
+| css/app.css:594 | `animation 0.8s` | STYLE | one-off layout value: kept |
+| css/app.css:2100 | `animation 1.4s` | STYLE | one-off layout value: kept |
+| css/app.css:751 | `animation 3s` | STYLE | one-off layout value: kept |
+| css/app.css:605 | `animation-duration 2.4s` | STYLE | one-off layout value: kept |
+| css/app.css:942, 942 | `background 12px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:987, 987 | `background 7px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:987 | `background 8px` | STYLE | one-off layout value: kept |
+| css/app.css:275, 837, 962, 1186 | `border 1.5px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:97 | `border 10px` | STYLE | one-off layout value: kept |
+| css/app.css:442, 640, 1353, 1411, 1447, 1464 … (22×) | `border 1px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:507, 535, 813, 870, 885, 910 … (21×) | `border 2px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:591, 1088, 2403 | `border 3px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:735 | `border 6px` | STYLE | one-off layout value: kept |
+| css/app.css:1563 | `border-bottom 1px` | STYLE | one-off layout value: kept |
+| css/app.css:941 | `border-bottom 2px` | STYLE | one-off layout value: kept |
+| css/app.css:1101, 1708 | `border-left 3px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:558, 926, 2510 | `border-radius 10px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:469, 1089 | `border-radius 14px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1354, 1622 | `border-radius 22px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1790, 1801 | `border-radius 28px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:98 | `border-radius 46px` | STYLE | one-off layout value: kept |
+| css/app.css:838, 1211 | `border-radius 4px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:826, 886 | `border-radius 5px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:305, 963, 974, 1111 | `border-radius 6px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1032, 1187, 2498, 2795 | `border-radius 8px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2593, 2716 | `border-radius 999px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:477 | `border-radius 9px` | STYLE | one-off layout value: kept |
+| css/app.css:360 | `border-right 2px` | STYLE | one-off layout value: kept |
+| css/app.css:339, 359, 940 | `border-top 2px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1100 | `border-top 3px` | STYLE | one-off layout value: kept |
+| css/app.css:1357, 1416, 2784 | `border-width 2px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:99 | `box-shadow -24px` | STYLE | one-off layout value: kept |
+| css/app.css:1792 | `box-shadow 24px` | STYLE | one-off layout value: kept |
+| css/app.css:1213 | `box-shadow 2px` | STYLE | one-off layout value: kept |
+| css/app.css:99 | `box-shadow 30px` | STYLE | one-off layout value: kept |
+| css/app.css:2363, 2856 | `box-shadow 3px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:99 | `box-shadow 60px` | STYLE | one-off layout value: kept |
+| css/app.css:1792 | `box-shadow 8px` | STYLE | one-off layout value: kept |
+| css/app.css:829, 929, 965 | `font 11px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:976, 1253 | `font 12px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1114 | `font 13px` | STYLE | one-off layout value: kept |
+| css/app.css:874, 1286 | `font 14px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:929 | `font 15px` | STYLE | one-off layout value: kept |
+| css/app.css:820 | `font 17px` | STYLE | one-off layout value: kept |
+| css/app.css:243 | `font-size 11.5px` | STYLE | one-off layout value: kept |
+| css/app.css:983, 1860, 1937, 2512, 2541 | `font-size 11px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:309, 2677, 2769 | `font-size 12.5px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:283, 321, 1158, 1234, 1293, 2422 … (10×) | `font-size 12px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:527, 623, 1126, 1190, 1606, 1903 … (8×) | `font-size 13px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:179, 457, 499, 561, 679, 1229 … (11×) | `font-size 14px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:538, 695, 1148, 1272, 2501, 2607 … (9×) | `font-size 15px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:25, 512, 1119, 1810, 2333 | `font-size 16px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:879, 2837 | `font-size 17px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:914, 1179, 1525, 1767, 1846, 1960 … (14×) | `font-size 18px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:119, 673, 1985, 2911 | `font-size 20px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:291, 629, 1917 | `font-size 22px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2694 | `font-size 24px` | STYLE | one-off layout value: kept |
+| css/app.css:2664 | `font-size 30px` | STYLE | one-off layout value: kept |
+| css/app.css:2039, 2098 | `font-size 40px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2174 | `font-size 64px` | STYLE | one-off layout value: kept |
+| css/app.css:376, 2384, 2438, 2683 | `gap 10px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:346, 427, 533 | `gap 12px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:574 | `gap 14px` | STYLE | one-off layout value: kept |
+| css/app.css:493 | `gap 16px` | STYLE | one-off layout value: kept |
+| css/app.css:1223, 1866 | `gap 1px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:226, 239 | `gap 2px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:465 | `gap 4px` | STYLE | one-off layout value: kept |
+| css/app.css:109, 170, 793, 809, 859, 866 … (10×) | `gap 6px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1200, 2604 | `gap 8px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2020 | `grid-template-columns 140px` | STYLE | one-off layout value: kept |
+| css/app.css:1907, 1907, 2122, 2122 | `grid-template-columns 44px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:186, 883 | `height 11px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1954 | `height 120px` | STYLE | one-off layout value: kept |
+| css/app.css:2617 | `height 13px` | STYLE | one-off layout value: kept |
+| css/app.css:1313, 2713 | `height 14px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1099 | `height 15px` | STYLE | one-off layout value: kept |
+| css/app.css:2661 | `height 170px` | STYLE | one-off layout value: kept |
+| css/app.css:722 | `height 176px` | STYLE | one-off layout value: kept |
+| css/app.css:923 | `height 19px` | STYLE | one-off layout value: kept |
+| css/app.css:705, 800 | `height 1px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:251, 546 | `height 20px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:157 | `height 24px` | STYLE | one-off layout value: kept |
+| css/app.css:2402 | `height 26px` | STYLE | one-off layout value: kept |
+| css/app.css:590 | `height 28px` | STYLE | one-off layout value: kept |
+| css/app.css:1004 | `height 300px` | STYLE | one-off layout value: kept |
+| css/app.css:1306 | `height 306px` | STYLE | one-off layout value: kept |
+| css/app.css:131, 441, 811, 868, 908 | `height 44px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:726 | `height 56px` | STYLE | one-off layout value: kept |
+| css/app.css:1895 | `height 6px` | STYLE | one-off layout value: kept |
+| css/app.css:96 | `height 844px` | STYLE | one-off layout value: kept |
+| css/app.css:358, 835, 2546 | `height 8px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1969 | `height 96px` | STYLE | one-off layout value: kept |
+| css/app.css:1108 | `left 12px` | STYLE | one-off layout value: kept |
+| css/app.css:1097 | `left 16px` | STYLE | one-off layout value: kept |
+| css/app.css:900 | `letter-spacing -1px` | STYLE | one-off layout value: kept |
+| css/app.css:2376 | `letter-spacing 0.5px` | STYLE | one-off layout value: kept |
+| css/app.css:2804 | `letter-spacing 2px` | STYLE | one-off layout value: kept |
+| css/app.css:2434 | `margin -16px` | STYLE | one-off layout value: kept |
+| css/app.css:706 | `margin -1px` | STYLE | one-off layout value: kept |
+| css/app.css:2371 | `margin -8px` | STYLE | one-off layout value: kept |
+| css/app.css:228, 1164 | `margin 12px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:228, 300, 1086 | `margin 14px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2586 | `margin 2px` | STYLE | one-off layout value: kept |
+| css/app.css:1124, 2558 | `margin 4px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:281, 290, 525, 2586 | `margin 6px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:319, 1086, 1164 | `margin 8px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:428 | `margin-bottom 16px` | STYLE | one-off layout value: kept |
+| css/app.css:466 | `margin-bottom 20px` | STYLE | one-off layout value: kept |
+| css/app.css:498 | `margin-bottom 6px` | STYLE | one-off layout value: kept |
+| css/app.css:1174 | `margin-bottom 8px` | STYLE | one-off layout value: kept |
+| css/app.css:132 | `margin-left -10px` | STYLE | one-off layout value: kept |
+| css/app.css:1896 | `margin-left -3px` | STYLE | one-off layout value: kept |
+| css/app.css:2553 | `margin-right 6px` | STYLE | one-off layout value: kept |
+| css/app.css:2493 | `margin-top -6px` | STYLE | one-off layout value: kept |
+| css/app.css:1141, 1265 | `margin-top 10px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:566 | `margin-top 12px` | STYLE | one-off layout value: kept |
+| css/app.css:315, 377 | `margin-top 24px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2507 | `margin-top 3px` | STYLE | one-off layout value: kept |
+| css/app.css:1156 | `margin-top 6px` | STYLE | one-off layout value: kept |
+| css/app.css:1297 | `margin-top 8px` | STYLE | one-off layout value: kept |
+| css/app.css:1462 | `max-height 32px` | STYLE | one-off layout value: kept |
+| css/app.css:2170, 2668, 2675, 2685, 2692 | `max-width 320px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:833 | `max-width 70px` | STYLE | one-off layout value: kept |
+| css/app.css:1209 | `min-height 112px` | STYLE | one-off layout value: kept |
+| css/app.css:1435 | `min-height 24px` | STYLE | one-off layout value: kept |
+| css/app.css:171, 475, 648, 1146, 1184, 1248 … (21×) | `min-height 44px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:240, 385, 505, 1270, 1280, 1727 … (7×) | `min-height 48px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:347, 1680 | `min-height 52px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2228, 2385 | `min-height 56px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:227 | `min-height 64px` | STYLE | one-off layout value: kept |
+| css/app.css:2221 | `min-height 88px` | STYLE | one-off layout value: kept |
+| css/app.css:922 | `min-width 19px` | STYLE | one-off layout value: kept |
+| css/app.css:1439 | `min-width 20px` | STYLE | one-off layout value: kept |
+| css/app.css:834, 1434 | `min-width 24px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1247, 1350, 2239, 2303 | `min-width 44px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2818 | `min-width 84px` | STYLE | one-off layout value: kept |
+| css/app.css:1421, 1886 | `outline 2px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:61, 516, 1040, 1651, 2281, 2319 | `outline 3px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:369 | `outline-offset -2px` | STYLE | one-off layout value: kept |
+| css/app.css:268 | `outline-offset -3px` | STYLE | one-off layout value: kept |
+| css/app.css:1887 | `outline-offset 1px` | STYLE | one-off layout value: kept |
+| css/app.css:62, 517, 1422, 1652, 2320 | `outline-offset 2px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:252, 557, 794, 794, 812, 860 … (12×) | `padding 10px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:111, 172, 534, 1087, 1147, 1271 … (7×) | `padding 12px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:506, 534, 557 | `padding 14px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:111, 209, 348, 429, 575, 790 … (8×) | `padding 16px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:825, 961, 972, 2508, 2793 | `padding 1px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:209, 274, 386 | `padding 20px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2439 | `padding 23px` | STYLE | one-off layout value: kept |
+| css/app.css:92 | `padding 24px` | STYLE | one-off layout value: kept |
+| css/app.css:304, 619, 2592 | `padding 2px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:209 | `padding 32px` | STYLE | one-off layout value: kept |
+| css/app.css:1281 | `padding 3px` | STYLE | one-off layout value: kept |
+| css/app.css:467, 924, 2439 | `padding 4px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:252, 825, 961 | `padding 5px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:575 | `padding 64px` | STYLE | one-off layout value: kept |
+| css/app.css:229, 304, 794, 1224 | `padding 6px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:972, 2508 | `padding 7px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:860, 1109, 1224, 1249, 2387, 2592 … (7×) | `padding 8px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:869 | `padding 9px` | STYLE | one-off layout value: kept |
+| css/app.css:921 | `right -7px` | STYLE | one-off layout value: kept |
+| css/app.css:2272 | `right 8px` | STYLE | one-off layout value: kept |
+| css/app.css:2443 | `scroll-padding-left 23px` | STYLE | one-off layout value: kept |
+| css/app.css:2316, 2865 | `text-underline-offset 3px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1096 | `top -11px` | STYLE | one-off layout value: kept |
+| css/app.css:1107 | `top -14px` | STYLE | one-off layout value: kept |
+| css/app.css:2756 | `top -20px` | STYLE | one-off layout value: kept |
+| css/app.css:1892 | `top -4px` | STYLE | one-off layout value: kept |
+| css/app.css:920 | `top -7px` | STYLE | one-off layout value: kept |
+| css/app.css:2271 | `top 4px` | STYLE | one-off layout value: kept |
+| css/app.css:199, 2277, 2396 | `transform 2px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2112 | `transform 40px` | STYLE | one-off layout value: kept |
+| css/app.css:1974 | `transition 4s` | STYLE | one-off layout value: kept |
+| css/app.css:1980 | `transition-duration 6s` | STYLE | one-off layout value: kept |
+| css/app.css:185 | `width 14px` | STYLE | one-off layout value: kept |
+| css/app.css:1098 | `width 15px` | STYLE | one-off layout value: kept |
+| css/app.css:2616 | `width 16px` | STYLE | one-off layout value: kept |
+| css/app.css:2660 | `width 170px` | STYLE | one-off layout value: kept |
+| css/app.css:721 | `width 176px` | STYLE | one-off layout value: kept |
+| css/app.css:704, 799 | `width 1px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:250, 545 | `width 20px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1787, 1798 | `width 220px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:156 | `width 24px` | STYLE | one-off layout value: kept |
+| css/app.css:1516 | `width 280px` | STYLE | one-off layout value: kept |
+| css/app.css:589 | `width 28px` | STYLE | one-off layout value: kept |
+| css/app.css:1003 | `width 300px` | STYLE | one-off layout value: kept |
+| css/app.css:1461 | `width 32px` | STYLE | one-off layout value: kept |
+| css/app.css:2401 | `width 34px` | STYLE | one-off layout value: kept |
+| css/app.css:95 | `width 390px` | STYLE | one-off layout value: kept |
+| css/app.css:1461 | `width 420px` | STYLE | one-off layout value: kept |
+| css/app.css:130, 440, 907, 2132 | `width 44px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:2452 | `width 46px` | STYLE | one-off layout value: kept |
+| css/app.css:725 | `width 56px` | STYLE | one-off layout value: kept |
+| css/app.css:1894 | `width 6px` | STYLE | one-off layout value: kept |
+| css/app.css:357, 2545 | `width 8px` | STYLE | `tokens.css` (repeated) |
+| css/app.css:1968 | `width 96px` | STYLE | one-off layout value: kept |
