@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emote gap fixes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+</style>
+</helmet>
+<div style="width:1200px;height:620px;box-sizing:border-box;background:#FFF8EF;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;padding:32px 36px;display:flex;flex-direction:column;gap:18px">
+<div>
+<h1 style="margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:28px">Emote gap fixes</h1>
+<p style="margin:4px 0 0;font-size:14px;color:#6B5A51">Made from the existing 32 PNGs, no new art needed for the demo. All emotes now sit on one 400 × 400 canvas, feet on the same baseline, so BOBO never jumps between states.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;flex:1">
+
+<div style="background:#FFFFFF;border-radius:22px;border:1.5px solid #EADCCB;padding:16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">FAINTED · HP 0</span>
+<div style="height:170px;border-radius:18px;background:#F6EADB;display:flex;align-items:flex-end;justify-content:center"><img class="px" src="/_blob/6b924b34087c0e305176845d5b6a54d2" alt="BOBO fainted, lying down" style="width:150px;height:150px"></div>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:17px">04 dizzy, lying down, 55% colour</span>
+<span style="font-size:13px;color:#6B5A51;line-height:1.4">Reads as "knocked out", not sad or crying. Fits D23: low HP looks tired. Rotation is lossless on pixel art.</span>
+</div>
+
+<div style="background:#FFFFFF;border-radius:22px;border:1.5px solid #EADCCB;padding:16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">PASSED · TOMB AND MEMORIAL</span>
+<div style="height:170px;border-radius:18px;background:#F6EADB;display:flex;align-items:flex-end;justify-content:center;position:relative"><span style="position:absolute;top:22px;width:70px;height:16px;border-radius:50%;border:4px solid #F2C66D"></span><img class="px" src="/_blob/f4cea060363308a6a2b60f964b748605" alt="BOBO at rest, in soft sepia" style="width:150px;height:150px"></div>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:17px">24 sleeping, Zz removed, soft sepia + halo</span>
+<span style="font-size:13px;color:#6B5A51;line-height:1.4">Peaceful, never scary. The halo is CSS, so the tomb tint can follow BOBO's unlocked colour.</span>
+</div>
+
+<div style="background:#FFFFFF;border-radius:22px;border:1.5px solid #EADCCB;padding:16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">SAFETY MODE · CALM</span>
+<div style="height:170px;border-radius:18px;background:#E2EFE6;display:flex;align-items:flex-end;justify-content:center;gap:4px">
+<div style="display:flex;flex-direction:column;align-items:center"><img class="px" src="/_blob/a17750a2f68ea251c0c9f3816a370c90" alt="Original relieved emote" style="width:96px;height:96px;opacity:.55"><span style="font-size:11px;font-weight:800;color:#6B5A51;padding-bottom:6px">before</span></div>
+<div style="display:flex;flex-direction:column;align-items:center"><img class="px" src="/_blob/433130cb8ca3f8259fd0ab473a7b501c" alt="Calm BOBO exhaling" style="width:130px;height:130px"><span style="font-size:11px;font-weight:800;color:#3F7158;padding-bottom:6px">after</span></div>
+</div>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:17px">09 relieved, alert lines removed</span>
+<span style="font-size:13px;color:#6B5A51;line-height:1.4">Without the yellow "!" marks the puff reads as a slow exhale, which matches "Breathe with BOBO".</span>
+</div>
+
+<div style="background:#FFFFFF;border-radius:22px;border:1.5px solid #EADCCB;padding:16px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">MOOD TILES · TELL APART AT 40 PX</span>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<sc-for list="{{ moods }}" as="m" hint-placeholder-count="6">
+<div style="background:{{ m.tint }};border-radius:14px;padding:6px 2px;display:flex;flex-direction:column;align-items:center"><img class="px" src="{{ m.img }}" alt="" style="width:44px;height:44px"><span style="font-size:12px;font-weight:800">{{ m.name }}</span></div>
+</sc-for>
+</div>
+<span style="font-size:13px;color:#6B5A51;line-height:1.4">Happy moves from 18 to 02 sparkling, so it no longer looks like Calm (09). Calm uses the cleaned 09.</span>
+</div>
+</div>
+<div style="background:#FFF1CF;border-radius:16px;padding:10px 14px;font-size:13px;color:#8A5A12;font-weight:700">Use the handoff copies of 14 waving and 15 loving. The 30 Nov upload has an invisible 14 and a double-width 15.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":620}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+moods: [
+{ name: 'Happy', img: '/_blob/70454ec0b051b7e980420aa97b86177a', tint: '#FFF1CF' },
+{ name: 'Calm', img: '/_blob/433130cb8ca3f8259fd0ab473a7b501c', tint: '#E2EFE6' },
+{ name: 'Tired', img: '/_blob/5db038f74cd7981e03bf910a90800884', tint: '#E3EEF7' },
+{ name: 'Stressed', img: '/_blob/0791f297b3ed0c7f8a16aa3515614227', tint: '#FCE6D6' },
+{ name: 'Sad', img: '/_blob/4a4c9870b664b047ec7d23fd9e91a22a', tint: '#EEE8FA' },
+{ name: 'Angry', img: '/_blob/92e6ad0c5a04408267455cecfbbfe380', tint: '#F8E2E7' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

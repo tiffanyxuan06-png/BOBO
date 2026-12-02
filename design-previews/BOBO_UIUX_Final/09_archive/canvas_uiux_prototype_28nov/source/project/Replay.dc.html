@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Life Replay and Memorial share cards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes mBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.97)}}
+.m-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:mBreathe 3.2s ease-in-out infinite}
+@keyframes mBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px)}65%{transform:translateY(0) scale(1.05,.95)}}
+.m-bounce{transform-box:fill-box;transform-origin:50% 100%;animation:mBounce .9s ease-in-out infinite}
+@keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.m-float{animation:mFloat 3s ease-in-out infinite}
+@keyframes mRise{0%{transform:translateY(10px);opacity:0}30%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.m-rise{transform-box:fill-box;animation:mRise 1.6s ease-out infinite}
+@keyframes mTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.m-twinkle{animation:mTwinkle 1.4s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:1180px;height:980px;box-sizing:border-box;padding:44px 48px;background:#2E2A35;font-family:Nunito, system-ui, sans-serif;color:#2E2A35;display:flex;flex-direction:column;gap:24px">
+<div>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:36px;font-weight:600;color:#FFFDF9">Life Replay · the share moment</div>
+<div style="font-size:15px;color:#CFC8D8;max-width:900px;line-height:1.45">Five 9:16 slides (1080 × 1920) and a 1:1 summary (1080 × 1080), drawn in the browser from saved data. Mochi is the hero. Every stat has an eye toggle. Stress, HRV, chats and memory notes never appear.</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:18px">
+
+<div style="height:350px;border-radius:24px;background:#FFE3D6;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center">
+<span style="font-size:10px;font-weight:800;letter-spacing:1px">1 · HELLO</span>
+<dc-import name="Mochi" look="celebrate" color="milk" size="{{ 150 }}" hint-size="150px,150px"></dc-import>
+<span style="font-family:Fredoka, Nunito, sans-serif;font-size:22px;font-weight:600;line-height:1.15">Your week with Mochi</span>
+<span style="font-size:13px;font-weight:700">21–27 Nov 2026</span>
+</div>
+
+<div style="height:350px;border-radius:24px;background:#DCEFD3;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;text-align:center">
+<span style="font-size:10px;font-weight:800;letter-spacing:1px">2 · TOP WINS</span>
+<span style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">Top wins</span>
+<sc-for list="{{wins}}" as="w" hint-placeholder-count="3"><span style="display:flex;flex-direction:column;background:#FFFDF9;border-radius:14px;padding:8px"><span style="font-family:Fredoka, Nunito, sans-serif;font-size:28px;font-weight:600;color:#4C7546">{{w.v}}</span><span style="font-size:12.5px;font-weight:800">{{w.k}}</span></span></sc-for>
+<span style="font-size:11px;font-weight:800;color:#2F5A2A;margin-top:auto">Each stat has an eye toggle</span>
+</div>
+
+<div style="height:350px;border-radius:24px;background:#DCE8F6;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;text-align:center">
+<span style="font-size:10px;font-weight:800;letter-spacing:1px">3 · MOOD WEATHER</span>
+<span style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">Mood weather</span>
+<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px 4px">
+<sc-for list="{{weather}}" as="d" hint-placeholder-count="7"><span style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2E2A35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{d.icon}}"></path></svg>{{d.d}}</span></sc-for>
+</div>
+<span style="font-size:15px;font-weight:800;line-height:1.35;margin-top:auto">Mostly sunny, with a cloudy Wednesday.</span>
+<span style="font-size:11px;font-weight:700;color:#244A6B">Moods as weather, never scores</span>
+</div>
+
+<div style="height:350px;border-radius:24px;background:#E8E1F7;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+<span style="font-size:10px;font-weight:800;letter-spacing:1px">4 · ROOM AND FRIENDS</span>
+<span style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">Room and friends</span>
+<dc-import name="Mochi" look="happy" color="milk" size="{{ 130 }}" hugged="{{ true }}" hint-size="130px,130px"></dc-import>
+<span style="font-size:14.5px;font-weight:800;line-height:1.35;margin-top:auto">Mochi got a picnic blanket, a cozy bedroom and 5 hugs from friends.</span>
+</div>
+
+<div style="height:350px;border-radius:24px;background:#FFF1C9;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+<span style="font-size:10px;font-weight:800;letter-spacing:1px">5 · PERSONA</span>
+<span style="font-size:12.5px;font-weight:800;margin-top:6px">This week you were</span>
+<span style="font-family:Fredoka, Nunito, sans-serif;font-size:24px;font-weight:600;line-height:1.1">The Cozy Recharger</span>
+<dc-import name="Mochi" look="sleepy" color="milk" size="{{ 130 }}" hint-size="130px,130px"></dc-import>
+<span style="font-size:12.5px;font-weight:700;margin-top:auto">You rested when you needed it, and still showed up.</span>
+</div>
+</div>
+
+<div style="display:flex;gap:24px;align-items:stretch">
+<div style="width:320px;height:320px;border-radius:28px;background:#F6F1EA;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;flex:none">
+<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:1px"><span>BOBO</span><span>#MyBOBOWeek</span></div>
+<div style="display:flex;gap:10px;align-items:center">
+<dc-import name="Mochi" look="celebrate" color="milk" size="{{ 128 }}" hint-size="128px,128px"></dc-import>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600;line-height:1.1">The Cozy Recharger</span><span style="font-size:13px;font-weight:800">12 meals logged</span><span style="font-size:13px;font-weight:800">4 rests taken</span><span style="font-size:13px;font-weight:800">11 quests done</span></div>
+</div>
+<div style="font-size:12px;font-weight:700">Aina + Mochi · 21–27 Nov · 1:1 summary</div>
+</div>
+
+<div style="width:320px;height:320px;border-radius:28px;background:#EFEBE4;padding:20px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;flex:none">
+<div style="font-size:11px;font-weight:800;letter-spacing:1px">BOBO MEMORIAL</div>
+<div style="background:#E3DED6;border-radius:90px 90px 18px 18px;padding:14px 26px 12px;display:flex;flex-direction:column;align-items:center">
+<dc-import name="Mochi" look="ghost" color="taro" size="{{ 110 }}" hint-size="110px,110px"></dc-import>
+<span style="font-family:Fredoka, Nunito, sans-serif;font-size:22px;font-weight:600">Puff</span>
+<span style="font-size:12px;font-weight:700;color:#5E5768">3 Oct – 2 Nov 2026</span>
+</div>
+<div style="font-size:13px;font-weight:800;color:#7A2E43">9 flowers from friends</div>
+<div style="font-size:11.5px;color:#5E5768">Cause of death hidden by default</div>
+</div>
+
+<div style="flex:1;background:#3B3644;border-radius:28px;padding:22px 24px;color:#FFFDF9;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">Why people share it</div>
+<div>The card is about the pet, so posting it feels cute, not personal. The persona label gives friends something to compare.</div>
+<div>Privacy by default: stress, HRV, chat text, memory notes and causes of death stay off every card.</div>
+<div>Share opens the phone's share sheet; Download PNG is the backup. Sharing unlocks a small accessory and is always free.</div>
+<div style="font-size:12.5px;color:#CFC8D8">Personas: Cozy Recharger · Snack Explorer · Calm Wanderer · Busy Bee · Comeback Star · Gentle Starter</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sun = 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M12 1v3 M12 20v3 M1 12h3 M20 12h3 M4.2 4.2l2 2 M17.8 17.8l2 2 M4.2 19.8l2-2 M17.8 6.2l2-2';
+    const partly = 'M8 6a4 4 0 0 1 6 1 M4 6h1 M8 2v1 M7 19h10a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 1 6z';
+    const rain = 'M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 1 6z M9 19l-1 2 M13 19l-1 2 M17 19l-1 2';
+    return {
+      wins: [{ v: 12, k: 'meals logged' }, { v: 4, k: 'rests taken' }, { v: 11, k: 'quests done' }],
+      weather: [['Sat', sun], ['Sun', sun], ['Mon', partly], ['Tue', sun], ['Wed', rain], ['Thu', partly], ['Fri', sun]].map((w) => ({ d: w[0], icon: w[1] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

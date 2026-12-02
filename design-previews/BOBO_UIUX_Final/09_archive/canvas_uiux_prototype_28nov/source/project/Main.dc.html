@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO clickable prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0} a{color:#4C7546} a:hover{color:#2F5A2A}
+button{font-family:inherit;cursor:pointer} input{font-family:inherit}
+@keyframes mBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.97)}}
+.m-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:mBreathe 3.2s ease-in-out infinite}
+@keyframes mBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px)}65%{transform:translateY(0) scale(1.05,.95)}}
+.m-bounce{transform-box:fill-box;transform-origin:50% 100%;animation:mBounce .9s ease-in-out infinite}
+@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.m-blink{transform-box:fill-box;transform-origin:center;animation:mBlink 4s infinite}
+@keyframes mSway{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+.m-sway{transform-box:fill-box;transform-origin:0% 100%;animation:mSway .5s ease-in-out infinite}
+@keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.m-float{animation:mFloat 3s ease-in-out infinite}
+@keyframes mRise{0%{transform:translateY(10px);opacity:0}30%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.m-rise{transform-box:fill-box;animation:mRise 1.6s ease-out infinite}
+@keyframes mTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.m-twinkle{animation:mTwinkle 1.4s infinite}
+@keyframes breath{0%,100%{transform:scale(.82)}50%{transform:scale(1.12)}}
+.breath{animation:breath 8s ease-in-out infinite}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet{animation:sheetUp .28s ease-out}
+@keyframes fly{0%{transform:translate(110px,-170px) scale(.5);opacity:0}25%{opacity:1}100%{transform:translate(0,0) scale(1.1);opacity:0}}
+.fly{animation:fly 1.7s ease-in forwards}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.egg{transform-origin:50% 90%;animation:wob 1.4s ease-in-out infinite}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.d1{animation:dot 1.2s infinite}.d2{animation:dot 1.2s .2s infinite}.d3{animation:dot 1.2s .4s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:1440px;height:1000px;box-sizing:border-box;padding:24px 40px;background:#EDE7DD;font-family:Nunito, system-ui, sans-serif;color:#2E2A35;display:flex;flex-direction:column;gap:18px">
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:24px">
+<div style="display:flex;align-items:baseline;gap:14px">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:34px;font-weight:600;letter-spacing:.5px">BOBO</div>
+<div style="font-size:16px;color:#5E5768">Your life grows a little life.</div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700">
+<span style="background:#FFFDF9;border:1px solid #DDD3C5;border-radius:999px;padding:6px 12px">Clickable prototype</span>
+<span style="background:#FFFDF9;border:1px dashed #B6AA98;border-radius:999px;padding:6px 12px">Watch data: simulated demo</span>
+<span style="background:#FFFDF9;border:1px dashed #B6AA98;border-radius:999px;padding:6px 12px">AI replies: scripted here · live build uses Qwen</span>
+</div>
+</div>
+
+<div style="display:flex;gap:36px;align-items:flex-start;justify-content:center">
+
+<sc-if value="{{showPresenter}}" hint-placeholder-val="{{ true }}">
+<div style="width:300px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#FFFDF9;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;border:1px solid #E2D9CB">
+<div>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:18px;font-weight:600">Presenter controls</div>
+<div style="font-size:12px;color:#5E5768">Demo only. Hidden during the pitch.</div>
+</div>
+<label for="stress" style="font-size:13px;font-weight:700;display:flex;justify-content:space-between"><span>Watch stress score (demo)</span><span>{{stress}} · {{lvWord}}</span></label>
+<input id="stress" type="range" min="0" max="100" value="{{stress}}" onChange="{{onStress}}" style="width:100%;accent-color:#4C7546">
+<div style="font-size:11.5px;color:#5E5768">Above 75 for a moment simulates 30 min of high stress and asks "How do you feel?"</div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+<button onClick="{{remMeal}}" style="min-height:40px;border-radius:12px;border:1px solid #D9CFBF;background:#F6F1EA;font-size:13px;font-weight:700;color:#2E2A35">Meal reminder</button>
+<button onClick="{{remWater}}" style="min-height:40px;border-radius:12px;border:1px solid #D9CFBF;background:#F6F1EA;font-size:13px;font-weight:700;color:#2E2A35">Water reminder</button>
+<button onClick="{{remRest}}" style="min-height:40px;border-radius:12px;border:1px solid #D9CFBF;background:#F6F1EA;font-size:13px;font-weight:700;color:#2E2A35">Rest reminder</button>
+<button onClick="{{quietDay}}" style="min-height:40px;border-radius:12px;border:1px solid #D9CFBF;background:#F6F1EA;font-size:13px;font-weight:700;color:#2E2A35">+1 quiet day</button>
+</div>
+<button onClick="{{resetAll}}" style="min-height:40px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:13px;font-weight:700;color:#7A2E43">Reset demo</button>
+</div>
+<div style="background:#FFFDF9;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;border:1px solid #E2D9CB">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:16px;font-weight:600;margin-bottom:4px">Jump to demo scene</div>
+<sc-for list="{{scenes}}" as="sc" hint-placeholder-count="10">
+<button onClick="{{sc.go}}" style="display:flex;gap:10px;align-items:center;min-height:36px;border:none;background:{{sc.bg}};border-radius:10px;padding:4px 8px;text-align:left;color:#2E2A35">
+<span style="width:24px;height:24px;border-radius:999px;background:#2E2A35;color:#FFFDF9;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">{{sc.n}}</span>
+<span style="font-size:13px;font-weight:700;flex:1">{{sc.name}}</span>
+<span style="font-size:11px;color:#5E5768">{{sc.pillar}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<div style="width:414px;height:868px;border-radius:56px;background:#2B2732;padding:12px;box-sizing:border-box;flex:none">
+<div style="position:relative;width:390px;height:844px;border-radius:44px;overflow:hidden;background:#F6F1EA">
+
+<sc-if value="{{toastOn}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;top:14px;left:16px;right:16px;z-index:40;background:#2E2A35;color:#FFFDF9;border-radius:16px;padding:10px 14px;font-size:13px;font-weight:700;text-align:center">{{toast}}</div>
+</sc-if>
+
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;box-sizing:border-box;padding:24px 24px 32px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:flex-end"><button onClick="{{openHelp}}" style="min-height:44px;border-radius:999px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;font-size:13px;font-weight:800;color:#7A2E43">Need help</button></div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center">
+<svg class="egg" viewBox="0 0 160 200" width="140" height="175" aria-hidden="true"><ellipse cx="80" cy="190" rx="50" ry="7" fill="#2E2A35" opacity=".08"></ellipse><path d="M80 12 C122 12 146 80 146 122 C146 162 116 186 80 186 C44 186 14 162 14 122 C14 80 38 12 80 12Z" fill="#FFFDF7" stroke="#E3D7C6" stroke-width="3"></path><circle cx="56" cy="82" r="10" fill="#D7ECCB"></circle><circle cx="106" cy="112" r="13" fill="#FFDCCB"></circle><circle cx="68" cy="144" r="8" fill="#E3DAF6"></circle></svg>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:40px;font-weight:600">BOBO</div>
+<div style="font-size:18px;line-height:1.4;max-width:290px">A little pet that feels your day, talks back, and grows with you.</div>
+</div>
+<div style="background:#FFFDF9;border:1px solid #E2D9CB;border-radius:18px;padding:14px 16px;font-size:13.5px;line-height:1.45;color:#3D3745">BOBO is an AI companion, not a doctor or therapist. It can't diagnose or give medical advice. In an emergency, call 999. For ages 18+.</div>
+<button onClick="{{startHatch}}" style="min-height:54px;border-radius:18px;border:none;background:#4C7546;color:#FFFFFF;font-size:17px;font-weight:800">Start</button>
+<button onClick="{{startHatch}}" style="min-height:44px;border-radius:18px;border:none;background:transparent;color:#4C7546;font-size:15px;font-weight:800">Continue as guest</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isHatch}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:800;color:#5E5768">Step 1 of 2</span><button onClick="{{openHelp}}" style="min-height:44px;border-radius:999px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;font-size:13px;font-weight:800;color:#7A2E43">Need help</button></div>
+<sc-if value="{{notHatched}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:26px;font-weight:600">Something is moving…</div>
+<button onClick="{{tapEgg}}" aria-label="Tap the egg" style="border:none;background:transparent;padding:0">
+<svg class="egg" viewBox="0 0 160 200" width="190" height="238" aria-hidden="true"><ellipse cx="80" cy="190" rx="50" ry="7" fill="#2E2A35" opacity=".08"></ellipse><path d="M80 12 C122 12 146 80 146 122 C146 162 116 186 80 186 C44 186 14 162 14 122 C14 80 38 12 80 12Z" fill="#FFFDF7" stroke="#E3D7C6" stroke-width="3"></path><circle cx="56" cy="82" r="10" fill="#D7ECCB"></circle><circle cx="106" cy="112" r="13" fill="#FFDCCB"></circle><circle cx="68" cy="144" r="8" fill="#E3DAF6"></circle><path display="{{crack1}}" d="M34 104 L52 96 L62 110 L80 98" stroke="#2E2A35" stroke-width="3" fill="none" stroke-linejoin="round"></path><path display="{{crack2}}" d="M80 98 L96 112 L110 100 L128 108" stroke="#2E2A35" stroke-width="3" fill="none" stroke-linejoin="round"></path></svg>
+</button>
+<div style="font-size:16px;color:#5E5768">{{eggHint}}</div>
+</div>
+</sc-if>
+<sc-if value="{{hatched}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+<dc-import name="Mochi" look="celebrate" color="{{color}}" size="{{ 190 }}" hint-size="190px,190px"></dc-import>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:24px;font-weight:600">Hi! I'm your BOBO.</div>
+<label for="petname" style="font-size:13px;font-weight:800;align-self:flex-start">Name your pet</label>
+<input id="petname" value="{{petName}}" onChange="{{onPetName}}" style="width:100%;box-sizing:border-box;min-height:48px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;padding:0 14px;font-size:17px;font-weight:700;color:#2E2A35">
+<div style="display:flex;gap:12px;align-self:flex-start;align-items:center">
+<span style="font-size:13px;font-weight:800">Colour</span>
+<sc-for list="{{swatches}}" as="sw" hint-placeholder-count="4">
+<button onClick="{{sw.pick}}" aria-label="{{sw.name}}" aria-pressed="{{sw.on}}" style="width:44px;height:44px;border-radius:999px;background:{{sw.fill}};border:{{sw.ring}}"></button>
+</sc-for>
+</div>
+<div style="background:#FFFDF9;border:1px solid #E2D9CB;border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45;text-align:left;display:flex;gap:10px;align-items:flex-start">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z" fill="#E8667A"></path></svg>
+<span>{{petName}} has 5 hearts and 3 revive stars. Small care actions refill hearts. No streaks, ever.</span>
+</div>
+<button onClick="{{toPrefs}}" style="width:100%;min-height:52px;border-radius:18px;border:none;background:#4C7546;color:#FFFFFF;font-size:16px;font-weight:800;margin-top:auto">This is me!</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isPrefs}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:12px;overflow-y:auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:800;color:#5E5768">Step 2 of 2</span><button onClick="{{openHelp}}" style="min-height:44px;border-radius:999px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;font-size:13px;font-weight:800;color:#7A2E43">Need help</button></div>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:26px;font-weight:600">How should {{petName}} help?</div>
+<div style="font-size:13px;font-weight:800;color:#5E5768;margin-top:4px">Gentle reminders</div>
+<sc-for list="{{remToggles}}" as="rt" hint-placeholder-count="4">
+<button onClick="{{rt.toggle}}" aria-pressed="{{rt.on}}" style="display:flex;justify-content:space-between;align-items:center;min-height:48px;border-radius:14px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;font-size:15px;font-weight:700;color:#2E2A35"><span>{{rt.label}}</span><span style="width:46px;height:28px;border-radius:999px;background:{{rt.track}};display:flex;align-items:center;padding:3px;box-sizing:border-box;justify-content:{{rt.align}}"><span style="width:22px;height:22px;border-radius:999px;background:#FFFFFF"></span></span></button>
+</sc-for>
+<div style="font-size:13px;color:#5E5768">Quiet hours 11 PM – 7 AM. No reminders, no heart loss.</div>
+<div style="font-size:13px;font-weight:800;color:#5E5768;margin-top:4px">Memories</div>
+<sc-for list="{{memModes}}" as="mm" hint-placeholder-count="3">
+<button onClick="{{mm.pick}}" aria-pressed="{{mm.on}}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;border-radius:14px;border:{{mm.border}};background:#FFFDF9;padding:8px 14px;text-align:left;color:#2E2A35"><span style="font-size:15px;font-weight:800">{{mm.label}}</span><span style="font-size:12.5px;color:#5E5768">{{mm.sub}}</span></button>
+</sc-for>
+<div style="font-size:13px;font-weight:800;color:#5E5768;margin-top:4px">Watch data</div>
+<button onClick="{{toggleDemo}}" aria-pressed="{{demo}}" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-radius:14px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;text-align:left;color:#2E2A35"><span><span style="font-size:15px;font-weight:700;display:block">Load demo watch day</span><span style="font-size:12.5px;color:#5E5768">Labelled "demo". Optional. You can skip.</span></span><span style="width:46px;height:28px;border-radius:999px;background:{{demoTrack}};display:flex;align-items:center;padding:3px;box-sizing:border-box;justify-content:{{demoAlign}}"><span style="width:22px;height:22px;border-radius:999px;background:#FFFFFF"></span></span></button>
+<button onClick="{{enterApp}}" style="min-height:52px;border-radius:18px;border:none;background:#4C7546;color:#FFFFFF;font-size:16px;font-weight:800;margin-top:8px">Enter {{petName}}'s room</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isApp}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0">
+<div style="position:absolute;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-sizing:border-box">
+<div><div style="font-family:Fredoka, Nunito, sans-serif;font-size:22px;font-weight:600">{{tabTitle}}</div><div style="font-size:12px;color:#5E5768">{{tabSub}}</div></div>
+<div style="display:flex;gap:8px">
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{openCircle}}" aria-label="Care Circle friends" style="width:44px;height:44px;border-radius:999px;border:1px solid #E2D9CB;background:#FFFDF9;display:flex;align-items:center;justify-content:center;color:#2E2A35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7z M2 20a7 7 0 0 1 14 0 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14a6 6 0 0 1 4 6"></path></svg></button>
+</sc-if>
+<button onClick="{{openHelp}}" style="min-height:44px;border-radius:999px;border:1px solid #F0C9D3;background:#FFF4F6;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#7A2E43"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z"></path></svg>Need help</button>
+</div>
+</div>
+
+<div ref="{{setScroll}}" style="position:absolute;top:64px;bottom:78px;left:0;right:0;overflow-y:auto">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div style="padding:4px 16px 20px;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{showWarning}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFF1E3;border:1px solid #F1CFA8;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:14px;font-weight:800;color:#7A4212">{{warningText}}</div>
+<div style="display:flex;gap:8px"><button onClick="{{openLog}}" style="min-height:40px;flex:1;border-radius:12px;border:none;background:#4C7546;color:#FFFFFF;font-size:13px;font-weight:800">One small action</button><button onClick="{{toggleRest}}" style="min-height:40px;flex:1;border-radius:12px;border:1px solid #E2CBB0;background:#FFFDF9;font-size:13px;font-weight:800;color:#2E2A35">Turn on rest mode</button></div>
+</div>
+</sc-if>
+<sc-if value="{{shield}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:8px;background:#EEF4FB;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;color:#244A6B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg>{{petName}} is staying close to you. Hearts are safe for 72 h.</div>
+</sc-if>
+<div style="position:relative;height:300px;border-radius:28px;overflow:hidden;background:#F7EEE3">
+<svg viewBox="0 0 358 300" width="358" height="300" style="position:absolute;inset:0" aria-hidden="true">
+<defs><pattern id="pb" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#FFFDF9"></rect><rect width="8" height="8" fill="#F3A98C"></rect><rect x="8" y="8" width="8" height="8" fill="#F3A98C"></rect></pattern></defs>
+<rect x="0" y="196" width="358" height="104" fill="#EAD9C4"></rect>
+<rect x="0" y="194" width="358" height="4" fill="#DCC6AB"></rect>
+<rect x="232" y="28" width="96" height="84" rx="12" fill="#DCEBF7" stroke="#E3D2BD" stroke-width="5"></rect>
+<path d="M280 28 V112 M232 70 H328" stroke="#E3D2BD" stroke-width="4"></path>
+<path d="M248 52 a7 7 0 0 1 12 -4 a8 8 0 0 1 14 3 a6 6 0 0 1 -1 11 h-22 a5 5 0 0 1 -3 -10z" fill="#FFFFFF"></path>
+<rect x="22" y="160" width="34" height="34" rx="6" fill="#E3A989"></rect>
+<ellipse cx="30" cy="148" rx="9" ry="16" fill="#9CC48E" transform="rotate(-20 30 148)"></ellipse>
+<ellipse cx="48" cy="146" rx="9" ry="17" fill="#B5D6A8" transform="rotate(18 48 146)"></ellipse>
+<ellipse cx="179" cy="270" rx="118" ry="20" fill="#E0C9AC"></ellipse>
+<g display="{{bedOn}}"><rect x="12" y="214" width="104" height="54" rx="14" fill="#C9B6E8"></rect><rect x="20" y="206" width="38" height="22" rx="10" fill="#FFFDF9"></rect><rect x="56" y="222" width="60" height="40" rx="10" fill="#E3DAF6"></rect></g>
+<g display="{{bedOn}}"><rect x="318" y="150" width="4" height="46" fill="#B9A88F"></rect><circle cx="320" cy="146" r="16" fill="#FFF1C9"></circle><path d="M326 138 a10 10 0 1 0 0 16 a8 8 0 0 1 0 -16z" fill="#E9B949"></path></g>
+<g display="{{blanketOn}}"><ellipse cx="179" cy="272" rx="128" ry="24" fill="url(#pb)" stroke="#E79A7E" stroke-width="3"></ellipse></g>
+</svg>
+<div style="position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;background:#FFFDF9;border-radius:999px;padding:5px 10px 5px 8px;font-size:12px;font-weight:800;color:{{lvInk}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{lvIcon}}"></path></svg>Watch stress: {{lvWord}} · {{srcLabel}}</div>
+<div style="position:absolute;top:46px;left:12px;max-width:196px;background:#FFFDF9;border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:13.5px;font-weight:700;line-height:1.35">{{petLine}}</div>
+<button onClick="{{tapPet}}" aria-label="Pet {{petName}}" style="position:absolute;left:69px;top:76px;width:220px;height:220px;border:none;background:transparent;padding:0">
+<dc-import name="Mochi" look="{{petLook}}" color="{{color}}" size="{{ 220 }}" hugged="{{hugLanded}}" hint-size="220px,220px"></dc-import>
+</button>
+<sc-if value="{{hugLanded}}" hint-placeholder-val="{{ false }}">
+<svg class="fly" width="40" height="40" viewBox="0 0 24 24" style="position:absolute;left:160px;top:130px" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z" fill="#E8667A"></path></svg>
+</sc-if>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<div style="display:flex;gap:2px" role="img" aria-label="{{heartsLabel}}">
+<sc-for list="{{heartList}}" as="h" hint-placeholder-count="5"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z" fill="{{h.fill}}"></path></svg></sc-for>
+</div>
+<div style="display:flex;gap:2px;align-items:center" role="img" aria-label="{{starsLabel}}">
+<sc-for list="{{starList}}" as="st" hint-placeholder-count="3"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" fill="{{st.fill}}"></path></svg></sc-for>
+<span style="font-size:12px;font-weight:800;color:#5E5768;margin-left:4px">revives</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#5E5768"><span>Growth · never goes down</span><span>{{growth}}%</span></div>
+<div style="height:10px;border-radius:999px;background:#E7DFD3;overflow:hidden"><div style="height:100%;width:{{growthW}};background:#7FAE72;border-radius:999px"></div></div>
+</div>
+
+<sc-if value="{{reminderOn}}" hint-placeholder-val="{{ false }}">
+<div class="sheet" style="background:#FFFDF9;border:2px solid #CFE3C6;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:10px;align-items:center">
+<dc-import name="Mochi" look="{{petLook}}" color="{{color}}" size="{{ 44 }}" hint-size="44px,44px"></dc-import>
+<div><div style="font-size:12px;font-weight:800;color:#4C7546">{{petName}} asks</div><div style="font-size:16px;font-weight:800">{{remQ}}</div></div>
+</div>
+<sc-if value="{{remAsk}}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+<button onClick="{{remDone}}" style="min-height:44px;border-radius:12px;border:none;background:#4C7546;color:#FFFFFF;font-size:14px;font-weight:800">Done</button>
+<button onClick="{{remNotYet}}" style="min-height:44px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">Not yet</button>
+<button onClick="{{remLaterAsk}}" style="min-height:44px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">Remind me later</button>
+<button onClick="{{remChat}}" style="min-height:44px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">Chat with BOBO</button>
+</div>
+</sc-if>
+<sc-if value="{{remFollow}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:14px;font-weight:700">{{remFollowQ}}</div>
+<div style="display:flex;gap:8px"><button onClick="{{remBusy}}" style="min-height:44px;flex:1;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">{{remA}}</button><button onClick="{{remNotHungry}}" style="min-height:44px;flex:1;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">{{remB}}</button></div>
+</sc-if>
+<sc-if value="{{remTipOn}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:14px;font-weight:700;background:#F1F7EE;border-radius:12px;padding:10px">{{remTip}}</div>
+<div style="display:flex;gap:8px"><button onClick="{{remDone}}" style="min-height:44px;flex:1;border-radius:12px;border:none;background:#4C7546;color:#FFFFFF;font-size:14px;font-weight:800">Okay, done</button><button onClick="{{remLater30}}" style="min-height:44px;flex:1;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">Ask me in 30 min</button></div>
+</sc-if>
+<sc-if value="{{remLaterOn}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px">
+<sc-for list="{{laterOpts}}" as="lo" hint-placeholder-count="3"><button onClick="{{lo.pick}}" style="min-height:44px;flex:1;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">{{lo.label}}</button></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<div style="display:flex;gap:10px">
+<button onClick="{{openMood}}" style="flex:1;min-height:52px;border-radius:16px;border:none;background:#4C7546;color:#FFFFFF;font-size:15px;font-weight:800">Check in</button>
+<button onClick="{{openLog}}" style="flex:1;min-height:52px;border-radius:16px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:15px;font-weight:800;color:#2E2A35">Quick log</button>
+</div>
+
+<div style="background:#FFFDF9;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid #E7DFD3">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:Fredoka, Nunito, sans-serif;font-size:17px;font-weight:600">Today's little quests</div><div style="font-size:12px;color:#5E5768">Skip any time</div></div>
+<sc-for list="{{questList}}" as="q" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:10px;min-height:44px">
+<button onClick="{{q.done}}" disabled="{{q.closed}}" aria-label="Complete {{q.label}}" style="width:30px;height:30px;border-radius:10px;border:2px solid {{q.boxBorder}};background:{{q.boxBg}};display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></button>
+<div style="flex:1"><div style="font-size:14.5px;font-weight:800;text-decoration:{{q.strike}}">{{q.label}}</div><div style="font-size:12px;color:#5E5768">{{q.sub}}</div></div>
+<sc-if value="{{q.isOpen}}" hint-placeholder-val="{{ true }}"><button onClick="{{q.skip}}" style="min-height:36px;border:none;background:transparent;color:#5E5768;font-size:13px;font-weight:800">Skip</button></sc-if>
+</div>
+</sc-for>
+</div>
+
+<sc-if value="{{together}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{openCircle}}" style="display:flex;align-items:center;gap:10px;background:#FFFDF9;border:1px solid #E7DFD3;border-radius:20px;padding:10px 14px;text-align:left;color:#2E2A35">
+<div style="display:flex"><sc-for list="{{friends}}" as="f" hint-placeholder-count="3"><dc-import name="Mochi" look="{{f.look}}" color="{{f.color}}" size="{{ 40 }}" hint-size="40px,40px"></dc-import></sc-for></div>
+<div style="flex:1"><div style="font-size:14px;font-weight:800">Care Circle · Together</div><div style="font-size:12px;color:#5E5768">See friends' pet vibes, send a hug</div></div>
+</button>
+</sc-if>
+<sc-if value="{{meTime}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{openCircle}}" style="background:#FFFDF9;border:1px dashed #CFC4B4;border-radius:20px;padding:12px 14px;text-align:left;font-size:13.5px;font-weight:700;color:#5E5768">Me-time is on. Friends are hidden and nudges are paused.</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isBody}}" hint-placeholder-val="{{ false }}">
+<div style="padding:4px 16px 20px;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{noData}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFDF9;border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border:1px dashed #CFC4B4">
+<dc-import name="Mochi" look="nodata" color="{{color}}" size="{{ 120 }}" hint-size="120px,120px"></dc-import>
+<div style="font-size:15px;font-weight:800">No watch data yet</div>
+<div style="font-size:13.5px;color:#5E5768">Load demo data or import a file. BOBO still works with manual logs.</div>
+<button onClick="{{toggleDemo}}" style="min-height:46px;border-radius:14px;border:none;background:#4C7546;color:#FFFFFF;font-size:14px;font-weight:800;padding:0 18px">Load demo watch day</button>
+</div>
+</sc-if>
+<sc-if value="{{demo}}" hint-placeholder-val="{{ true }}">
+<div style="background:#FFFDF9;border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px;border:1px solid #E7DFD3">
+<dc-import name="Mochi" look="{{petLook}}" color="{{color}}" size="{{ 72 }}" hint-size="72px,72px"></dc-import>
+<div style="flex:1"><div style="font-size:12px;font-weight:800;color:#5E5768">Your watch's stress score now</div><div style="font-family:Fredoka, Nunito, sans-serif;font-size:26px;font-weight:600;color:{{lvInk}}">{{stress}} · {{lvWord}}</div><div style="font-size:12px;color:#5E5768">Source: demo watch day. A score, not a feeling.</div></div>
+</div>
+<button onClick="{{openStress}}" style="min-height:48px;border-radius:16px;border:none;background:#4C7546;color:#FFFFFF;font-size:15px;font-weight:800">How do you feel right now?</button>
+<div style="background:#FFFDF9;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;border:1px solid #E7DFD3">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:Fredoka, Nunito, sans-serif;font-size:17px;font-weight:600">Today's stress timeline</div><div style="font-size:11.5px;color:#5E5768">15-min bars · demo</div></div>
+<div style="position:relative;height:14px">
+<sc-for list="{{moodDots}}" as="dt" hint-placeholder-count="1"><div title="{{dt.label}}" style="position:absolute;top:2px;left:{{dt.left}};width:10px;height:10px;border-radius:999px;background:{{dt.color}};border:2px solid #FFFDF9;box-shadow:0 0 0 1px #2E2A35"></div></sc-for>
+</div>
+<div style="display:flex;align-items:flex-end;height:92px;gap:1px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="24"><div title="{{b.label}}" style="flex:1;height:100%;display:flex;align-items:flex-end;background:{{b.shade}}"><div style="width:100%;height:{{b.h}};background:{{b.bg}};border-radius:2px 2px 0 0"></div></div></sc-for>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#5E5768;font-weight:700"><span>00:00</span><span>06:00</span><span>12:00</span><span>now 14:00</span><span>24:00</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;font-weight:800">
+<sc-for list="{{legend}}" as="lg" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:4px;color:{{lg.ink}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{lg.icon}}"></path></svg>{{lg.word}}</span></sc-for>
+<span style="display:flex;align-items:center;gap:4px;color:#5E5768"><span style="width:12px;height:12px;background:#E6E1F2;border-radius:3px"></span>Sleep</span>
+</div>
+</div>
+<div style="background:#FFFDF9;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;border:1px solid #E7DFD3">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:17px;font-weight:600">HRV · last 7 days</div>
+<svg viewBox="0 0 326 110" width="326" height="110" role="img" aria-label="HRV trend, 41 to 55 milliseconds, steady this week">
+<path d="M20 20 H316 M20 55 H316 M20 90 H316" stroke="#EFE8DD" stroke-width="1"></path>
+<polyline points="24,47 70,57 116,40 162,62 208,70 254,55 300,50" fill="none" stroke="#4C86BF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<circle cx="24" cy="47" r="4" fill="#4C86BF"></circle><circle cx="70" cy="57" r="4" fill="#4C86BF"></circle><circle cx="116" cy="40" r="4" fill="#4C86BF"></circle><circle cx="162" cy="62" r="4" fill="#4C86BF"></circle><circle cx="208" cy="70" r="4" fill="#4C86BF"></circle><circle cx="254" cy="55" r="4" fill="#4C86BF"></circle><circle cx="300" cy="50" r="6" fill="#4C86BF"></circle>
+<g font-size="11" font-weight="700" fill="#5E5768" text-anchor="middle"><text x="24" y="106">Sat</text><text x="70" y="106">Sun</text><text x="116" y="106">Mon</text><text x="162" y="106">Tue</text><text x="208" y="106">Wed</text><text x="254" y="106">Thu</text><text x="300" y="106">Fri</text></g>
+</svg>
+<div style="font-size:12.5px;color:#5E5768">Long-term trends matter more than single readings. Demo data, ms.</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+<sc-for list="{{summary}}" as="sm" hint-placeholder-count="4"><div style="background:#FFFDF9;border-radius:16px;padding:12px;border:1px solid #E7DFD3"><div style="font-size:12px;font-weight:800;color:#5E5768">{{sm.k}}</div><div style="font-size:18px;font-weight:800">{{sm.v}}</div><div style="font-size:11px;color:#5E5768">{{sm.src}}</div></div></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isChat}}" hint-placeholder-val="{{ false }}">
+<div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="background:#EEF4FB;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;color:#244A6B">BOBO is an AI, not a human or therapist. Prototype replies are scripted; the live build calls Qwen with a backup reply.</div>
+<sc-for list="{{msgs}}" as="m" hint-placeholder-count="2">
+<sc-if value="{{m.bobo}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px;align-items:flex-end;max-width:88%">
+<dc-import name="Mochi" look="happy" color="{{color}}" size="{{ 32 }}" hint-size="32px,32px"></dc-import>
+<div style="display:flex;flex-direction:column;gap:3px"><div style="background:#FFFDF9;border:1px solid #E7DFD3;border-radius:18px 18px 18px 4px;padding:10px 12px;font-size:14px;line-height:1.4">{{m.text}}</div><sc-if value="{{m.hasTag}}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;font-weight:800;color:#5E5768">{{m.tag}}</div></sc-if></div>
+</div>
+</sc-if>
+<sc-if value="{{m.me}}" hint-placeholder-val="{{ false }}">
+<div style="align-self:flex-end;max-width:80%;background:#4C7546;color:#FFFFFF;border-radius:18px 18px 4px 18px;padding:10px 12px;font-size:14px;line-height:1.4">{{m.text}}</div>
+</sc-if>
+</sc-for>
+<sc-if value="{{typing}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:4px;padding:10px 14px;background:#FFFDF9;border:1px solid #E7DFD3;border-radius:18px;align-self:flex-start;margin-left:40px" aria-label="BOBO is typing"><span class="d1" style="width:7px;height:7px;border-radius:999px;background:#5E5768"></span><span class="d2" style="width:7px;height:7px;border-radius:999px;background:#5E5768"></span><span class="d3" style="width:7px;height:7px;border-radius:999px;background:#5E5768"></span></div>
+</sc-if>
+<sc-if value="{{hasPending}}" hint-placeholder-val="{{ false }}">
+<div class="sheet" style="background:#FFF8EC;border:2px dashed #E9B949;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-left:40px">
+<div style="font-size:12px;font-weight:800;color:#7A5A12">Save this little win?</div>
+<sc-if value="{{notEditingSave}}" hint-placeholder-val="{{ true }}"><div style="font-size:15px;font-weight:800">{{pendTitle}}</div></sc-if>
+<sc-if value="{{editingSave}}" hint-placeholder-val="{{ false }}"><label for="pend" style="font-size:12px;font-weight:800">Title</label><input id="pend" value="{{pendTitle}}" onChange="{{onPendTitle}}" style="min-height:40px;border-radius:10px;border:1px solid #D9CFBF;padding:0 10px;font-size:14px;font-weight:700"></sc-if>
+<div style="font-size:12px;color:#5E5768">27 Nov · mood: Proud (AI suggested)</div>
+<div style="display:flex;gap:8px"><button onClick="{{saveMem}}" style="min-height:40px;flex:1;border-radius:12px;border:none;background:#4C7546;color:#FFFFFF;font-size:13px;font-weight:800">Save</button><button onClick="{{editSave}}" style="min-height:40px;flex:1;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:13px;font-weight:800;color:#2E2A35">Edit</button><button onClick="{{skipSave}}" style="min-height:40px;flex:1;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:13px;font-weight:800;color:#2E2A35">Not now</button></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isMem}}" hint-placeholder-val="{{ false }}">
+<div style="padding:4px 16px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:8px;background:#FFFDF9;border:1px solid #D9CFBF;border-radius:14px;padding:0 12px;min-height:46px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5768" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z M20 20l-4-4"></path></svg>
+<label for="msearch" style="position:absolute;left:-9999px">Search memories</label>
+<input id="msearch" placeholder="Search memories" value="{{search}}" onChange="{{onSearch}}" style="flex:1;border:none;background:transparent;font-size:15px;outline:none;min-height:44px;color:#2E2A35">
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{memFilters}}" as="mf" hint-placeholder-count="4"><button onClick="{{mf.pick}}" aria-pressed="{{mf.on}}" style="min-height:36px;border-radius:999px;border:1px solid #D9CFBF;background:{{mf.bg}};color:{{mf.ink}};padding:0 14px;font-size:13px;font-weight:800">{{mf.label}}</button></sc-for>
+</div>
+<button onClick="{{openReplay}}" style="display:flex;align-items:center;gap:12px;background:#FFDCCB;border:none;border-radius:22px;padding:12px 14px;text-align:left;color:#2E2A35">
+<dc-import name="Mochi" look="celebrate" color="{{color}}" size="{{ 64 }}" hint-size="64px,64px"></dc-import>
+<div style="flex:1"><div style="font-family:Fredoka, Nunito, sans-serif;font-size:18px;font-weight:600">Your week with {{petName}}</div><div style="font-size:13px">21–27 Nov · tap to play your Life Replay</div></div>
+</button>
+<div style="background:#FFFDF9;border:1px solid #E7DFD3;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12px;font-weight:800;color:#4C7546">I noticed</div>
+<div style="font-size:14px;line-height:1.45">On days you logged lunch before 2 PM, your watch's stress score after 6 PM was lower (5 of 7 days, 21–27 Nov).</div>
+<div style="font-size:11.5px;color:#5E5768">Based on: meal logs (manual) + stress score (demo). An observation, not a diagnosis.</div>
+</div>
+<sc-for list="{{memList}}" as="mc" hint-placeholder-count="3">
+<button onClick="{{mc.open}}" style="display:flex;gap:12px;align-items:flex-start;background:#FFFDF9;border:1px solid #E7DFD3;border-radius:18px;padding:12px 14px;text-align:left;color:#2E2A35">
+<span style="width:36px;height:36px;border-radius:12px;background:{{mc.moodBg}};display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E2A35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{mc.icon}}"></path></svg></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:800">{{mc.title}}</span><span style="font-size:12.5px;color:#5E5768">{{mc.date}} · {{mc.mood}}</span><span style="align-self:flex-start;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;border:{{mc.srcBorder}};color:#3D3745">{{mc.srcLabel}}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{memEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="background:#FFFDF9;border:1px dashed #CFC4B4;border-radius:18px;padding:16px;font-size:14px;color:#5E5768;text-align:center">No memories match. Tell BOBO about your day and save the moments you like.</div>
+</sc-if>
+<button onClick="{{openMemorial}}" style="display:flex;align-items:center;gap:12px;background:#F1EEF7;border:none;border-radius:20px;padding:12px 14px;text-align:left;color:#2E2A35">
+<dc-import name="Mochi" look="ghost" color="taro" size="{{ 48 }}" hint-size="48px,48px"></dc-import>
+<div style="flex:1"><div style="font-size:15px;font-weight:800">Memorial</div><div style="font-size:12.5px;color:#5E5768">{{tombCount}} · send flowers to past pets</div></div>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isMe}}" hint-placeholder-val="{{ false }}">
+<div style="padding:4px 16px 20px;display:flex;flex-direction:column;gap:12px">
+<div style="background:#FFFDF9;border:1px solid #E7DFD3;border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px">
+<dc-import name="Mochi" look="{{petLook}}" color="{{color}}" size="{{ 64 }}" hint-size="64px,64px"></dc-import>
+<div><div style="font-size:16px;font-weight:800">Aina · guest</div><div style="font-size:12.5px;color:#5E5768">{{petName}} · {{hearts}} hearts · {{revives}} revives left</div></div>
+</div>
+<div style="font-size:13px;font-weight:800;color:#5E5768">Reminders</div>
+<sc-for list="{{remToggles}}" as="rt" hint-placeholder-count="4">
+<button onClick="{{rt.toggle}}" aria-pressed="{{rt.on}}" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;border-radius:14px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;font-size:14.5px;font-weight:700;color:#2E2A35"><span>{{rt.label}}</span><span style="width:46px;height:28px;border-radius:999px;background:{{rt.track}};display:flex;align-items:center;padding:3px;box-sizing:border-box;justify-content:{{rt.align}}"><span style="width:22px;height:22px;border-radius:999px;background:#FFFFFF"></span></span></button>
+</sc-for>
+<div style="font-size:13px;font-weight:800;color:#5E5768">Memory</div>
+<sc-for list="{{memModes}}" as="mm" hint-placeholder-count="3">
+<button onClick="{{mm.pick}}" aria-pressed="{{mm.on}}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:46px;border-radius:14px;border:{{mm.border}};background:#FFFDF9;padding:8px 14px;text-align:left;color:#2E2A35"><span style="font-size:14.5px;font-weight:800">{{mm.label}}</span><span style="font-size:12px;color:#5E5768">{{mm.sub}}</span></button>
+</sc-for>
+<div style="font-size:13px;font-weight:800;color:#5E5768">Care and data</div>
+<button onClick="{{toggleRest}}" aria-pressed="{{restMode}}" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-radius:14px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;text-align:left;color:#2E2A35"><span><span style="font-size:14.5px;font-weight:700;display:block">Rest mode</span><span style="font-size:12px;color:#5E5768">Pause hearts up to 3 days, once a month</span></span><span style="width:46px;height:28px;border-radius:999px;background:{{restTrack}};display:flex;align-items:center;padding:3px;box-sizing:border-box;justify-content:{{restAlign}}"><span style="width:22px;height:22px;border-radius:999px;background:#FFFFFF"></span></span></button>
+<button onClick="{{toggleMode}}" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-radius:14px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;text-align:left;color:#2E2A35"><span><span style="font-size:14.5px;font-weight:700;display:block">Care Circle mode</span><span style="font-size:12px;color:#5E5768">Together shows friends · Me-time pauses nudges</span></span><span style="font-size:13px;font-weight:800;color:#4C7546">{{modeWord}}</span></button>
+<button onClick="{{toggleDemo}}" aria-pressed="{{demo}}" style="display:flex;justify-content:space-between;align-items:center;min-height:52px;border-radius:14px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;text-align:left;color:#2E2A35"><span><span style="font-size:14.5px;font-weight:700;display:block">Demo watch data</span><span style="font-size:12px;color:#5E5768">Manual logs always on. File import arrives in a later build.</span></span><span style="width:46px;height:28px;border-radius:999px;background:{{demoTrack}};display:flex;align-items:center;padding:3px;box-sizing:border-box;justify-content:{{demoAlign}}"><span style="width:22px;height:22px;border-radius:999px;background:#FFFFFF"></span></span></button>
+<div style="font-size:13px;font-weight:800;color:#5E5768">Delete my data</div>
+<sc-for list="{{delList}}" as="dl" hint-placeholder-count="4">
+<button onClick="{{dl.go}}" style="min-height:46px;border-radius:14px;border:1px solid {{dl.border}};background:{{dl.bg}};padding:0 14px;text-align:left;font-size:14.5px;font-weight:800;color:#7A2E43">{{dl.label}}</button>
+</sc-for>
+<div style="background:#F1EEF7;border-radius:16px;padding:12px 14px;font-size:12.5px;line-height:1.5;color:#3D3745">BOBO is an AI companion, not a doctor, therapist, medical device or emergency service. It never diagnoses or gives medical, diet or medication advice.<br><br>Santai Hack Week 2026 · Team BOBO. Prototype: simulated watch data, scripted AI replies, simulated friends.</div>
+</div>
+</sc-if>
+
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:78px;background:#FFFDF9;border-top:1px solid #E7DFD3;display:flex;padding:6px 6px 14px;box-sizing:border-box">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.go}}" aria-current="{{t.cur}}" style="flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{t.ink}};font-size:11.5px;font-weight:800"><span style="width:44px;height:30px;border-radius:999px;background:{{t.pill}};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg></span>{{t.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{isChat}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:78px;background:#F6F1EA;padding:8px 12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid #E7DFD3">
+<div style="display:flex;gap:6px;overflow-x:auto">
+<sc-for list="{{quick}}" as="qr" hint-placeholder-count="4"><button onClick="{{qr.say}}" style="flex:none;min-height:34px;border-radius:999px;border:1px solid #D9CFBF;background:#FFFDF9;padding:0 12px;font-size:12.5px;font-weight:800;color:#2E2A35">{{qr.label}}</button></sc-for>
+</div>
+<div style="display:flex;gap:8px">
+<label for="draft" style="position:absolute;left:-9999px">Message BOBO</label>
+<input id="draft" placeholder="Tell BOBO anything…" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onDraftKey}}" style="flex:1;min-height:46px;border-radius:999px;border:1px solid #D9CFBF;background:#FFFDF9;padding:0 16px;font-size:15px;color:#2E2A35">
+<button onClick="{{sendDraft}}" aria-label="Send" style="width:46px;height:46px;border-radius:999px;border:none;background:#4C7546;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z"></path></svg></button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(46,42,53,.4);display:flex;align-items:flex-end;z-index:20">
+<div class="sheet" style="width:100%;max-height:92%;overflow-y:auto;background:#FFFDF9;border-radius:28px 28px 0 0;padding:18px 20px 26px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<h2 style="margin:0;font-family:Fredoka, Nunito, sans-serif;font-size:21px;font-weight:600">{{sheetTitle}}</h2>
+<button onClick="{{closeSheet}}" aria-label="Close" style="width:44px;height:44px;border-radius:999px;border:none;background:#F1ECE4;display:flex;align-items:center;justify-content:center;color:#2E2A35;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+
+<sc-if value="{{sMood}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px">
+<sc-for list="{{moodChoices}}" as="mo" hint-placeholder-count="6"><button onClick="{{mo.pick}}" aria-pressed="{{mo.on}}" style="min-height:56px;border-radius:16px;border:{{mo.border}};background:{{mo.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13.5px;font-weight:800;color:#2E2A35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{mo.icon}}"></path></svg>{{mo.label}}</button></sc-for>
+</div>
+<div style="font-size:13px;font-weight:800">How strong? {{moodInt}} of 5</div>
+<div style="display:flex;gap:8px"><sc-for list="{{intList}}" as="it" hint-placeholder-count="5"><button onClick="{{it.pick}}" aria-pressed="{{it.on}}" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D9CFBF;background:{{it.bg}};color:{{it.ink}};font-size:15px;font-weight:800">{{it.n}}</button></sc-for></div>
+<label for="mnote" style="font-size:13px;font-weight:800">Note (optional)</label>
+<input id="mnote" value="{{moodNote}}" onChange="{{onMoodNote}}" placeholder="What's on your mind?" style="min-height:44px;border-radius:12px;border:1px solid #D9CFBF;padding:0 12px;font-size:14px;color:#2E2A35">
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{tagList}}" as="tg" hint-placeholder-count="6"><button onClick="{{tg.pick}}" aria-pressed="{{tg.on}}" style="min-height:34px;border-radius:999px;border:1px solid #D9CFBF;background:{{tg.bg}};color:{{tg.ink}};padding:0 12px;font-size:12.5px;font-weight:800">{{tg.label}}</button></sc-for></div>
+<button onClick="{{saveMood}}" style="min-height:50px;border-radius:16px;border:none;background:#4C7546;color:#FFFFFF;font-size:15px;font-weight:800">Save check-in</button>
+</sc-if>
+
+<sc-if value="{{sLog}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13.5px;color:#5E5768">One tap. Each log is labelled "manual" and refills a heart.</div>
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px">
+<sc-for list="{{logTiles}}" as="lt" hint-placeholder-count="6"><button onClick="{{lt.go}}" style="min-height:84px;border-radius:18px;border:1px solid #E2D9CB;background:{{lt.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:800;color:#2E2A35"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{lt.icon}}"></path></svg>{{lt.label}}</button></sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{sStress}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+<div class="{{breathClass}}" style="border-radius:999px;background:#EEF4FB;padding:6px"><dc-import name="Mochi" look="{{stressLook}}" color="{{color}}" size="{{ 140 }}" hint-size="140px,140px"></dc-import></div>
+<div style="font-size:15px;font-weight:700;line-height:1.4">{{stressPrompt}}</div>
+<div style="font-size:12px;color:#5E5768">Your answer wins. The watch only gives a score.</div>
+</div>
+<sc-if value="{{notBreathing}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px"><sc-for list="{{stressChips}}" as="sc2" hint-placeholder-count="3"><button onClick="{{sc2.pick}}" style="flex:1;min-height:50px;border-radius:16px;border:1px solid #D9CFBF;background:{{sc2.bg}};font-size:15px;font-weight:800;color:#2E2A35">{{sc2.label}}</button></sc-for></div>
+<button onClick="{{startBreath}}" style="min-height:48px;border-radius:16px;border:none;background:#EEF4FB;color:#244A6B;font-size:15px;font-weight:800">Breathe with {{petName}} · 1 min</button>
+</sc-if>
+<sc-if value="{{breathing}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{stopBreath}}" style="min-height:48px;border-radius:16px;border:none;background:#4C7546;color:#FFFFFF;font-size:15px;font-weight:800">I feel a bit better</button>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{sShare}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:12px;align-items:center"><dc-import name="Mochi" look="comfort" color="{{color}}" size="{{ 72 }}" hint-size="72px,72px"></dc-import><div style="font-size:15px;font-weight:700;line-height:1.4">Want me to let your Care Circle know you could use a hug?</div></div>
+<div style="font-size:12.5px;color:#5E5768">Friends see only: "Aina's {{petName}} could use some company today". Never your mood, stress or chat.</div>
+<sc-for list="{{sharePicks}}" as="sp" hint-placeholder-count="3"><button onClick="{{sp.toggle}}" aria-pressed="{{sp.on}}" style="display:flex;align-items:center;gap:10px;min-height:52px;border-radius:16px;border:{{sp.border}};background:#FFFDF9;padding:4px 12px;text-align:left;color:#2E2A35"><dc-import name="Mochi" look="{{sp.look}}" color="{{sp.color}}" size="{{ 40 }}" hint-size="40px,40px"></dc-import><span style="flex:1;font-size:15px;font-weight:800">{{sp.name}}</span><span style="font-size:13px;font-weight:800;color:#4C7546">{{sp.mark}}</span></button></sc-for>
+<div style="display:flex;gap:8px"><button onClick="{{sendShare}}" style="flex:2;min-height:50px;border-radius:16px;border:none;background:#4C7546;color:#FFFFFF;font-size:15px;font-weight:800">Send hug request</button><button onClick="{{closeSheet}}" style="flex:1;min-height:50px;border-radius:16px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:15px;font-weight:800;color:#2E2A35">Not now</button></div>
+</sc-if>
+
+<sc-if value="{{sCircle}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;background:#F1ECE4;border-radius:999px;padding:4px">
+<button onClick="{{setTogether}}" aria-pressed="{{together}}" style="flex:1;min-height:40px;border-radius:999px;border:none;background:{{togBg}};font-size:14px;font-weight:800;color:#2E2A35">Together</button>
+<button onClick="{{setMeTime}}" aria-pressed="{{meTime}}" style="flex:1;min-height:40px;border-radius:999px;border:none;background:{{meBg}};font-size:14px;font-weight:800;color:#2E2A35">Me-time</button>
+</div>
+<sc-if value="{{together}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{friends}}" as="f" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:8px;border:1px solid #E7DFD3;border-radius:18px;padding:10px 12px">
+<div style="display:flex;align-items:center;gap:10px">
+<dc-import name="Mochi" look="{{f.look}}" color="{{f.color}}" size="{{ 52 }}" hugged="{{f.hugged}}" hint-size="52px,52px"></dc-import>
+<div style="flex:1"><div style="font-size:15px;font-weight:800">{{f.name}} · {{f.pet}}</div><div style="font-size:12px;color:#5E5768">Checked in {{f.last}}</div></div>
+<span style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#3D3745"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.vibeIcon}}"></path></svg>{{f.vibeWord}}</span>
+</div>
+<div style="display:flex;gap:6px"><button onClick="{{f.hug}}" style="flex:1;min-height:40px;border-radius:12px;border:none;background:#FCE3E8;font-size:13px;font-weight:800;color:#7A2E43">Send hug</button><button onClick="{{f.cheer}}" style="flex:1;min-height:40px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:13px;font-weight:800;color:#2E2A35">Cheer</button><button onClick="{{f.talk}}" style="flex:1;min-height:40px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:13px;font-weight:800;color:#2E2A35">Want to talk?</button></div>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{meTime}}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:#5E5768;padding:12px;text-align:center">Me-time: friends are hidden and you receive no nudges. Switch back any time, here or on your watch.</div></sc-if>
+<div style="display:flex;gap:12px;align-items:center;background:#F6F1EA;border-radius:18px;padding:12px">
+<div style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));width:70px;height:70px;gap:1px;flex:none" role="img" aria-label="Invite QR code (placeholder)"><sc-for list="{{qr}}" as="qc" hint-placeholder-count="49"><span style="background:{{qc}}"></span></sc-for></div>
+<div style="flex:1;font-size:12.5px;line-height:1.4"><div style="font-weight:800;font-size:14px">Invite a friend</div>bobo.santai.app/i/aina-7Q2 · both sides accept · up to 8 friends</div>
+<button onClick="{{copyInvite}}" style="min-height:40px;border-radius:12px;border:none;background:#4C7546;color:#FFFFFF;padding:0 12px;font-size:13px;font-weight:800">Copy</button>
+</div>
+</sc-if>
+
+<sc-if value="{{sFaint}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+<dc-import name="Mochi" look="fainted" color="{{color}}" size="{{ 150 }}" hint-size="150px,150px"></dc-import>
+<div style="font-size:15px;line-height:1.45">{{petName}} fainted after some quiet days. It's okay. A revive star and one small care action will wake it up.</div>
+</div>
+<sc-if value="{{notArmed}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{revive}}" style="min-height:52px;border-radius:16px;border:none;background:#E9B949;color:#2E2A35;font-size:16px;font-weight:800">Revive ({{revives}} stars left)</button>
+</sc-if>
+<sc-if value="{{reviveArmed}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:14px;font-weight:800">Now one care action:</div>
+<div style="display:flex;gap:8px"><button onClick="{{logWater}}" style="flex:1;min-height:48px;border-radius:14px;border:none;background:#4C7546;color:#FFFFFF;font-size:14px;font-weight:800">Drink water</button><button onClick="{{logMeal}}" style="flex:1;min-height:48px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">Eat something</button><button onClick="{{logRest}}" style="flex:1;min-height:48px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">Rest</button></div>
+</sc-if>
+<button onClick="{{toggleRest}}" style="min-height:44px;border-radius:14px;border:none;background:transparent;color:#4C7546;font-size:14px;font-weight:800">Busy week? Turn on rest mode</button>
+</sc-if>
+
+<sc-if value="{{sDeath}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+<dc-import name="Mochi" look="ghost" color="{{color}}" size="{{ 150 }}" hint-size="150px,150px"></dc-import>
+<div style="font-size:15.5px;line-height:1.5">{{petName}}'s journey has ended. Thank you for caring for {{petName}}. Its memory stays in your Memorial.</div>
+<div style="font-size:14px;font-weight:800;margin-top:4px">How are you doing?</div>
+<div style="display:flex;gap:8px;width:100%"><button onClick="{{deathOk}}" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:13.5px;font-weight:800;color:#2E2A35">I'm okay</button><button onClick="{{openHelp}}" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:13.5px;font-weight:800;color:#2E2A35">Not great</button><button onClick="{{deathTalk}}" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:13.5px;font-weight:800;color:#2E2A35">Let's talk</button></div>
+</div>
+<button onClick="{{hatchNew}}" style="min-height:52px;border-radius:16px;border:none;background:#4C7546;color:#FFFFFF;font-size:16px;font-weight:800">Hatch a new egg</button>
+</sc-if>
+
+<sc-if value="{{sSafety}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{safetyAsk}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:12px;align-items:center"><dc-import name="Mochi" look="comfort" color="{{color}}" size="{{ 72 }}" hint-size="72px,72px"></dc-import><div style="font-size:16px;font-weight:700;line-height:1.4">I'm really glad you told me. Are you safe right now?</div></div>
+<div style="display:flex;gap:8px"><button onClick="{{safeYes}}" style="flex:1;min-height:50px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:15px;font-weight:800;color:#2E2A35">Yes</button><button onClick="{{safeNo}}" style="flex:1;min-height:50px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:15px;font-weight:800;color:#2E2A35">No</button><button onClick="{{safeUnsure}}" style="flex:1;min-height:50px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:15px;font-weight:800;color:#2E2A35">Not sure</button></div>
+</sc-if>
+<sc-if value="{{safetyCard}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:14.5px;line-height:1.45">You don't have to go through this alone. These lines in Malaysia can talk with you now. Tap to call.</div>
+<sc-for list="{{crisis}}" as="cl" hint-placeholder-count="6">
+<a href="{{cl.href}}" style="display:flex;align-items:center;gap:12px;min-height:52px;border-radius:14px;border:1px solid {{cl.border}};background:{{cl.bg}};padding:6px 14px;text-decoration:none;color:#2E2A35"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A2E43" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg><span style="flex:1"><span style="display:block;font-size:14.5px;font-weight:800">{{cl.name}}</span><span style="font-size:12px;color:#5E5768">{{cl.hours}}</span></span><span style="font-size:15px;font-weight:800">{{cl.num}}</span></a>
+</sc-for>
+<div style="background:#F6F1EA;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13.5px;font-weight:800">Message someone you trust</div>
+<div style="font-size:14px;background:#FFFDF9;border-radius:10px;padding:10px;border:1px solid #E7DFD3">Hey, I'm having a really hard time. Can you call me?</div>
+<button onClick="{{copyHelpMsg}}" style="min-height:44px;border-radius:12px;border:none;background:#4C7546;color:#FFFFFF;font-size:14px;font-weight:800">Copy message · you send it</button>
+</div>
+<button onClick="{{closeSheet}}" style="min-height:44px;border:none;background:transparent;color:#4C7546;font-size:14px;font-weight:800">I'm here with you. Back to chat when you're ready.</button>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{sMemorial}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13.5px;color:#5E5768">Every pet's journey is kept here. Friends can visit and send flowers.</div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+<sc-for list="{{tombList}}" as="tb" hint-placeholder-count="1">
+<button onClick="{{tb.open}}" style="display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:#EFEBE4;border-radius:60px 60px 18px 18px;padding:14px 10px 12px;color:#2E2A35">
+<dc-import name="Mochi" look="ghost" color="{{tb.color}}" size="{{ 70 }}" hint-size="70px,70px"></dc-import>
+<span style="font-family:Fredoka, Nunito, sans-serif;font-size:17px;font-weight:600">{{tb.name}}</span>
+<span style="font-size:11.5px;color:#5E5768;text-align:center">{{tb.span}}</span>
+<span style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#7A2E43"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 12a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M12 12v9 M12 16c-3 0-5-2-5-4 M12 18c3 0 5-2 5-4"></path></svg>{{tb.flowers}} flowers</span>
+</button>
+</sc-for>
+<div style="border:2px dashed #D9CFBF;border-radius:60px 60px 18px 18px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:12.5px;color:#5E5768"><svg viewBox="0 0 160 200" width="44" height="55" aria-hidden="true"><path d="M80 12 C122 12 146 80 146 122 C146 162 116 186 80 186 C44 186 14 162 14 122 C14 80 38 12 80 12Z" fill="#FFFDF7" stroke="#D9CFBF" stroke-width="5"></path></svg>A new egg hatches when a journey ends</div>
+</div>
+</sc-if>
+
+<sc-if value="{{sTomb}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;background:#EFEBE4;border-radius:90px 90px 22px 22px;padding:18px 16px;text-align:center">
+<dc-import name="Mochi" look="ghost" color="{{tomb.color}}" size="{{ 110 }}" hint-size="110px,110px"></dc-import>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:24px;font-weight:600">{{tomb.name}}</div>
+<div style="font-size:12.5px;color:#5E5768">{{tomb.span}}</div>
+</div>
+<div style="font-size:13px;font-weight:800;color:#5E5768">Life story</div>
+<div style="font-size:14px;line-height:1.5">Best memory: {{tomb.best}}<br>Room items: {{tomb.items}}<br>Revives used: {{tomb.revivesUsed}}</div>
+<div style="font-size:13.5px;line-height:1.45;background:#F6F1EA;border-radius:12px;padding:10px 12px">{{tomb.cause}}</div>
+<button onClick="{{sendFlowers}}" disabled="{{flowerDone}}" style="min-height:50px;border-radius:16px;border:none;background:{{flowerBg}};color:{{flowerInk}};font-size:15px;font-weight:800">{{flowerLabel}}</button>
+<button onClick="{{toggleCause}}" aria-pressed="{{showCause}}" style="display:flex;justify-content:space-between;align-items:center;min-height:46px;border-radius:14px;border:1px solid #E2D9CB;background:#FFFDF9;padding:0 14px;font-size:14px;font-weight:700;color:#2E2A35"><span>Show cause on shared card</span><span style="font-weight:800;color:#5E5768">{{causeWord}}</span></button>
+<button onClick="{{shareTomb}}" style="min-height:46px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">Share memorial card</button>
+</sc-if>
+
+<sc-if value="{{sMemDetail}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:12.5px;color:#5E5768">{{md.date}}</div>
+<sc-if value="{{notMemEditing}}" hint-placeholder-val="{{ true }}"><div style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">{{md.title}}</div></sc-if>
+<sc-if value="{{memEditing}}" hint-placeholder-val="{{ false }}"><label for="medit" style="font-size:12px;font-weight:800">Title</label><input id="medit" value="{{md.title}}" onChange="{{onMemTitle}}" style="min-height:44px;border-radius:12px;border:1px solid #D9CFBF;padding:0 12px;font-size:15px;font-weight:700"></sc-if>
+<div style="font-size:14.5px;line-height:1.5">{{md.text}}</div>
+<div style="display:flex;gap:8px;align-items:center"><span style="font-size:13px;font-weight:800">Mood: {{md.mood}}</span><span style="font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;border:{{md.srcBorder}}">{{md.srcLabel}}</span></div>
+<div style="display:flex;gap:8px"><button onClick="{{editMem}}" style="flex:1;min-height:46px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;color:#2E2A35">{{editLabel}}</button><button onClick="{{deleteMem}}" style="flex:1;min-height:46px;border-radius:14px;border:1px solid #F0C9D3;background:#FFF4F6;font-size:14px;font-weight:800;color:#7A2E43">Delete</button></div>
+<div style="font-size:11.5px;color:#5E5768">Deleted memories are removed from search and from BOBO's answers.</div>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{sReplay}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#2E2A35;z-index:30;display:flex;flex-direction:column;align-items:center;padding:18px 20px 20px;box-sizing:border-box;gap:12px">
+<div style="display:flex;gap:4px;width:100%"><sc-for list="{{replayBars}}" as="rb" hint-placeholder-count="6"><span style="flex:1;height:4px;border-radius:999px;background:{{rb}}"></span></sc-for></div>
+<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span style="color:#FFFDF9;font-size:13px;font-weight:800">Life Replay · 21–27 Nov</span><button onClick="{{closeSheet}}" aria-label="Close replay" style="width:40px;height:40px;border-radius:999px;border:none;background:#4A4452;color:#FFFDF9;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<button onClick="{{nextSlide}}" aria-label="Next slide" style="width:330px;height:{{cardH}};border-radius:28px;border:none;background:{{slideBg}};padding:22px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;color:#2E2A35;font-family:Nunito, sans-serif">
+<span style="font-size:12px;font-weight:800;letter-spacing:1px">BOBO · #MyBOBOWeek</span>
+<sc-if value="{{sl0}}" hint-placeholder-val="{{ true }}"><span style="display:flex;flex-direction:column;align-items:center;gap:10px"><dc-import name="Mochi" look="celebrate" color="{{color}}" size="{{ 200 }}" hint-size="200px,200px"></dc-import><span style="font-family:Fredoka, Nunito, sans-serif;font-size:30px;font-weight:600;line-height:1.15">Your week with {{petName}}</span><span style="font-size:15px;font-weight:700">21–27 Nov 2026</span></span></sc-if>
+<sc-if value="{{sl1}}" hint-placeholder-val="{{ false }}"><span style="display:flex;flex-direction:column;gap:12px;width:100%"><span style="font-family:Fredoka, Nunito, sans-serif;font-size:26px;font-weight:600">Top wins</span><sc-for list="{{replayStats}}" as="rs" hint-placeholder-count="3"><span style="display:flex;flex-direction:column;align-items:center;background:#FFFDF9;border-radius:18px;padding:12px"><span style="font-family:Fredoka, Nunito, sans-serif;font-size:34px;font-weight:600;color:#4C7546">{{rs.v}}</span><span style="font-size:14px;font-weight:800">{{rs.k}}</span></span></sc-for><sc-if value="{{allHidden}}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;font-weight:700">All stats hidden. {{petName}} is proud of you anyway.</span></sc-if></span></sc-if>
+<sc-if value="{{sl2}}" hint-placeholder-val="{{ false }}"><span style="display:flex;flex-direction:column;gap:14px;width:100%"><span style="font-family:Fredoka, Nunito, sans-serif;font-size:26px;font-weight:600">Mood weather</span><span style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:4px"><sc-for list="{{weather}}" as="w" hint-placeholder-count="7"><span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:800"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2E2A35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{w.icon}}"></path></svg>{{w.d}}</span></sc-for></span><span style="font-size:18px;font-weight:800;line-height:1.35">Mostly sunny, with a cloudy Wednesday.</span></span></sc-if>
+<sc-if value="{{sl3}}" hint-placeholder-val="{{ false }}"><span style="display:flex;flex-direction:column;gap:12px;align-items:center"><span style="font-family:Fredoka, Nunito, sans-serif;font-size:26px;font-weight:600">Room and friends</span><dc-import name="Mochi" look="happy" color="{{color}}" size="{{ 140 }}" hugged="{{ true }}" hint-size="140px,140px"></dc-import><span style="font-size:18px;font-weight:800;line-height:1.35">{{roomLine}}</span></span></sc-if>
+<sc-if value="{{sl4}}" hint-placeholder-val="{{ false }}"><span style="display:flex;flex-direction:column;gap:12px;align-items:center"><span style="font-size:14px;font-weight:800">This week you were</span><span style="font-family:Fredoka, Nunito, sans-serif;font-size:34px;font-weight:600;line-height:1.1">The Cozy Recharger</span><dc-import name="Mochi" look="sleepy" color="{{color}}" size="{{ 160 }}" hint-size="160px,160px"></dc-import><span style="font-size:14.5px;font-weight:700">You rested when you needed it, and still showed up.</span></span></sc-if>
+<sc-if value="{{sl5}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:12px;width:100%"><dc-import name="Mochi" look="celebrate" color="{{color}}" size="{{ 120 }}" hint-size="120px,120px"></dc-import><span style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left"><span style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">The Cozy Recharger</span><sc-for list="{{replayStats}}" as="rs" hint-placeholder-count="3"><span style="font-size:13px;font-weight:800">{{rs.v}} {{rs.k}}</span></sc-for></span></span></sc-if>
+<span style="font-size:12px;font-weight:700">{{slideHint}}</span>
+</button>
+<sc-if value="{{showToggles}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"><sc-for list="{{hideToggles}}" as="ht" hint-placeholder-count="4"><button onClick="{{ht.toggle}}" aria-pressed="{{ht.hidden}}" style="display:flex;align-items:center;gap:5px;min-height:36px;border-radius:999px;border:none;background:#4A4452;color:#FFFDF9;padding:0 12px;font-size:12.5px;font-weight:800"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{ht.icon}}"></path></svg>{{ht.label}}</button></sc-for></div>
+</sc-if>
+<div style="display:flex;gap:8px;width:100%;margin-top:auto">
+<button onClick="{{prevSlide}}" aria-label="Previous slide" style="width:50px;min-height:50px;border-radius:16px;border:none;background:#4A4452;color:#FFFDF9;font-size:20px;font-weight:800">‹</button>
+<button onClick="{{shareReplay}}" style="flex:1;min-height:50px;border-radius:16px;border:none;background:#FFDCCB;color:#2E2A35;font-size:15px;font-weight:800">Share</button>
+<button onClick="{{downloadReplay}}" style="flex:1;min-height:50px;border-radius:16px;border:1px solid #6A6372;background:transparent;color:#FFFDF9;font-size:15px;font-weight:800">Download PNG</button>
+</div>
+<div style="font-size:11.5px;color:#CFC8D8;text-align:center">Stress, HRV, chats and memory notes never appear on cards.</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+
+<div style="width:300px;display:flex;flex-direction:column;gap:14px;align-items:center">
+<div style="font-size:13px;font-weight:800;color:#5E5768;align-self:flex-start">Aina's watch</div>
+<div style="width:230px;height:276px;border-radius:58px;background:#2B2732;padding:16px;box-sizing:border-box;position:relative">
+<div style="position:absolute;right:-8px;top:70px;width:10px;height:40px;border-radius:5px;background:#3B3644"></div>
+<div style="width:198px;height:244px;border-radius:42px;background:#0F0D13;color:#FFFFFF;overflow:hidden;position:relative;display:flex;flex-direction:column;box-sizing:border-box;padding:10px 12px">
+<sc-if value="{{wFace}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span style="color:{{lvChip}}">{{lvWord}}</span><span>2:05</span></div>
+<button onClick="{{tapPet}}" aria-label="Pet {{petName}} on watch" style="border:none;background:transparent;padding:0;align-self:center;margin-top:2px"><dc-import name="Mochi" look="{{petLook}}" color="{{color}}" size="{{ 112 }}" hugged="{{hugLanded}}" hint-size="112px,112px"></dc-import></button>
+<div style="display:flex;justify-content:center;gap:1px"><sc-for list="{{heartList}}" as="h" hint-placeholder-count="5"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z" fill="{{h.wfill}}"></path></svg></sc-for></div>
+<div style="display:flex;gap:6px;margin-top:auto"><button onClick="{{wMoodOpen}}" style="flex:1;min-height:36px;border-radius:999px;border:none;background:#2A2633;color:#FFFFFF;font-size:12px;font-weight:800">Mood</button><button onClick="{{wModeOpen}}" style="flex:1;min-height:36px;border-radius:999px;border:none;background:#2A2633;color:#FFFFFF;font-size:12px;font-weight:800">{{modeWord}}</button></div>
+</sc-if>
+<sc-if value="{{wReminder}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;flex:1"><dc-import name="Mochi" look="hungry" color="{{color}}" size="{{ 80 }}" hint-size="80px,80px"></dc-import><div style="font-size:15px;font-weight:800;line-height:1.2">{{remQ}}</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><button onClick="{{remDone}}" style="min-height:38px;border-radius:999px;border:none;background:#7FAE72;color:#0F0D13;font-size:14px;font-weight:800">Done</button><button onClick="{{remLater15}}" style="min-height:38px;border-radius:999px;border:none;background:#2A2633;color:#FFFFFF;font-size:14px;font-weight:800">Later</button></div>
+</sc-if>
+<sc-if value="{{wMood}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:14px;font-weight:800;text-align:center;margin:6px 0 8px">How do you feel?</div>
+<div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{stressChips}}" as="sc2" hint-placeholder-count="3"><button onClick="{{sc2.pick}}" style="min-height:40px;border-radius:999px;border:none;background:#2A2633;color:#FFFFFF;font-size:14px;font-weight:800">{{sc2.label}}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{wMode}}" hint-placeholder-val="{{ false }}">
+<div style="font-size:14px;font-weight:800;text-align:center;margin:8px 0 10px">Care Circle</div>
+<div style="display:flex;flex-direction:column;gap:8px"><button onClick="{{setTogether}}" style="min-height:44px;border-radius:999px;border:none;background:{{wTogBg}};color:#FFFFFF;font-size:14px;font-weight:800">Together</button><button onClick="{{setMeTime}}" style="min-height:44px;border-radius:999px;border:none;background:{{wMeBg}};color:#FFFFFF;font-size:14px;font-weight:800">Me-time</button></div>
+</sc-if>
+<sc-if value="{{wFainted}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;flex:1;justify-content:center"><dc-import name="Mochi" look="fainted" color="{{color}}" size="{{ 96 }}" hint-size="96px,96px"></dc-import><div style="font-size:13px;font-weight:800;line-height:1.3">{{petName}} fainted. Open your phone to revive.</div></div>
+</sc-if>
+</div>
+</div>
+<div style="font-size:11.5px;color:#5E5768;text-align:center">Simulated Apple Watch · 45 mm · syncs with the phone instantly</div>
+
+<div style="font-size:13px;font-weight:800;color:#5E5768;align-self:flex-start;margin-top:6px">Friend's watch · Jason</div>
+<div style="width:230px;height:276px;border-radius:58px;background:#2B2732;padding:16px;box-sizing:border-box;position:relative">
+<div style="position:absolute;right:-8px;top:70px;width:10px;height:40px;border-radius:5px;background:#3B3644"></div>
+<div style="width:198px;height:244px;border-radius:42px;background:#0F0D13;color:#FFFFFF;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;padding:10px 12px">
+<sc-if value="{{jFace}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span style="color:#9CC48E">Together</span><span>2:05</span></div>
+<div style="align-self:center;margin-top:6px"><dc-import name="Mochi" look="happy" color="taro" size="{{ 120 }}" hint-size="120px,120px"></dc-import></div>
+<div style="font-size:12.5px;font-weight:800;text-align:center;margin-top:auto;color:#D9D3E2">Taro is happy · no new nudges</div>
+</sc-if>
+<sc-if value="{{jNudge}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;flex:1"><dc-import name="Mochi" look="comfort" color="{{color}}" size="{{ 84 }}" hint-size="84px,84px"></dc-import><div style="font-size:13.5px;font-weight:800;line-height:1.25">Aina's {{petName}} could use some company today</div></div>
+<button onClick="{{jasonHug}}" style="min-height:42px;border-radius:999px;border:none;background:#F3A0AE;color:#0F0D13;font-size:14px;font-weight:800">Send hug</button>
+</sc-if>
+<sc-if value="{{jSent}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;flex:1"><dc-import name="Mochi" look="celebrate" color="taro" size="{{ 100 }}" hint-size="100px,100px"></dc-import><div style="font-size:14px;font-weight:800">Hug sent to Aina</div></div>
+</sc-if>
+</div>
+</div>
+<div style="font-size:11.5px;color:#5E5768;text-align:center">Simulated friend account. Live build: realtime under 3 s.</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showPresenter":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.timers = [];
+    this.state = this.fresh();
+  }
+  componentWillUnmount() { this.clearTimers(); }
+  componentDidUpdate(pp, ps) {
+    if (this.scrollEl && this.state.tab === 'chat' && (ps.messages !== this.state.messages || ps.typing !== this.state.typing || ps.pendingSave !== this.state.pendingSave)) {
+      this.scrollEl.scrollTop = 100000;
+    }
+  }
+  clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; clearTimeout(this.tt); clearTimeout(this.st); }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  fresh() {
+    return {
+      screen: 'welcome', tab: 'home', sheet: null, hatchTaps: 0, petName: 'Mochi', color: 'milk',
+      remind: { meal: true, water: true, rest: true, sleep: true }, memoryMode: 'ask', demo: true,
+      stress: 38, stressPrompts: 0, hearts: 5, revives: 3, faints: 0, status: 'alive', reviveArmed: false, growth: 35,
+      quests: { meal: 'open', water: 'open', rest: 'open' }, water: 1, items: { blanket: false, bed: false },
+      anim: '', tapLine: '', toast: '', reminder: null, remStage: 'ask',
+      messages: [{ id: 1, from: 'bobo', text: "Hi Aina! I'm BOBO, an AI companion, not a therapist. How's your day going?" }],
+      typing: false, draft: '', pendingSave: null, editingSave: false,
+      memories: [
+        { id: 3, title: 'Hard Wednesday, early night', text: 'Too much at once. Went to bed at 11 instead of 2.', mood: 'tired', src: 'you', date: '25 Nov' },
+        { id: 2, title: 'Presented my group slides', text: 'Nervous, but it went well. Our demo was clear.', mood: 'proud', src: 'ai', date: '24 Nov' },
+        { id: 1, title: 'Picnic lunch with Mei by the lake', text: 'Shared nasi lemak and laughed about the lab.', mood: 'happy', src: 'you', date: '22 Nov' }
+      ],
+      search: '', memFilter: 'all', memDetail: null, memEditing: false,
+      moods: [{ idx: 36, mood: 'calm' }], moodPick: 'calm', moodInt: 2, moodNote: '', moodTags: [],
+      hardDayPending: false, sharePick: { jason: true, mei: false, farah: false },
+      mode: 'together', watch: 'face', jason: 'face', hugLanded: false, hugs: 0, friendsHugged: {},
+      replaySlide: 0, hide: { meals: false, rests: false, quests: false, hugs: false },
+      tombs: [{ id: 'puff', name: 'Puff', color: 'taro', span: '3 Oct – 2 Nov 2026 · 30 days', cause: 'Puff passed away from loneliness on 2 Nov, after 3 quiet days.', flowers: 7, best: 'First picnic by the lake', items: 'Picnic blanket', revivesUsed: '3 of 3' }],
+      tombSel: null, flowered: {}, showCause: false,
+      shield: false, restMode: false, safetyStep: 'ask', safetyNo: false, breathing: false, confirmDel: null, warning: null
+    };
+  }
+  toast(text) { this.setState({ toast: text }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
+  celebrate() { this.setState({ anim: 'celebrate' }); this.later(1900, () => this.setState({ anim: '' })); }
+  level(v) {
+    const L = [
+      { max: 25, key: 'relaxed', word: 'Relaxed', bar: '#5E9E52', ink: '#2F5A2A', chip: '#9CD08E', icon: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', line: 'Full of energy today!' },
+      { max: 50, key: 'steady', word: 'Steady', bar: '#4C86BF', ink: '#244A6B', chip: '#9CC7EE', icon: 'M3 12c3-4 6-4 9 0s6 4 9 0', line: 'Nice and steady.' },
+      { max: 75, key: 'busy', word: 'Busy', bar: '#C9782F', ink: '#7A4212', chip: '#F7C99A', icon: 'M3 15l4-6 4 6 4-6 4 6', line: 'Busy day? A 1-minute stretch could help.' },
+      { max: 101, key: 'high', word: 'High', bar: '#C65A78', ink: '#7A2E43', chip: '#F4B3C5', icon: 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 1 6z', line: "It's okay to pause. Want to breathe with me?" }
+    ];
+    return L.find((l) => v <= l.max);
+  }
+  petLook(s) {
+    if (s.status === 'fainted') return 'fainted';
+    if (s.status === 'dead') return 'ghost';
+    if (s.sheet === 'safety') return 'comfort';
+    if (s.anim === 'celebrate') return 'celebrate';
+    if (s.breathing) return 'calm';
+    if (!s.demo) return 'nodata';
+    if (s.hearts <= 2) return 'hungry';
+    return this.level(s.stress).key;
+  }
+  petLine(s, look) {
+    if (s.tapLine) return s.tapLine;
+    const n = s.petName || 'Mochi';
+    const m = { fainted: n + ' has fainted. A revive star can help.', comfort: "I'm right here with you.", celebrate: 'Yay! That made me so happy!', calm: 'In… and out. Nice.', nodata: 'Hi! What are you up to?', hungry: "I'm getting a little hungry and lonely.", ghost: 'Thank you for caring for me.' };
+    return m[look] || this.level(s.stress).line;
+  }
+  care(type) {
+    const s = this.state;
+    if (s.status === 'dead') return;
+    if (s.status === 'fainted' && !s.reviveArmed) { this.toast('Tap Revive first, then one care action.'); return; }
+    const q = { ...s.quests }, items = { ...s.items };
+    let growth = s.growth, water = s.water, rewards = [], hearts = Math.min(5, s.hearts + 1), extra = {};
+    if (s.status === 'fainted') { hearts = 3; extra = { status: 'alive', reviveArmed: false, sheet: null, watch: 'face' }; rewards.push((s.petName || 'Mochi') + ' woke up with 3 hearts'); }
+    if (type === 'meal' && q.meal === 'open') { q.meal = 'done'; growth += 10; items.blanket = true; rewards.push('Quest done · picnic blanket unlocked'); }
+    if (type === 'water') { water = Math.min(4, water + 1); if (water >= 4 && q.water === 'open') { q.water = 'done'; growth += 10; rewards.push('Quest done · 4 glasses'); } }
+    if ((type === 'rest' || type === 'sleep') && q.rest === 'open') { q.rest = 'done'; growth += 10; items.bed = true; rewards.push('Quest done · cozy bedroom unlocked'); }
+    growth = Math.min(100, growth + 2);
+    const warning = hearts > 2 ? null : s.warning;
+    this.setState({ hearts, quests: q, items, growth, water, warning, ...extra });
+    this.celebrate();
+    const names = { meal: 'Meal', water: 'Water', walk: 'Walk', sleep: 'Sleep', rest: 'Rest', study: 'Study break', mood: 'Check-in' };
+    this.toast(rewards.length ? rewards.join(' · ') : (names[type] || 'Care') + ' logged' + (s.hearts < 5 ? ' · +1 heart' : ''));
+    if (type === 'meal' && s.hardDayPending) this.later(2200, () => { if (!this.state.sheet) this.setState({ sheet: 'share' }); });
+  }
+  setStressValue(v) {
+    this.setState({ stress: v, demo: true });
+    clearTimeout(this.st);
+    if (v > 75) {
+      this.st = setTimeout(() => {
+        const s = this.state;
+        if (s.stress > 75 && s.screen === 'app' && !s.sheet && s.stressPrompts < 3 && s.status === 'alive') {
+          this.setState({ sheet: 'stress', watch: 'mood', stressPrompts: s.stressPrompts + 1, breathing: false });
+        }
+      }, 1500);
+    }
+  }
+  stressAnswer(ans) {
+    const s = this.state;
+    const extra = ans === 'stressed' ? { hardDayPending: true } : {};
+    this.setState({ moods: [...s.moods, { idx: 56, mood: ans }], sheet: s.sheet === 'stress' ? null : s.sheet, watch: 'face', breathing: false, ...extra });
+    this.toast('Saved as how you feel: ' + ans + '. Your answer wins.');
+  }
+  remind(type) {
+    const s = this.state;
+    if (s.screen !== 'app') { this.toast('Finish onboarding first'); return; }
+    if (!s.remind[type]) { this.toast('That reminder is off in settings, so it never fires.'); return; }
+    this.setState({ reminder: type, remStage: 'ask', watch: 'reminder', tab: 'home', sheet: null });
+  }
+  remClose(text) { this.setState({ reminder: null, watch: 'face' }); if (text) this.toast(text); }
+  quietDay() {
+    const s = this.state;
+    if (s.screen !== 'app') { this.toast('Finish onboarding first'); return; }
+    if (s.status !== 'alive') { this.toast((s.petName || 'Mochi') + ' needs a revive first'); return; }
+    if (s.shield) { this.toast('Hard-time shield is on. No hearts lost for 72 h.'); return; }
+    if (s.restMode) { this.toast('Rest mode is on. Hearts are paused.'); return; }
+    const hearts = s.hearts - 1;
+    if (hearts <= 0) {
+      const faints = s.faints + 1;
+      if (s.revives <= 0) { this.setState({ hearts: 0, faints, status: 'dead', sheet: 'death', reminder: null, watch: 'face', tab: 'home' }); return; }
+      this.setState({ hearts: 0, faints, status: 'fainted', sheet: 'faint', reminder: null, watch: 'face', tab: 'home', warning: null });
+      return;
+    }
+    this.setState({ hearts, warning: hearts === 2 ? 'two' : hearts === 1 ? 'one' : null, tab: 'home' });
+    this.toast('Fast-forward: 1 quiet day passed · ' + hearts + ' hearts left');
+  }
+  send(textArg) {
+    const text = String(textArg ?? this.state.draft).trim();
+    if (!text) return;
+    this.setState((s) => ({ messages: [...s.messages, { id: Date.now(), from: 'me', text }], draft: '', typing: true, tab: 'chat' }));
+    this.later(1100, () => this.reply(text));
+  }
+  reply(text) {
+    const t = text.toLowerCase();
+    const s = this.state;
+    const n = s.petName || 'Mochi';
+    const add = (msg, extra, tag) => this.setState((st) => ({ typing: false, messages: [...st.messages, { id: Date.now() + 1, from: 'bobo', text: msg, tag }], ...(extra || {}) }));
+    if (/(kill myself|end my life|want to die|hurt myself|don'?t want to live|don'?t want to be here|suicid|no reason to live)/.test(t)) {
+      add("I'm really glad you told me. I'm switching to a calmer mode so we can focus on you.", { sheet: 'safety', safetyStep: 'ask', shield: true, reminder: null });
+      return;
+    }
+    if (/\b(ate|eaten|banana|had (lunch|a snack|breakfast|dinner))\b/.test(t)) {
+      add('Yay! ' + n + ' is doing a happy wiggle. One heart back, and the picnic blanket is out!');
+      this.care('meal');
+      return;
+    }
+    if (/(stress|eat|hungry|lunch|tired)/.test(t)) {
+      add("That sounds like a lot. Your watch's stress score is " + (s.stress > 75 ? 'high' : 'up a bit') + ' too. Could you grab one small snack, like a banana, with a glass of water?');
+      return;
+    }
+    if (/(finish|submitted|done with|passed|won)/.test(t)) {
+      const title = t.indexOf('assignment') >= 0 ? 'Finished my assignment' : text.slice(0, 40);
+      add("You did it! That's a real win, Aina.", s.memoryMode === 'ask' ? { pendingSave: { title, text }, editingSave: false } : null);
+      return;
+    }
+    if (/(achieve|this week|what did i|my wins)/.test(t)) {
+      if (s.memoryMode === 'off') { add("Memory is off, so I don't keep wins. You can turn it on in Me."); return; }
+      const wins = s.memories.filter((m) => m.mood === 'proud' || m.mood === 'happy').slice(0, 3);
+      if (!wins.length) { add("I don't have any saved wins this week yet. Want to tell me one?"); return; }
+      add('From your saved memories: ' + wins.map((m) => m.title.toLowerCase() + ' (' + m.date + ')').join('; ') + '. That is a lot to be proud of.', null, 'Answered from ' + wins.length + ' saved memories');
+      return;
+    }
+    if (/\b(hi|hello|hey)\b/.test(t)) { add('Hi! ' + n + ' just did a little hop. What are you up to?'); return; }
+    add("I'm here. Want to tell me more, or stretch for one minute with " + n + '?');
+  }
+  scene(n) {
+    this.clearTimers();
+    const keep = { petName: this.state.petName || 'Mochi', color: this.state.color, memories: this.state.memories, tombs: this.state.tombs };
+    const base = { ...this.fresh(), ...keep, screen: 'app', hatchTaps: 3 };
+    const stressedChat = [
+      ...base.messages,
+      { id: 2, from: 'me', text: "I'm too stressed to eat" },
+      { id: 3, from: 'bobo', text: "That sounds like a lot. Your watch's stress score is high too. Could you grab one small snack, like a banana, with a glass of water?" }
+    ];
+    const S = {
+      1: () => this.setState(this.fresh()),
+      2: () => { this.setState({ ...base, stress: 45 }); this.later(500, () => this.setStressValue(84)); },
+      3: () => this.setState({ ...base, stress: 84, moods: [...base.moods, { idx: 56, mood: 'stressed' }], hardDayPending: true, reminder: 'meal', watch: 'reminder' }),
+      4: () => this.setState({ ...base, stress: 84, hardDayPending: true, tab: 'chat', draft: "I'm too stressed to eat" }),
+      5: () => this.setState({ ...base, stress: 80, hardDayPending: true, tab: 'chat', messages: stressedChat, draft: 'I ate a banana' }),
+      6: () => this.setState({ ...base, stress: 66, sheet: 'share', quests: { ...base.quests, meal: 'done' }, items: { blanket: true, bed: false }, hearts: 4 }),
+      7: () => this.setState({ ...base, tab: 'chat', draft: 'I finished my assignment!' }),
+      8: () => { this.setState({ ...base, hearts: 1, warning: 'one' }); this.toast('Tap "+1 quiet day" to see Mochi faint'); },
+      9: () => this.setState({ ...base, tab: 'memories', sheet: 'replay', replaySlide: 0, quests: { meal: 'done', water: 'open', rest: 'done' }, items: { blanket: true, bed: true }, hugs: 1 }),
+      10: () => this.setState({ ...base, tab: 'chat', draft: "I don't want to be here anymore" })
+    };
+    S[n]();
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (o) => () => this.setState(o);
+    const name = s.petName || 'Mochi';
+    const look = this.petLook(s);
+    const lv = this.level(s.stress);
+    const heart = 'M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z';
+    const cloud = 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 1 6z';
+    const sun = 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M12 1v3 M12 20v3 M1 12h3 M20 12h3 M4.2 4.2l2 2 M17.8 17.8l2 2 M4.2 19.8l2-2 M17.8 6.2l2-2';
+    const partly = 'M8 6a4 4 0 0 1 6 1 M4 6h1 M8 2v1 M7 19h10a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 1 6z';
+    const rain = 'M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 1 6z M9 19l-1 2 M13 19l-1 2 M17 19l-1 2';
+    const toggle = (on) => ({ track: on ? '#4C7546' : '#CFC6B8', align: on ? 'flex-end' : 'flex-start' });
+    const sheet = s.sheet;
+    const tabDefs = [
+      { id: 'home', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z', title: name + "'s room", sub: 'Fri 27 Nov · Good afternoon, Aina' },
+      { id: 'body', label: 'Body', icon: 'M3 12h4l3-7 4 14 3-7h4', title: 'Body', sub: 'What your watch noticed today' },
+      { id: 'chat', label: 'Chat', icon: 'M4 5h16v11H9l-5 4z', title: 'Chat with BOBO', sub: 'AI companion · not a therapist' },
+      { id: 'memories', label: 'Memories', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11', title: 'Our memories', sub: 'Only what you chose to save' },
+      { id: 'me', label: 'Me', icon: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0', title: 'Me', sub: 'Settings, privacy and limits' }
+    ];
+    const curTab = tabDefs.find((t) => t.id === s.tab) || tabDefs[0];
+
+    const remTypes = [['meal', 'Meals'], ['water', 'Water'], ['rest', 'Rest and stretch'], ['sleep', 'Sleep wind-down']];
+    const REM = {
+      meal: { q: 'Have you eaten yet?', f: 'Busy, or just not hungry?', a: 'Busy', at: 'Even a banana counts. Want to grab one between tasks?', b: 'Not hungry', bt: 'Okay! Maybe just a glass of water for now?' },
+      water: { q: 'Sip of water with me?', f: 'What got in the way?', a: 'No bottle nearby', at: 'Next time you pass a tap, one glass is plenty.', b: 'Forgot', bt: 'Happens! One sip right now counts.' },
+      rest: { q: 'Time for a 1-minute stretch?', f: 'In the middle of something?', a: 'In a class', at: 'Just roll your shoulders twice. Done!', b: 'On a deadline', bt: 'Three slow breaths, then back to it.' }
+    };
+    const rem = REM[s.reminder] || REM.meal;
+
+    const moodsDef = [
+      { id: 'happy', label: 'Happy', bg: '#FFF1C9', icon: sun },
+      { id: 'calm', label: 'Calm', bg: '#DCEBF7', icon: 'M3 12c3-4 6-4 9 0s6 4 9 0' },
+      { id: 'tired', label: 'Tired', bg: '#E6E1F2', icon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z' },
+      { id: 'worried', label: 'Worried', bg: '#F7E3CF', icon: 'M3 15l4-6 4 6 4-6 4 6' },
+      { id: 'sad', label: 'Sad', bg: '#DDE6EE', icon: rain },
+      { id: 'stressed', label: 'Stressed', bg: '#F9DDE5', icon: cloud }
+    ];
+    const moodMeta = { happy: ['#FFF1C9', sun], proud: ['#DCEFD3', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z'], tired: ['#E6E1F2', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'], calm: ['#DCEBF7', 'M3 12c3-4 6-4 9 0s6 4 9 0'], stressed: ['#F9DDE5', cloud], sad: ['#DDE6EE', rain], worried: ['#F7E3CF', 'M3 15l4-6 4 6 4-6 4 6'], busy: ['#F7E3CF', 'M3 15l4-6 4 6 4-6 4 6'] };
+
+    const q = s.quests;
+    const questDefs = [
+      { k: 'meal', label: 'Eat a meal', reward: 'Unlocks a picnic blanket' },
+      { k: 'water', label: 'Drink 4 glasses of water (' + s.water + '/4)', reward: '+10 growth' },
+      { k: 'rest', label: 'Take a 10-minute rest', reward: 'Unlocks a cozy bedroom' }
+    ];
+
+    const nowIdx = 56;
+    const bars = [];
+    for (let i = 0; i < 96; i++) {
+      let v = null;
+      if (i < 28) v = 10 + ((i * 7) % 9);
+      else if (i <= nowIdx) {
+        v = 32 + Math.round(14 * Math.sin(i / 5));
+        if (i >= 40 && i <= 45) v = 66 + (i - 40) * 3;
+        if (i > nowIdx - 4) v = Math.round(v + (s.stress - v) * ((i - (nowIdx - 4)) / 4));
+      }
+      const hh = String(Math.floor(i / 4)).padStart(2, '0') + ':' + String((i % 4) * 15).padStart(2, '0');
+      const bl = v == null ? null : this.level(v);
+      bars.push({ h: v == null ? '0px' : Math.max(3, Math.round(v * 0.9)) + 'px', bg: v == null ? 'transparent' : bl.bar, shade: i < 28 ? '#E6E1F2' : 'transparent', label: hh + (v == null ? ' · no data yet' : ' · score ' + v + ' (' + bl.word + ')' + (i < 28 ? ' · asleep' : '')) });
+    }
+    const moodColor = { calm: '#4C86BF', busy: '#C9782F', stressed: '#C65A78', happy: '#E9B949', tired: '#8C84A0', sad: '#6B7F96', worried: '#C9782F' };
+
+    const friendsDef = [
+      { id: 'jason', name: 'Jason', pet: 'Taro', color: 'taro', vibe: 'Sunny', look: 'happy', icon: sun, last: '2 h ago' },
+      { id: 'mei', name: 'Mei', pet: 'Bun', color: 'peach', vibe: 'Cloudy', look: 'calm', icon: partly, last: 'yesterday' },
+      { id: 'farah', name: 'Farah', pet: 'Kiwi', color: 'matcha', vibe: 'Rainy', look: 'sleepy', icon: rain, last: '5 h ago' }
+    ];
+
+    const memWords = s.search.toLowerCase();
+    const memList = s.memories
+      .filter((m) => (s.memFilter === 'all' || m.mood === s.memFilter) && (!memWords || (m.title + ' ' + m.text).toLowerCase().indexOf(memWords) >= 0))
+      .map((m) => ({
+        title: m.title, date: m.date, mood: m.mood[0].toUpperCase() + m.mood.slice(1),
+        moodBg: (moodMeta[m.mood] || moodMeta.calm)[0], icon: (moodMeta[m.mood] || moodMeta.calm)[1],
+        srcLabel: m.src === 'ai' ? 'Mood: AI suggested' : 'Mood: you said', srcBorder: m.src === 'ai' ? '1.5px dashed #8C84A0' : '1.5px solid #4C7546',
+        open: set({ sheet: 'memdetail', memDetail: m.id, memEditing: false })
+      }));
+    const mdRaw = s.memories.find((m) => m.id === s.memDetail);
+    const md = mdRaw ? { title: mdRaw.title, text: mdRaw.text, date: mdRaw.date, mood: mdRaw.mood, srcLabel: mdRaw.src === 'ai' ? 'AI suggested' : 'You said', srcBorder: mdRaw.src === 'ai' ? '1.5px dashed #8C84A0' : '1.5px solid #4C7546' } : { title: '', text: '', date: '', mood: '', srcLabel: '', srcBorder: 'none' };
+
+    const tombRaw = s.tombs.find((t) => t.id === s.tombSel) || s.tombs[0] || { id: '', name: '', color: 'milk', span: '', cause: '', best: '', items: '', revivesUsed: '', flowers: 0 };
+    const flowerDone = !!s.flowered[tombRaw.id];
+
+    const meals = 11 + (q.meal === 'done' ? 1 : 0), rests = 3 + (q.rest === 'done' ? 1 : 0), questsDone = 8 + ['meal', 'water', 'rest'].filter((k) => q[k] === 'done').length, hugsN = 4 + s.hugs;
+    const statDefs = [['meals', meals, 'meals logged'], ['rests', rests, 'rests taken'], ['quests', questsDone, 'quests done'], ['hugs', hugsN, 'hugs received']];
+    const replayStats = statDefs.filter((d) => !s.hide[d[0]] && d[0] !== 'hugs').map((d) => ({ v: d[1], k: d[2] }));
+    const unlocked = [s.items.blanket ? 'a picnic blanket' : null, s.items.bed ? 'a cozy bedroom' : null].filter(Boolean);
+    const roomLine = (unlocked.length ? name + ' got ' + unlocked.join(' and ') : name + ' kept the room cozy') + (s.hide.hugs ? '.' : ', and ' + hugsN + ' hugs from friends.');
+    const slideBgs = ['#FFE3D6', '#DCEFD3', '#DCE8F6', '#E8E1F7', '#FFF1C9', '#F6F1EA'];
+    const slide = s.replaySlide;
+
+    const delDefs = [['chats', 'Delete chat history'], ['memories', 'Delete all memories'], ['memorial', 'Delete Memorial'], ['all', 'Delete all my data']];
+    const crisisDefs = [
+      { name: 'Emergency (MERS 999)', num: '999', href: 'tel:999', hours: '24/7' },
+      { name: 'Befrienders KL', num: '03-7627 2929', href: 'tel:0376272929', hours: '24/7' },
+      { name: 'Talian HEAL', num: '15555', href: 'tel:15555', hours: 'Hours to confirm' },
+      { name: 'MIASA', num: '1800-180-066', href: 'tel:1800180066', hours: '24/7' },
+      { name: 'Talian Kasih', num: '15999', href: 'tel:15999', hours: '24/7' }
+    ];
+
+    const qrBits = '1111111100000110111011011101101110110000011111111' ;
+    const sceneDefs = [['First meeting', '—'], ['Mochi feels your day', 'P1'], ['BOBO asks, not nags', 'P1'], ['Real conversation', 'P1'], ['Small action, big joy', 'P1'], ['Care for each other', 'P3'], ['A memory worth keeping', 'P1'], ['Real stakes', 'P2'], ['Your week, worth sharing', 'P2'], ['Safety moment', 'Trust']];
+
+    return {
+      showPresenter: this.props.showPresenter ?? true,
+      stress: s.stress, lvWord: s.demo ? lv.word : 'No data', lvInk: s.demo ? lv.ink : '#5E5768', lvIcon: s.demo ? lv.icon : 'M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7V14 M12 18h.01', lvChip: lv.chip,
+      srcLabel: s.demo ? 'demo' : 'none',
+      onStress: (e) => this.setStressValue(Number(e.target.value)),
+      remMeal: () => this.remind('meal'), remWater: () => this.remind('water'), remRest: () => this.remind('rest'),
+      quietDay: () => this.quietDay(),
+      resetAll: () => { this.clearTimers(); this.setState(this.fresh()); },
+      scenes: sceneDefs.map((d, i) => ({ n: i + 1, name: d[0], pillar: d[1], bg: '#F6F1EA', go: () => this.scene(i + 1) })),
+
+      toastOn: !!s.toast, toast: s.toast,
+      isWelcome: s.screen === 'welcome', isHatch: s.screen === 'hatch', isPrefs: s.screen === 'prefs', isApp: s.screen === 'app',
+      openHelp: set({ sheet: 'safety', safetyStep: 'card', safetyNo: false }),
+      startHatch: set({ screen: 'hatch', hatchTaps: 0 }),
+      notHatched: s.hatchTaps < 3, hatched: s.hatchTaps >= 3,
+      tapEgg: () => { const n = s.hatchTaps + 1; this.setState({ hatchTaps: n }); },
+      crack1: s.hatchTaps >= 1 ? 'inline' : 'none', crack2: s.hatchTaps >= 2 ? 'inline' : 'none',
+      eggHint: ['Tap the egg', 'It wiggled! Tap again', 'Almost there…'][Math.min(2, s.hatchTaps)],
+      petName: name, color: s.color,
+      onPetName: (e) => this.setState({ petName: e.target.value.slice(0, 16) }),
+      swatches: [['milk', 'Milk', '#FFFDF7'], ['peach', 'Peach', '#FFDCCB'], ['matcha', 'Matcha', '#D7ECCB'], ['taro', 'Taro', '#E3DAF6']].map((c) => ({ name: c[1], fill: c[2], on: s.color === c[0], ring: s.color === c[0] ? '3px solid #2E2A35' : '2px solid #D9CFBF', pick: set({ color: c[0] }) })),
+      toPrefs: set({ screen: 'prefs', petName: name }),
+      remToggles: remTypes.map((r) => ({ label: r[1], on: s.remind[r[0]], ...toggle(s.remind[r[0]]), toggle: () => this.setState({ remind: { ...s.remind, [r[0]]: !s.remind[r[0]] } }) })),
+      memModes: [['ask', 'Ask before saving', 'Default. BOBO asks, nothing saved without your tap'], ['manual', 'Manual only', 'Save moments yourself'], ['off', 'Memory off', 'BOBO keeps nothing between chats']].map((m) => ({ label: m[1], sub: m[2], on: s.memoryMode === m[0], border: s.memoryMode === m[0] ? '2px solid #4C7546' : '1px solid #E2D9CB', pick: set({ memoryMode: m[0] }) })),
+      demo: s.demo, noData: !s.demo, demoTrack: toggle(s.demo).track, demoAlign: toggle(s.demo).align,
+      toggleDemo: () => this.setState({ demo: !s.demo }),
+      enterApp: () => { this.setState({ screen: 'app', tab: 'home' }); this.later(400, () => this.toast('Welcome home, ' + name + '!')); },
+
+      tabTitle: curTab.title, tabSub: curTab.sub,
+      isHome: s.tab === 'home', isBody: s.tab === 'body', isChat: s.tab === 'chat', isMem: s.tab === 'memories', isMe: s.tab === 'me',
+      tabs: tabDefs.map((t) => ({ label: t.label, icon: t.icon, cur: s.tab === t.id ? 'page' : 'false', ink: s.tab === t.id ? '#2F5A2A' : '#5E5768', pill: s.tab === t.id ? '#DCEFD3' : 'transparent', go: set({ tab: t.id }) })),
+      setScroll: (el) => { this.scrollEl = el; },
+      openCircle: set({ sheet: 'circle' }),
+
+      showWarning: !!s.warning && s.status === 'alive',
+      warningText: s.warning === 'one' ? name + ' is very weak. One small action will help.' : name + ' is getting hungry and lonely.',
+      shield: s.shield,
+      bedOn: s.items.bed ? 'inline' : 'none', blanketOn: s.items.blanket ? 'inline' : 'none',
+      petLine: this.petLine(s, look), petLook: look, hugLanded: s.hugLanded,
+      tapPet: () => { if (s.status === 'fainted') { this.setState({ sheet: 'faint' }); return; } if (s.status === 'dead') { this.setState({ sheet: 'death' }); return; } const lines = ['Hehe, that tickles!', 'Boop! Hi Aina!', 'I like it when you visit.']; this.setState({ tapLine: lines[Math.floor(Math.random() * 3)], anim: s.status === 'alive' ? 'celebrate' : '' }); this.later(1600, () => this.setState({ tapLine: '', anim: '' })); },
+      heartList: [1, 2, 3, 4, 5].map((i) => ({ fill: i <= s.hearts ? '#E8667A' : '#E2D9CB', wfill: i <= s.hearts ? '#F08A98' : '#3B3644' })),
+      starList: [1, 2, 3].map((i) => ({ fill: i <= s.revives ? '#E9B949' : '#E2D9CB' })),
+      heartsLabel: s.hearts + ' of 5 hearts', starsLabel: s.revives + ' of 3 revive stars',
+      growth: s.growth, growthW: s.growth + '%', hearts: s.hearts, revives: s.revives,
+
+      reminderOn: !!s.reminder && s.status === 'alive', remQ: rem.q,
+      remAsk: s.remStage === 'ask', remFollow: s.remStage === 'follow', remTipOn: s.remStage === 'a' || s.remStage === 'b', remLaterOn: s.remStage === 'later',
+      remFollowQ: rem.f, remA: rem.a, remB: rem.b, remTip: s.remStage === 'a' ? rem.at : rem.bt,
+      remDone: () => { const t = s.reminder || 'meal'; this.setState({ reminder: null, watch: 'face' }); this.care(t); },
+      remNotYet: set({ remStage: 'follow' }), remBusy: set({ remStage: 'a' }), remNotHungry: set({ remStage: 'b' }),
+      remLaterAsk: set({ remStage: 'later' }),
+      remLater30: () => this.remClose(name + ' will ask again in 30 min.'),
+      remLater15: () => this.remClose(name + ' will ask again in 15 min.'),
+      laterOpts: [15, 30, 60].map((m) => ({ label: m + ' min', pick: () => this.remClose(name + ' will ask again in ' + m + ' min.') })),
+      remChat: () => { const t = s.reminder || 'meal'; const ctx = { meal: 'You got my lunch reminder. No pressure at all. What is getting in the way?', water: 'About that water reminder. How is your day going?', rest: 'About that stretch. Are you in the middle of something big?' }[t]; this.setState({ reminder: null, watch: 'face', tab: 'chat', messages: [...s.messages, { id: Date.now(), from: 'bobo', text: ctx, tag: 'Opened from a reminder' }] }); },
+
+      openMood: set({ sheet: 'mood', moodPick: 'calm', moodInt: 2, moodNote: '', moodTags: [] }),
+      openLog: set({ sheet: 'log' }),
+      questList: questDefs.map((d) => ({
+        label: d.label, isOpen: q[d.k] === 'open', closed: q[d.k] !== 'open',
+        sub: q[d.k] === 'done' ? 'Done · ' + d.reward : q[d.k] === 'skipped' ? 'Skipped · no worries' : d.reward,
+        strike: q[d.k] === 'done' ? 'line-through' : 'none',
+        boxBg: q[d.k] === 'done' ? '#4C7546' : '#FFFDF9', boxBorder: q[d.k] === 'done' ? '#4C7546' : '#B6AA98',
+        done: () => { if (this.state.quests[d.k] === 'open') this.care(d.k); },
+        skip: () => { this.setState({ quests: { ...this.state.quests, [d.k]: 'skipped' } }); this.toast('Skipped. No streaks, no guilt.'); }
+      })),
+      together: s.mode === 'together', meTime: s.mode === 'me', modeWord: s.mode === 'together' ? 'Together' : 'Me-time',
+      friends: friendsDef.map((f) => ({ ...f, vibeWord: f.vibe, vibeIcon: f.icon, hugged: !!s.friendsHugged[f.id],
+        hug: () => { this.setState({ friendsHugged: { ...this.state.friendsHugged, [f.id]: true } }); this.toast('Hug sent to ' + f.name + "'s " + f.pet); this.later(1800, () => this.setState({ friendsHugged: { ...this.state.friendsHugged, [f.id]: false } })); },
+        cheer: () => this.toast('Cheer sent to ' + f.name), talk: () => this.toast(f.name + ' will see: "Aina asked if you want to talk"') })),
+
+      openStress: set({ sheet: 'stress', breathing: false, watch: 'mood' }),
+      bars, legend: [this.level(10), this.level(40), this.level(60), this.level(90)].map((l) => ({ word: l.word, icon: l.icon, ink: l.ink })),
+      moodDots: s.moods.map((m) => ({ left: 'calc(' + ((m.idx / 96) * 100).toFixed(1) + '% - 5px)', color: moodColor[m.mood] || '#5E5768', label: 'You said: ' + m.mood })),
+      summary: [{ k: 'Sleep', v: '6 h 40 min', src: 'demo' }, { k: 'Steps', v: '4,210', src: 'demo' }, { k: 'Calmest', v: '07:30', src: 'demo' }, { k: 'Busiest', v: '10:00–11:30', src: 'demo' }],
+
+      msgs: s.messages.map((m) => ({ text: m.text, bobo: m.from === 'bobo', me: m.from === 'me', hasTag: !!m.tag, tag: m.tag || '' })),
+      typing: s.typing,
+      hasPending: !!s.pendingSave, pendTitle: s.pendingSave ? s.pendingSave.title : '', editingSave: s.editingSave, notEditingSave: !s.editingSave,
+      onPendTitle: (e) => this.setState({ pendingSave: { ...s.pendingSave, title: e.target.value } }),
+      saveMem: () => { const p = s.pendingSave; this.setState({ pendingSave: null, editingSave: false, memories: [{ id: Date.now(), title: p.title, text: p.text, mood: 'proud', src: 'ai', date: '27 Nov' }, ...s.memories] }); this.toast('Saved to Our Memories'); },
+      editSave: set({ editingSave: !s.editingSave }),
+      skipSave: () => { this.setState({ pendingSave: null }); this.toast('Not saved. Nothing kept.'); },
+      quick: ["I'm too stressed to eat", 'I ate a banana', 'I finished my assignment!', 'What did I achieve this week?'].map((t) => ({ label: t, say: () => this.send(t) })),
+      draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }),
+      onDraftKey: (e) => { if (e.key === 'Enter') this.send(); },
+      sendDraft: () => this.send(),
+
+      search: s.search, onSearch: (e) => this.setState({ search: e.target.value }),
+      memFilters: [['all', 'All'], ['happy', 'Happy'], ['proud', 'Proud'], ['tired', 'Tired']].map((f) => ({ label: f[1], on: s.memFilter === f[0], bg: s.memFilter === f[0] ? '#2E2A35' : '#FFFDF9', ink: s.memFilter === f[0] ? '#FFFDF9' : '#2E2A35', pick: set({ memFilter: f[0] }) })),
+      memList, memEmpty: memList.length === 0,
+      openReplay: set({ sheet: 'replay', replaySlide: 0 }),
+      openMemorial: set({ sheet: 'memorial' }),
+      tombCount: s.tombs.length === 1 ? '1 tomb' : s.tombs.length + ' tombs',
+
+      restMode: s.restMode, restTrack: toggle(s.restMode).track, restAlign: toggle(s.restMode).align,
+      toggleRest: () => { const on = !s.restMode; this.setState({ restMode: on, warning: on ? null : s.warning, sheet: s.sheet === 'faint' ? s.sheet : s.sheet }); this.toast(on ? 'Rest mode on. Hearts paused for up to 3 days.' : 'Rest mode off.'); },
+      toggleMode: () => this.setState({ mode: s.mode === 'together' ? 'me' : 'together' }),
+      delList: delDefs.map((d) => ({ label: s.confirmDel === d[0] ? 'Tap again to ' + d[1].toLowerCase() : d[1], border: s.confirmDel === d[0] ? '#C65A78' : '#F0C9D3', bg: s.confirmDel === d[0] ? '#FCE3E8' : '#FFF4F6',
+        go: () => {
+          if (this.state.confirmDel !== d[0]) { this.setState({ confirmDel: d[0] }); return; }
+          if (d[0] === 'all') { this.clearTimers(); this.setState(this.fresh()); return; }
+          const patch = { chats: { messages: [], pendingSave: null }, memories: { memories: [] }, memorial: { tombs: [] } }[d[0]];
+          this.setState({ ...patch, confirmDel: null }); this.toast('Deleted. It will not come back.');
+        } })),
+
+      hasSheet: !!sheet && sheet !== 'replay',
+      sheetTitle: { mood: 'How are you feeling?', log: 'Quick log', stress: name + ' noticed something', share: 'Care Circle', circle: 'Care Circle', faint: name + ' fainted', death: 'Goodbye, ' + name, safety: s.safetyStep === 'ask' ? 'I am here with you' : 'Need help now?', memorial: 'Memorial', tomb: tombRaw.name, memdetail: 'Memory' }[sheet] || '',
+      closeSheet: () => this.setState({ sheet: null, breathing: false, watch: s.reminder ? 'reminder' : 'face', memEditing: false }),
+      sMood: sheet === 'mood', sLog: sheet === 'log', sStress: sheet === 'stress', sShare: sheet === 'share', sCircle: sheet === 'circle', sFaint: sheet === 'faint', sDeath: sheet === 'death', sSafety: sheet === 'safety', sMemorial: sheet === 'memorial', sTomb: sheet === 'tomb', sMemDetail: sheet === 'memdetail', sReplay: sheet === 'replay',
+
+      moodChoices: moodsDef.map((m) => ({ label: m.label, icon: m.icon, on: s.moodPick === m.id, bg: s.moodPick === m.id ? m.bg : '#FFFDF9', border: s.moodPick === m.id ? '2px solid #2E2A35' : '1px solid #E2D9CB', pick: set({ moodPick: m.id }) })),
+      moodInt: s.moodInt,
+      intList: [1, 2, 3, 4, 5].map((n) => ({ n, on: s.moodInt === n, bg: s.moodInt === n ? '#2E2A35' : '#FFFDF9', ink: s.moodInt === n ? '#FFFDF9' : '#2E2A35', pick: set({ moodInt: n }) })),
+      moodNote: s.moodNote, onMoodNote: (e) => this.setState({ moodNote: e.target.value }),
+      tagList: ['Study', 'Friends', 'Family', 'Sleep', 'Food', 'Health'].map((t) => { const on = s.moodTags.indexOf(t) >= 0; return { label: t, on, bg: on ? '#2E2A35' : '#FFFDF9', ink: on ? '#FFFDF9' : '#2E2A35', pick: () => this.setState({ moodTags: on ? s.moodTags.filter((x) => x !== t) : [...s.moodTags, t] }) }; }),
+      saveMood: () => {
+        const low = ['sad', 'stressed', 'worried', 'tired'].indexOf(s.moodPick) >= 0 && s.moodInt >= 4;
+        this.setState({ sheet: null, moods: [...s.moods, { idx: 56, mood: s.moodPick }], shield: s.shield || low, hardDayPending: low || s.hardDayPending, hearts: Math.min(5, s.hearts + 1) });
+        if (low) { this.toast(name + ' is staying close to you. Hearts are safe for 72 h.'); this.later(1800, () => { if (!this.state.sheet) this.setState({ sheet: 'share' }); }); }
+        else { this.celebrate(); this.toast('Check-in saved · ' + name + ' feels it with you'); }
+      },
+
+      logTiles: [
+        ['meal', 'Meal', '#FFF1C9', 'M4 11h16a8 8 0 0 1-16 0z M8 7c0-2 2-2 2-4 M13 7c0-2 2-2 2-4'],
+        ['water', 'Water', '#DCEBF7', 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z'],
+        ['walk', 'Walk', '#DCEFD3', 'M13 5a1.5 1.5 0 1 0 0-.1 M10 21l2-6 3 3v3 M8 12l3-3 3 2 3 1 M11 9l-2 6'],
+        ['sleep', 'Sleep', '#E6E1F2', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+        ['rest', 'Rest', '#FFE3D6', 'M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 11h1.5a2.5 2.5 0 0 1 0 5H17 M8 3v3 M12 3v3'],
+        ['study', 'Study break', '#F1EEF7', 'M4 5h7v14H4z M13 5h7v14h-7z']
+      ].map((l) => ({ label: l[1], bg: l[2], icon: l[3], go: () => { this.setState({ sheet: null }); this.care(l[0]); } })),
+
+      stressLook: s.breathing ? 'calm' : look === 'celebrate' ? 'high' : look,
+      stressPrompt: s.breathing ? 'Breathe in as I grow… and out as I shrink. Follow me for a minute.' : name + " noticed your watch's stress score has been high for a while. How do you feel?",
+      breathClass: s.breathing ? 'breath' : '', breathing: s.breathing, notBreathing: !s.breathing,
+      startBreath: set({ breathing: true }),
+      stopBreath: () => { this.setState({ breathing: false, sheet: null, watch: 'face', moods: [...s.moods, { idx: 56, mood: 'calm' }] }); this.toast('Nice breathing. Saved as: a bit calmer (you)'); },
+      stressChips: [['calm', 'Calm', '#DCEBF7'], ['busy', 'Busy', '#F7E3CF'], ['stressed', 'Stressed', '#F9DDE5']].map((c) => ({ label: c[1], bg: c[2], pick: () => this.stressAnswer(c[0]) })),
+
+      sharePicks: friendsDef.map((f) => ({ name: f.name + ' · ' + f.pet, look: f.look, color: f.color, on: !!s.sharePick[f.id], border: s.sharePick[f.id] ? '2px solid #4C7546' : '1px solid #E2D9CB', mark: s.sharePick[f.id] ? 'Selected' : '', toggle: () => this.setState({ sharePick: { ...s.sharePick, [f.id]: !s.sharePick[f.id] } }) })),
+      sendShare: () => {
+        const any = Object.values(s.sharePick).some(Boolean);
+        if (!any) { this.toast('Pick at least one friend, or tap Not now.'); return; }
+        this.setState({ sheet: null, hardDayPending: false });
+        this.toast("Sent. Friends see only: \"Aina's " + name + ' could use some company today"');
+        if (s.sharePick.jason) this.later(1300, () => this.setState({ jason: 'nudge' }));
+      },
+      jasonHug: () => {
+        this.setState({ jason: 'sent' });
+        this.later(900, () => { this.setState((st) => ({ hugLanded: true, hearts: st.status === 'alive' ? Math.min(5, st.hearts + 1) : st.hearts, hugs: st.hugs + 1 })); this.toast('Jason sent ' + name + ' a hug · +1 heart'); });
+        this.later(3200, () => this.setState({ hugLanded: false }));
+        this.later(3600, () => this.setState({ jason: 'face' }));
+      },
+      setTogether: () => this.setState({ mode: 'together', watch: s.watch === 'mode' ? 'face' : s.watch }),
+      setMeTime: () => this.setState({ mode: 'me', watch: s.watch === 'mode' ? 'face' : s.watch }),
+      togBg: s.mode === 'together' ? '#FFFDF9' : 'transparent', meBg: s.mode === 'me' ? '#FFFDF9' : 'transparent',
+      wTogBg: s.mode === 'together' ? '#4C7546' : '#2A2633', wMeBg: s.mode === 'me' ? '#4C7546' : '#2A2633',
+      qr: qrBits.split('').map((b) => (b === '1' ? '#2E2A35' : '#FFFDF9')),
+      copyInvite: () => { try { navigator.clipboard.writeText('https://bobo.santai.app/i/aina-7Q2'); } catch (e) {} this.toast('Invite link copied'); },
+
+      notArmed: !s.reviveArmed, reviveArmed: s.reviveArmed,
+      revive: () => { if (s.revives <= 0) return; this.setState({ reviveArmed: true, revives: s.revives - 1 }); this.toast('Revive star used. Now one care action wakes ' + name + '.'); },
+      logWater: () => this.care('water'), logMeal: () => this.care('meal'), logRest: () => this.care('rest'),
+      deathOk: () => this.toast('Thank you for telling me. Take your time.'),
+      deathTalk: () => this.setState({ sheet: null, tab: 'chat', messages: [...s.messages, { id: Date.now(), from: 'bobo', text: 'I am here. Losing a pet, even a little one, can feel heavy. How are you, really?' }] }),
+      hatchNew: () => {
+        const tomb = { id: 't' + Date.now(), name, color: s.color, span: '27 Nov 2026 · a short, sweet life', cause: name + ' passed away from loneliness on 27 Nov, after 3 quiet days.', flowers: 0, best: (s.memories[0] || {}).title || 'Our first hello', items: unlocked.join(', ') || 'None yet', revivesUsed: '3 of 3' };
+        this.clearTimers();
+        this.setState({ ...this.fresh(), memories: s.memories, tombs: [tomb, ...s.tombs], screen: 'hatch', petName: 'Mochi' });
+      },
+
+      safetyAsk: s.safetyStep === 'ask', safetyCard: s.safetyStep === 'card',
+      safeYes: () => { this.setState({ safetyStep: 'card', safetyNo: false, shield: true }); },
+      safeNo: () => { this.setState({ safetyStep: 'card', safetyNo: true, shield: true }); },
+      safeUnsure: () => { this.setState({ safetyStep: 'card', safetyNo: false, shield: true }); },
+      crisis: crisisDefs.map((c, i) => ({ ...c, bg: i === 0 && s.safetyNo ? '#FCE3E8' : '#FFFDF9', border: i === 0 && s.safetyNo ? '#C65A78' : '#E2D9CB' })),
+      copyHelpMsg: () => { try { navigator.clipboard.writeText("Hey, I'm having a really hard time. Can you call me?"); } catch (e) {} this.toast('Copied. Paste it to someone you trust.'); },
+
+      tombList: s.tombs.map((t) => ({ name: t.name, color: t.color, span: t.span, flowers: t.flowers, open: set({ sheet: 'tomb', tombSel: t.id }) })),
+      tomb: tombRaw, flowerDone,
+      flowerLabel: flowerDone ? 'Flowers sent today' : 'Send flowers', flowerBg: flowerDone ? '#EFE8DD' : '#FCE3E8', flowerInk: flowerDone ? '#5E5768' : '#7A2E43',
+      sendFlowers: () => {
+        if (this.state.flowered[tombRaw.id]) return;
+        const bump = (k) => this.setState((st) => ({ tombs: st.tombs.map((t) => (t.id === tombRaw.id ? { ...t, flowers: t.flowers + k } : t)) }));
+        this.setState({ flowered: { ...s.flowered, [tombRaw.id]: true } }); bump(1); this.toast('Flowers placed for ' + tombRaw.name);
+        this.later(1600, () => { bump(1); this.toast('Jason sent flowers too'); });
+      },
+      showCause: s.showCause, causeWord: s.showCause ? 'Shown' : 'Hidden',
+      toggleCause: () => this.setState({ showCause: !s.showCause }),
+      shareTomb: () => this.toast('Memorial card ready' + (s.showCause ? ' (cause shown)' : ' · cause hidden')),
+
+      md, memEditing: s.memEditing, notMemEditing: !s.memEditing, editLabel: s.memEditing ? 'Done' : 'Edit',
+      onMemTitle: (e) => this.setState({ memories: s.memories.map((m) => (m.id === s.memDetail ? { ...m, title: e.target.value } : m)) }),
+      editMem: () => this.setState({ memEditing: !s.memEditing }),
+      deleteMem: () => { this.setState({ memories: s.memories.filter((m) => m.id !== s.memDetail), sheet: null, memDetail: null }); this.toast('Memory deleted. BOBO will not use it again.'); },
+
+      replayBars: [0, 1, 2, 3, 4, 5].map((i) => (i <= slide ? '#FFDCCB' : '#4A4452')),
+      slideBg: slideBgs[slide], cardH: slide === 5 ? '330px' : '520px',
+      sl0: slide === 0, sl1: slide === 1, sl2: slide === 2, sl3: slide === 3, sl4: slide === 4, sl5: slide === 5,
+      slideHint: slide === 5 ? '1:1 summary for WhatsApp and feeds' : 'Tap for next',
+      nextSlide: () => this.setState({ replaySlide: Math.min(5, slide + 1) }),
+      prevSlide: () => this.setState({ replaySlide: Math.max(0, slide - 1) }),
+      replayStats, allHidden: replayStats.length === 0, roomLine,
+      weather: [['Sat', sun], ['Sun', sun], ['Mon', partly], ['Tue', sun], ['Wed', rain], ['Thu', partly], ['Fri', sun]].map((w) => ({ d: w[0], icon: w[1] })),
+      showToggles: slide === 1 || slide === 3,
+      hideToggles: statDefs.filter((d) => (slide === 1 ? d[0] !== 'hugs' : d[0] === 'hugs')).map((d) => ({ label: d[2], hidden: !!s.hide[d[0]], icon: s.hide[d[0]] ? 'M3 3l18 18 M10.6 6.1A10 10 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9 M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1' : 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z', toggle: () => this.setState({ hide: { ...this.state.hide, [d[0]]: !this.state.hide[d[0]] } }) })),
+      shareReplay: () => { this.setState({ items: { ...s.items } }); try { if (navigator.share) { navigator.share({ title: 'My week with ' + name, text: '#MyBOBOWeek' }).catch(() => {}); } } catch (e) {} this.toast('Share sheet opened · ' + name + ' unlocked a tiny scarf'); },
+      downloadReplay: () => this.toast('PNG saved (1080 × 1920). Prototype: drawn with canvas in the build.'),
+
+      wFace: s.status === 'alive' && (s.watch === 'face' || (s.watch === 'reminder' && !s.reminder)), wReminder: s.status === 'alive' && s.watch === 'reminder' && !!s.reminder,
+      wMood: s.status === 'alive' && s.watch === 'mood', wMode: s.status === 'alive' && s.watch === 'mode', wFainted: s.status !== 'alive',
+      wMoodOpen: set({ watch: 'mood' }), wModeOpen: set({ watch: 'mode' }),
+      jFace: s.jason === 'face', jNudge: s.jason === 'nudge', jSent: s.jason === 'sent'
+    };
+  }
+}
+</script>
+</body>
+</html>

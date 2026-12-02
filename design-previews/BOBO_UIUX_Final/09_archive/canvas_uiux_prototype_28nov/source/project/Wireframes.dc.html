@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO low-fi wireframes S1 to S23</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1440px;height:1340px;box-sizing:border-box;padding:44px 50px;background:#FFFFFF;font-family:Nunito, system-ui, sans-serif;color:#2E2A35;display:flex;flex-direction:column;gap:26px">
+<div>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:38px;font-weight:600">Low-fi wireframes · S1–S23</div>
+<div style="font-size:15px;color:#5E5768">Grey boxes only: layout, hierarchy and the one main action per screen. Dark = primary button. Hatched = dimmed screen behind a sheet. Screen IDs match PRD v3 section 9.</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(8, minmax(0, 1fr));gap:24px 20px">
+<sc-for list="{{screens}}" as="s" hint-placeholder-count="23">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="width:150px;height:{{s.fh}};border:2px solid #2E2A35;border-radius:{{s.fr}};box-sizing:border-box;padding:8px;display:flex;flex-direction:column;gap:5px;overflow:hidden;background:#FAFAF8">
+<sc-for list="{{s.blocks}}" as="b" hint-placeholder-count="6"><div style="height:{{b.h}};width:{{b.w}};background:{{b.bg}};border:{{b.bd}};border-radius:{{b.r}};align-self:{{b.al}};margin-top:{{b.mt}};flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:800;color:{{b.ink}};text-align:center;line-height:1.1;padding:0 3px">{{b.label}}</div></sc-for>
+</div>
+<div style="font-size:13px;font-weight:800">{{s.id}} · {{s.name}}</div>
+<div style="font-size:11.5px;color:#5E5768;line-height:1.3">{{s.note}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      ['S1', 'Welcome', 'Promise, AI notice, Start, guest', 'top|egg|tx|tx|card:AI, not a therapist|btn:Start|lnk:Guest'],
+      ['S2', 'Hatch and name', 'Tap-to-crack, name, colour', 'top|egg|tx|input:Name|chips|card:5 hearts · 3 stars|btn:This is me'],
+      ['S3', 'Preferences', 'Reminders, memory mode, demo data', 'top|tx|tog|tog|tog|card:Ask before saving|tog|btn:Enter room'],
+      ['S4', 'Home', 'Pet in room, hearts, quests', 'top|room|hearts|bar6|btn2:Check in · Log|big:3 quests|card:Care Circle|tabs'],
+      ['S5', 'Mood check-in', '6 moods, intensity, note, tags', 'dim|grid:6 moods|chips|input:Note|chips|btn:Save'],
+      ['S6', 'Quick log', '6 one-tap tiles', 'dim|dim|grid:Meal Water Walk|grid:Sleep Rest Break'],
+      ['S7', 'Reminder card', 'Done · Not yet · Later · Chat', 'top|room|card:Have you eaten yet?|btn2:Done · Not yet|btn2:Later · Chat|tabs'],
+      ['S8', 'Chat', 'AI label, bubbles, quick replies', 'top|card:AI label|bubl|bubr|bubl|chips|input:Message|tabs'],
+      ['S9', 'Save memory + Ask BOBO', 'Save / Edit / Not now', 'top|bubr|bubl|big:Save this win?|bubr|bubl:From memories|tabs'],
+      ['S10', 'Safety mode', 'Are you safe? Crisis card', 'dim|pet|tx|btn2:Yes · No|card:999|card:Befrienders|card:HEAL · MIASA'],
+      ['S11', 'Memories timeline', 'Search, insight, Replay, Memorial', 'top|input:Search|chips|big:Life Replay|card:I noticed|card:Memory|card:Memorial|tabs'],
+      ['S12', 'Memory detail', 'You vs AI mood, edit, delete', 'dim|tx|tx|tx|chips|btn2:Edit · Delete'],
+      ['S13', 'Life Replay', '5 slides + 1:1 summary', 'bars|story:Your week with Mochi|chips|btn2:Share · PNG'],
+      ['S14', 'Me / Settings', 'Reminders, memory, rest, delete', 'top|card:Profile|tog|tog|tog|tog|card:Delete my data|card:Limits|tabs'],
+      ['S15', 'Watch simulator', 'Pet, hearts, reminder, mode', 'watch'],
+      ['S16', 'Body', 'Stress timeline, HRV, summary', 'top|card:Score now|btn:How do you feel?|chart:15-min bars|line:HRV 7 days|grid:Summary|tabs'],
+      ['S17', 'Stress check', 'How do you feel? Breathe', 'dim|pet|tx|btn2:Calm · Busy|btn:Stressed|card:Breathe with Mochi'],
+      ['S18', 'Care Circle', 'Together / Me-time, hugs, invite', 'dim|seg|card:Jason · Sunny|card:Mei · Cloudy|card:Farah · Rainy|card:Invite + QR'],
+      ['S19', 'Hard-day share', 'Ask first, friend picker', 'dim|pet|tx|card:Jason ✓|card:Mei|btn2:Send · Not now'],
+      ['S20', 'Friend nudge', 'Could use some company', 'watch2'],
+      ['S21', 'Faint and revive', 'Revive star + one care action', 'dim|pet|tx|btn:Revive (2 left)|btn2:Water · Meal|lnk:Rest mode'],
+      ['S22', 'Memorial', 'Tomb grid, flowers', 'dim|tx|tombs|tombs'],
+      ['S23', 'Tomb detail', 'Life story, flowers, share', 'dim|tomb|tx|tx|card:Cause (private)|btn:Send flowers|card:Share card']
+    ];
+    const G = '#E3E0DA', D = '#2E2A35';
+    const mk = (tok) => {
+      const [k, label = ''] = tok.split(':');
+      const b = { h: '10px', w: '100%', bg: G, bd: 'none', r: '4px', al: 'stretch', mt: '0', ink: '#5E5768', label };
+      const map = {
+        top: { h: '12px', w: '45%', al: 'flex-end', r: '999px', label: 'Need help' },
+        egg: { h: '64px', w: '50px', al: 'center', r: '50% 50% 46% 46%', bd: '2px solid #9C978F', bg: '#FFFFFF' },
+        pet: { h: '52px', w: '52px', al: 'center', r: '999px', bd: '2px solid #9C978F', bg: '#FFFFFF' },
+        tomb: { h: '70px', w: '70px', al: 'center', r: '35px 35px 8px 8px' },
+        tombs: { h: '64px', label: 'Tomb · Tomb', r: '30px 30px 8px 8px' },
+        room: { h: '82px', r: '10px', label: 'Room + Mochi', bg: '#ECE9E3', bd: '2px solid #CFCAC1' },
+        tx: { h: '6px', w: '80%' },
+        hearts: { h: '8px', w: '70%', label: '' },
+        bar6: { h: '6px' },
+        card: { h: '24px', r: '6px' },
+        big: { h: '44px', r: '8px' },
+        btn: { h: '18px', bg: D, ink: '#FFFFFF', r: '6px' },
+        btn2: { h: '18px', bg: '#FFFFFF', bd: '2px solid #2E2A35', ink: D, r: '6px' },
+        lnk: { h: '12px', bg: 'transparent', ink: D },
+        input: { h: '16px', bg: '#FFFFFF', bd: '1.5px solid #9C978F', r: '999px' },
+        chips: { h: '10px', w: '90%', r: '999px' },
+        tog: { h: '14px', r: '5px', label: 'Toggle' },
+        grid: { h: '42px', r: '6px' },
+        seg: { h: '14px', r: '999px', label: 'Together | Me-time' },
+        dim: { h: '34px', bg: 'repeating-linear-gradient(45deg,#E3E0DA 0 4px,#F3F1EC 4px 8px)', r: '0' },
+        bubl: { h: '16px', w: '68%', al: 'flex-start', r: '8px' },
+        bubr: { h: '16px', w: '60%', al: 'flex-end', bg: '#9C978F', ink: '#FFFFFF', r: '8px' },
+        chart: { h: '40px', r: '6px' },
+        line: { h: '30px', r: '6px' },
+        bars: { h: '4px', bg: D },
+        story: { h: '190px', r: '12px', bg: '#ECE9E3', bd: '2px solid #CFCAC1' },
+        tabs: { h: '18px', mt: 'auto', r: '0', label: 'Home Body Chat Memories Me', bg: '#ECE9E3' }
+      };
+      return { ...b, ...(map[k] || {}), label: label || (map[k] && map[k].label) || '' };
+    };
+    const watch = (two) => [
+      mk(two ? 'tx' : 'top'), mk('pet'), mk(two ? 'tx:Aina\'s Mochi could use company' : 'hearts'), mk(two ? 'btn:Send hug' : 'btn2:Mood · Mode')
+    ];
+    return {
+      screens: S.map((s) => {
+        const isW = s[3] === 'watch' || s[3] === 'watch2';
+        return {
+          id: s[0], name: s[1], note: s[2],
+          fh: isW ? '182px' : '300px', fr: isW ? '34px' : '20px',
+          blocks: isW ? watch(s[3] === 'watch2') : s[3].split('|').map(mk)
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

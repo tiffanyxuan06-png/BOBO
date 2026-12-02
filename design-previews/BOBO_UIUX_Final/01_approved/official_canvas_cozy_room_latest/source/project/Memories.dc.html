@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO Memories · cozy room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+.chip{height:36px;border-radius:10px;border:2.5px solid #3B2F2A;background:#FFFFFF;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:#3B2F2A;padding:0 10px;box-shadow:0 3px 0 #3B2F2A;cursor:pointer}
+@keyframes mg-flutter{0%{transform:translate(0,0)}25%{transform:translate(10px,-8px)}50%{transform:translate(20px,0)}75%{transform:translate(10px,6px)}100%{transform:translate(0,0)}}
+@keyframes mg-pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+.mg-fly{animation:mg-flutter 4s ease-in-out infinite}.mg-pop{animation:mg-pop .5s ease-out both}
+@media (prefers-reduced-motion: reduce){.mg-fly,.mg-pop{animation:none !important}}
+.pol-strip{scrollbar-width:none}.pol-strip::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;background-color:#F8E9D6;background-image:radial-gradient(#EED6BC 1.6px,transparent 1.7px);background-size:18px 18px">
+
+<header style="position:absolute;left:16px;right:16px;top:16px;display:flex;justify-content:space-between;align-items:center">
+<h1 style="margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px">Our memories</h1>
+<button class="chip" onClick="{{ open.help }}" aria-label="Need help" style="height:44px;padding:0 12px;background:#F8E2E7;color:#A8475E;display:inline-flex;align-items:center;gap:6px;font-size:13px"><svg width="14" height="11" viewBox="0 0 11 9" shape-rendering="crispEdges" aria-hidden="true" style=""><rect x="1" y="0" width="1" height="1" fill="#A8475E"></rect><rect x="2" y="0" width="1" height="1" fill="#A8475E"></rect><rect x="6" y="0" width="1" height="1" fill="#A8475E"></rect><rect x="7" y="0" width="1" height="1" fill="#A8475E"></rect><rect x="0" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="1" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="2" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="3" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="5" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="6" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="7" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="8" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="9" y="1" width="1" height="1" fill="#A8475E"></rect><rect x="0" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="1" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="2" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="3" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="4" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="5" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="6" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="7" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="8" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="9" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="10" y="2" width="1" height="1" fill="#A8475E"></rect><rect x="0" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="1" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="2" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="3" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="4" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="5" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="6" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="7" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="8" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="9" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="10" y="3" width="1" height="1" fill="#A8475E"></rect><rect x="1" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="2" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="3" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="4" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="5" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="6" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="7" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="8" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="9" y="4" width="1" height="1" fill="#A8475E"></rect><rect x="2" y="5" width="1" height="1" fill="#A8475E"></rect><rect x="3" y="5" width="1" height="1" fill="#A8475E"></rect><rect x="4" y="5" width="1" height="1" fill="#A8475E"></rect><rect x="5" y="5" width="1" height="1" fill="#A8475E"></rect><rect x="6" y="5" width="1" height="1" fill="#A8475E"></rect><rect x="7" y="5" width="1" height="1" fill="#A8475E"></rect><rect x="8" y="5" width="1" height="1" fill="#A8475E"></rect><rect x="3" y="6" width="1" height="1" fill="#A8475E"></rect><rect x="4" y="6" width="1" height="1" fill="#A8475E"></rect><rect x="5" y="6" width="1" height="1" fill="#A8475E"></rect><rect x="6" y="6" width="1" height="1" fill="#A8475E"></rect><rect x="7" y="6" width="1" height="1" fill="#A8475E"></rect><rect x="4" y="7" width="1" height="1" fill="#A8475E"></rect><rect x="5" y="7" width="1" height="1" fill="#A8475E"></rect><rect x="6" y="7" width="1" height="1" fill="#A8475E"></rect><rect x="5" y="8" width="1" height="1" fill="#A8475E"></rect><rect x="2" y="2" width="1" height="1" fill="#FFFFFF"></rect></svg>Need help</button>
+</header>
+
+<!-- wooden sign tabs -->
+<div role="tablist" aria-label="Memories sections" style="position:absolute;left:16px;right:16px;top:74px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="height:44px;border-radius:8px;border:2.5px solid #3B2F2A;box-shadow:0 3px 0 #3B2F2A;background:{{ t.bg }};color:{{ t.fg }};font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:15px;cursor:pointer">{{ t.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ isMoments }}" hint-placeholder-val="{{ true }}">
+<!-- polaroids on a string: swipe left and right -->
+<div class="pol-strip" role="region" aria-label="Your memories, swipe to see more" style="position:absolute;left:0;right:0;top:128px;height:250px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch">
+<div style="position:relative;display:flex;gap:14px;padding:22px 16px 0;width:max-content;height:100%;box-sizing:border-box">
+<svg width="{{ stringW }}" height="40" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;top:6px"><path d="M0 6 Q25 36 50 8 T100 6" fill="none" stroke="#A9805C" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg>
+<sc-for list="{{ photos }}" as="p" hint-placeholder-count="3">
+<button onClick="{{ p.open }}" aria-label="Open memory: {{ p.title }}, recorded {{ p.date }}" style="all:unset;box-sizing:border-box;cursor:pointer;font-family:Nunito,sans-serif;color:#3B2F2A;position:relative;flex:none;scroll-snap-align:start;scroll-margin-left:16px;margin-top:{{ p.dy }};width:116px;height:max-content;background:#FFFFFF;padding:7px 7px 8px;box-shadow:0 5px 10px rgba(90,60,40,.18);transform:rotate({{ p.r }})">
+<div aria-hidden="true" style="position:absolute;left:50%;top:-10px;width:10px;height:18px;background:#C9694F;border-radius:2px;transform:translateX(-50%)"></div>
+<div style="height:86px;background:{{ p.tint }};display:flex;align-items:flex-end;justify-content:center"><img class="px" src="{{ p.img }}" alt="" style="width:78px;height:78px"></div>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:13px;display:block;margin-top:5px;line-height:1.2">{{ p.title }}</span>
+<span style="font-family:'Pixelify Sans',sans-serif;font-size:12px;font-weight:700;color:#A8502C;display:block;margin-top:2px">{{ p.date }}</span>
+<span style="font-size:10px;color:#6B5A51;font-weight:700">{{ p.who }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div aria-hidden="true" style="position:absolute;left:16px;right:16px;top:378px;display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#6B5A51"><span>{{ photoCount }} memories</span><span>Swipe for more ›</span></div>
+<!-- replay poster -->
+<a href="#" style="position:absolute;left:16px;right:16px;top:404px;background:#3B2F2A;border-radius:10px;padding:8px;text-decoration:none;display:flex;gap:10px;align-items:center;box-shadow:0 4px 0 #A9805C" onClick="{{ open.replay }}">
+<div style="width:74px;height:74px;background:#EEE8FA;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;flex:none"><img class="px" src="/_blob/9575d4608d96ec94899a6496379013e4" alt="" style="width:68px;height:68px"></div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:12px;color:#F7C9A8">NEW · 24–30 NOV</span>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;color:#FFF8EF">Your week with BOBO is ready</span>
+<span style="font-size:12px;color:#E9DCCF;font-weight:700">5 slides · share card ›</span>
+</div>
+</a>
+<label style="position:absolute;left:16px;right:16px;top:506px;height:46px;background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 12px">
+<span aria-hidden="true" style="font-size:15px">🔍</span><input aria-label="Search memories" placeholder="Search memories" style="border:none;outline:none;flex:1;font-family:Nunito,sans-serif;font-size:15px;background:transparent;color:#3B2F2A">
+</label>
+<div style="position:absolute;left:16px;right:16px;top:564px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="chip" style="background:#3B2F2A;color:#FFF8EF" onClick="{{ open.fAll }}">All</button><button class="chip" onClick="{{ open.fWeek }}">This week</button><button class="chip" onClick="{{ open.fHappy }}">Happy</button><button class="chip" onClick="{{ open.fHard }}">Hard days</button>
+</div>
+<a href="Chat.dc.html" style="position:absolute;left:16px;right:16px;top:618px;height:52px;border-radius:12px;border:2.5px dashed #A9805C;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#A8502C;font-weight:800;font-size:14px">Ask BOBO about your memories ›</a>
+</sc-if>
+
+<sc-if value="{{ isReplay }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;top:146px;transform:translateX(-50%);width:270px;height:480px;background:#3B2F2A;border-radius:14px;padding:12px;box-sizing:border-box;box-shadow:0 5px 0 #A9805C">
+<div style="width:100%;height:100%;background:#FCE6D6;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px;box-sizing:border-box">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:13px;color:#9E4A28">MY WEEK WITH BOBO</span>
+<img class="px" src="/_blob/a32bb818b9aba3c99d2d1d1d5674df99" alt="BOBO sparkling" style="width:150px;height:150px">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.1">The Cozy Recharger</span>
+<span style="font-size:13px;color:#6B5A51;font-weight:700">12 meals · 4 rests · 5 hugs</span>
+<div style="display:flex;gap:8px"><button class="chip" style="background:#A8502C;color:#FFFFFF" onClick="{{ open.replay }}">Play</button><button class="chip" onClick="{{ open.share }}">Share</button></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMemorial }}" hint-placeholder-val="{{ false }}">
+<!-- memorial garden (own past BOBOs) -->
+<div style="position:absolute;left:0;top:136px;width:390px;height:300px;overflow:hidden;border-top:2.5px solid #3B2F2A;border-bottom:2.5px solid #3B2F2A;box-sizing:border-box">
+<svg width="390" height="300" viewBox="0 0 130 100" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:0;top:0"><rect x="0" y="0" width="130" height="58" fill="#F6EADB"></rect><rect x="0" y="58" width="130" height="42" fill="#9CCB8F"></rect><rect x="0" y="58" width="130" height="2" fill="#7DB36F"></rect><rect x="14" y="40" width="6" height="18" fill="#8A6648"></rect><rect x="4" y="24" width="28" height="16" fill="#F2B5D4"></rect><rect x="8" y="20" width="20" height="4" fill="#F2B5D4"></rect><rect x="2" y="28" width="4" height="8" fill="#F2B5D4"></rect><rect x="30" y="28" width="4" height="8" fill="#F2B5D4"></rect><rect x="8" y="26" width="4" height="4" fill="#E98AA2"></rect><rect x="20" y="30" width="4" height="4" fill="#E98AA2"></rect><rect x="14" y="22" width="4" height="2" fill="#FFFFFF"></rect><rect x="108" y="42" width="6" height="18" fill="#8A6648"></rect><rect x="98" y="26" width="28" height="16" fill="#F2B5D4"></rect><rect x="102" y="22" width="20" height="4" fill="#F2B5D4"></rect><rect x="96" y="30" width="4" height="8" fill="#F2B5D4"></rect><rect x="124" y="30" width="4" height="8" fill="#F2B5D4"></rect><rect x="102" y="28" width="4" height="4" fill="#E98AA2"></rect><rect x="114" y="32" width="4" height="4" fill="#E98AA2"></rect><rect x="108" y="24" width="4" height="2" fill="#FFFFFF"></rect><rect x="52" y="38" width="26" height="30" fill="#3B2F2A"></rect><rect x="53" y="39" width="24" height="28" fill="#D8D2CC"></rect><rect x="55" y="36" width="20" height="3" fill="#3B2F2A"></rect><rect x="56" y="37" width="18" height="2" fill="#D8D2CC"></rect><rect x="50" y="68" width="30" height="4" fill="#A9805C"></rect><rect x="58" y="30" width="14" height="2" fill="#F7D888"></rect><rect x="57" y="31" width="1" height="1" fill="#F7D888"></rect><rect x="72" y="31" width="1" height="1" fill="#F7D888"></rect><rect x="48" y="70" width="1" height="1" fill="#F2B5D4"></rect><rect x="51" y="71" width="1" height="1" fill="#F7D888"></rect><rect x="78" y="70" width="1" height="1" fill="#FFFFFF"></rect><rect x="81" y="71" width="1" height="1" fill="#C9B8F0"></rect><rect x="30" y="86" width="1" height="1" fill="#E98AA2"></rect><rect x="100" y="88" width="1" height="1" fill="#F2B5D4"></rect><rect x="20" y="94" width="1" height="1" fill="#F7D888"></rect><rect x="110" y="96" width="1" height="1" fill="#FFFFFF"></rect><rect x="64" y="92" width="1" height="1" fill="#C9B8F0"></rect><rect x="40" y="96" width="1" height="1" fill="#E98AA2"></rect><rect x="88" y="94" width="1" height="1" fill="#F2B5D4"></rect><rect x="10" y="80" width="1" height="1" fill="#F7D888"></rect></svg>
+<img class="px" src="/_blob/e76d174c63162b1975543c8c3ff2bf47" alt="" style="position:absolute;left:168px;top:126px;width:54px;height:54px;opacity:.85">
+<div class="mg-fly" aria-hidden="true" style="position:absolute;left:96px;top:50px"><svg width="22" height="16" viewBox="0 0 11 8" shape-rendering="crispEdges" aria-hidden="true" style=""><rect x="0" y="0" width="4" height="3" fill="#C9B8F0"></rect><rect x="7" y="0" width="4" height="3" fill="#C9B8F0"></rect><rect x="1" y="3" width="3" height="3" fill="#F2B5D4"></rect><rect x="7" y="3" width="3" height="3" fill="#F2B5D4"></rect><rect x="5" y="1" width="1" height="6" fill="#3B2F2A"></rect><rect x="4" y="0" width="1" height="1" fill="#3B2F2A"></rect><rect x="6" y="0" width="1" height="1" fill="#3B2F2A"></rect></svg></div>
+<sc-for list="{{ mPetals }}" as="q" hint-placeholder-count="0"><span class="mg-pop" style="position:absolute;left:{{ q.x }};top:{{ q.y }}"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style=""><rect x="2" y="0" width="3" height="2" fill="#F2B5D4"></rect><rect x="0" y="2" width="2" height="3" fill="#F2B5D4"></rect><rect x="5" y="2" width="2" height="3" fill="#F2B5D4"></rect><rect x="2" y="5" width="3" height="2" fill="#F2B5D4"></rect><rect x="2" y="2" width="3" height="3" fill="#F7D888"></rect></svg></span></sc-for>
+</div>
+<div style="position:absolute;left:16px;right:16px;top:446px;text-align:center">
+<p style="margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;display:flex;align-items:center;justify-content:center;gap:6px">In memory <svg width="16" height="13" viewBox="0 0 11 9" shape-rendering="crispEdges" aria-hidden="true" style=""><rect x="1" y="0" width="1" height="1" fill="#3B2F2A"></rect><rect x="2" y="0" width="1" height="1" fill="#3B2F2A"></rect><rect x="6" y="0" width="1" height="1" fill="#3B2F2A"></rect><rect x="7" y="0" width="1" height="1" fill="#3B2F2A"></rect><rect x="0" y="1" width="1" height="1" fill="#3B2F2A"></rect><rect x="1" y="1" width="1" height="1" fill="#E98AA2"></rect><rect x="2" y="1" width="1" height="1" fill="#E98AA2"></rect><rect x="3" y="1" width="1" height="1" fill="#3B2F2A"></rect><rect x="5" y="1" width="1" height="1" fill="#3B2F2A"></rect><rect x="6" y="1" width="1" height="1" fill="#3B2F2A"></rect><rect x="7" y="1" width="1" height="1" fill="#E98AA2"></rect><rect x="8" y="1" width="1" height="1" fill="#E98AA2"></rect><rect x="9" y="1" width="1" height="1" fill="#3B2F2A"></rect><rect x="0" y="2" width="1" height="1" fill="#3B2F2A"></rect><rect x="1" y="2" width="1" height="1" fill="#E98AA2"></rect><rect x="2" y="2" width="1" height="1" fill="#E98AA2"></rect><rect x="3" y="2" width="1" height="1" fill="#E98AA2"></rect><rect x="4" y="2" width="1" height="1" fill="#E98AA2"></rect><rect x="5" y="2" width="1" height="1" fill="#3B2F2A"></rect><rect x="6" y="2" width="1" height="1" fill="#E98AA2"></rect><rect x="7" y="2" width="1" height="1" fill="#E98AA2"></rect><rect x="8" y="2" width="1" height="1" fill="#E98AA2"></rect><rect x="9" y="2" width="1" height="1" fill="#E98AA2"></rect><rect x="10" y="2" width="1" height="1" fill="#3B2F2A"></rect><rect x="0" y="3" width="1" height="1" fill="#3B2F2A"></rect><rect x="1" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="2" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="3" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="4" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="5" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="6" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="7" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="8" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="9" y="3" width="1" height="1" fill="#E98AA2"></rect><rect x="10" y="3" width="1" height="1" fill="#3B2F2A"></rect><rect x="1" y="4" width="1" height="1" fill="#3B2F2A"></rect><rect x="2" y="4" width="1" height="1" fill="#E98AA2"></rect><rect x="3" y="4" width="1" height="1" fill="#E98AA2"></rect><rect x="4" y="4" width="1" height="1" fill="#E98AA2"></rect><rect x="5" y="4" width="1" height="1" fill="#E98AA2"></rect><rect x="6" y="4" width="1" height="1" fill="#E98AA2"></rect><rect x="7" y="4" width="1" height="1" fill="#E98AA2"></rect><rect x="8" y="4" width="1" height="1" fill="#E98AA2"></rect><rect x="9" y="4" width="1" height="1" fill="#3B2F2A"></rect><rect x="2" y="5" width="1" height="1" fill="#3B2F2A"></rect><rect x="3" y="5" width="1" height="1" fill="#E98AA2"></rect><rect x="4" y="5" width="1" height="1" fill="#E98AA2"></rect><rect x="5" y="5" width="1" height="1" fill="#E98AA2"></rect><rect x="6" y="5" width="1" height="1" fill="#E98AA2"></rect><rect x="7" y="5" width="1" height="1" fill="#E98AA2"></rect><rect x="8" y="5" width="1" height="1" fill="#3B2F2A"></rect><rect x="3" y="6" width="1" height="1" fill="#3B2F2A"></rect><rect x="4" y="6" width="1" height="1" fill="#E98AA2"></rect><rect x="5" y="6" width="1" height="1" fill="#E98AA2"></rect><rect x="6" y="6" width="1" height="1" fill="#E98AA2"></rect><rect x="7" y="6" width="1" height="1" fill="#3B2F2A"></rect><rect x="4" y="7" width="1" height="1" fill="#3B2F2A"></rect><rect x="5" y="7" width="1" height="1" fill="#E98AA2"></rect><rect x="6" y="7" width="1" height="1" fill="#3B2F2A"></rect><rect x="5" y="8" width="1" height="1" fill="#3B2F2A"></rect><rect x="2" y="2" width="1" height="1" fill="#FFFFFF"></rect></svg></p>
+<p style="margin:2px 0 0;font-size:13px;font-weight:700;color:#6B5A51">Your past BOBOs will always be in this garden.</p>
+</div>
+<div style="position:absolute;left:16px;right:16px;top:506px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<button onClick="{{ open.tomb }}" aria-label="Mochi, 12 Oct to 2 Nov. Open" style="all:unset;box-sizing:border-box;cursor:pointer;background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:14px;box-shadow:0 3px 0 #3B2F2A;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:Nunito,sans-serif;color:#3B2F2A">
+<span style="width:72px;height:64px;background:#EEE8FA;border:2px solid #3B2F2A;border-radius:8px;display:flex;align-items:flex-end;justify-content:center"><img class="px" src="/_blob/e76d174c63162b1975543c8c3ff2bf47" alt="" style="width:60px;height:60px"></span>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:16px">Mochi</span>
+<span style="font-size:11px;font-weight:800;color:#6B5A51">12 Oct – 2 Nov · 21 days</span>
+<span style="font-size:11px;font-weight:800;color:#A8475E;display:flex;align-items:center;gap:3px"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style=""><rect x="2" y="0" width="3" height="2" fill="#F2B5D4"></rect><rect x="0" y="2" width="2" height="3" fill="#F2B5D4"></rect><rect x="5" y="2" width="2" height="3" fill="#F2B5D4"></rect><rect x="2" y="5" width="3" height="2" fill="#F2B5D4"></rect><rect x="2" y="2" width="3" height="3" fill="#F7D888"></rect></svg>{{ mFlowers }} flowers</span>
+</button>
+<button onClick="{{ open.newbobo }}" style="all:unset;box-sizing:border-box;cursor:pointer;border:2.5px dashed #A9805C;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:Nunito,sans-serif;color:#A8502C;font-weight:800;font-size:13px;text-align:center;padding:8px"><span style="font-family:'Pixelify Sans',sans-serif;font-size:26px">+</span>Welcome a new BOBO</button>
+</div>
+<div style="position:absolute;left:16px;right:16px;top:676px;display:grid;grid-template-columns:3fr 2fr;gap:10px">
+<button class="chip" onClick="{{ sendMFlowers }}" style="height:48px;background:#A8475E;color:#FFFFFF"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" style=""><rect x="2" y="0" width="3" height="2" fill="#FFFFFF"></rect><rect x="0" y="2" width="2" height="3" fill="#FFFFFF"></rect><rect x="5" y="2" width="2" height="3" fill="#FFFFFF"></rect><rect x="2" y="5" width="3" height="2" fill="#FFFFFF"></rect><rect x="2" y="2" width="3" height="3" fill="#F7D888"></rect></svg>Send flowers</button>
+<button class="chip" onClick="{{ open.mshare }}" style="height:48px">Share card</button>
+</div>
+</sc-if>
+
+<nav aria-label="Main" style="position:absolute;left:14px;right:14px;bottom:12px;height:64px;background:#3B2F2A;border-radius:22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:20">
+<a href="Main.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+<a href="Chat.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Chat</a>
+<a href="#" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#3B2F2A;font-size:11px;font-weight:800"><span style="background:#F7C9A8;border-radius:12px;padding:5px 10px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></span><span style="color:#F7C9A8">Memories</span></a>
+<a href="Friends.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6 6 0 0 0-4-5.6"></path></svg><span aria-label="new nudge" style="position:absolute;top:-2px;right:16px;width:9px;height:9px;border-radius:5px;background:#F28BA3"></span>Friends</a>
+<a href="Me.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Me</a>
+</nav>
+
+<!-- sheets + toast: every button opens something (prototype) -->
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<button aria-label="Close" onClick="{{ closeSheet }}" style="all:unset;position:absolute;inset:0;z-index:40;background:rgba(59,47,42,.45);cursor:pointer"></button>
+<div role="dialog" aria-label="{{ sheetTitle }}" style="position:absolute;left:0;right:0;bottom:0;z-index:41;background:#FFF8EF;border-top:3px solid #3B2F2A;border-radius:22px 22px 0 0;padding:10px 18px 26px;display:flex;flex-direction:column;gap:10px;max-height:660px;overflow:auto;box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A">
+<span aria-hidden="true" style="align-self:center;width:44px;height:5px;border-radius:3px;background:#D9B48E"></span>
+<div style="display:flex;align-items:center;gap:10px">
+<sc-if value="{{ hasSheetImg }}" hint-placeholder-val="{{ false }}"><img class="px" src="{{ sheetImg }}" alt="" style="width:56px;height:56px;flex:none"></sc-if>
+<h2 style="margin:0;flex:1;font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;line-height:1.15">{{ sheetTitle }}</h2>
+<button aria-label="Close" class="chip" onClick="{{ closeSheet }}" style="width:40px;height:40px;padding:0;font-size:18px">✕</button>
+</div>
+<sc-if value="{{ hasSheetText }}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;line-height:1.45;color:#6B5A51;white-space:pre-line">{{ sheetText }}</p></sc-if>
+<sc-for list="{{ sheetRows }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.pick }}" style="all:unset;box-sizing:border-box;width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 12px;background:{{ r.bg }};border:2.5px solid #3B2F2A;border-radius:12px;cursor:pointer">
+<span style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-weight:800;font-size:15px">{{ r.l }}</span><sc-if value="{{ r.hasS }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;font-weight:700;color:#6B5A51">{{ r.s }}</span></sc-if></span>
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:15px;color:#A8502C">{{ r.right }}</span>
+</button>
+</sc-for>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px">
+<sc-for list="{{ sheetActs }}" as="a" hint-placeholder-count="2">
+<sc-if value="{{ a.link }}" hint-placeholder-val="{{ false }}"><a href="{{ a.href }}" class="chip" style="height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none;background:{{ a.bg }};color:{{ a.fg }}">{{ a.l }}</a></sc-if>
+<sc-if value="{{ a.btn }}" hint-placeholder-val="{{ true }}"><button class="chip" onClick="{{ a.run }}" style="height:46px;background:{{ a.bg }};color:{{ a.fg }}">{{ a.l }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:24px;right:24px;bottom:92px;z-index:45;background:#3B2F2A;color:#FFF8EF;border-radius:14px;padding:12px 14px;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;text-align:center;box-shadow:0 4px 0 #A9805C">{{ toastText }}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+toast(t){ this.setState({ toastT: t }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toastT: '' }), 2400); }
+sheetVals(D){
+const st = this.state || {}; const k = st.sheet; const d = k ? D[k] : null; const sel = (st.sel || {})[k];
+const open = {}; Object.keys(D).forEach((key) => { open[key] = () => { const x = D[key]; if (x.toast && !x.title) this.toast(x.toast); else this.setState({ sheet: key }); }; });
+const isArt = (h) => !!h && /\.dc\.html$/.test(h);
+const rows = (d && d.rows || []).map((r, i) => { const on = d.choose ? (sel ?? d.def ?? -1) === i : false; return { l: r[0], s: r[1] || '', hasS: !!r[1], right: d.choose ? (on ? '●' : '○') : (r[2] || ''), bg: on ? '#FCE6D6' : '#FFFFFF', pick: () => { if (d.choose) this.setState({ sel: { ...(this.state.sel || {}), [k]: i } }); else if (r[3]) this.toast(r[3]); } }; });
+const acts = (d && d.acts || []).map((a) => ({ l: a[0], link: isArt(a[2]), btn: !isArt(a[2]), href: isArt(a[2]) ? a[2] : '#', bg: a[1] === 'p' ? '#A8502C' : a[1] === 'd' ? '#B23F33' : a[1] === 'c' ? '#A8475E' : '#FFFFFF', fg: (a[1] === 'p' || a[1] === 'd' || a[1] === 'c') ? '#FFFFFF' : '#3B2F2A', run: () => { this.setState({ sheet: null }); if (a[2]) this.toast(a[2]); } }));
+return { open, closeSheet: () => this.setState({ sheet: null }), sheetOpen: !!d, sheetTitle: d ? d.title : '', sheetText: d && d.text || '', hasSheetText: !!(d && d.text), sheetImg: d && d.img || '', hasSheetImg: !!(d && d.img), sheetRows: rows, sheetActs: acts, toastOn: !!st.toastT, toastText: st.toastT || '' };
+}
+
+constructor(p){ super(p); this.state = { tab: 'moments', mFlowers: 4, mPetals: [] }; }
+renderVals() {
+const t = this.state.tab;
+const mk = (id, label) => ({ label, on: t === id, bg: t === id ? '#F7C9A8' : '#FFFFFF', fg: '#3B2F2A', pick: () => this.setState({ tab: id }) });
+const PH = [
+{ title: 'Finished my assignment', date: '1 Dec 2026', full: 'Tue 1 Dec 2026, 12:41', who: 'Saved by you', saved: 'You (Save in chat)', mood: 'Happy', note: 'You told BOBO you finally finished your assignment.', img: '/_blob/9575d4608d96ec94899a6496379013e4', tint: '#FFF1CF' },
+{ title: 'A quieter evening', date: '27 Nov 2026', full: 'Fri 27 Nov 2026, 21:10', who: 'Saved by you', saved: 'You (check-in note)', mood: 'Calm', note: 'You checked in as calm after a busy week.', img: '/_blob/e76d174c63162b1975543c8c3ff2bf47', tint: '#E2EFE6' },
+{ title: 'The walk helped', date: '25 Nov 2026', full: 'Wed 25 Nov 2026, 17:32', who: 'BOBO asked, you agreed', saved: 'BOBO asked, you agreed', mood: 'Relieved', note: 'BOBO asked “Save this?” after you said the walk helped, and you said yes.', img: '/_blob/1a38940270c1ddf103b6bef51134ad34', tint: '#E3EEF7' },
+{ title: 'Lunch with Mei', date: '22 Nov 2026', full: 'Sun 22 Nov 2026, 13:05', who: 'Saved by you', saved: 'You (Save in chat)', mood: 'Happy', note: 'Nasi lemak with Mei after class. You said it was the best part of the week.', img: '/_blob/7e18fd8bae87ba3686b25692bd929180', tint: '#FCE6D6' },
+{ title: 'Slept early for once', date: '19 Nov 2026', full: 'Thu 19 Nov 2026, 22:48', who: 'BOBO asked, you agreed', saved: 'BOBO asked, you agreed', mood: 'Proud', note: 'You went to bed before 11 pm and told BOBO you felt proud of it.', img: '/_blob/647df41db2050882e8d567a91e732dc8', tint: '#EEE8FA' },
+{ title: 'First week with BOBO', date: '15 Nov 2026', full: 'Sun 15 Nov 2026, 20:00', who: 'Saved by you', saved: 'You (Save in chat)', mood: 'Hopeful', note: 'One week since the stork brought BOBO. You wrote: “a small friend for busy days”.', img: '/_blob/d70aa381b83e261d3c194cbbdcbfdc2f', tint: '#FFF1CF' }
+];
+const ROT = ['-5deg', '2deg', '6deg', '-3deg', '4deg', '-6deg'], DY = ['0px', '18px', '4px', '20px', '2px', '16px'];
+const SHEETS = {
+...PH.reduce((o, p, k) => { o['m' + k] = { title: p.title, img: p.img, text: p.note, rows: [['Recorded', p.full], ['Mood', p.mood], ['Saved by', p.saved]], acts: [['Ask BOBO about it', 's', 'Chat.dc.html'], ['Edit', 's', 'Edit opens the mood and note (demo)'], ['Delete', 'd', 'Memory deleted (demo)']] }; return o; }, {}),
+help: { title: 'Need help now?', text: "You're not alone. These lines are free. If you are in danger, call 999.", rows: [['Emergency (MERS999)', '24/7', '999', 'Opens your phone to call 999'], ['Befrienders KL', '24/7 · someone to listen', '03-7627 2929', 'Opens your phone to call Befrienders'], ['Talian HEAL', 'Mental health line', '15555', 'Opens your phone to call 15555'], ['MIASA', '24/7', '1800-180-066', 'Opens your phone to call MIASA'], ['Talian Kasih', '24/7', '15999', 'Opens your phone to call 15999']], acts: [['Talk to BOBO', 's', 'Chat.dc.html'], ['Close']] },
+
+replay: { title: 'Your week with BOBO', img: '/_blob/9575d4608d96ec94899a6496379013e4', text: '24–30 Nov · 5 slides · you choose what to show', rows: [['1. Your week in one line'], ['2. Body weather', 'Hidden by default'], ['3. Little wins'], ['4. Room and friends', 'Picnic blanket · 5 hugs'], ['5. Next week, gently']], acts: [['Share', 'p', 'Share sheet opens on your phone'], ['Download PNG', 's', 'Saved as a PNG']] },
+share: { toast: 'Share sheet opens on your phone' },
+fAll: { toast: 'Showing all memories' }, fWeek: { toast: 'Showing this week' }, fHappy: { toast: 'Showing happy moments' }, fHard: { toast: 'Showing hard days' },
+tomb: { title: 'Mochi', img: '/_blob/e76d174c63162b1975543c8c3ff2bf47', text: '12 Oct – 2 Nov 2026 · 21 days together. Mochi grew to level 3 and loved the picnic blanket.', rows: [['Flowers from friends', 'Jason, Mei'], ['Who can see this', 'Friends in your Care Circle · never the cause']], acts: [['Share card', 's', 'Memorial card ready to share'], ['Close', 'p']] },
+mshare: { title: 'Share Mochi\'s card', text: 'A memorial card with Mochi\'s portrait, name and dates, plus the BOBO link and QR. The cause is never shown.', acts: [['Share', 'p', 'Share sheet opens on your phone'], ['Download PNG', 's', 'Saved as a PNG']] },
+newbobo: { title: 'Welcome a new BOBO?', img: '/_blob/e76d174c63162b1975543c8c3ff2bf47', text: 'A stork brings a new BOBO. Unlocked colours carry over, and Mochi stays in your Memorial.', acts: [['Yes, welcome', 'p', 'The stork is on its way (demo)'], ['Not yet']] },
+
+};
+return { ...this.sheetVals(SHEETS), mFlowers: this.state.mFlowers, mPetals: this.state.mPetals, sendMFlowers: () => { const n = this.state.mPetals.length; const sp = [['150px','226px'],['222px','228px'],['132px','244px'],['240px','244px'],['186px','240px']]; this.setState({ mFlowers: this.state.mFlowers + 1, mPetals: this.state.mPetals.concat([{ x: sp[n % 5][0], y: sp[n % 5][1] }]) }); this.toast('Flowers sent to Mochi'); }, 
+tabs: [mk('moments', 'Moments'), mk('replay', 'Replay'), mk('memorial', 'Memorial')],
+isMoments: t === 'moments', isReplay: t === 'replay', isMemorial: t === 'memorial',
+photos: PH.map((p, k) => ({ title: p.title, date: p.date, who: p.who, img: p.img, tint: p.tint, r: ROT[k % 6], dy: DY[k % 6], open: () => this.setState({ sheet: 'm' + k }) })), photoCount: PH.length, stringW: (PH.length * 130 + 32) + 'px'
+};
+}
+}
+</script>
+</body>
+</html>

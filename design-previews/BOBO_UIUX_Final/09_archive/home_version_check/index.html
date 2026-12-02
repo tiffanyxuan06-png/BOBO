@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOBO Home version check</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same review-board style as the BOBO previews
+   IDEA: before / after audit sheet
+   PICTURE: the two Home versions side by side
+   COLOUR and TYPE: BOBO tokens, Fredoka + Nunito
+   LAYOUT: pair of phones, then tables */
+:root{--ink:#3B2F2A;--muted:#6B5A51;--paper:#FFF8EF;--wall:#F8E9D6;--dot:#EED6BC;--apricot:#A8502C;--apricot-soft:#FCE6D6;--sage:#3F7158;--sage-soft:#E2EFE6;--line:#EADCCB;--honey:#FFF1CF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.banner{background:var(--honey);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:14px;margin:10px 0 14px}
+.sec{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:14px;margin-top:16px}
+.sec h2{font-size:21px;margin-bottom:8px}
+.pair{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;flex:0 1 300px}figure img{width:100%;border:2px solid var(--ink);border-radius:14px;display:block;background:#fff}
+figcaption{font-weight:800;font-size:13px;margin:0 0 4px}
+.old figcaption{color:#9E4A28}.new figcaption{color:var(--sage)}
+.small{font-size:12.5px;color:var(--muted);font-weight:700}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--apricot-soft)}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.bad{background:#F6D3CF;color:#8E2A20}.ok{background:var(--sage-soft);color:var(--sage)}.chk{background:var(--honey);color:#6B4E00}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 style="font-size:28px">BOBO Home · which version preview v2 uses, and which v3 will use</h1>
+<div class="banner">Check only. Nothing is rebuilt yet, and nothing goes onto the official canvas, repo, docs or handoff ZIP.</div>
+
+<div class="sec"><h2>Side by side</h2>
+<div class="pair">
+<figure class="old"><figcaption>Now in preview v2 · old official-canvas Home (+ emotion v2.2 lines)</figcaption><img src="old/home_meal.png" alt="Old Home: small window, speech bubble above BOBO, floor strip"></figure>
+<figure class="new"><figcaption>v3 will use · Concept F "Cozy Home" (approved 1 Dec)</figcaption><img src="new/F_full_390.png" alt="Concept F Home: cottage room, dialogue box under the room, sticky-note quests"></figure>
+<figure class="new"><figcaption>Concept F · scenarios sheet</figcaption><img src="new/F_sheet_scenarios.png" alt="Concept F in several states"></figure>
+</div></div>
+
+<div class="sec"><h2>The two versions</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Now in v2</th><th>v3 will use</th></tr>
+<tr><td><b>Source</b></td><td>"BOBO Cozy Room UI · latest" official canvas (7:26 am), re-shot with the approved emotion v2.2 lines in "BOBO emotion &amp; context · preview v2.2"</td><td>"BOBO Home · Concept F · Cozy Home (preview)", latest version, layout and interactions approved 1 Dec</td></tr>
+<tr><td><b>Top</b></td><td>HP tag and 🔔 floating inside the room</td><td>Name tag with LV + growth bar, ♪, Need help; second row: HP sticker (bar, %, ★★★), 🔔, ⌚</td></tr>
+<tr><td><b>Room</b></td><td>Wallpaper with a small window at the top left and a floor strip</td><td>Full-width cottage room: garden window with weather, lamp, frame, plant, shelf, rug, food bowl and cup, locked picnic blanket and bedroom</td></tr>
+<tr><td><b>BOBO</b></td><td>128 px on the floor</td><td>150 px, tappable (01 / 05 / 21)</td></tr>
+<tr><td><b>BOBO speaks</b></td><td>Speech bubble above BOBO</td><td>Dialogue box under the room with a notch at BOBO; Done / Not yet / Later / Chat with BOBO; "or drag the bowl to BOBO"</td></tr>
+<tr><td><b>Below</b></td><td>–</td><td>"Today's tiny things": 3 sticky-note quests, ♡ hugs pill, Check in, ＋ Log, Weather report</td></tr>
+<tr><td><b>Stress</b></td><td>Window tag</td><td>Window weather (clouds / rain) + tag "watch score · demo"</td></tr>
+<tr><td><b>Art</b></td><td>–</td><td>Placeholder room art. Your final art (HOME_ASSET_SPEC F-1) is still pending; v3 swaps it in later without layout changes</td></tr>
+</table></div>
+<p class="small">One check before v3: the Concept F page says its lines come from emotion system v2.1; v2.2 was approved 12 minutes later. v3 will use Concept F's layout with the v2.2 lines (text and sprite choice only, no UI change).</p></div>
+
+<div class="sec"><h2>Everything in preview v2 that uses an outdated version</h2>
+<div class="scroll"><table>
+<tr><th>Where in v2</th><th>Uses now</th><th>Status</th><th>v3 change</th></tr>
+<tr><td>Tour Part 1, all 7 steps</td><td>Old Home screenshots (meal, done, sad, hug, high)</td><td><span class="tag bad">outdated</span></td><td>Run on Concept F itself with tutorial data; coach marks re-anchored (list below)</td></tr>
+<tr><td>Tour Part 2, HP 40 % and 20 %</td><td>Old Home screenshots</td><td><span class="tag bad">outdated</span></td><td>Concept F HP sticker in its existing low state; values stay "example · not final"</td></tr>
+<tr><td>Final Home after naming</td><td>Old Home screenshot</td><td><span class="tag bad">outdated</span></td><td>Concept F, new BOBO, default room</td></tr>
+<tr><td>Watch section</td><td>Old Home with the watch sheet, and the old Home next to the watch frame</td><td><span class="tag bad">outdated</span></td><td>Same watch content update, shown with Concept F; opens from F's ⌚ button. The watch face itself doesn't change</td></tr>
+<tr><td>Body section</td><td>Official-canvas Body sheet</td><td><span class="tag chk">check</span></td><td>Body isn't redesigned, so it stays. If its background shows the old Home, I re-shoot it over Concept F with the sheet unchanged</td></tr>
+<tr><td>"Body and Home unchanged" section</td><td>Old Home screenshot</td><td><span class="tag bad">outdated</span></td><td>Replaced with Concept F</td></tr>
+<tr><td>Memories (Mochi → BOBO)</td><td>Official-canvas Memories</td><td><span class="tag ok">current</span></td><td>No change; Memories hasn't been redesigned</td></tr>
+<tr><td>Welcome, Sign in, Create account, Demo accounts, Name, Part 2 cards</td><td>Shared components only</td><td><span class="tag ok">current</span></td><td>No change</td></tr>
+<tr><td>Stork opening</td><td>Placeholder art + original sprites</td><td><span class="tag ok">current</span></td><td>No change except the story text, once Q7 arrives</td></tr>
+</table></div></div>
+
+<div class="sec"><h2>Where each tutorial step points in Concept F</h2>
+<div class="scroll"><table>
+<tr><th>Step</th><th>v2 pointed at</th><th>v3 points at (existing Concept F element)</th></tr>
+<tr><td>Meet BOBO</td><td>BOBO, old room</td><td>BOBO in the cottage room</td></tr>
+<tr><td>BOBO reminds you gently</td><td>Done in the speech bubble</td><td>Done in the dialogue box (the bowl also works)</td></tr>
+<tr><td>Caring for yourself</td><td>Old HP tag</td><td>HP sticker in row 2</td></tr>
+<tr><td>Tell BOBO how you feel</td><td>Old Check in button</td><td>☺ Check in under the quests</td></tr>
+<tr><td>BOBO feels with you</td><td>BOBO, sad</td><td>BOBO + dialogue box, sad line from v2.2</td></tr>
+<tr><td>Friends can send hugs</td><td>Old bubble</td><td>♡ hugs pill and the hug reaction</td></tr>
+<tr><td>Your watch shapes BOBO's day</td><td>Old bubble</td><td>Window weather + tag, then the stress question in the dialogue box</td></tr>
+<tr><td>Part 2: HP 40 % / 20 %</td><td>Old HP tag</td><td>HP sticker, low state</td></tr>
+</table></div></div>
+
+<div class="sec"><h2>Documentation changes to record (not applied)</h2>
+<div class="scroll"><table>
+<tr><th>Document</th><th>Section</th><th>Change when docs are next updated</th></tr>
+<tr><td>PRD v3.1</td><td>D19, F02 colour unlocks</td><td>7 colours unlock together after 14 consecutive login days. A missed day before unlocking resets the count. Unlocked colours stay forever. A missed login never deducts HP or removes rewards. Silent.</td></tr>
+<tr><td>PRD v3.1</td><td>F15 step 4, S2, demo scene 1</td><td>Stork opening 5 s → 9 s, new storyboard, origin story from Q7</td></tr>
+<tr><td>PRD v3.1</td><td>D17, S1, S1b, F15</td><td>Demo accounts move off Welcome to a small link on Sign in</td></tr>
+<tr><td>PRD v3.1</td><td>Demo Controls (F15, S27, demo layout, scene 8, F14 demo)</td><td>Removed (Q12); the demo script needs another way to show scene 8</td></tr>
+<tr><td>PRD v3.1</td><td>F15 tutorial</td><td>Part 1 completion token required to create an account; tutorial runs on the live Home</td></tr>
+<tr><td>PRD v3.1 / TRD</td><td>HP values</td><td>Marked as examples until HP mechanics are approved</td></tr>
+<tr><td>Asset specs</td><td>New</td><td>STORK_ASSET_SPEC S-1 alongside HOME_ASSET_SPEC</td></tr>
+</table></div></div>
+</div>
+</body>
+</html>

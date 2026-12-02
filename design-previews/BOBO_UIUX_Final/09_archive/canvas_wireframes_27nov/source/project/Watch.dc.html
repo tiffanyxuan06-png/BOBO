@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO watch simulator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#1E1B24}
+.ph{width:360px;height:740px;border:1px solid #fff;border-radius:40px;background:linear-gradient(170deg,#FFF0E8 0%,#FBEFF4 45%,#F1EAFB 100%);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;box-shadow:0 24px 60px rgba(110,80,170,.18)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 8px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.help{font:inherit;font-size:12px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.75);padding:6px 12px;min-height:32px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.1)}
+.bd{flex:1;padding:8px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.tabs{display:flex;justify-content:space-around;margin:0 14px 14px;padding:12px 0;border-radius:24px;background:rgba(255,255,255,.8);font-size:11px;color:#6B6078;box-shadow:0 4px 16px rgba(110,80,170,.1)}
+.tabs .on{color:#1E1B24;font-weight:700}
+.box{border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:12px 14px;font-size:13px;line-height:1.45;background:rgba(255,255,255,.66);box-shadow:0 4px 18px rgba(110,80,170,.08)}
+.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.85);padding:10px 16px;min-height:44px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.08)}
+.pri{background:#1E1B24;border-color:#1E1B24;color:#fff}
+.lbl{font-size:11px;color:#6B6078;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.out{width:360px;font-size:13px;line-height:1.5;margin:18px 0 0;color:#3D3548}
+.tag{display:inline-block;font-size:10px;font-weight:600;border-radius:999px;padding:3px 8px;color:#5B4A86;background:#ECE4FB}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.8);padding:8px 14px;min-height:36px;color:#1E1B24}
+</style>
+</helmet>
+<div style="width:1656px;height:620px;box-sizing:border-box;padding:40px 48px;background:linear-gradient(135deg,#EEE6FD 0%,#F7EEF8 50%,#FDEFE6 100%);display:flex;flex-direction:column;gap:24px">
+<div>
+<h1 style="margin:0;font-size:28px">7 · Watch simulator (on-screen, labelled "simulated")</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#444">F09 · Desktop shows phone + watch side by side; mobile shows a toggle · Every watch action updates the phone instantly and the other way round</p>
+</div>
+<div style="display:flex;gap:56px">
+
+<div style="width:240px">
+<div style="width:220px;height:264px;border:10px solid #2A2236;border-radius:52px;background:#111;color:#fff;box-sizing:border-box;padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+<div style="font-size:12px;color:#ccc">10:09 · simulated</div>
+<svg width="96" height="86" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="65" rx="48" ry="42" fill="#000" opacity=".06"/><ellipse cx="60" cy="62" rx="48" ry="42" fill="#FFBE7A"/><ellipse cx="43.2" cy="41" rx="13.44" ry="6.72" fill="#fff" opacity=".6"/><ellipse cx="33.6" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><ellipse cx="86.4" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><path d="M42 58 l10 4 M78 58 l-10 4" stroke="#111" stroke-width="3"/><path d="M50 80 q10 -6 20 0" stroke="#111" fill="none" stroke-width="3"/><path d="M104 30 l14 -14 l4 20z" fill="#fff"/></svg>
+<div style="font-size:13px">Busy · stress 64</div>
+<div style="font-size:14px">♥♥♥♥♡</div>
+</div>
+<p class="out" style="width:240px"><b>Pet face.</b> Outcome: Mochi's stress look and hearts at a glance, like the emoji watch faces users already post.</p>
+</div>
+
+<div style="width:240px">
+<div style="width:220px;height:264px;border:10px solid #2A2236;border-radius:52px;background:#111;color:#fff;box-sizing:border-box;padding:18px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;color:#ccc;text-align:center">Mochi</div>
+<div style="font-size:16px;font-weight:700;line-height:1.3">Have you eaten yet?</div>
+<div style="flex:1"></div>
+<button class="btn" style="background:#C6B0F8;border-color:#C6B0F8;color:#1E1B24;border-radius:22px">Done</button>
+<button class="btn" style="background:#333;border-color:#B79CF5;color:#fff;border-radius:22px">Later</button>
+</div>
+<p class="out" style="width:240px"><b>Reminder.</b> Outcome: two big buttons only. "Done" ticks the quest and refills a heart on the phone.</p>
+</div>
+
+<div style="width:240px">
+<div style="width:220px;height:264px;border:10px solid #2A2236;border-radius:52px;background:#111;color:#fff;box-sizing:border-box;padding:18px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;color:#ccc;text-align:center">Care Circle</div>
+<div style="font-size:15px;font-weight:700;line-height:1.3">Aina's Mochi could use some company today.</div>
+<div style="flex:1"></div>
+<button class="btn" style="background:#C6B0F8;border-color:#C6B0F8;color:#1E1B24;border-radius:22px">Send hug</button>
+</div>
+<p class="out" style="width:240px"><b>Friend nudge (Jason).</b> Outcome: one tap from the wrist; a heart lands on Aina's Mochi within 3 s.</p>
+</div>
+
+<div style="width:240px">
+<div style="width:220px;height:264px;border:10px solid #2A2236;border-radius:52px;background:#111;color:#fff;box-sizing:border-box;padding:18px 14px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center">
+<div style="font-size:12px;color:#ccc">Mode</div>
+<button class="btn" style="width:100%;background:#C6B0F8;border-color:#C6B0F8;color:#1E1B24;border-radius:22px">Together</button>
+<button class="btn" style="width:100%;background:#333;border-color:#B79CF5;color:#fff;border-radius:22px">Me-time</button>
+<div style="font-size:12px;color:#ccc;line-height:1.4">Me-time hides friends and pauses nudges</div>
+</div>
+<p class="out" style="width:240px"><b>Together / Me-time.</b> Outcome: the user controls social contact from the watch or phone; both stay in sync.</p>
+</div>
+
+<div style="width:240px">
+<div style="width:220px;height:264px;border:10px solid #2A2236;border-radius:52px;background:#111;color:#fff;box-sizing:border-box;padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+<div style="font-size:22px">♥</div>
+<svg width="84" height="76" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="65" rx="48" ry="42" fill="#000" opacity=".06"/><ellipse cx="60" cy="62" rx="48" ry="42" fill="#C6B0F8"/><ellipse cx="43.2" cy="41" rx="13.44" ry="6.72" fill="#fff" opacity=".6"/><ellipse cx="33.6" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><ellipse cx="86.4" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><path d="M40 56 q4 -6 8 0 M72 56 q4 -6 8 0" stroke="#111" fill="none" stroke-width="3"/><path d="M48 72 q12 12 24 0" stroke="#111" fill="none" stroke-width="3"/></svg>
+<div style="font-size:14px;font-weight:600">Jason sent a hug</div>
+<div style="font-size:12px;color:#ccc">+1 ♥ · now 5 of 5</div>
+</div>
+<p class="out" style="width:240px"><b>Hug received.</b> Outcome: Aina feels the care on her wrist, the moment it is sent.</p>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1656,"height":620}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

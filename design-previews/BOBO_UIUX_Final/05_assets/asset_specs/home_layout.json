@@ -1,0 +1,35 @@
+{
+  "version": "F-1 (proposed, not final)",
+  "units": "display px on the 432 x 306 room canvas; source images are 3x",
+  "room": {"w": 432, "h": 306, "wall_floor_line": 192, "safe_area": {"x": 36, "w": 360},
+           "crop_left": {"360": 36, "390": 21, "430": 1}},
+  "assets": [
+    {"id": 1, "file": "home_base.png", "layer": 0, "box": [0, 0, 432, 306], "key": "none (opaque)"},
+    {"id": 2, "file": "home_scene_day.png", "layer": 1, "box": [108, 12, 168, 114], "key": "none (opaque)"},
+    {"id": 3, "file": "home_scene_eve.png", "layer": 1, "box": [108, 12, 168, 114], "key": "none (opaque)"},
+    {"id": 4, "file": "home_scene_night.png", "layer": 1, "box": [108, 12, 168, 114], "key": "none (opaque)"},
+    {"id": 5, "file": "home_wx_steady.png", "layer": 2, "box": [108, 12, 168, 114], "key": "#FF00FF"},
+    {"id": 6, "file": "home_wx_busy.png", "layer": 2, "box": [108, 12, 168, 114], "key": "#FF00FF"},
+    {"id": 7, "file": "home_wx_high.png", "layer": 2, "box": [108, 12, 168, 114], "key": "#FF00FF"},
+    {"id": 8, "file": "home_window.png", "layer": 3, "box": [90, 6, 204, 132], "key": "#00FFFF", "glass": [114, 18, 156, 102]},
+    {"id": 9, "file": "home_lamp_on.png", "layer": 4, "box": [38, 72, 42, 126], "key": "#FF00FF"},
+    {"id": 10, "file": "home_lamp_off.png", "layer": 4, "box": [38, 72, 42, 126], "key": "#FF00FF"},
+    {"id": 11, "file": "home_bedroom.png", "layer": 5, "box": [288, 166, 108, 90], "key": "#FF00FF"},
+    {"id": 12, "file": "home_rug.png", "layer": 6, "box": [126, 246, 156, 42], "key": "#FF00FF"},
+    {"id": 13, "file": "home_picnic.png", "layer": 6, "box": [120, 240, 168, 54], "key": "#FF00FF"},
+    {"id": 14, "file": "home_bowl.png", "layer": 7, "box": [40, 272, 42, 24], "key": "#FF00FF"},
+    {"id": 15, "file": "home_bowl_empty.png", "layer": 7, "box": [40, 272, 42, 24], "key": "#FF00FF"},
+    {"id": 16, "file": "home_cup.png", "layer": 7, "box": [92, 260, 27, 33], "key": "#FF00FF"},
+    {"id": 17, "file": "fx/fx_steam.png", "layer": 9, "frames": 4, "frame": [12, 16], "anchor": [55, 252]},
+    {"id": 18, "file": "fx/fx_sparkle.png", "layer": 9, "frames": 4, "frame": [14, 14], "anchors": {"bowl": [76, 262], "cup": [114, 250], "bed": [372, 172]}},
+    {"id": 19, "file": "fx/fx_zzz.png", "layer": 9, "frames": 4, "frame": [20, 20], "anchor": [258, 142]},
+    {"id": 20, "file": "fx/fx_rain.png", "layer": 2, "tile": [24, 24], "clip": [114, 18, 156, 102]}
+  ],
+  "bobo": {"box": [129, 124, 150, 150], "feet_y": 274, "centre_x": 204, "hit": [149, 150, 110, 124]},
+  "hotspots": {
+    "window": [114, 18, 156, 102], "lamp": [38, 72, 44, 126], "bowl": [38, 262, 44, 44], "cup": [83, 254, 44, 44],
+    "bed_or_bed_lock": [288, 166, 108, 90], "picnic_lock": [262, 262, 44, 44], "bobo": [149, 150, 110, 124]
+  },
+  "html_on_top": {"weather_tag": [118, 22], "picnic_lock_badge": [270, 272], "bed_lock_badge": [328, 198], "dialogue_notch_x": 204},
+  "lighting_css": {"lamp_glow_centre": [59, 96], "moon_lamp_glow_centre": [302, 178], "window_glass": [114, 18, 156, 102]}
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Life Replay card 9:16</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+</style>
+</helmet>
+<div style="width:405px;height:720px;box-sizing:border-box;background:#FCE6D6;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;padding:26px 24px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;overflow:hidden">
+<div style="position:absolute;left:-60px;top:250px;width:520px;height:520px;border-radius:50%;background:#FFF8EF"></div>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:2px">
+<span style="font-size:13px;font-weight:800;letter-spacing:1px;color:#9E4A28">MY WEEK WITH BOBO</span>
+<span style="font-size:14px;color:#6B5A51">24 – 30 November</span>
+</div>
+<div style="position:relative;width:200px;height:200px;border-radius:100px;background:#FFF1CF;display:flex;align-items:center;justify-content:center">
+<img class="px" src="/_blob/70454ec0b051b7e980420aa97b86177a" alt="BOBO sparkling with joy" style="width:176px;height:176px">
+</div>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center">
+<span style="font-size:13px;font-weight:700;color:#6B5A51">This week I was</span>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:34px;line-height:1.1">The Cozy Recharger</span>
+</div>
+<div style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%">
+<div style="background:#FFFFFF;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center"><span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:26px">12</span><span style="font-size:12px;font-weight:700;color:#6B5A51">meals logged</span></div>
+<div style="background:#FFFFFF;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center"><span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:26px">4</span><span style="font-size:12px;font-weight:700;color:#6B5A51">real rests</span></div>
+<div style="background:#FFFFFF;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center"><span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:26px">5</span><span style="font-size:12px;font-weight:700;color:#6B5A51">hugs received</span></div>
+</div>
+<div style="position:relative;width:100%;background:#FFFFFF;border-radius:16px;padding:10px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;font-weight:800">Mostly sunny, with a cloudy Wednesday</span>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:11px;font-weight:700;color:#6B5A51">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+<span style="display:flex;flex-direction:column;align-items:center;gap:2px">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="{{ d.sun }}" fill="#F2C66D"></circle><path d="{{ d.cloud }}" fill="#D7E3EE" stroke="#9DB6CC" stroke-width="1.2"></path></svg>{{ d.n }}</span>
+</sc-for>
+</div>
+</div>
+<div style="position:relative;font-size:13px;font-weight:700;color:#6B5A51">BOBO got a picnic blanket and a new colour</div>
+<div style="position:relative;margin-top:auto;width:100%;display:flex;align-items:center;gap:12px;border-top:1.5px dashed #E3CBB4;padding-top:12px">
+<div aria-label="QR code placeholder" style="width:58px;height:58px;border-radius:8px;background:#FFFFFF;border:1.5px solid #3B2F2A;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px;box-sizing:border-box;flex:none">
+<span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span><span></span><span style="background:#3B2F2A"></span>
+</div>
+<div style="display:flex;flex-direction:column;gap:1px">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:16px">Meet your own BOBO</span>
+<span style="font-size:11px;color:#6B5A51;line-height:1.3">Your virtual companion for everyday care, emotional check-ins and little moments of connection.</span>
+<span style="font-size:11px;font-weight:800;color:#9E4A28">[SANTAI LINK] · #MyBOBOWeek</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":405,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+const sun = { sun: 7, cloud: '', n: '' };
+const part = 'M8 20h11a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1A3.5 3.5 0 0 0 8 20z';
+return {
+days: [
+{ sun: 7, cloud: '', n: 'M' },
+{ sun: 7, cloud: '', n: 'T' },
+{ sun: 0, cloud: 'M5 19h13a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 1.5A4 4 0 0 0 5 19z', n: 'W' },
+{ sun: 6, cloud: part, n: 'T' },
+{ sun: 7, cloud: '', n: 'F' },
+{ sun: 7, cloud: '', n: 'S' },
+{ sun: 6, cloud: part, n: 'S' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

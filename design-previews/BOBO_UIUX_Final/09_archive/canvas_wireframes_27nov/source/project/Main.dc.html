@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO onboarding to Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#1E1B24}
+.ph{width:360px;height:740px;border:1px solid #fff;border-radius:40px;background:linear-gradient(170deg,#FFF0E8 0%,#FBEFF4 45%,#F1EAFB 100%);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;box-shadow:0 24px 60px rgba(110,80,170,.18)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 8px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.help{font:inherit;font-size:12px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.75);padding:6px 12px;min-height:32px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.1)}
+.bd{flex:1;padding:8px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.tabs{display:flex;justify-content:space-around;margin:0 14px 14px;padding:12px 0;border-radius:24px;background:rgba(255,255,255,.8);font-size:11px;color:#6B6078;box-shadow:0 4px 16px rgba(110,80,170,.1)}
+.tabs .on{color:#1E1B24;font-weight:700}
+.box{border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:12px 14px;font-size:13px;line-height:1.45;background:rgba(255,255,255,.66);box-shadow:0 4px 18px rgba(110,80,170,.08)}
+.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.85);padding:10px 16px;min-height:44px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.08)}
+.pri{background:#1E1B24;border-color:#1E1B24;color:#fff}
+.lbl{font-size:11px;color:#6B6078;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.out{width:360px;font-size:13px;line-height:1.5;margin:18px 0 0;color:#3D3548}
+.tag{display:inline-block;font-size:10px;font-weight:600;border-radius:999px;padding:3px 8px;color:#5B4A86;background:#ECE4FB}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.8);padding:8px 14px;min-height:36px;color:#1E1B24}
+</style>
+</helmet>
+<div style="width:1656px;height:1080px;box-sizing:border-box;padding:40px 48px;background:linear-gradient(135deg,#EEE6FD 0%,#F7EEF8 50%,#FDEFE6 100%);display:flex;flex-direction:column;gap:24px">
+<div>
+<h1 style="margin:0;font-size:28px">1 · First meeting: onboarding to Home</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#444">Demo scene 1 · F02, F12, F03, F08, F01, F06, F10, F14 · Goal: a new user reaches Home in under 2 minutes</p>
+</div>
+<div style="display:flex;gap:40px">
+
+<div>
+<div class="ph">
+<div class="top"><span>BOBO</span><button class="help">Need help</button></div>
+<div class="bd" style="justify-content:center;align-items:center;text-align:center;gap:20px">
+<svg width="140" height="150" viewBox="0 0 140 150" aria-hidden="true"><ellipse cx="70" cy="83" rx="52" ry="64" fill="#000" opacity=".06"/><ellipse cx="70" cy="80" rx="52" ry="64" fill="#FFF6EE"/><ellipse cx="51.8" cy="48" rx="14.56" ry="10.24" fill="#fff" opacity=".6"/><ellipse cx="41.4" cy="92.8" rx="6.24" ry="5.12" fill="#FF8FB1" opacity=".45"/><ellipse cx="98.6" cy="92.8" rx="6.24" ry="5.12" fill="#FF8FB1" opacity=".45"/><path d="M30 70 l14 -10 l12 12 l14 -12 l14 12 l12 -12 l14 10" fill="none" stroke="#2A2236" stroke-width="2"/></svg>
+<div style="font-size:26px;font-weight:700;line-height:1.2">Your life grows<br>a little life.</div>
+<div style="font-size:14px;color:#444;line-height:1.5">A pet that feels your day, talks back when it reminds you, and turns your week into a story.</div>
+<div class="box" style="text-align:left;width:100%;box-sizing:border-box"><b>BOBO is an AI, not a therapist.</b> It can't give medical advice. In a crisis, tap Need help.</div>
+<button class="btn pri" style="width:100%">Start</button>
+<button class="btn" style="width:100%">Try as guest</button>
+</div>
+</div>
+<p class="out"><b>S1 Welcome + AI disclosure.</b> Outcome: the user knows what BOBO is and that it is an AI before the first tap. Guest mode skips sign-up.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Meet your pet</span><button class="help">Need help</button></div>
+<div class="bd" style="align-items:center;text-align:center;gap:16px">
+<div class="lbl" style="margin-top:8px">Tap the egg 3 times</div>
+<svg width="200" height="190" viewBox="0 0 200 190" aria-hidden="true"><path d="M40 120 l20 -14 l18 16 l22 -16 l22 16 l18 -16 l20 14 q-6 60 -60 60 q-54 0 -60 -60z" fill="#F3E6DA" stroke="#2A2236" stroke-width="2"/><ellipse cx="100" cy="95" rx="50" ry="44" fill="#000" opacity=".06"/><ellipse cx="100" cy="92" rx="50" ry="44" fill="#C6B0F8"/><ellipse cx="82.5" cy="70" rx="14" ry="7.04" fill="#fff" opacity=".6"/><ellipse cx="72.5" cy="100.8" rx="6" ry="3.52" fill="#FF8FB1" opacity=".45"/><ellipse cx="127.5" cy="100.8" rx="6" ry="3.52" fill="#FF8FB1" opacity=".45"/><circle cx="82" cy="88" r="5" fill="#2A2236"/><circle cx="118" cy="88" r="5" fill="#2A2236"/><path d="M90 104 q10 8 20 0" stroke="#2A2236" fill="none" stroke-width="2"/><path d="M24 40 l8 8 M176 36 l-8 10 M100 14 v12" stroke="#2A2236" stroke-width="2"/></svg>
+<div style="font-size:18px;font-weight:700">It hatched! What's its name?</div>
+<label style="width:100%;text-align:left;font-size:12px;color:#555">Name<input value="Mochi" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:16px;padding:12px;border:1px solid #fff;border-radius:12px"></label>
+<div style="width:100%;text-align:left"><div class="lbl" style="margin-bottom:8px">Colour</div>
+<div class="row"><button class="chip" aria-label="Peach" style="width:44px;height:44px;background:#FCD9C6;border:3px solid #1E1B24"></button><button class="chip" aria-label="Mint" style="width:44px;height:44px;background:#D5EDDC"></button><button class="chip" aria-label="Sky" style="width:44px;height:44px;background:#D6E6F5"></button><button class="chip" aria-label="Lilac" style="width:44px;height:44px;background:#E6DDF3"></button></div></div>
+<div class="box" style="width:100%;box-sizing:border-box;text-align:left">♥♥♥♥♥ 5 hearts · ★★★ 3 revives<br><span style="color:#555">Care for yourself and Mochi stays well.</span></div>
+<button class="btn pri" style="width:100%">Next</button>
+</div>
+</div>
+<p class="out"><b>S2 Hatch and name.</b> Outcome: the egg cracks, Mochi bounces out, gets a name and one of 4 colours. Hearts and revive stars appear for the first time.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Set up Mochi</span><button class="help">Need help</button></div>
+<div class="bd">
+<div class="lbl">Reminders</div>
+<div class="box" style="display:flex;flex-direction:column;gap:8px">
+<label style="display:flex;justify-content:space-between">Meals <input type="checkbox" checked></label>
+<label style="display:flex;justify-content:space-between">Water <input type="checkbox" checked></label>
+<label style="display:flex;justify-content:space-between">Rest / stretch <input type="checkbox" checked></label>
+<label style="display:flex;justify-content:space-between">Sleep wind-down <input type="checkbox"></label>
+</div>
+<div class="lbl">Quiet hours</div>
+<div class="box" style="display:flex;justify-content:space-between">From 11:00 PM <span>to 7:30 AM</span></div>
+<div class="lbl">Memory</div>
+<div class="box"><b>Ask before saving</b> (default)<br><span style="color:#555">Mochi asks first. Nothing is saved without your tap.</span><div class="row" style="margin-top:8px"><span class="tag">Manual only</span><span class="tag">Off</span></div></div>
+<div class="lbl">Watch data</div>
+<div class="box">No watch connected.<div class="row" style="margin-top:8px"><button class="btn" style="flex:1">Load demo data</button><button class="btn" style="flex:1">Skip</button></div><span class="tag" style="margin-top:8px">Demo data is labelled "demo" everywhere</span></div>
+<button class="btn pri">Enter Mochi's room</button>
+</div>
+</div>
+<p class="out"><b>S3 Preferences.</b> Outcome: the user picks reminder types, quiet hours and memory mode. Skipping watch data still works; Home shows "No data" states.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Mochi's room</span><div class="row" style="gap:6px"><button class="help" aria-label="Friends">Friends</button><button class="help">Need help</button></div></div>
+<div class="bd" style="gap:10px">
+<div class="box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px"><span>Have you eaten yet?</span><span class="tag">reminder</span></div>
+<div style="height:220px;border:1px solid #fff;border-radius:28px;background:linear-gradient(180deg,#FFE9DC,#F5E4FA);position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;box-sizing:border-box">
+<span class="tag" style="position:absolute;top:10px;left:10px">room · window, rug, plant</span>
+<span class="tag" style="position:absolute;top:10px;right:10px">stress 38 · steady · demo</span>
+<svg width="120" height="110" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="65" rx="48" ry="42" fill="#000" opacity=".06"/><ellipse cx="60" cy="62" rx="48" ry="42" fill="#C6B0F8"/><ellipse cx="43.2" cy="41" rx="13.44" ry="6.72" fill="#fff" opacity=".6"/><ellipse cx="33.6" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><ellipse cx="86.4" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><circle cx="44" cy="58" r="4" fill="#2A2236"/><circle cx="76" cy="58" r="4" fill="#2A2236"/><path d="M52 72 q8 6 16 0" stroke="#2A2236" fill="none" stroke-width="2"/></svg>
+</div>
+<div style="text-align:center;font-size:13px;color:#444">"Nice and steady."</div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>♥♥♥♥♥</span><span>★★★ revives</span></div>
+<div><div style="font-size:11px;color:#555;margin-bottom:4px">Growth · 20 / 100</div><div style="height:8px;border-radius:4px;background:rgba(255,255,255,.8)"><div style="width:20%;height:8px;border-radius:4px;background:#A8472F"></div></div></div>
+<div class="lbl">Today's quests</div>
+<div class="box" style="padding:8px 12px;display:flex;justify-content:space-between">○ Eat a meal <span style="color:#555">picnic blanket</span></div>
+<div class="box" style="padding:8px 12px;display:flex;justify-content:space-between">○ Drink 4 glasses <span style="color:#555">1/4</span></div>
+<div class="box" style="padding:8px 12px;display:flex;justify-content:space-between">○ Take a 10-min rest <span style="color:#555">bedroom</span></div>
+<div class="row"><button class="btn pri" style="flex:1">Check in</button><button class="btn" style="flex:1">Log</button></div>
+</div>
+<nav class="tabs"><span class="on">Home</span><span>Body</span><span>Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S4 Home.</b> Outcome: one glance shows Mochi's mood, hearts, revives, growth and 3 quests. Every tap on Mochi gets a reaction. Need help is on every screen.</p>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1656,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

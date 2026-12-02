@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO Friends · cozy street</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+.chip{height:40px;border-radius:10px;border:2.5px solid #3B2F2A;background:#FFFFFF;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:#3B2F2A;padding:0 10px;box-shadow:0 3px 0 #3B2F2A;cursor:pointer}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #3B2F2A}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;background:#DCE8F4">
+
+<!-- sky + pixel clouds -->
+<svg width="390" height="140" viewBox="0 0 390 140" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:0;top:60px"><rect x="40" y="30" width="56" height="16" fill="#FFFFFF"></rect><rect x="52" y="20" width="28" height="12" fill="#FFFFFF"></rect><rect x="280" y="60" width="64" height="16" fill="#FFFFFF"></rect><rect x="296" y="50" width="28" height="12" fill="#FFFFFF"></rect></svg>
+
+<header style="position:absolute;left:16px;right:16px;top:16px;display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;flex-direction:column">
+<h1 style="margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px">Care Circle</h1>
+<span style="font-family:'Pixelify Sans',sans-serif;font-size:13px;color:#3D6E96">2 / 8 NEIGHBOURS</span>
+</div>
+<button class="chip" style="height:44px;background:#F8E2E7;color:#A8475E">♡ Need help</button>
+</header>
+
+<!-- letter from a friend -->
+<div style="position:absolute;left:16px;right:16px;top:84px;background:#FFF8EF;border:2.5px solid #3B2F2A;border-radius:10px;box-shadow:0 4px 0 #3B2F2A;padding:10px 12px;display:flex;gap:10px;align-items:center">
+<svg width="40" height="30" viewBox="0 0 10 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="10" height="8" fill="#FFFFFF"></rect><rect x="0" y="0" width="10" height="1" fill="#3B2F2A"></rect><rect x="0" y="7" width="10" height="1" fill="#3B2F2A"></rect><rect x="0" y="0" width="1" height="8" fill="#3B2F2A"></rect><rect x="9" y="0" width="1" height="8" fill="#3B2F2A"></rect><rect x="1" y="1" width="2" height="1" fill="#3B2F2A"></rect><rect x="3" y="2" width="2" height="1" fill="#3B2F2A"></rect><rect x="5" y="2" width="2" height="1" fill="#3B2F2A"></rect><rect x="7" y="1" width="2" height="1" fill="#3B2F2A"></rect><rect x="4" y="4" width="2" height="2" fill="#E98AA2"></rect></svg>
+<div style="flex:1;display:flex;flex-direction:column">
+<span style="font-weight:800;font-size:14px">Jason's BOBO could use some company today</span>
+<span style="font-size:12px;color:#6B5A51;font-weight:700">Only this message is shared. Never his stress or notes.</span>
+</div>
+</div>
+
+<!-- the street -->
+<div style="position:absolute;left:0;right:0;top:444px;height:20px;background:#9CCB8F"></div>
+<div style="position:absolute;left:0;right:0;top:464px;height:380px;background:#E8C9A4;background-image:repeating-linear-gradient(90deg,transparent 0 40px,#D9B48E 40px 42px)"></div>
+
+<sc-for list="{{ houses }}" as="h" hint-placeholder-count="2">
+<div style="position:absolute;left:{{ h.x }};top:190px;width:170px;display:flex;flex-direction:column;align-items:center">
+<svg width="170" height="40" viewBox="0 0 17 4" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="13" height="2" fill="{{ h.roof }}"></rect><rect x="0" y="2" width="17" height="2" fill="{{ h.roof }}"></rect></svg>
+<div style="width:150px;height:214px;background:{{ h.wall }};border:3px solid #3B2F2A;border-top:none;position:relative;display:flex;flex-direction:column;align-items:center;padding-top:12px;box-sizing:border-box">
+<div style="width:112px;height:96px;background:#3B2F2A;padding:5px;box-sizing:border-box">
+<div style="width:100%;height:100%;background:{{ h.light }};display:flex;align-items:flex-end;justify-content:center;position:relative">
+<img class="px" src="{{ h.img }}" alt="{{ h.alt }}" style="width:80px;height:80px">
+<span style="position:absolute;right:4px;top:2px;font-size:16px" aria-hidden="true">{{ h.weather }}</span>
+<sc-if value="{{ h.hugged }}" hint-placeholder-val="{{ false }}">
+<span style="position:absolute;left:6px;top:4px;font-family:'Pixelify Sans',sans-serif;font-size:20px;color:#E98AA2" aria-hidden="true">♥ ♥</span>
+</sc-if>
+</div>
+</div>
+<div style="margin-top:8px;background:#FFFFFF;border:2px solid #3B2F2A;border-radius:6px;padding:2px 10px;text-align:center">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:15px">{{ h.name }}</span>
+</div>
+<span style="font-size:11px;font-weight:700;color:#3B2F2A;margin-top:3px">{{ h.vibe }}</span>
+<div style="position:absolute;bottom:0;right:16px;width:26px;height:34px;background:#A8502C;border:2px solid #3B2F2A;border-bottom:none"></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:160px;margin-top:16px">
+<button class="chip" onClick="{{ h.hug }}" style="background:#A8475E;color:#FFFFFF">{{ h.hugLabel }}</button>
+<button class="chip">Talk?</button>
+</div>
+<button class="chip" style="width:160px;margin-top:6px;background:#F6EADB">Visit Memorial</button>
+</div>
+</sc-for>
+
+<!-- empty lot: add a friend -->
+<label style="position:absolute;left:16px;right:16px;top:556px;height:52px;background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:12px;box-shadow:0 3px 0 #3B2F2A;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px">
+<input aria-label="Friend's exact username" placeholder="Invite a neighbour by username" style="border:none;outline:none;flex:1;font-family:Nunito,sans-serif;font-size:15px;background:transparent;color:#3B2F2A">
+<button class="chip" style="height:38px;background:#3B2F2A;color:#FFF8EF">Search</button>
+</label>
+
+<nav aria-label="Main" style="position:absolute;left:14px;right:14px;bottom:12px;height:64px;background:#3B2F2A;border-radius:22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:20">
+<a href="HomeV2.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+<a href="ChatV2.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Chat</a>
+<a href="MemoriesV2.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>Memories</a>
+<a href="#" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#3B2F2A;font-size:11px;font-weight:800"><span style="background:#F7C9A8;border-radius:12px;padding:5px 10px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6 6 0 0 0-4-5.6"></path></svg></span><span style="color:#F7C9A8">Friends</span></a>
+<a href="MeV2.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Me</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { hugged: {} }; }
+renderVals() {
+const hg = this.state.hugged;
+const hugFor = (id) => () => this.setState({ hugged: Object.assign({}, hg, { [id]: true }) });
+return {
+houses: [
+{ x: '12px', name: 'Jason', vibe: 'Cloudy · 2 h ago', roof: '#6E9CC4', wall: '#FFF8EF', light: '#FFF1CF', weather: '⛅', img: '/_blob/b73371b7cc7b59d2d30f6a417d692c26', alt: "Jason's BOBO looking shy", hugged: !!hg.jason, hugLabel: hg.jason ? 'Sent ♥' : 'Hug', hug: hugFor('jason') },
+{ x: '208px', name: 'Mei', vibe: 'Sunny · yesterday', roof: '#C9694F', wall: '#FCE6D6', light: '#FFF1CF', weather: '☀️', img: '/_blob/2e932c07b270b1de22e9d062b7e4bbbb', alt: "Mei's BOBO winking", hugged: !!hg.mei, hugLabel: hg.mei ? 'Sent ♥' : 'Hug', hug: hugFor('mei') }
+]
+};
+}
+}
+</script>
+</body>
+</html>

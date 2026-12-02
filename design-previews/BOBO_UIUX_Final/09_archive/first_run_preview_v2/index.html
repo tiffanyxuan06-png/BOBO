@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOBO · first-run preview v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same as the approved v1 preview (warm, cozy, review board)
+   IDEA: a design-review board beside a live phone
+   PICTURE: the interactive phone flow
+   COLOUR and TYPE: BOBO tokens, Fredoka + Nunito, unchanged
+   LAYOUT: controls | phone | notes, then sections */
+:root{--ink:#3B2F2A;--muted:#6B5A51;--paper:#FFF8EF;--wall:#F8E9D6;--dot:#EED6BC;--apricot:#A8502C;--apricot-soft:#FCE6D6;--rose:#A8475E;--rose-soft:#F8E2E7;--sage:#3F7158;--sage-soft:#E2EFE6;--demo:#3D6E96;--demo-bg:#E3EEF7;--honey:#FFF1CF;--line:#EADCCB;--sans:Nunito,system-ui,sans-serif;--round:Fredoka,Nunito,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background-color:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+h1,h2,h3{font-family:var(--round);font-weight:600;margin:0}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
+.px{image-rendering:pixelated}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 16px 60px}
+.banner{background:var(--honey);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:14px;margin:10px 0 14px}
+.chip{min-height:44px;border-radius:12px;border:2.5px solid var(--ink);background:#fff;font:800 15px var(--sans);padding:0 14px;box-shadow:0 3px 0 var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.chip.p{background:var(--apricot);color:#fff}.chip.on{background:var(--apricot-soft)}.chip.sm{min-height:38px;font-size:13px;padding:0 10px}
+.chip[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.lay{display:grid;grid-template-columns:300px auto 1fr;gap:18px;align-items:start}
+@media (max-width:1100px){.lay{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:12px;font-size:13.5px;line-height:1.5}
+.panel h3{font-size:15px;margin:10px 0 6px}.panel .g{display:flex;flex-wrap:wrap;gap:6px}
+.small{font-size:12.5px;color:var(--muted);font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}
+.t-new{background:var(--sage-soft);color:var(--sage)}.t-chg{background:var(--apricot-soft);color:#9E4A28}.t-same{background:#eee;color:#555}.t-open{background:#FBE2EE;color:#8A2F5A}.t-sim{background:var(--honey);color:#6B4E00}
+.phone{position:relative;border:3px solid var(--ink);border-radius:30px;overflow:hidden;background:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px;box-shadow:0 4px 0 var(--ink)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.help{position:absolute;right:12px;top:12px;z-index:40;height:44px;border:2px solid var(--ink);border-radius:12px;background:var(--rose-soft);color:var(--rose);font:800 13px var(--sans);padding:0 10px;cursor:pointer}
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:14px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:12px}
+.ttl{font:600 30px var(--round)}
+.lead{font-size:15px;font-weight:700;line-height:1.45;color:var(--ink);max-width:320px;margin:0}
+.demo{display:inline-block;background:var(--demo-bg);color:var(--demo);font:800 11px var(--sans);border-radius:6px;padding:2px 7px}
+.btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+.btns .chip{width:100%;min-height:48px}
+.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.dim{position:absolute;border-radius:16px;box-shadow:0 0 0 2000px rgba(59,47,42,.55);border:3px solid #FFF1CF;pointer-events:none;transition:all .25s}
+.spot{position:absolute;border-radius:16px;cursor:pointer;background:transparent;border:0}
+.spot.pulse:after{content:'';position:absolute;inset:-6px;border-radius:18px;border:3px solid #FFD879;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+body.rm .spot.pulse:after{animation:none}
+.coach{position:absolute;left:12px;right:12px;z-index:30}
+.coach .card{padding:12px 14px}
+.coach h3{font-size:18px;margin:2px 0 4px}
+.coach p{margin:0;font-size:14px;font-weight:700;line-height:1.4}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.dots{display:flex;gap:5px}.dots i{width:8px;height:8px;border-radius:50%;background:#E2CDB4;border:1.5px solid var(--ink)}.dots i.on{background:var(--apricot)}
+.hint{font:800 12px var(--sans);color:var(--apricot)}
+.form{padding:70px 18px 18px;display:flex;flex-direction:column;gap:10px;overflow:auto;height:100%}
+.field label{display:block;font-weight:800;font-size:13px;margin:0 0 4px}
+.field input{width:100%;min-height:46px;border:2px solid var(--ink);border-radius:12px;padding:0 12px;font:700 16px var(--sans);background:#fff}
+.field .err{color:#B33A31;font-size:12px;font-weight:800;margin-top:3px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;font-weight:700;min-height:44px}
+.check input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:#A8502C}
+.link{background:none;border:0;color:var(--apricot);font:800 14px var(--sans);text-decoration:underline;min-height:44px;cursor:pointer}
+.stage{position:absolute;inset:0;overflow:hidden;background:#BFE3FA}
+.stage .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:bottom;image-rendering:pixelated}
+.sprite{position:absolute;left:0;top:0;image-rendering:pixelated;will-change:transform}
+.cap{position:absolute;left:24px;right:24px;bottom:64px;z-index:20;background:rgba(255,248,239,.94);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;text-align:center;font:600 17px/1.35 var(--round);opacity:0}
+.endtxt{position:absolute;left:0;right:0;bottom:60px;text-align:center;opacity:0;transition:opacity .8s;padding:0 20px;z-index:21}
+.endtxt.show{opacity:1}
+.endtxt .ttl{font-size:24px;margin-bottom:12px;text-shadow:0 2px 0 #fff}
+.rmstory{max-width:320px;margin:0 auto 8px;background:rgba(255,248,239,.9);border-radius:10px;padding:0 8px;color:var(--ink)}
+.rmstory:empty{display:none}
+.skip{position:absolute;right:12px;top:64px;z-index:40}
+.snd{position:absolute;left:12px;top:12px;z-index:40}
+.toast{position:absolute;left:12px;right:12px;bottom:20px;z-index:60;background:var(--ink);color:#fff;font-weight:800;font-size:13px;border-radius:12px;padding:9px 12px}
+.sec{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:14px;margin-top:16px}
+.sec h2{font-size:21px;margin-bottom:6px}
+.pair{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.pair figure{margin:0}.pair img{width:280px;max-width:100%;border:2px solid var(--ink);border-radius:14px;display:block;background:#fff}
+.pair figcaption{font-weight:800;font-size:13px;margin:0 0 4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--apricot-soft)}
+.scroll{overflow-x:auto}
+.strip{display:flex;gap:10px;overflow-x:auto}.strip figure{margin:0;flex:none}
+.watchmock{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.watch{width:200px;height:244px;border-radius:48px;background:#2A2320;padding:14px;box-shadow:0 0 0 4px #5A4A42;flex:none}
+.watch .face{width:100%;height:100%;border-radius:34px;background:#16110F;color:#FFF8EF;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;text-align:center}
+.watch .face img{width:64px;height:64px}
+.watch .hearts{font:700 12px 'Pixelify Sans',monospace;color:#F2A7B6}
+.watch .l{font-size:12.5px;font-weight:800;line-height:1.2}
+.watch .wb{display:flex;gap:5px}.watch .wb button{min-height:30px;font:800 11.5px var(--sans);border-radius:15px;border:0;background:var(--apricot);color:#fff;padding:0 10px;cursor:pointer}.watch .wb button.s{background:#4A3F3A}
+.watch .nudge{font-size:10.5px;font-weight:700;color:#E9DCCB}
+.spec{font-size:14px;line-height:1.55;max-width:1100px}
+.spec h1{font-size:22px;margin:4px 0 8px}.spec h2{font-size:19px;margin:18px 0 6px}.spec h3{font-size:16px;margin:14px 0 4px}
+.spec blockquote{margin:6px 0;padding:8px 12px;background:#fff;border-left:4px solid var(--apricot);border-radius:6px;font-size:13px}
+.spec code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12.5px}
+details.sec summary{cursor:pointer;font:600 21px var(--round);min-height:44px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 style="font-size:28px">BOBO · first-run preview v2</h1>
+<div class="banner">Separate preview for approval. v1 is kept unchanged as its own artifact. Existing screens keep their approved layout, colours, type, spacing, components and BOBO sprites; only the requested content and flow changes are made. The kingdom, stork, box, sky and sounds are placeholders. Nothing is applied to the official canvas, repo, docs or handoff ZIP.</div>
+<div class="lay">
+<div class="panel">
+<h3 style="margin-top:0">Review shortcuts</h3>
+<p class="small" style="margin:0 0 6px">Preview only, not in the app. They skip the tour checks so you can jump around.</p>
+<div class="g" id="jump"></div>
+<h3>Phone width</h3><div class="g" id="wid"></div>
+<h3>Show</h3>
+<label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:44px"><input type="checkbox" id="rmc" style="width:22px;height:22px"> Reduced motion</label>
+<h3>Flow</h3>
+<ol style="margin:0;padding-left:18px">
+<li>Welcome, with the origin story</li>
+<li>Tour Part 1, required</li>
+<li>Part 2 notice, then Part 2 (skip any time)</li>
+<li>Create account (only after Part 1)</li>
+<li>Stork opening, 9 s, Skip</li>
+<li>Name your BOBO</li>
+<li>Home, unchanged</li>
+</ol>
+<p class="small">Side paths: Sign in for returning users; a small "Demo accounts" link inside Sign in for Aina and Jason.</p>
+</div>
+<div class="phone" id="phone" style="width:390px;height:844px"></div>
+<div class="panel" id="notes"></div>
+</div>
+
+<div class="sec"><h2>What changed since v1</h2>
+<div class="scroll"><table>
+<tr><th>#</th><th>Your request</th><th>What changed in v2</th><th>Where</th></tr>
+<tr><td>1</td><td>Origin story (Q7)</td><td>Welcome opens with the sky kingdom and the stork. The Q4 line stays as a smaller second line. Two story lines play during the opening; Name your BOBO has one line.</td><td>Welcome, Stork, Name</td></tr>
+<tr><td>2</td><td>Stork animation spec</td><td>New asset spec below: 9 images to generate, box traced from emote 36, code effects, layers, anchors, 9 s storyboard, reduced motion, 6 final sound effects. Placeholder kingdom added to the scene; the stork now flies out of it. Gentler placeholder sounds.</td><td>Stork, spec</td></tr>
+<tr><td>3</td><td>Tutorial</td><td>Create account opens only after Part 1. Sign in's "New here?" and unknown usernames lead to the tour. Final-build rules noted: live Home components, tutorial data kept in memory, Part 1 token checked by the server.</td><td>Sign in, Create account, notes</td></tr>
+<tr><td>4</td><td>Colour unlock</td><td>"Log in 14 days in a row to unlock 7 more. Missing a day never costs HP or takes away anything you've earned." No sounds.</td><td>Name</td></tr>
+<tr><td>5</td><td>Demo accounts</td><td>Not on Welcome. A small "Demo accounts" link at the bottom of Sign in opens Enter as Aina / Jason. Their usernames are reserved and refused by normal sign-in and sign-up.</td><td>Sign in, Demo accounts</td></tr>
+<tr><td>6</td><td>Presenter controls (Q12)</td><td>None. No Demo Controls panel anywhere.</td><td>–</td></tr>
+<tr><td>7</td><td>HP values</td><td>+20 HP, the HP percentages, star count, 24-hour window and wake-up HP are now tagged "example value · not final".</td><td>Tour Parts 1 and 2</td></tr>
+<tr><td>8</td><td>AI pipeline</td><td>Not touched.</td><td>–</td></tr>
+<tr><td>9</td><td>Existing interfaces</td><td>Body and Home unchanged. Watch: content update only, same as v1. Memories: Mochi → BOBO, same as v1.</td><td>Sections below</td></tr>
+</table></div></div>
+
+<div class="sec"><h2>Stork opening · key frames (9 s)</h2><p class="small">Placeholder art. The kingdom at the upper right is drawn in code until the real asset exists.</p><div class="strip" id="frames"></div></div>
+
+<details class="sec" open><summary>Stork opening · asset spec (proposed S-1)</summary><div class="spec"><h1>BOBO stork opening · asset spec (STORK_ASSET_SPEC, proposed S-1)</h1>
+<p>Status: <strong>proposed, not final.</strong> The 9-second storyboard, Skip and reduced-motion behaviour are approved. The artwork and sounds are not. This spec lists every image and sound the opening needs, so you can generate the art with AI in the same way as the Home room. Nothing here changes BOBO's sprites, the team repo, the official canvas, the docs or the handoff ZIP.</p>
+<p>Files live in <code>assets/stork/</code>. Effects go in <code>assets/stork/fx/</code>, sounds in <code>assets/stork/sfx/</code>.</p>
+<h2>The story this scene tells</h2>
+<p>High above the clouds is a little kingdom where newborn BOBOs wait for their person. When someone is ready, a stork carries a BOBO down in a small box. The opening shows the last part of that journey: the stork leaves the sky kingdom, lands in a meadow, sets the box down and flies home. BOBO peeks out, jumps out and says hello.</p>
+<p>On-screen text (HTML, never in the art):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.2–2.0 s</td>
+<td>Far above the clouds, a little kingdom is home to newborn BOBOs.</td>
+</tr>
+<tr>
+<td>2.0–4.0 s</td>
+<td>Today, a stork is bringing one down to you.</td>
+</tr>
+<tr>
+<td>8.2 s →</td>
+<td>Your life grows a little life. + <strong>Meet Your BOBO</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Summary</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asset</th>
+<th>File</th>
+<th>Display px (w × h)</th>
+<th>Source px (3×)</th>
+<th>Background</th>
+<th>Layer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sky and meadow scene</td>
+<td><code>stork_scene.png</code></td>
+<td>432 × 936</td>
+<td>1296 × 2808</td>
+<td>Opaque</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sky kingdom on a cloud</td>
+<td><code>stork_kingdom.png</code></td>
+<td>132 × 120</td>
+<td>396 × 360</td>
+<td>Key <code>#FF00FF</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Drifting cloud, large</td>
+<td><code>stork_cloud_a.png</code></td>
+<td>108 × 42</td>
+<td>324 × 126</td>
+<td>Key <code>#FF00FF</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Drifting cloud, small</td>
+<td><code>stork_cloud_b.png</code></td>
+<td>78 × 30</td>
+<td>234 × 90</td>
+<td>Key <code>#FF00FF</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Stork carrying, wings up</td>
+<td><code>stork_carry_up.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Stork carrying, wings down</td>
+<td><code>stork_carry_down.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Stork landing (setting the box down)</td>
+<td><code>stork_land.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Stork flying home, wings up</td>
+<td><code>stork_fly_up.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Stork flying home, wings down</td>
+<td><code>stork_fly_down.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Box, closed</td>
+<td><code>box_closed.png</code></td>
+<td>about 94 × 82 (see 10)</td>
+<td>3×</td>
+<td>Traced from emote 36</td>
+<td>3</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Box, open and empty</td>
+<td><code>box_open.png</code></td>
+<td>same as 10</td>
+<td>3×</td>
+<td>Traced from emote 36</td>
+<td>3</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Landing puff (4 frames)</td>
+<td><code>fx/fx_puff.png</code></td>
+<td>32 × 16 per frame</td>
+<td>384 × 48 sheet</td>
+<td>Key <code>#FF00FF</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Sparkle (4 frames)</td>
+<td>reuse Home <code>fx/fx_sparkle.png</code></td>
+<td>14 × 14</td>
+<td>–</td>
+<td>–</td>
+<td>5</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Heart (4 frames)</td>
+<td><code>fx/fx_heart.png</code></td>
+<td>16 × 16 per frame</td>
+<td>192 × 48 sheet</td>
+<td>Key <code>#FF00FF</code></td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>9 images to generate</strong> (IDs 1–9). The box (10–11) is traced from emote 36 in code so it matches BOBO's own box exactly; it is not AI-generated. The effects (12–14) are tiny frame sprites, which failed as AI art in Friends V8, so I recommend I draw them in code at the same pixel size and palette.</p>
+<p>Not in any image, drawn by the app: BOBO (original sprites 36 → 18 → 32), the story text, the buttons (Skip, Sound, Meet Your BOBO, Need help), the box shadow and every glow.</p>
+<h2>Canvas, crop and safe area</h2>
+<ul>
+<li><strong>Scene canvas:</strong> 432 × 936 display px, 9:19.5. It is centred horizontally and anchored to the <strong>bottom</strong> of the screen, so the meadow and box always sit in the same place and only the sky is cropped.</li>
+<li><strong>Coordinates:</strong> every box below is <code>x, y, width, height</code> on this canvas.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phone</th>
+<th>Visible canvas</th>
+<th>Screen y = canvas y −</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>360 × 780</td>
+<td>x 36–396, y 156–936</td>
+<td>156</td>
+</tr>
+<tr>
+<td>390 × 844</td>
+<td>x 21–411, y 92–936</td>
+<td>92</td>
+</tr>
+<tr>
+<td>430 × 932</td>
+<td>x 1–431, y 4–936</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Safe area:</strong> x 36–396, y 156–936. Everything that matters sits inside it.</li>
+<li><strong>Top UI band:</strong> canvas y 156–270 on the smallest phone holds Sound (left), Skip and Need help (right). Keep only plain sky there.</li>
+<li><strong>Ground line:</strong> canvas y 720. The box lands with its bottom on this line, centred at x 216.</li>
+<li><strong>Caption zone:</strong> canvas y 790–900, plain meadow, so the story text card is readable.</li>
+</ul>
+<h2>Pixel size and style</h2>
+<ul>
+<li>Same as Home and Friends V8: <strong>1 art pixel = 2 display px = 6 source px.</strong> Generate at the listed aspect ratio; I snap every image to the 6-px grid with nearest-neighbour scaling.</li>
+<li><strong>Outline:</strong> 1 art pixel, dark cocoa <code>#3B2F2A</code>, on every object. Clouds and the far kingdom may use a softer outline <code>#8A7F79</code>.</li>
+<li><strong>Rendering:</strong> no anti-aliasing, blur, gradients or soft shadows; 2–4 flat tones per material. The sky uses flat horizontal bands, never a smooth gradient.</li>
+<li><strong>Light:</strong> soft morning daylight from the top left.</li>
+<li><strong>View:</strong> side view for the stork; front view, slightly from above, for the meadow and box, matching Home.</li>
+<li><strong>Palette:</strong></li>
+<li>outline <code>#3B2F2A</code>, soft outline <code>#8A7F79</code></li>
+<li>sky bands <code>#BFE3FA</code> <code>#CFE9F8</code> <code>#DCEBF4</code> <code>#EAF4F9</code></li>
+<li>clouds <code>#FFFFFF</code> <code>#EEF4F8</code> <code>#D7E4EE</code></li>
+<li>kingdom walls <code>#FFF8EF</code> <code>#F3E3CF</code>; roofs <code>#F2A7B6</code> <code>#D9788F</code> and <code>#C9B6EE</code> <code>#9C86D1</code>; gold <code>#FFD879</code> <code>#E8B54A</code></li>
+<li>meadow (Friends V8) <code>#A8D98A</code> <code>#8CC46F</code> <code>#6FA65A</code>; flowers <code>#F2B5D4</code> <code>#FFD879</code> <code>#FFFFFF</code> <code>#C9B6EE</code></li>
+<li>stork white <code>#FFFFFF</code> <code>#EDE8E2</code>, wingtips <code>#8A7F79</code> <code>#6B5A51</code>, beak and legs <code>#E86B5F</code> <code>#B9463E</code>, cheek <code>#F4B9A6</code></li>
+<li>ribbon <code>#F2A7B6</code> <code>#D9788F</code></li>
+</ul>
+<h2>Rules for every prompt</h2>
+<ul>
+<li><strong>Never draw BOBO</strong>, a hamster, any other pet, or people. BOBO is the original sprite set, placed by the app.</li>
+<li><strong>Never draw the box</strong> in the scene or stork images. The stork holds only the ribbon loop; the app hangs the box from it.</li>
+<li><strong>No text, letters, numbers, signs, flags with symbols or UI.</strong></li>
+<li><strong>Keep the landing spot and caption zone clear</strong> in the scene.</li>
+</ul>
+<h2>Shared style prompt (prefix every asset prompt with this)</h2>
+<blockquote>
+<p>Cozy pixel-art game asset, 16-bit style, crisp hard-edged pixels on a regular grid, 1-pixel dark cocoa outline (#3B2F2A), flat 2–4 tone shading, no anti-aliasing, no blur, no gradients, no glow, soft morning daylight from the top left, dreamy soft pastel palette of sky blue, cream, blush pink, lilac and fresh green, matching a cozy healing life-sim game. Gentle, magical, wholesome mood. No characters, no animals unless described, no people, no text, no letters, no numbers, no UI.</p>
+</blockquote>
+<h2>Layer order (bottom to top)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What</th>
+<th>IDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Sky and meadow</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Sky kingdom (twinkle in code)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Drifting clouds</td>
+<td>3–4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Box shadow (code), box</td>
+<td>10–11</td>
+</tr>
+<tr>
+<td>3b</td>
+<td>BOBO (original sprites, code)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Stork</td>
+<td>5–9</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Effects</td>
+<td>12–14</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Story text, buttons (HTML)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stork is above the box so the ribbon loop overlaps the box lid while carrying.</p>
+<h2>Assets</h2>
+<h3>1 · Sky and meadow · <code>stork_scene.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 432 × 936 at (0, 0). <strong>Aspect:</strong> 6:13 (use 9:19.5 or 9:16 and I'll extend the sky). <strong>Background:</strong> opaque.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Box</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sky</td>
+<td>0, 0, 432, 640</td>
+<td>4 flat bands, lightest near the horizon. A few tiny 1-pixel stars of light near the top are fine</td>
+</tr>
+<tr>
+<td>Kingdom space</td>
+<td>264, 290, 132, 120</td>
+<td><strong>Plain sky only.</strong> The kingdom is asset 2</td>
+</tr>
+<tr>
+<td>Top UI band</td>
+<td>0, 0, 432, 270</td>
+<td>Plain sky only</td>
+</tr>
+<tr>
+<td>Cloud sea</td>
+<td>0, 560, 432, 90</td>
+<td>A low soft layer of round clouds along the horizon</td>
+</tr>
+<tr>
+<td>Far hills</td>
+<td>0, 610, 432, 70</td>
+<td>Two soft rounded green hills, pale with distance</td>
+</tr>
+<tr>
+<td>Meadow</td>
+<td>0, 680, 432, 256</td>
+<td>Friends V8 grass, small flowers and tufts</td>
+</tr>
+<tr>
+<td>Landing spot</td>
+<td>150, 690, 132, 60</td>
+<td><strong>Plain short grass, nothing on it</strong></td>
+</tr>
+<tr>
+<td>BOBO jump area</td>
+<td>60, 600, 180, 140</td>
+<td>No tall plants or flowers above the grass line</td>
+</tr>
+<tr>
+<td>Caption zone</td>
+<td>36, 790, 360, 110</td>
+<td>Plain grass, low contrast, no flowers</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] Tall portrait background, aspect 9:19.5. Top two thirds: calm pastel morning sky in four flat horizontal bands of light blue, lightest near the horizon, completely empty except a few tiny pale sparkle dots near the very top. Across the horizon, a soft low sea of round white clouds. Below, two gentle rounded green hills, pale with distance. The bottom quarter is a soft meadow of fresh green grass with small pink, yellow, white and lilac flowers along the left and right edges only. The centre of the meadow is plain short grass, and the lowest strip is plain grass with no flowers. No buildings, no castle, no birds, no characters, no text.</p>
+</blockquote>
+<h3>2 · Sky kingdom · <code>stork_kingdom.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 132 × 120 at (264, 290). <strong>Source:</strong> 396 × 360. <strong>Aspect:</strong> 11:10.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 1.</li>
+<li><strong>Role:</strong> where the stork comes from. It must read as "far away and magical" at a glance: small, pale, sitting on its own cloud.</li>
+<li><strong>Anchors:</strong> stork start point at (330, 340), the centre tower's door. Twinkle points (code) at (300, 302) and (372, 318).</li>
+<li><strong>Description:</strong> a small fairy-tale kingdom on a round cloud. Three round cream towers with cone roofs (pink, lilac, pink), the middle one tallest. Each roof has a little round stork nest on top. Tiny arched windows in warm gold. A soft gold glow is <strong>not</strong> drawn; the app adds twinkles.</li>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style, softer cocoa-grey outline #8A7F79] A tiny fairy-tale sky kingdom sitting on a single fluffy white cloud, side view, aspect 11:10, on a flat magenta (#FF00FF) background. Three round cream stone towers with cone roofs, pink on the left and right and lilac in the middle, the middle tower tallest. A small round twig nest sits on top of each roof. Tiny arched windows glowing warm gold, an arched door at the bottom of the middle tower. Pale, dreamy and a little faded, as if far away. No flags, no birds, no characters, no text.</p>
+</blockquote>
+<h3>3–4 · Drifting clouds · <code>stork_cloud_a.png</code>, <code>stork_cloud_b.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 108 × 42 and 78 × 30. <strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 2.</li>
+<li><strong>Motion (code):</strong> drift left at 6 px/s and 10 px/s, wrapping at the canvas edge. Start at (24, 380) and (300, 470). Never over the kingdom's towers.</li>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style, softer outline #8A7F79] One soft fluffy white pixel cloud with a light blue-grey underside, side view, on a flat magenta (#FF00FF) background. [3: wide, aspect 18:7] [4: smaller, aspect 13:5]. Nothing else.</p>
+</blockquote>
+<h3>5–9 · Stork · <code>stork_carry_up/down.png</code>, <code>stork_land.png</code>, <code>stork_fly_up/down.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 168 × 132 per frame. <strong>Source:</strong> 504 × 396. <strong>Aspect:</strong> 14:11.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 4.</li>
+<li><strong>All five frames share one box.</strong> The body stays in the same place in every frame; only wings, legs and the ribbon move. Generate 5 first, then make 6–9 by <strong>editing 5</strong> (image-to-image).</li>
+<li><strong>Facing:</strong> left. The stork enters from the kingdom at the upper right and exits to the upper left.</li>
+<li><strong>Anchors (inside the frame):</strong></li>
+<li>Beak tip at (40, 52).</li>
+<li>Ribbon knot (box top centre) at (52, 118) in frames 5–7. The app hangs the box from this point.</li>
+<li><strong>Character:</strong> a cute, round, chibi white stork in BOBO's style: big round head, small round body, short neck, small dark eye with a white highlight, a blush-pink cheek like BOBO's, a long rounded red-orange beak, grey-tipped wings, orange legs. Friendly and calm, never scary or realistic.</li>
+<li><strong>Ribbon:</strong> a soft pink ribbon loop held in the beak, hanging straight down to the knot point. No box.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pose</th>
+<th>Wings</th>
+<th>Legs</th>
+<th>Ribbon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>Carry, wings up</td>
+<td>Raised high</td>
+<td>Tucked back</td>
+<td>Hanging from beak</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Carry, wings down</td>
+<td>Swept low</td>
+<td>Tucked back</td>
+<td>Hanging from beak</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Landing</td>
+<td>Spread wide, angled back to brake</td>
+<td>Reaching forward and down</td>
+<td>Hanging, slightly slack</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Flying home, wings up</td>
+<td>Raised high</td>
+<td>Tucked back</td>
+<td>None, beak closed, body tilted up</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Flying home, wings down</td>
+<td>Swept low</td>
+<td>Tucked back</td>
+<td>None, beak closed, body tilted up</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Prompt (5):</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] A cute round chibi white stork flying to the left, side view, aspect 14:11, on a flat magenta (#FF00FF) background. Big round white head, small round body, short neck, small dark eye with a white highlight, a blush-pink cheek, a long rounded red-orange beak (#E86B5F), wings raised high with soft grey tips, orange legs tucked back. In its beak it holds a soft pink ribbon loop that hangs straight down below the stork and ends in a small knot. Nothing hangs from the ribbon. Friendly, gentle, storybook style.</p>
+</blockquote>
+<ul>
+<li><strong>Prompt (6, edit of 5):</strong> Keep the same stork, size and pixel positions of the head, body and ribbon. Change only the wings: swept down low below the body.</li>
+<li><strong>Prompt (7, edit of 5):</strong> Keep the same head and ribbon. The stork is landing: body more upright, wings spread wide and angled back, legs reaching forward and down. The ribbon hangs slightly slack.</li>
+<li><strong>Prompts (8–9, edits of 5 and 6):</strong> Keep the same stork and wing pose. Remove the ribbon, close the beak, tilt the body slightly upward as if climbing back into the sky.</li>
+</ul>
+<h3>10–11 · Box · <code>box_closed.png</code>, <code>box_open.png</code></h3>
+<ul>
+<li><strong>Source:</strong> traced in code from <strong>emote 36 (box peek)</strong>, so the colours, outline and proportions are exactly BOBO's own box. At 6.0 s emote 36 replaces the closed box in the same spot, so any difference would jump.</li>
+<li><strong>Size:</strong> the box exactly as it appears in emote 36 with BOBO at 120 px. I measure it from the sprite (about 94 × 82).</li>
+<li><strong>Closed:</strong> emote 36's box with the lid shut and BOBO removed.</li>
+<li><strong>Open:</strong> emote 36's box with the flaps open and nothing inside, for after BOBO jumps out.</li>
+<li><strong>No ribbon on the box</strong>, because emote 36 has none. The ribbon belongs to the stork.</li>
+<li>If tracing leaves a hole where BOBO was, I fill it with the box's own inner tone. You approve both before integration.</li>
+</ul>
+<h3>12–14 · Effects (recommended: I build these in code)</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>File</th>
+<th>Frame</th>
+<th>Frames</th>
+<th>Timing</th>
+<th>Anchor</th>
+<th>Used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td><code>fx/fx_puff.png</code></td>
+<td>32 × 16</td>
+<td>4</td>
+<td>0.08 s each, once</td>
+<td>Box bottom centre (216, 720)</td>
+<td>Box touches the ground at 4.0 s</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Home <code>fx/fx_sparkle.png</code></td>
+<td>14 × 14</td>
+<td>4</td>
+<td>0.35 s each</td>
+<td>Kingdom twinkle points; 5 points around the box</td>
+<td>Kingdom 0–2 s; box 4.4–6.6 s</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>fx/fx_heart.png</code></td>
+<td>16 × 16</td>
+<td>4 (pop, float, float, fade)</td>
+<td>0.3 s each, loop</td>
+<td>Above BOBO's head</td>
+<td>From 8.0 s</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Storyboard (9 s)</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Stork</th>
+<th>Box and BOBO</th>
+<th>Effects and text</th>
+<th>Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0–2.0 s</td>
+<td>Leaves the kingdom door (330, 340), growing from 40 % to 100 % as it flies closer, frames 5/6 alternating every 0.18 s</td>
+<td>Box hangs from the ribbon knot</td>
+<td>Kingdom twinkles; story line 1 fades in at 0.2 s</td>
+<td>Wing flutter</td>
+</tr>
+<tr>
+<td>2.0–4.0 s</td>
+<td>Glides down to the landing spot; frame 7 from 3.4 s</td>
+<td>Box bottom reaches the ground line at 4.0 s</td>
+<td>Story line 2 at 2.0 s; landing puff at 4.0 s</td>
+<td>Wing flutter; soft landing at 4.0 s</td>
+</tr>
+<tr>
+<td>4.0–5.8 s</td>
+<td>Frames 8/9, flies off to the upper left and out of view</td>
+<td>Closed box shakes from 4.4 s (±4°)</td>
+<td>Sparkles around the box 4.4–6.6 s; story text fades out</td>
+<td>Sparkle chimes at 4.6 and 5.6 s</td>
+</tr>
+<tr>
+<td>6.0–7.0 s</td>
+<td>–</td>
+<td>Emote <strong>36</strong> replaces the closed box: BOBO peeks out with a small bob</td>
+<td>Sparkles fade</td>
+<td>Soft box pop at 6.0 s</td>
+</tr>
+<tr>
+<td>7.0–8.0 s</td>
+<td>–</td>
+<td>Emote <strong>18</strong> jumps out to the left in one arc; <code>box_open</code> stays</td>
+<td>–</td>
+<td>Small hop at 7.0 s</td>
+</tr>
+<tr>
+<td>8.0–9.0 s</td>
+<td>–</td>
+<td>Emote <strong>32</strong> greets</td>
+<td>Hearts rise; "Your life grows a little life." and <strong>Meet Your BOBO</strong> fade in at 8.2 s</td>
+<td>Warm welcome chime at 8.0 s</td>
+</tr>
+<tr>
+<td>9.0 s →</td>
+<td>–</td>
+<td>Final frame holds until the user taps</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Skip:</strong> always visible, top right, from 0.0 s. Goes straight to Name your BOBO. Stops all sound.</li>
+<li><strong>Plays:</strong> for every real BOBO arrival (first BOBO and every Welcome a new BOBO). Never for the tutorial BOBO.</li>
+</ul>
+<h2>Reduced motion</h2>
+<p>When the phone or BOBO's own setting asks for reduced motion:</p>
+<ul>
+<li>Nothing moves. The app shows the <strong>final frame</strong> as a still: scene, kingdom, open box, emote 32, two hearts, no stork.</li>
+<li>Both story lines show together above the welcome line, so the story is still told.</li>
+<li><strong>Meet Your BOBO</strong> and Skip are shown at once.</li>
+<li>Only the welcome chime plays, once, if sound is on.</li>
+<li>The still is composed from the same layers in code; no extra image is needed.</li>
+</ul>
+<h2>Sounds (final implementation)</h2>
+<p>The preview uses synthesised placeholders. The final build uses short recorded sound effects:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Cue</th>
+<th>Length</th>
+<th>Character</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sfx/wing_flutter</code></td>
+<td>Every second wing-down frame, 0–5.8 s</td>
+<td>0.15 s</td>
+<td>Soft feathery whoosh, no bird call</td>
+<td>−24 dB</td>
+</tr>
+<tr>
+<td><code>sfx/land_soft</code></td>
+<td>4.0 s</td>
+<td>0.3 s</td>
+<td>Gentle cushioned "pomf" on grass</td>
+<td>−20 dB</td>
+</tr>
+<tr>
+<td><code>sfx/sparkle</code></td>
+<td>4.6 s and 5.6 s</td>
+<td>0.4 s</td>
+<td>Tiny glassy two-note twinkle</td>
+<td>−24 dB</td>
+</tr>
+<tr>
+<td><code>sfx/box_pop</code></td>
+<td>6.0 s</td>
+<td>0.15 s</td>
+<td>Soft cardboard pop, like a lid lifting</td>
+<td>−22 dB</td>
+</tr>
+<tr>
+<td><code>sfx/hop</code></td>
+<td>7.0 s</td>
+<td>0.2 s</td>
+<td>Light, cute rising "boop"</td>
+<td>−22 dB</td>
+</tr>
+<tr>
+<td><code>sfx/welcome_chime</code></td>
+<td>8.0 s</td>
+<td>0.8 s</td>
+<td>Warm three-note music-box chime</td>
+<td>−20 dB</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Formats:</strong> <code>.mp3</code> plus <code>.ogg</code>, mono, 44.1 kHz, trimmed with 10 ms fades so nothing clicks.</li>
+<li><strong>Source:</strong> CC0 or self-recorded only. Record each file's source and licence in the submission credits.</li>
+<li><strong>Rules:</strong> no sound before the user's first tap (the Create account tap counts); follows the app's 🔊 setting; Skip stops everything; nothing plays in safety mode. No bird calls or loud whooshes.</li>
+<li><strong>Not part of this scene:</strong> colour customisation and colour unlocks have <strong>no sound at all</strong>.</li>
+</ul>
+<h2>Integration checklist (what I check before showing you)</h2>
+<ol>
+<li>Key colour removed with a clean 1-px edge, no magenta fringe.</li>
+<li>Every image snapped to the 6-px source grid; one pixel size across all layers and BOBO.</li>
+<li>The 5 stork frames match pixel for pixel except wings, legs and ribbon; the ribbon knot is at (52, 118) in frames 5–7.</li>
+<li>The box matches emote 36 so the 6.0 s swap doesn't jump.</li>
+<li>Nothing in the scene sits in the kingdom space, top UI band, landing spot, jump area or caption zone.</li>
+<li>No text, BOBO, box or UI in any generated image.</li>
+<li>The opening runs at 360, 390 and 430 px, with Skip at every second, with sound on and off, and with reduced motion on.</li>
+</ol></div></details>
+
+<div class="sec"><h2>Tutorial · final implementation notes</h2>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6">
+<li><b>Live components:</b> the tour runs on the real, responsive Home components with working Done and Check in, not screenshots. Coach marks attach to the components, so they line up at 360, 390 and 430 px. The Home design itself is unchanged.</li>
+<li><b>Tutorial data:</b> held in memory on the device, labelled "Tutorial · demo data", never written to an account, and cleared when the tour ends.</li>
+<li><b>Part 1 required:</b> no Skip button. Finishing it creates a short-lived completion token; the Create account API refuses requests without it.</li>
+<li><b>Part 2 optional:</b> notice first, Skip on every step.</li>
+<li><b>No bypass through Sign in:</b> Sign in only opens existing accounts. "New here?" and unknown usernames lead to the tour.</li>
+<li><b>Demo accounts</b> are pre-made and never see the tour or stork.</li>
+</ul></div>
+
+<div class="sec"><h2>Watch simulator · content update only (same as v1)</h2>
+<p class="small">Only the requested content: hearts and a nudge row with Send hug, inside the existing sheet layout.</p>
+<div class="pair"><figure><figcaption>Current (official canvas)</figcaption><img src="shots/watch_before.png" alt=""></figure><figure><figcaption>Updated</figcaption><img src="shots/watch_after.png" alt=""></figure>
+<div><p style="font-weight:800;margin:0 0 6px">Desktop: watch frame beside the phone</p><div class="watchmock"><img src="shots/home_meal.png" alt="" style="width:200px;border:2px solid var(--ink);border-radius:18px"><div class="watch" aria-label="Watch simulator"><div class="face"><img class="px" src="sprites/10.png" alt="BOBO, hungry"><div class="hearts" aria-label="HP 72 percent">♥♥♥♡ 72%</div><div class="l">Eaten yet?</div><div class="wb"><button onclick="wtoast('Logged from the watch · simulated')">Done</button><button class="s" onclick="wtoast('I\'ll ask again later')">Later</button></div><div class="nudge">Aina's BOBO could use company</div><div class="wb"><button class="s" onclick="wtoast('Hug sent · simulated')">♡ Send hug</button></div></div></div></div><p class="small" id="wt" style="min-height:20px"></p></div></div></div>
+
+<div class="sec"><h2>Memories · Mochi → BOBO (same as v1)</h2><p class="small">All 8 mentions of "Mochi" in Memories now say "BOBO". Nothing else changes.</p>
+<div class="pair"><figure><figcaption>Current</figcaption><img src="shots/memorial_before.png" alt=""></figure><figure><figcaption>Updated</figcaption><img src="shots/memorial_after.png" alt=""></figure><figure><figcaption>Updated · tomb sheet</figcaption><img src="shots/tomb_after.png" alt=""></figure></div></div>
+
+<div class="sec"><h2>Body and Home · unchanged</h2><div class="pair"><figure><figcaption>Body (kept)</figcaption><img src="shots/body_current.png" alt=""></figure><figure><figcaption>Home (kept)</figcaption><img src="shots/home_new.png" alt=""></figure></div></div>
+
+<div class="sec"><h2>Needs your decision</h2>
+<div class="scroll"><table>
+<tr><th>Topic</th><th>Question</th><th>In this preview</th></tr>
+<tr><td><b>Login streak reset</b></td><td>After a missed day, does the 14-day count restart from day 1, or pause? (Nothing earned is removed either way.)</td><td>Not stated on screen</td></tr>
+<tr><td><b>Streak vs PRD</b></td><td>PRD D19 and Feature 6 say "never through streaks". Your rule replaces that; D19 needs updating when docs are next changed.</td><td>Follows your rule</td></tr>
+<tr><td><b>HP mechanics</b></td><td>Meal reward, decline per day, revive stars, revive window and wake-up HP.</td><td>Tagged as example values</td></tr>
+<tr><td><b>Story wording</b></td><td>I worked from your summary of Q7 (the requirements file isn't in this session). Check the three story lines match it.</td><td>Welcome, opening, Name</td></tr>
+<tr><td><b>Opening length</b></td><td>PRD F15 says 5 s; this keeps your 9 s storyboard.</td><td>9 s</td></tr>
+</table></div></div>
+</div>
+<script src="fr.js"></script>
+</body>
+</html>

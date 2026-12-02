@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo: the 4 BOBO interactions to keep (not approved)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+.chip{height:40px;border-radius:10px;border:2.5px solid #3B2F2A;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:#3B2F2A;background:#FFFFFF;padding:0 10px;box-shadow:0 3px 0 #3B2F2A;cursor:pointer}
+.idle{animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.hopA{animation:hopA .45s ease-out 1;transform-origin:50% 100%}.hopB{animation:hopB .45s ease-out 1;transform-origin:50% 100%}
+.patA{animation:patA .35s ease-out 1;transform-origin:50% 100%}.patB{animation:patB .35s ease-out 1;transform-origin:50% 100%}
+.eatA{animation:eatA .5s ease-in-out 2;transform-origin:50% 100%}.eatB{animation:eatB .5s ease-in-out 2;transform-origin:50% 100%}
+.breath{animation:breath 10s ease-in-out infinite;transform-origin:50% 100%}
+.paused{animation-play-state:paused}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes hopA{0%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-26px) scale(.95,1.06)}100%{transform:none}}@keyframes hopB{0%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-26px) scale(.95,1.06)}100%{transform:none}}
+@keyframes patA{0%{transform:none}35%{transform:scale(1.07,.88)}100%{transform:none}}@keyframes patB{0%{transform:none}35%{transform:scale(1.07,.88)}100%{transform:none}}
+@keyframes eatA{0%,100%{transform:none}50%{transform:scale(1.06,.92)}}@keyframes eatB{0%,100%{transform:none}50%{transform:scale(1.06,.92)}}
+@keyframes breath{0%{transform:none}40%{transform:scale(1.14,1.14)}100%{transform:none}}
+.patword{position:absolute;font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:18px;color:#A8502C;animation:float 1s ease-out 1 forwards}
+@keyframes float{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.idle,.hopA,.hopB,.patA,.patB,.eatA,.eatB,.breath,.patword{animation:none}}
+</style>
+</helmet>
+<div data-root="1" onPointerMove="{{ rootMove }}" onPointerUp="{{ rootUp }}" style="width:390px;height:844px;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;background-color:#F8E9D6;background-image:radial-gradient(#EED6BC 1.6px,transparent 1.7px);background-size:18px 18px">
+
+<div style="position:absolute;left:0;top:470px;width:390px;height:10px;background:#D9B48E"></div>
+<div style="position:absolute;left:0;top:480px;width:390px;height:364px;background-color:#E8C9A4;background-image:repeating-linear-gradient(90deg,transparent 0 76px,#D9B48E 76px 79px)"></div>
+
+<div style="position:absolute;left:12px;right:12px;top:10px;background:#FFE08A;border:2.5px solid #3B2F2A;border-radius:8px;padding:4px 10px;font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:13px">DEMO · THE 4 TO KEEP · NOT APPROVED YET</div>
+
+<!-- legend -->
+<div style="position:absolute;left:12px;right:12px;top:44px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+<sc-for list="{{ legend }}" as="g" hint-placeholder-count="4">
+<div style="background:{{ g.bg }};border:2px solid #3B2F2A;border-radius:8px;padding:5px 8px;font-size:12px;line-height:1.25"><b>{{ g.n }} {{ g.t }}</b><br><span style="color:#6B5A51;font-weight:700">{{ g.d }}</span></div>
+</sc-for>
+</div>
+
+<!-- bubble -->
+<div style="position:absolute;left:40px;right:40px;top:162px;background:#FFFFFF;border:3px solid #3B2F2A;border-radius:6px;box-shadow:0 4px 0 #3B2F2A;padding:8px 10px;text-align:center">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:17px">{{ line }}</span>
+<sc-if value="{{ hasSub }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:12px;font-weight:800;color:{{ subColor }}">{{ sub }}</span></sc-if>
+<div aria-hidden="true" style="position:absolute;left:50%;bottom:-15px;width:12px;height:12px;background:#FFFFFF;border-left:3px solid #3B2F2A;border-bottom:3px solid #3B2F2A;transform:translateX(-50%) skewY(-35deg)"></div>
+</div>
+
+<sc-if value="{{ showPatWord }}" hint-placeholder-val="{{ false }}"><span class="patword" aria-hidden="true" style="left:{{ patX }};top:250px">pat pat</span></sc-if>
+
+<!-- BOBO -->
+<button aria-label="{{ faceAlt }}. Tap to say hi, stroke to pat" onPointerDown="{{ boboDown }}" onPointerMove="{{ boboMove }}" onPointerUp="{{ boboUp }}" onPointerLeave="{{ boboLeave }}" style="position:absolute;left:100px;top:280px;width:190px;height:190px;border:none;background:transparent;padding:0;cursor:pointer;touch-action:none">
+<img class="px {{ anim }}" src="{{ face }}" alt="" draggable="false" style="width:190px;height:190px;display:block;pointer-events:none">
+</button>
+
+<!-- breathe panel -->
+<sc-if value="{{ breatheMode }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:14px;right:14px;top:500px;background:#E2EFE6;border:2.5px solid #3B2F2A;border-radius:14px;box-shadow:0 3px 0 #3B2F2A;padding:12px;text-align:center;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:28px;color:#3F7158">{{ breathWord }}</span>
+<span style="font-size:13px;font-weight:700">Hold BOBO to breathe together · {{ breaths }} breaths</span>
+<button class="chip" onClick="{{ endBreathe }}" style="align-self:center">I'm done</button>
+</div>
+</sc-if>
+
+<!-- tray -->
+<sc-if value="{{ trayMode }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:14px;right:14px;top:500px;height:112px;background:#FFF8EF;border:2.5px solid #3B2F2A;border-radius:14px;box-shadow:0 3px 0 #3B2F2A"></div>
+<span style="position:absolute;left:28px;top:508px;font-family:'Pixelify Sans',sans-serif;font-size:12px;color:#6B5A51">DRAG ONTO BOBO</span>
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="3">
+<div onPointerDown="{{ it.grab }}" role="button" aria-label="{{ it.label }}, drag onto BOBO" style="position:absolute;left:{{ it.x }};top:{{ it.y }};width:64px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:{{ it.z }}">
+<div aria-hidden="true" style="position:relative;width:44px;height:44px"><sc-for list="{{ it.px }}" as="r" hint-placeholder-count="4"><span style="position:absolute;left:{{ r.x }};top:{{ r.y }};width:{{ r.w }};height:{{ r.h }};background:{{ r.c }}"></span></sc-for></div>
+<span style="font-size:12px;font-weight:800">{{ it.label }}</span>
+</div>
+</sc-for>
+<div style="position:absolute;left:14px;right:14px;top:626px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<button class="chip" onClick="{{ startBreathe }}" style="height:46px;background:#E2EFE6">Breathe with BOBO</button>
+<button class="chip" style="height:46px">Log (button way)</button>
+</div>
+</sc-if>
+
+<div style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:12px;padding:8px 12px">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:15px">HP {{ hp }}% <span style="font-size:12px;color:#3D6E96">demo</span></span>
+<span style="font-size:12px;font-weight:700;color:#6B5A51">Only real logs change HP</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { face: 'idle', anim: 'idle', line: 'Hi! Want to say hello?', sub: '', subColor: '#3F7158', drag: null, dx: 0, dy: 0, hp: 72, meal: false, water: false, hop: 0, pats: 0, patting: false, breathe: false, breathing: false, breaths: 0, breathWord: 'Hold BOBO' }; this.t = {}; }
+componentWillUnmount(){ Object.values(this.t).forEach(clearTimeout); }
+later(k, ms, fn){ clearTimeout(this.t[k]); this.t[k] = setTimeout(fn, ms); }
+pos(e){ const r = e.currentTarget.closest('[data-root]').getBoundingClientRect(); const k = 390 / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }
+idle(ms){ this.later('idle', ms, () => this.setState({ face: this.state.breathe ? 'calm' : 'idle', anim: 'idle', line: this.state.breathe ? 'Hold me when you are ready' : 'Hi! Want to say hello?', sub: '' })); }
+drop(id){
+const s = this.state;
+if (id === 'water') {
+this.setState({ face: 'drink', anim: 'eatA', line: 'Gulp gulp… refreshing!', sub: s.water ? 'Water logged · no extra HP (once per 3 h)' : 'Water logged · +10 HP', subColor: s.water ? '#6B5A51' : '#3F7158', hp: s.water ? s.hp : Math.min(100, s.hp + 10), water: true });
+} else {
+this.setState({ face: 'eat', anim: s.hop % 2 ? 'eatA' : 'eatB', hop: s.hop + 1, line: id === 'snack' ? 'Crunch crunch… yum!' : 'Yum! Thank you ♡', sub: s.meal ? 'Meal logged · no extra HP (once per 3 h)' : 'Meal logged · +20 HP', subColor: s.meal ? '#6B5A51' : '#3F7158', hp: s.meal ? s.hp : Math.min(100, s.hp + 20), meal: true });
+}
+this.idle(2400);
+}
+startBreath(){ if (this.state.breathing) return; clearTimeout(this.t.idle); this.setState({ breathing: true, anim: 'breath', face: 'calm', breathWord: 'Breathe in…', line: 'In through your nose…', sub: '' });
+const phase = (inh) => this.later('breath', inh ? 4000 : 6000, () => { if (!this.state.breathing) return; if (inh) this.setState({ breathWord: 'Breathe out…', line: '…and slowly out' }); else this.setState({ breathWord: 'Breathe in…', line: 'In through your nose…', breaths: this.state.breaths + 1 }); phase(!inh); });
+phase(true); }
+stopBreath(){ if (!this.state.breathing) return; clearTimeout(this.t.breath); this.setState({ breathing: false, anim: 'idle', breathWord: 'Paused', line: this.state.breaths ? 'That was nice. Thank you ♡' : 'Hold me when you are ready' }); }
+renderVals() {
+const s = this.state;
+const F = { idle: ['/_blob/3d07720c86237acd52f067acc4e22641', 'BOBO cheerful'], shy: ['/_blob/b73371b7cc7b59d2d30f6a417d692c26', 'BOBO blushing'], wink: ['/_blob/2e932c07b270b1de22e9d062b7e4bbbb', 'BOBO winking'], surprised: ['/_blob/5b668a7a035b71bc50b6219ceb4149f7', 'BOBO surprised'], calm: ['/_blob/433130cb8ca3f8259fd0ab473a7b501c', 'BOBO calm with eyes closed'], eat: ['/_blob/851599a20cf063f763c94e939aa786c1', 'BOBO eating'], drink: ['/_blob/8f9c6d56612a7228eae93f05ea64e4f1', 'BOBO drinking'] };
+const P = { meal: [[1,5,9,1,'#3B2F2A'],[1,6,9,3,'#C9694F'],[2,9,7,1,'#3B2F2A'],[2,3,7,2,'#FFFFFF'],[3,2,5,1,'#FFFFFF'],[4,4,1,1,'#6FA88A']], snack: [[2,7,6,2,'#F2C66D'],[1,5,2,3,'#F2C66D'],[7,4,2,3,'#F2C66D'],[8,3,1,1,'#8A6648'],[2,8,6,1,'#D9A441']], water: [[3,1,5,9,'#3B2F2A'],[4,1,3,8,'#E3EEF7'],[4,4,3,5,'#8FC1E8'],[4,9,3,1,'#3B2F2A']] };
+const ids = [['meal', 'Meal'], ['snack', 'Snack'], ['water', 'Water']]; const hx = [40, 163, 286];
+const taps = [['shy', 'Hehe, hi!'], ['wink', 'Hi hi! I see you.'], ['surprised', 'Oh! You found me.']];
+return {
+legend: [
+{ n: '1', t: 'Tap', d: 'hop + shy / wink / surprised', bg: '#FFFFFF' },
+{ n: '2', t: 'Pat (stroke)', d: 'eyes close, squish, "pat pat"', bg: '#FFFFFF' },
+{ n: '3', t: 'Feed (drag)', d: 'food or water onto BOBO = a real log', bg: '#FFF1CF' },
+{ n: '4', t: 'Breathe (hold)', d: 'only inside Breathe with BOBO', bg: '#E2EFE6' }
+],
+line: s.line, sub: s.sub, hasSub: !!s.sub, subColor: s.subColor, hp: s.hp,
+face: F[s.face][0], faceAlt: F[s.face][1], anim: s.anim + (s.breathe && !s.breathing ? ' paused' : ''),
+showPatWord: s.patting, patX: s.pats % 2 ? '110px' : '220px',
+breatheMode: s.breathe, trayMode: !s.breathe, breathWord: s.breathWord, breaths: s.breaths,
+startBreathe: () => this.setState({ breathe: true, face: 'calm', anim: 'idle', line: 'Hold me when you are ready', sub: '', breaths: 0, breathWord: 'Hold BOBO' }),
+endBreathe: () => { clearTimeout(this.t.breath); this.setState({ breathe: false, breathing: false, face: 'idle', anim: 'idle', line: s.breaths ? 'I feel calmer too. Thank you ♡' : 'Hi! Want to say hello?' }); },
+items: ids.map(([id, label], i) => { const d = s.drag === id; return { label, z: d ? 50 : 5, x: (d ? s.dx - 32 : hx[i]) + 'px', y: (d ? s.dy - 38 : 524) + 'px', px: P[id].map(r => ({ x: r[0]*4 + 'px', y: r[1]*4 + 'px', w: r[2]*4 + 'px', h: r[3]*4 + 'px', c: r[4] })), grab: (e) => { const p = this.pos(e); this.setState({ drag: id, dx: p.x, dy: p.y }); } }; }),
+rootMove: (e) => { if (!this.state.drag) return; const p = this.pos(e); this.setState({ dx: p.x, dy: p.y }); },
+rootUp: (e) => { const id = this.state.drag; if (!id) return; const p = this.pos(e); this.setState({ drag: null }); if (p.x > 100 && p.x < 290 && p.y > 280 && p.y < 470) this.drop(id); else this.setState({ line: 'Bring it a little closer to me!' }); },
+boboDown: (e) => { if (this.state.drag) return; if (this.state.breathe) { this.startBreath(); return; } const p = this.pos(e); this.pr = true; this.lx = p.x; this.ly = p.y; this.moved = 0; this.since = 0; this.dir = 0; this.isPat = false; },
+boboMove: (e) => {
+if (!this.pr || this.state.breathe) return;
+const p = this.pos(e); const dx = p.x - this.lx, dy = p.y - this.ly; this.lx = p.x; this.ly = p.y;
+const d = Math.abs(dx) + Math.abs(dy); this.moved += d; this.since += d;
+const dir = Math.sign(Math.abs(dx) >= Math.abs(dy) ? dx : dy);
+if (dir && dir !== this.dir && this.since > 24) { this.dir = dir; this.since = 0;
+if (this.moved > 40) { this.isPat = true; clearTimeout(this.t.idle); const n = this.state.pats + 1; this.setState({ face: 'calm', anim: n % 2 ? 'patA' : 'patB', patting: true, pats: n, line: n > 3 ? 'Mmm… more pats please' : 'Pat pat… that’s nice', sub: '' }); } }
+},
+boboUp: () => {
+if (this.state.drag) return;
+if (this.state.breathe) { this.stopBreath(); return; }
+if (!this.pr) return; this.pr = false;
+if (this.isPat) { this.setState({ patting: false, line: 'Thank you for the pats ♡' }); this.later('pats', 1600, () => this.setState({ pats: 0 })); this.idle(1600); return; }
+if (this.moved > 20) return;
+const pick = taps[Math.floor(Math.random() * taps.length)];
+this.setState({ face: pick[0], anim: s.hop % 2 ? 'hopA' : 'hopB', hop: s.hop + 1, line: pick[1], sub: '' });
+this.idle(1400);
+},
+boboLeave: () => { if (this.state.breathe) { this.stopBreath(); return; } if (this.pr && this.isPat) { this.setState({ patting: false }); this.idle(1200); } this.pr = false; }
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview: night room and bubble states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+.chip{height:32px;border-radius:9px;border:2.5px solid #3B2F2A;font-family:Nunito,sans-serif;font-weight:800;font-size:12px;color:#3B2F2A;background:#FFFFFF;padding:0 8px;box-shadow:0 3px 0 #3B2F2A}
+</style>
+</helmet>
+<div style="width:1500px;height:900px;box-sizing:border-box;background:#FFF8EF;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;padding:30px 34px;display:grid;grid-template-columns:560px minmax(0,1fr);gap:40px">
+
+<!-- DECISION 1 -->
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:24px">Decision 1 · Evening and night rooms</h2>
+<p style="margin:0;font-size:14px;color:#6B5A51;line-height:1.4">Same room, three times of day, set by the phone's clock: day until 6 pm, evening 6–8 pm, night from 8 pm. Evening turns the window to sunset and warms the wall. Night dims the wall, adds a moon and stars, and makes the lamp glow.</p>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+<sc-for list="{{ rooms }}" as="r" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="height:260px;border:3px solid #3B2F2A;border-radius:16px;overflow:hidden;position:relative;background-color:{{ r.wall }};background-image:radial-gradient({{ r.dot }} 1.6px,transparent 1.7px);background-size:16px 16px">
+<div style="position:absolute;left:0;right:0;top:180px;bottom:0;background:{{ r.floor }}"></div>
+<div style="position:absolute;left:12px;top:26px;width:76px;height:66px;background:#3B2F2A;padding:5px;box-sizing:border-box"><div style="width:100%;height:100%;background:{{ r.sky }};position:relative">
+<span style="position:absolute;left:10px;top:{{ r.orbTop }};width:20px;height:20px;border-radius:10px;background:{{ r.orb }}"></span>
+<sc-if value="{{ r.stars }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:10px;top:12px;width:3px;height:3px;background:#FFFFFF"></span><span style="position:absolute;right:24px;top:34px;width:3px;height:3px;background:#FFFFFF"></span><span style="position:absolute;left:40px;top:44px;width:3px;height:3px;background:#FFFFFF"></span></sc-if>
+<div style="position:absolute;left:50%;top:0;width:4px;height:100%;background:#3B2F2A;transform:translateX(-50%)"></div><div style="position:absolute;top:50%;left:0;height:4px;width:100%;background:#3B2F2A;transform:translateY(-50%)"></div>
+</div></div>
+<div style="position:absolute;right:18px;top:0;width:2px;height:40px;background:#8A6648"></div>
+<div style="position:absolute;right:8px;top:38px;width:24px;height:14px;background:#F2C66D;border-radius:3px 3px 0 0"></div>
+<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 88% 18%,rgba(255,226,160,.8),rgba(255,226,160,.28) 38%,rgba(255,226,160,0) 64%);opacity:{{ r.glow }}"></div>
+<img class="px" src="{{ r.img }}" alt="{{ r.alt }}" style="position:absolute;left:50%;top:96px;transform:translateX(-50%);width:116px;height:116px">
+</div>
+<b style="font-size:14px">{{ r.title }}</b>
+<span style="font-size:12px;color:#6B5A51;line-height:1.35">{{ r.note }}</span>
+</div>
+</sc-for>
+</div>
+<div style="background:#FFFFFF;border:2px solid #EADCCB;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45">
+<b>Options</b><br>
+<b>P1 (my pick):</b> build after the day-6 check if time allows. Colours only, no new art, so evening adds almost no work on top of night. The day → evening → night change looks great in the demo video.<br>
+<b>Night only:</b> two looks, skip evening.<br>
+<b>Drop:</b> one room look all day. Saves about half a day.
+</div>
+</section>
+
+<!-- DECISION 2 -->
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:24px">Decision 2 · BOBO's bubble replaces the Home banner</h2>
+<p style="margin:0;font-size:14px;color:#6B5A51;line-height:1.4">Today the docs put one banner at the top of Home. In Home v2, BOBO says it in its own speech bubble instead. Only <b>one</b> shows at a time, in this order. Everything waiting also sits in the 🔔 list.</p>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+<sc-for list="{{ bubbles }}" as="b" hint-placeholder-count="6">
+<div style="background:#F8E9D6;border:2px solid #EADCCB;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:6px"><span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:13px;background:#3B2F2A;color:#FFF8EF;border-radius:4px;padding:1px 7px">{{ b.n }}</span><b style="font-size:13px">{{ b.title }}</b></div>
+<div style="display:flex;gap:6px;align-items:flex-end">
+<img class="px" src="{{ b.img }}" alt="{{ b.alt }}" style="width:70px;height:70px;flex:none">
+<div style="flex:1;background:#FFFFFF;border:3px solid #3B2F2A;border-radius:6px;box-shadow:0 3px 0 #3B2F2A;padding:8px 9px;display:flex;flex-direction:column;gap:7px">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:14px;line-height:1.25">{{ b.line }}</span>
+<div style="display:flex;flex-wrap:wrap;gap:5px">
+<sc-for list="{{ b.btns }}" as="x" hint-placeholder-count="2"><span class="chip" style="display:inline-flex;align-items:center;background:{{ x.bg }};color:{{ x.fg }}">{{ x.t }}</span></sc-for>
+</div>
+</div>
+</div>
+<span style="font-size:12px;color:#6B5A51;line-height:1.35">{{ b.note }}</span>
+</div>
+</sc-for>
+</div>
+<div style="background:#FFFFFF;border:2px solid #EADCCB;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45">
+<b>Rules kept from the PRD:</b> same order as App Flow §7 · no faint or warning messages in quiet hours · wording never blames ("No meal logged", never "you skipped") · low HP looks tired, never sad · safety mode is never a bubble, it takes the whole screen · the Reminder card (S7) still opens from 🔔 and the watch.
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const W = (t, f) => ({ t, bg: f ? '#A8502C' : '#FFFFFF', fg: f ? '#FFFFFF' : '#3B2F2A' });
+return {
+rooms: [
+{ title: 'Day', orbTop: '8px', note: 'Default look. Window weather follows the watch stress score.', wall: '#F8E9D6', dot: '#EED6BC', floor: '#E8C9A4', sky: '#E6E2DA', orb: '#F2C66D', stars: false, glow: '0', img: '/_blob/3d07720c86237acd52f067acc4e22641', alt: 'BOBO cheerful in daylight' },
+{ title: 'Evening', orbTop: '30px', note: '6 pm to 8 pm. Sunset window, peach wall, lamp turns on. BOBO greets you home with 32.', wall: '#F6D9C2', dot: '#EEC3A4', floor: '#DDB08C', sky: 'linear-gradient(#F4A76B,#E47A7E)', orb: '#FFD98A', stars: false, glow: '.6', img: '/_blob/2c85d944599918bfcc0716a688a871fa', alt: 'BOBO greeting at sunset' },
+{ title: 'Night', orbTop: '8px', note: 'From 8 pm. Wall dims, moon and stars, lamp fully on. In quiet hours BOBO could show 24 sleeping.', wall: '#CFC3D6', dot: '#BDB0C6', floor: '#B9A48E', sky: '#3A3F66', orb: '#FFE7A8', stars: true, glow: '1', img: '/_blob/5db038f74cd7981e03bf910a90800884', alt: 'BOBO drowsy at night' }
+],
+bubbles: [
+{ n: '1', title: 'BOBO fainted', line: "I'm so tired… I fainted. Can you help me?", btns: [W('Revive (2 left)', true), W('Rest mode')], note: 'Opens S21. Shows the time left. 04 dizzy.', img: '/_blob/ece6c8e8644eb0a161f81afa5d4966c0', alt: 'BOBO dizzy' },
+{ n: '2', title: 'HP 20% warning', line: "I'm very tired. One small snack would help 🌻", btns: [W('Feed me', true), W('Log')], note: 'HP bar turns red with the number. 06 sleepy, never sad.', img: '/_blob/a8fe9cd9bf659c8a901ff5a75c49bc34', alt: 'BOBO sleepy' },
+{ n: '3', title: 'HP 40% warning', line: "I'm getting a bit hungry and lonely.", btns: [W('Feed me', true), W('Rest mode')], note: 'Offers rest mode for busy weeks. 23 drowsy.', img: '/_blob/5db038f74cd7981e03bf910a90800884', alt: 'BOBO drowsy' },
+{ n: '4', title: 'Friend nudge', line: "Jason's BOBO could use some company today.", btns: [W('Send hug', true), W('Later')], note: 'Also a red dot on the Friends tab. 15 loving.', img: '/_blob/15689f0fa1f27809e66f21d54d4b7ccb', alt: 'BOBO loving' },
+{ n: '5', title: 'Reminder', line: 'Have you eaten yet? Even a small snack counts.', btns: [W('Done', true), W('Not yet'), W('Later'), W('Chat')], note: 'The reminder-to-chat feature. 10 hungry, or the stress face.', img: '/_blob/787be463ecb05511d0068f5c6d087eff', alt: 'BOBO hungry' },
+{ n: '6', title: 'Daily check-in', line: 'How are you today?', btns: [W('Check in', true), W('Not now')], note: 'Once a day, dismissable. 32 greeting.', img: '/_blob/2c85d944599918bfcc0716a688a871fa', alt: 'BOBO greeting' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

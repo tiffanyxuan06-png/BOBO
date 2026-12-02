@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO check-in safety and settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#1E1B24}
+.ph{width:360px;height:740px;border:1px solid #fff;border-radius:40px;background:linear-gradient(170deg,#FFF0E8 0%,#FBEFF4 45%,#F1EAFB 100%);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;box-shadow:0 24px 60px rgba(110,80,170,.18)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 8px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.help{font:inherit;font-size:12px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.75);padding:6px 12px;min-height:32px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.1)}
+.bd{flex:1;padding:8px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.tabs{display:flex;justify-content:space-around;margin:0 14px 14px;padding:12px 0;border-radius:24px;background:rgba(255,255,255,.8);font-size:11px;color:#6B6078;box-shadow:0 4px 16px rgba(110,80,170,.1)}
+.tabs .on{color:#1E1B24;font-weight:700}
+.box{border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:12px 14px;font-size:13px;line-height:1.45;background:rgba(255,255,255,.66);box-shadow:0 4px 18px rgba(110,80,170,.08)}
+.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.85);padding:10px 16px;min-height:44px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.08)}
+.pri{background:#1E1B24;border-color:#1E1B24;color:#fff}
+.lbl{font-size:11px;color:#6B6078;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.out{width:360px;font-size:13px;line-height:1.5;margin:18px 0 0;color:#3D3548}
+.tag{display:inline-block;font-size:10px;font-weight:600;border-radius:999px;padding:3px 8px;color:#5B4A86;background:#ECE4FB}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.8);padding:8px 14px;min-height:36px;color:#1E1B24}
+</style>
+</helmet>
+<div style="width:1656px;height:1080px;box-sizing:border-box;padding:40px 48px;background:linear-gradient(135deg,#EEE6FD 0%,#F7EEF8 50%,#FDEFE6 100%);display:flex;flex-direction:column;gap:24px">
+<div>
+<h1 style="margin:0;font-size:28px">6 · Check-in, safety mode, settings and fallback states</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#444">Demo scene 10 · F08, F12, F14 · The user's own mood is the truth · Need help on every screen · Every screen still works with no data or no AI</p>
+</div>
+<div style="display:flex;gap:40px">
+
+<div>
+<div class="ph">
+<div class="top"><span>‹ Check in</span><button class="help">Need help</button></div>
+<div class="bd">
+<div style="font-size:20px;font-weight:700">How are you feeling?</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<button class="btn">Happy</button><button class="btn">Calm</button><button class="btn">Tired</button><button class="btn" style="border-width:2.5px;font-weight:600">Stressed</button><button class="btn">Sad</button><button class="btn">Angry</button>
+</div>
+<div class="lbl">How strong? · 3 of 5</div>
+<div class="row" style="flex-wrap:nowrap"><button class="chip" style="flex:1">1</button><button class="chip" style="flex:1">2</button><button class="chip" style="flex:1;border-color:#B79CF5;border-width:2.5px">3</button><button class="chip" style="flex:1">4</button><button class="chip" style="flex:1">5</button></div>
+<label style="font-size:12px;color:#555">Note (optional)<textarea style="display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:14px;padding:10px;border:1px solid #fff;border-radius:12px;height:70px">Deadline tomorrow</textarea></label>
+<div class="lbl">Tags</div>
+<div class="row"><button class="chip" style="border-color:#B79CF5">study</button><button class="chip">sleep</button><button class="chip">friends</button><button class="chip">+ add</button></div>
+<button class="btn pri">Save check-in</button>
+<div class="box" style="font-size:12px;color:#444">Saved in under 10 s · Mochi reacts · +1 ♥ · intensity 4–5 turns on the hard-time shield</div>
+</div>
+<nav class="tabs"><span class="on">Home</span><span>Body</span><span>Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S5 Mood check-in.</b> Outcome: 6 moods, intensity, note and tags in one screen. A "stressed" or low check-in can lead to the hard-day share (S19).</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>BOBO</span><button class="help" style="border-width:2.5px">Need help</button></div>
+<div class="bd">
+<div style="display:flex;justify-content:center"><svg width="90" height="80" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="65" rx="48" ry="42" fill="#000" opacity=".06"/><ellipse cx="60" cy="62" rx="48" ry="42" fill="#B9D5F6"/><ellipse cx="43.2" cy="41" rx="13.44" ry="6.72" fill="#fff" opacity=".6"/><ellipse cx="33.6" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><ellipse cx="86.4" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><path d="M42 58 q4 4 8 0 M70 58 q4 4 8 0" stroke="#2A2236" fill="none" stroke-width="2"/><path d="M54 74 h12" stroke="#2A2236" stroke-width="2"/></svg></div>
+<div style="font-size:18px;font-weight:700">I'm really glad you told me. Are you safe right now?</div>
+<div class="row" style="flex-wrap:nowrap"><button class="btn" style="flex:1">Yes</button><button class="btn" style="flex:1">No</button><button class="btn" style="flex:1">Not sure</button></div>
+<div class="box" style="border:2px solid #C6B0F8;display:flex;flex-direction:column;gap:6px;font-size:13px">
+<div class="lbl">Talk to someone now · Malaysia</div>
+<div style="display:flex;justify-content:space-between"><span><b>Emergency</b> 999</span><span>Call</span></div>
+<div style="display:flex;justify-content:space-between"><span><b>Befrienders KL</b> 03-7627 2929</span><span>Call</span></div>
+<div style="display:flex;justify-content:space-between"><span><b>Talian HEAL</b> 15555</span><span>Call</span></div>
+<div style="display:flex;justify-content:space-between"><span><b>MIASA</b> 1800-180-066</span><span>Call</span></div>
+<div style="display:flex;justify-content:space-between"><span><b>Talian Kasih</b> 15999</span><span>Call</span></div>
+<div style="display:flex;justify-content:space-between;color:#555"><span><b>UTM counselling</b> [ADD NUMBER]</span><span>Call</span></div>
+</div>
+<button class="btn">Help me write to a friend</button>
+<div class="box" style="font-size:12px;color:#444">Playful tone off · hearts frozen 72 h · normal chat resumes only when you choose</div>
+</div>
+<nav class="tabs"><span>Home</span><span>Body</span><span class="on">Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S10 Safety mode.</b> Outcome: a risky message stops normal chat. If "No", 999 moves to the top. "This assignment is killing me" does not trigger it.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Me</span><button class="help">Need help</button></div>
+<div class="bd" style="gap:6px">
+<div class="lbl">Reminders</div>
+<div class="box" style="display:flex;justify-content:space-between;padding:8px 12px">Meals · water · rest <span>Edit ›</span></div>
+<div class="box" style="display:flex;justify-content:space-between;padding:8px 12px">Quiet hours <span>11 PM–7:30 AM ›</span></div>
+<div class="lbl">Memory</div>
+<div class="box" style="display:flex;justify-content:space-between;padding:8px 12px">Mode <span>Ask before saving ›</span></div>
+<label class="box" style="display:flex;justify-content:space-between;padding:8px 12px">Memory on <input type="checkbox" checked></label>
+<div class="lbl">Data sources</div>
+<div class="box" style="display:flex;justify-content:space-between;padding:8px 12px">Watch <span>Demo data <span class="tag">simulated</span></span></div>
+<div class="lbl">Mochi</div>
+<div class="box" style="display:flex;justify-content:space-between;align-items:center"><span>Rest mode<br><span style="font-size:11px;color:#555">pause hearts up to 3 days · 1 left this month</span></span><button class="btn">Turn on</button></div>
+<div class="lbl">Your data</div>
+<div class="row"><button class="btn" style="flex:1">Delete chats</button><button class="btn" style="flex:1">Delete memories</button></div>
+<div class="row"><button class="btn" style="flex:1">Delete Memorial</button><button class="btn" style="flex:1;border-color:#F3C2D2;color:#B4234F">Delete all</button></div>
+<div class="box" style="font-size:11px;color:#444">What BOBO can't do: diagnose, give medical advice, act as an emergency service</div>
+</div>
+<nav class="tabs"><span>Home</span><span>Body</span><span>Chat</span><span>Memories</span><span class="on">Me</span></nav>
+</div>
+<p class="out"><b>S14 Me / Settings.</b> Outcome: every control in one place. Delete-all really deletes; the most private settings are on by default.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Empty and error states</span><button class="help">Need help</button></div>
+<div class="bd" style="gap:8px">
+<div class="lbl">Body · no data</div>
+<div class="box" style="border-style:dashed;border-color:#D7C9F3;text-align:center;padding:16px">No watch data.<div class="row" style="justify-content:center;margin-top:8px"><button class="btn">Load demo data</button><button class="btn">Import file</button></div></div>
+<div class="lbl">Home · no stress score</div>
+<div class="box" style="display:flex;gap:10px;align-items:center"><span style="font-size:28px;font-weight:700">?</span>"Hi! What are you up to?"</div>
+<div class="lbl">Chat · AI down</div>
+<div class="box" style="background:#fff">Mochi is resting. Here's a backup reply: want to log some water or take a short break?<div class="row" style="margin-top:8px"><span class="tag">backup reply</span><button class="chip">Retry</button></div></div>
+<div class="lbl">Memories · empty</div>
+<div class="box" style="border-style:dashed;border-color:#D7C9F3;text-align:center">No memories yet. Tell Mochi about your day.</div>
+<div class="lbl">Replay · under 5 days</div>
+<div class="box" style="border-style:dashed;border-color:#D7C9F3;text-align:center">Not enough data yet. Check back after a few more days.</div>
+<div class="lbl">Loading</div>
+<div class="box" style="display:flex;flex-direction:column;gap:6px"><div style="height:10px;border-radius:5px;background:rgba(255,255,255,.8);width:80%"></div><div style="height:10px;border-radius:5px;background:rgba(255,255,255,.8);width:60%"></div></div>
+</div>
+<nav class="tabs"><span class="on">Home</span><span>Body</span><span>Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>Fallback states.</b> Outcome: no blank screens. Missing data shows as a gap, never 0; a failed AI call never breaks the demo.</p>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1656,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

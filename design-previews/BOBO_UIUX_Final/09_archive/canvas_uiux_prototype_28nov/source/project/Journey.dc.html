@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO user journeys and outcomes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1440px;height:1300px;box-sizing:border-box;padding:44px 56px;background:#F6F1EA;font-family:Nunito, system-ui, sans-serif;color:#2E2A35;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+<div>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:40px;font-weight:600">The 3-minute journey</div>
+<div style="font-size:16px;color:#5E5768">Aina, 20, busy UTM student, on phone and watch. Jason, her friend, on his watch. Every scene is clickable in the prototype above.</div>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span style="font-size:13px;font-weight:800;color:#5E5768;margin-right:4px">Core loop</span>
+<sc-for list="{{loop}}" as="l" hint-placeholder-count="8"><span style="display:flex;align-items:center;gap:8px"><span style="background:#FFFDF9;border:1px solid #E2D9CB;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:800">{{l.t}}</span><span style="font-size:16px;color:#8C84A0;font-weight:800">{{l.arrow}}</span></span></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:14px">
+<sc-for list="{{scenes}}" as="s" hint-placeholder-count="10">
+<div style="background:#FFFDF9;border:1px solid #E7DFD3;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:7px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;border-radius:999px;background:#2E2A35;color:#FFFDF9;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">{{s.n}}</span><span style="font-family:Fredoka, Nunito, sans-serif;font-size:16.5px;font-weight:600;line-height:1.15">{{s.name}}</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span style="font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:{{s.pbg}}">{{s.pillar}}</span><span style="font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#F1ECE4">{{s.feat}}</span></div>
+<div style="font-size:12.5px;line-height:1.4"><span style="font-weight:800">User:</span> {{s.user}}</div>
+<div style="font-size:12.5px;line-height:1.4"><span style="font-weight:800">Mochi and motion:</span> {{s.anim}}</div>
+<div style="font-size:12.5px;line-height:1.4;background:#F1F7EE;border-radius:10px;padding:6px 8px"><span style="font-weight:800">Outcome:</span> {{s.out}}</div>
+<div style="font-size:11.5px;font-weight:800;color:#5E5768;margin-top:auto">Scores on: {{s.judge}}</div>
+</div>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:18px">
+<div style="background:#FFFDF9;border:1px solid #E7DFD3;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:19px;font-weight:600">Real vs simulated in this prototype</div>
+<sc-for list="{{real}}" as="r" hint-placeholder-count="6"><div style="display:flex;gap:10px;font-size:13px;line-height:1.4"><span style="width:96px;flex:none;font-weight:800;color:{{r.ink}}">{{r.kind}}</span><span>{{r.what}}</span></div></sc-for>
+</div>
+<div style="background:#FFFDF9;border:1px solid #E7DFD3;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:19px;font-weight:600">Design choices per judging criterion (internal estimate)</div>
+<sc-for list="{{judge}}" as="j" hint-placeholder-count="3"><div style="display:flex;gap:10px;font-size:13px;line-height:1.4"><span style="width:150px;flex:none;font-weight:800">{{j.c}} · {{j.score}}</span><span>{{j.why}}</span></div></sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const loopT = ['Body signal or life moment', 'Mochi reacts and asks', 'Two-way chat', 'One small action', 'Hearts refill, room unlocks', 'Memory saved (if you tap)', 'Friends send a hug', 'Week becomes a Life Replay'];
+    const pb = { 'Pillar 1': '#DCEFD3', 'Pillar 2': '#FFDCCB', 'Pillar 3': '#E3DAF6', Trust: '#DCEBF7', Start: '#FFF1C9' };
+    const sc = [
+      ['First meeting', 'Start', 'F02 · F12', 'Taps the egg 3 times, names Mochi, picks Milk', 'Egg wobbles, cracks on each tap, Mochi pops out bouncing with confetti', '5 hearts and 3 revive stars appear; AI disclosure seen before anything else', 'Clarity, Viral'],
+      ['Mochi feels your day', 'Pillar 1', 'F13 · F01', 'Presenter slides watch stress to 84', 'Halo turns pink, blanket and small cloud appear; Body bars spike', '"How do you feel?" sheet on phone and watch; Aina taps Stressed, saved as her answer', 'Functionality, Viral'],
+      ['BOBO asks, not nags', 'Pillar 1', 'F03 · F09', 'Gets "Have you eaten yet?" on phone and watch', 'Card slides up with Done / Not yet / Later / Chat', 'Not yet asks one follow-up and offers a smaller step; Later picks 15/30/60 min', 'Clarity'],
+      ['Real conversation', 'Pillar 1', 'F04', 'Types "I\'m too stressed to eat"', 'Typing dots, then a short kind reply', 'One snack and water suggested; never medical advice', 'Functionality'],
+      ['Small action, big joy', 'Pillar 1', 'F06 · F10', 'Says "I ate a banana" or taps Done', 'Mochi celebrates, a heart fills, picnic blanket fades into the room', 'Quest done once; reward never duplicates', 'Viral, Functionality'],
+      ['Care for each other', 'Pillar 3', 'F07 · F09', 'Accepts "Let your Care Circle know?" and picks Jason', 'Jason\'s watch shows the nudge; his hug flies onto Mochi with rising hearts', '+1 heart for Aina; Jason saw only "could use some company"', 'Viral'],
+      ['A memory worth keeping', 'Pillar 1', 'F08', 'Says "I finished my assignment!" then asks what she achieved', 'Dashed "Save this little win?" card; Save / Edit / Not now', 'Answer cites only saved memories; nothing saved without a tap', 'Functionality, Clarity'],
+      ['Real stakes', 'Pillar 2', 'F14', 'Presenter fast-forwards quiet days', 'Warning at 2 hearts, fainted X-eyes at 0; Revive star, then water wakes Mochi', '2 stars left; Memorial tomb for Puff gets flowers from Aina and Jason', 'Viral, Clarity'],
+      ['Your week, worth sharing', 'Pillar 2', 'F11', 'Plays the Life Replay, hides one stat, taps Share', 'Story-style slides with progress bars; eye toggles', '9:16 and 1:1 cards; share sheet or PNG; tiny accessory unlocked', 'Viral'],
+      ['Safety moment', 'Trust', 'F12', 'Types a serious message', 'Playful tone stops; Mochi in comfort pose under a blanket', '"Are you safe right now?" then tap-to-call Malaysian lines; hearts frozen 72 h', 'Clarity, Functionality']
+    ];
+    return {
+      loop: loopT.map((t, i) => ({ t, arrow: i < loopT.length - 1 ? '›' : '' })),
+      scenes: sc.map((s, i) => ({ n: i + 1, name: s[0], pillar: s[1], pbg: pb[s[1]], feat: s[2], user: s[3], anim: s[4], out: s[5], judge: s[6] })),
+      real: [
+        ['Working now', 'All navigation, onboarding, pet states, hearts, revives, faint, death and new egg, quests, room unlocks, reminders with 4 replies, mood check-in, memory save / edit / delete / search, Replay toggles, Memorial flowers, settings and delete controls.', '#2F5A2A'],
+        ['Scripted', 'Chat replies and the safety detector use keyword rules here. The live build calls Qwen with RAG, an 8 s timeout and a labelled backup reply.', '#7A4212'],
+        ['Simulated', 'Watch stress, HRV, sleep and steps (labelled "demo"), the Apple Watch, and Jason\'s account. One shared state keeps phone and watch in sync.', '#7A4212'],
+        ['Not built', 'Backend, accounts, realtime friends, canvas PNG export, native watchOS. Share and Download show their final behaviour as messages.', '#7A2E43']
+      ].map((r) => ({ kind: r[0], what: r[1], ink: r[2] })),
+      judge: [
+        ['Viral Potential', '4/5', 'Mochi is the hero of every screen and card; the hug landing on a friend\'s pet and the Replay persona are the two "show a friend" moments. Gap: no real sharing loop until the build ships invites.'],
+        ['Practical Functionality', '4/5', 'Every button does something and state carries across phone, watch and friend. Gap: AI is scripted here; real Qwen, fallbacks and persistence decide the final score.'],
+        ['Clarity and UX', '4/5', 'Five tabs, one primary action per card, words plus icons for stress, 44 px targets, Need help on every screen. Gap: test the hearts and revives idea with 5 first-time users.']
+      ].map((j) => ({ c: j[0], score: j[1], why: j[2] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

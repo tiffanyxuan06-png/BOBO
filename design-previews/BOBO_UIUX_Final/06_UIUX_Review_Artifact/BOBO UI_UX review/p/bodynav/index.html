@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOBO Body navigation proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same review board as the BOBO previews
+   IDEA: a before / after proposal sheet
+   PICTURE: the live Concept F Home with only the nav bar changed, the Body tab and the More sheet
+   COLOUR and TYPE: BOBO tokens, Fredoka + Nunito
+   LAYOUT: three phones, then tables */
+:root{--ink:#3B2F2A;--brown:#5B3A29;--muted:#6B5A51;--paper:#FFF8EF;--wall:#F8E9D6;--dot:#EED6BC;--apricot:#A8502C;--apricot-soft:#FCE6D6;--rose:#A8475E;--rose-soft:#F8E2E7;--sage:#3F7158;--sage-soft:#E2EFE6;--demo:#3D6E96;--honey:#FFF1CF;--line:#EADCCB;--sans:Nunito,system-ui,sans-serif;--round:Fredoka,Nunito,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 var(--sans);color:var(--ink);background:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+h1,h2,h3{font-family:var(--round);font-weight:600;margin:0}
+.px{image-rendering:pixelated}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.banner{background:var(--honey);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:14px;margin:10px 0 14px}
+.sec{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:14px;margin-top:16px}
+.sec h2{font-size:21px;margin-bottom:8px}
+.pair{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0}figcaption{font-weight:800;font-size:13px;margin:0 0 4px}
+.snap{position:relative;border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--wall)}
+.snapbox{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.small{font-size:12.5px;color:var(--muted);font-weight:700}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--apricot-soft)}
+.xs{overflow-x:auto}
+ul.tight,ol.tight{margin:0;padding-left:18px;line-height:1.6}
+.navs{display:flex;flex-direction:column;gap:10px;max-width:420px}
+.navs .lbl{font-weight:800;font-size:13px}
+.bar{height:62px;background:#3B2F2A;display:flex;justify-content:space-around;align-items:center;border-radius:12px;position:relative}
+.bar span{color:#E9DCCB;font-size:18px;display:flex;flex-direction:column;align-items:center;min-width:44px;position:relative}.bar small{font-size:9.5px;font-weight:700}.bar .on{color:#fff;background:#A8502C;border-radius:10px;padding:2px 8px}
+.bdot{position:absolute;top:-2px;right:2px;width:9px;height:9px;border-radius:50%;background:#F2A7B6;border:1.5px solid #3B2F2A}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}.t-ok{background:var(--sage-soft);color:var(--sage)}.t-chg{background:var(--apricot-soft);color:#9E4A28}
+</style>
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<div class="wrap">
+<h1 style="font-size:28px">BOBO · Body navigation and new-BOBO replay · proposal</h1>
+<div class="banner">Proposal for your decision. Nothing is built into a preview yet, and preview v3 stays unchanged. Each phone below is the live Concept F Home with only the bottom bar changed. Nothing goes onto the official canvas, repo, docs or handoff ZIP.</div>
+
+<div class="sec"><h2>Bottom bar: now and proposed</h2>
+<div class="pair" style="align-items:center">
+<div class="navs">
+<div class="lbl">Now (Concept F, PRD D27)</div>
+<div class="bar"><span class="on">⌂<small>Home</small></span><span>💬<small>Chat</small></span><span>📔<small>Memories</small></span><span>🏝<small>Friends</small></span><span>☺<small>Me</small></span></div>
+<div class="lbl" style="margin-top:6px">Proposed</div>
+<div class="bar"><span class="on">⌂<small>Home</small></span><span>📊<small>Body</small></span><span>💬<small>Chat</small></span><span>📔<small>Memories</small></span><span>⋯<small>More</small><i class="bdot" aria-label="new Care Circle activity"></i></span></div>
+<p class="small" style="margin:4px 0 0">Same bar, height, colours, type and active style; only two items change. 📊 is the icon Concept F already uses for Weather report. The pink dot on More appears only when a hug, nudge or flower arrives.</p>
+</div></div></div>
+
+<div class="sec"><h2>How it looks</h2>
+<div class="pair">
+<figure><figcaption>Home · only the bar changes</figcaption><div class="snap" id="p_home"></div></figure>
+<figure><figcaption>Body tab · the approved Body content as a page</figcaption><div class="snap" id="p_body"></div></figure>
+<figure><figcaption>More · the approved sheet with two rows</figcaption><div class="snap" id="p_more"></div></figure>
+</div>
+<p class="small" style="margin-top:8px">The Body tab reuses the approved Body sheet's title, subtitle, rows and buttons. Only the header is laid out like Memories' ("Our memories" + Need help), and Close is dropped because it's a tab. More reuses the approved bottom sheet (the same one as Watch and Body).</p></div>
+
+<div class="sec"><h2>Where Friends and Me go</h2>
+<div class="xs"><table>
+<tr><th>Feature</th><th>Today</th><th>Proposed routes</th></tr>
+<tr><td><b>Friends (Care Circle island, approved V8)</b></td><td>Friends tab</td><td>1. <b>More → Friends · Care Circle</b> (2 taps). 2. <b>♡ hugs pill on Home</b> opens Friends directly (today it only shows a message). 3. A hug, nudge or flower puts a dot on More and on the Friends row. 4. Asking your Care Circle for a hug still happens in BOBO's dialogue box on Home, and the watch nudge still has Send hug.</td></tr>
+<tr><td><b>Me (profile, name, colours, reminders, privacy, delete data)</b></td><td>Me tab</td><td>1. <b>More → Me</b> (2 taps). 2. The 🔔 sheet's existing "Reminder settings" link still opens Me.</td></tr>
+<tr><td><b>Body</b></td><td>Window or Weather report → Body sheet</td><td>1. <b>Body tab</b> (new). 2. The window and Weather report still open the same Body sheet, unchanged.</td></tr>
+<tr><td><b>Need help</b></td><td>Top of every screen</td><td>Unchanged, including on Body and inside the More sheet's screens.</td></tr>
+</table></div>
+<ul class="tight" style="margin-top:8px">
+<li><b>Friends and Me screens don't change.</b> They open full screen with More lit in the bar. Tapping More again reopens the sheet, so no back button is added to their approved headers.</li>
+<li><b>Other tabs:</b> Chat, Memories, Friends and Me get the same new bar in the build. In the preview, the Memories screenshot still shows the old bar; I'd retake it with only the bar changed.</li>
+</ul></div>
+
+<div class="sec"><h2>Trade-off to be aware of</h2>
+<p style="margin:0 0 8px">Friends is the approved V8 island and the centre of demo scene 6 (hug between Aina and Jason). Moving it into More adds one tap. The hugs-pill shortcut and the activity dot recover most of that. The alternative below keeps Friends as a tab, but then Me loses its tab and has no visible route outside More.</p>
+<div class="xs"><table>
+<tr><th>Option</th><th>Bar</th><th>Viral</th><th>Practical</th><th>Clarity</th><th>Total</th><th>Notes</th></tr>
+<tr><td><b>A · your proposal</b></td><td>Home · Body · Chat · Memories · More</td><td>3</td><td>4</td><td>4</td><td>11</td><td>Body one tap away, as in the original PRD. Friends one tap deeper; the hugs pill and dot make up for most of it. Me is rarely used, so More suits it.</td></tr>
+<tr><td>B · v3 as is</td><td>Home · Chat · Memories · Friends · Me</td><td>4</td><td>4</td><td>3</td><td>11</td><td>Body only through the window or Weather report, which first-time users may miss.</td></tr>
+<tr><td>C · keep Friends</td><td>Home · Body · Chat · Memories · Friends (Me only by tapping the name tag)</td><td>4</td><td>3</td><td>3</td><td>10</td><td>Me (privacy, delete data) would need a hidden route, for example tapping the name tag. Weak for PDPA controls.</td></tr>
+</table></div>
+<p class="small" style="margin-top:6px">Internal estimates, not judging results. I recommend A: it's your proposal, it restores the PRD's Body tab, and it keeps every feature within two taps.</p></div>
+
+<div class="sec"><h2>Welcoming a new BOBO after a passing</h2>
+<div class="xs"><table>
+<tr><th>Situation</th><th>Opening animation</th></tr>
+<tr><td>First BOBO, right after Create account</td><td>Full 9 s opening with Skip (as in v3)</td></tr>
+<tr><td>New BOBO after the previous one passed away for good</td><td>The same 9 s opening, offered with Skip</td></tr>
+<tr><td>Successful revive</td><td>None</td></tr>
+<tr><td>Returning user, normal sign-in, reopening the app, demo accounts</td><td>None</td></tr>
+</table></div>
+<h3 style="font-size:16px;margin:12px 0 4px">Flow</h3>
+<ol class="tight">
+<li><b>Start:</b> "Welcome a new BOBO" on the goodbye screen or the Memorial tile, both existing.</li>
+<li><b>Gentle check</b>, in the approved bottom sheet:<br><i>"Welcome a new BOBO?"</i> · <i>"{Name}'s Memorial, memories and flowers will stay right where they are. There's no rush."</i> · buttons <b>Welcome a new BOBO</b> and <b>Not yet</b>.</li>
+<li><b>Opening:</b> the same 9 s, Skip, sound and reduced-motion rules. The second story line becomes <i>"Today, a new BOBO is on its way to you."</i></li>
+<li><b>Name your new BOBO:</b> default "BOBO", with <i>"{Name} will always be part of your story. You'll find them in your Memorial."</i> and <i>"Your unlocked colours are still yours."</i></li>
+<li><b>Home:</b> the new BOBO in Concept F. The previous BOBO's tomb, memories and friends' flowers stay in Memories. Starting HP and stars stay example values.</li>
+</ol>
+<p class="small" style="margin-top:6px">Nothing about the old BOBO is deleted or reset. The opening is only offered once a tomb exists, never after a revive.</p></div>
+
+<div class="sec"><h2>Documentation changes this would add (not applied)</h2>
+<div class="xs"><table>
+<tr><th>Document</th><th>Section</th><th>Change</th></tr>
+<tr><td>PRD v3.1</td><td>D27, section 9 (bottom tabs), S4</td><td>Tabs become Home · Body · Chat · Memories · More; Friends and Me move into More; the hugs pill opens Friends.</td></tr>
+<tr><td>PRD v3.1</td><td>F15 step 4, F14 "Welcome a new BOBO"</td><td>Opening plays for the first BOBO and is offered after a permanent passing; never after a revive or a sign-in. Gentle check and "Name your new BOBO" wording.</td></tr>
+<tr><td>Design handoff</td><td>Navigation</td><td>New bar, Body tab page, More sheet.</td></tr>
+</table></div></div>
+</div>
+<script src="home.js"></script>
+<script>
+{
+const NAVNEW = '<span>⌂<small>Home</small></span><span>📊<small>Body</small></span><span>💬<small>Chat</small></span><span>📔<small>Memories</small></span><span style="position:relative">⋯<small>More</small><i class="bdot"></i></span>';
+function snap(id, ctx, o, scale, after) {
+  const el = document.getElementById(id), w = 390, h = 844;
+  el.style.width = w * scale + 'px'; el.style.height = h * scale + 'px';
+  el.innerHTML = '<div class="snapbox" style="width:' + w + 'px;height:' + h + 'px;transform:scale(' + scale + ')"><div class="snapF"></div></div>';
+  const f = el.querySelector('.snapF'); HOME.snapshot(f, ctx, o); after(f);
+}
+const nav = (f, on) => { const n = f.querySelector('.nav'); n.innerHTML = NAVNEW; n.children[on].classList.add('on'); };
+const CTX = { stress: 'steady', hp: 72 };
+snap('p_home', CTX, {}, .72, f => nav(f, 0));
+snap('p_body', CTX, {}, .72, f => {
+  nav(f, 1);
+  f.querySelector('.top').remove(); f.querySelector('.row2').remove();
+  const row = (l, s) => '<div style="box-sizing:border-box;width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:12px"><span style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-weight:800;font-size:15px">' + l + '</span><span style="font-size:12px;font-weight:700;color:#6B5A51">' + s + '</span></span></div>';
+  f.querySelector('.scroll').outerHTML = '<div style="position:absolute;left:0;right:0;top:0;bottom:62px;overflow:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:10px;font-family:Nunito,system-ui,sans-serif">' +
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><h2 style="margin:0;flex:1;font-family:Fredoka,sans-serif;font-weight:600;font-size:28px;line-height:1.1">Your body today</h2><button class="help">♥ Need help</button></div>' +
+    '<p style="margin:0;font-size:14px;line-height:1.45;color:#6B5A51">From your watch · demo data</p>' +
+    [['Morning', 'Relaxed · 22'], ['After lunch', 'Busy · 64'], ['Now', 'Steady · 41'], ['HRV', 'Steady this week']].map(r => row(r[0], r[1])).join('') +
+    '<button class="chip p" style="height:46px;margin-top:4px">Breathe with BOBO</button></div>';
+});
+snap('p_more', CTX, {}, .72, f => {
+  nav(f, 4);
+  const row = (icon, l, s, dot) => '<div style="box-sizing:border-box;width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:12px"><span style="font-size:22px">' + icon + '</span><span style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-weight:800;font-size:15px">' + l + (dot ? ' <i class="bdot" style="position:static;display:inline-block;vertical-align:middle"></i>' : '') + '</span><span style="font-size:12px;font-weight:700;color:#6B5A51">' + s + '</span></span><span style="font-weight:800;color:#A8502C">›</span></div>';
+  f.insertAdjacentHTML('beforeend', '<div style="position:absolute;inset:0;bottom:62px;z-index:40;background:rgba(59,47,42,.45)"></div>' +
+    '<div role="dialog" style="position:absolute;left:0;right:0;bottom:62px;z-index:41;background:#FFF8EF;border-top:3px solid #3B2F2A;border-radius:22px 22px 0 0;padding:10px 18px 22px;display:flex;flex-direction:column;gap:10px;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A">' +
+    '<span style="align-self:center;width:44px;height:5px;border-radius:3px;background:#D9B48E"></span>' +
+    '<div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;flex:1;font-family:Fredoka,sans-serif;font-weight:600;font-size:22px">More</h2><button class="chip" style="width:40px;height:40px;padding:0;font-size:18px">✕</button></div>' +
+    row('🏝', 'Friends · Care Circle', 'Hugs, nudges, flowers, friends\' gardens', true) + row('☺', 'Me', 'Profile, colours, reminders, privacy and data', false) + '</div>');
+});
+}
+</script>
+</body>
+</html>

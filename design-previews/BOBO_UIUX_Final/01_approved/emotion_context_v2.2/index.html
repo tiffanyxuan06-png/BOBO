@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOBO emotion & context · experimental preview v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3B2F2A;--muted:#6B5A51;--paper:#FFF8EF;--wall:#F8E9D6;--dot:#EED6BC;--apricot:#A8502C;--apricot-soft:#FCE6D6;--rose:#A8475E;--rose-soft:#F8E2E7;--sage:#3F7158;--sage-soft:#E2EFE6;--demo:#3D6E96;--demo-bg:#E3EEF7;--honey:#FFF1CF;--lilac:#EEE8FA;--line:#EADCCB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background-color:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
+.px{image-rendering:pixelated}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 60px}
+.banner{background:var(--honey);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:14px;margin:10px 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{min-height:44px;border-radius:10px;border:2.5px solid var(--ink);background:#fff;font:800 14px Nunito,sans-serif;color:var(--ink);padding:0 12px;box-shadow:0 3px 0 var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.chip[aria-pressed=true],.chip.on{background:var(--apricot-soft)}
+.chip.p{background:var(--apricot);color:#fff}
+.chip.c{background:var(--rose);color:#fff}
+.chip.sm{min-height:36px;font-size:13px;padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:14px}
+.grid2{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.ctl h3{font-size:16px;margin:12px 0 6px}
+.ctl .row{display:flex;flex-wrap:wrap;gap:6px}
+.ctl label{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;min-height:32px}
+.ctl select{font:700 14px Nunito,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:6px;background:#fff;min-height:40px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin:1px 2px 1px 0;white-space:nowrap}
+.t-bug{background:#F6D3CF;color:#8E2A20}.t-opt{background:var(--lilac);color:#4B3F7A}.t-fe{background:var(--apricot-soft);color:#9E4A28}.t-be{background:var(--demo-bg);color:var(--demo)}.t-ai{background:var(--sage-soft);color:var(--sage)}.t-sim{background:var(--honey);color:#6B4E00}.t-prd{background:#FBE2EE;color:#8A2F5A}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.scr{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column}
+.scr .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px dashed var(--line);font-weight:800;font-size:13px}
+.room{position:relative;height:420px;background:var(--rw,#F8E9D6);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:repeating-linear-gradient(90deg,#E8C9A4 0 74px,#D9B48E 74px 77px)}
+.win{position:absolute;left:12px;top:12px;width:84px;height:70px;border:3px solid var(--ink);border-radius:4px;background:var(--sky,#CFE6FA);display:flex;align-items:center;justify-content:center;font-size:26px}
+.wtag{position:absolute;left:58px;top:78px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 6px;font-size:10px;font-weight:800;line-height:1.35}
+.wtag small{display:block;color:var(--demo);font-weight:700;font-size:9px}
+.bubble{position:absolute;left:10px;right:10px;top:112px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px;line-height:1.3;z-index:2;min-height:44px}
+.bubble:after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.bubble .acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.bubble .sub{font-size:11px;color:var(--sage);font-weight:800;margin-top:3px}
+.pet{position:absolute;left:50%;bottom:18px;width:128px;height:128px;margin-left:-64px;z-index:1}
+.pet img{width:100%;height:100%;display:block;transition:opacity .15s}
+.badge{position:absolute;right:10px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.bell{background:#fff;border:2px solid var(--ink);border-radius:9px;min-width:40px;height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;padding:0 6px}
+.hp{position:absolute;left:104px;top:14px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font:700 12px 'Pixelify Sans',monospace}
+.watch{margin:14px auto;width:184px;height:224px;border-radius:44px;background:#2A2320;padding:14px;box-shadow:0 0 0 4px #5A4A42}
+.watch .face{width:100%;height:100%;border-radius:32px;background:#16110F;color:#FFF8EF;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;text-align:center}
+.watch .face img{width:70px;height:70px}
+.watch .l{font-size:12px;font-weight:800;line-height:1.25}
+.watch .acts{display:flex;gap:4px}
+.watch .acts button{min-height:30px;font-size:11px;border-radius:15px;border:0;background:var(--apricot);color:#fff;font-weight:800;padding:0 9px}
+.watch .acts button.s{background:#4A3F3A}
+.chathd{display:flex;align-items:center;gap:10px;padding:12px}
+.chathd img{width:72px;height:72px}
+.chathd .nm{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font:600 16px Fredoka,sans-serif}
+.chathd .sb{font-size:12px;color:var(--muted);font-weight:700}
+.msg{margin:0 12px 10px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.35}
+.bodyc{padding:12px}
+.bodyc .sk{height:76px;border:2.5px solid var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800}
+.mehd{display:flex;gap:12px;align-items:center;padding:12px}
+.mehd img{width:84px;height:84px}
+.trace{font-size:13px;line-height:1.45}
+.trace ol{margin:6px 0 0 18px;padding:0}
+.trace li{margin:2px 0}
+.win1{background:var(--sage-soft);border-radius:6px;padding:1px 4px;font-weight:800}
+.why{font-size:12px;color:var(--muted);font-weight:700}
+/* animations */
+.a-idle{animation:idle 2.6s ease-in-out infinite}
+.a-hop{animation:hop .8s ease-out 2}
+.a-squish{animation:squish .5s ease-in-out 3}
+.a-breathe{animation:breathe 10s ease-in-out infinite}
+.a-still{animation:none}
+@keyframes idle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.01,.99)}}
+@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-18px)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}}
+@keyframes squish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.92)}}
+@keyframes breathe{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}
+body.rm .a-idle,body.rm .a-hop,body.rm .a-squish,body.rm .a-breathe{animation:none!important}
+body.rm .pet img{transition:none}
+@media (prefers-reduced-motion: reduce){.a-idle,.a-hop,.a-squish,.a-breathe{animation:none!important}}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th,td{border:1.5px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
+th{background:var(--apricot-soft);font-weight:800;position:sticky;top:0}
+td img{width:56px;height:56px}
+.ba{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}
+.ba .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ba figure{margin:0}
+.ba figure img{width:100%;border:2px solid var(--ink);border-radius:12px;display:block;background:#fff}
+.ba figcaption{font-size:12px;font-weight:800;margin:4px 0}
+.ba ul{margin:8px 0 0 18px;padding:0;font-size:13px;line-height:1.45}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.board .sp{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px;text-align:center;font-size:12px;font-weight:700}
+.board .sp img{width:96px;height:96px}
+.board .sp b{display:block;font-size:13px}
+.board .sp.warn{background:#FDF0EE}
+.board .sp.draft{background:var(--honey)}
+.seq{display:flex;gap:16px;flex-wrap:wrap}
+.seqc{width:280px}
+.stage{position:relative;height:190px;background:#fff;border:2px solid var(--ink);border-radius:12px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.stage img{width:130px;height:130px;margin-bottom:8px}
+.stage .cap{position:absolute;left:8px;right:8px;top:8px;font-size:12.5px;font-weight:800;background:var(--paper);border:2px solid var(--ink);border-radius:9px;padding:4px 8px;min-height:30px}
+.small{font-size:12.5px;color:var(--muted);font-weight:700}
+.hide{display:none!important}
+.score td{text-align:center}
+.score td:first-child{text-align:left}
+.fbox{position:relative;width:100%;height:100%}
+.fbox img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .18s ease}
+body.rm .fbox img{transition:none}
+.hp.low{background:#F6D3CF;color:#8E2A20}
+.toast{margin:0 12px 10px;background:var(--rose-soft);border:2px solid var(--ink);border-radius:10px;padding:6px 9px;font-size:12px;font-weight:800}
+.ok{background:var(--sage-soft);color:var(--sage);font-weight:800;border-radius:6px;padding:2px 7px}
+.no{background:#F6D3CF;color:#8E2A20;font-weight:800;border-radius:6px;padding:2px 7px}
+.t-ok{background:var(--sage-soft);color:var(--sage)}
+.pol{display:flex;gap:8px;padding:10px;flex-wrap:wrap}
+.pol .p{background:#fff;border:2px solid var(--ink);padding:5px 5px 4px;width:92px;font-size:11px;font-weight:800;text-align:center;box-shadow:0 2px 0 var(--ink)}
+.pol .p .fbox{height:70px}
+.memo{margin:0 10px 10px;border:2px dashed var(--ink);border-radius:12px;padding:8px;display:flex;gap:10px;align-items:center;background:#F4EEE6}
+.memo .frame{width:76px;height:76px;border:4px solid #B9926B;background:#FFF8EF;flex:none}
+.memo .frame img{width:100%;height:100%}
+.isle{display:flex;justify-content:space-around;align-items:flex-end;padding:12px 10px 4px;background:#E6F1DD;border-bottom:2px dashed var(--line)}
+.isle .who{width:96px;text-align:center;font-size:11px;font-weight:800}
+.isle .fb{width:84px;height:84px;margin:0 auto}
+.simnote{font-size:11px;font-weight:800;color:#6B4E00}
+.grp{border-top:2px dashed var(--line);margin-top:10px;padding-top:6px}
+.ctl .row label{min-height:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 style="font-size:30px">BOBO emotion &amp; context · experimental preview v2.2</h1>
+<div class="banner">Approved context system (v2) with decisions A–E applied. Simulated preview: frontend and backend are not changed. It doesn't change the official canvas, the docs, the team repo or the handoff zip. Every BOBO image is an original sprite (01–36), only padded to one 400 × 400 frame. Everything on this page is simulated: watch data, AI emote tags, friends and HP changes.</div>
+<nav class="tabs" role="tablist">
+<button class="chip on" data-tab="sys" role="tab">1 · Context system</button>
+<button class="chip" data-tab="tests" role="tab">2 · Conflict tests</button>
+<button class="chip" data-tab="ba" role="tab">3 · Before / after</button>
+<button class="chip" data-tab="anim" role="tab">4 · Animations</button>
+<button class="chip" data-tab="map" role="tab">5 · Sprite map</button>
+<button class="chip" data-tab="fix" role="tab">6 · Decisions &amp; open items</button>
+</nav>
+
+<section id="sys">
+<div class="grid2">
+<div class="card ctl">
+<h2 style="font-size:20px">Scenario</h2>
+<div class="row" id="presets"></div>
+<div class="grp"><h3>Something happens now</h3>
+<div class="row" id="events"></div></div>
+<div class="grp"><h3>Reminders due <span class="small">(tick several)</span></h3>
+<div class="row" id="rem"></div></div>
+<div class="grp"><h3>What the user said today</h3>
+<div class="row"><select id="mood" aria-label="Mood check-in"><option value="">No check-in yet</option><option>happy</option><option>calm</option><option>tired</option><option>sad</option><option>stressed</option><option>angry</option></select>
+<select id="inten" aria-label="Intensity"><option value="2">Intensity 2</option><option value="3">Intensity 3</option><option value="4">Intensity 4</option><option value="5">Intensity 5</option></select></div>
+<label><input type="checkbox" id="ack"> BOBO's comfort bubble already answered</label></div>
+<div class="grp"><h3>Watch (demo data) <span class="tag t-sim">simulated</span></h3>
+<select id="stress" aria-label="Watch stress score"><option value="none">No watch data</option><option value="relaxed">Relaxed · 18</option><option value="steady">Steady · 38</option><option value="busy">Busy · 62</option><option value="high">High · 84 for 30+ min</option></select>
+<div class="row"><label><input type="checkbox" id="moved"> Moved a lot in the last 20 min</label>
+<label for="prompts">Stress checks today <select id="prompts"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</label></div></div>
+<div class="grp"><h3>BOBO</h3>
+<label for="hp">HP <select id="hp"><option value="72">72%</option><option value="40">40%</option><option value="20">20%</option><option value="0">0% · fainted</option></select></label></div>
+<div class="grp"><h3>Chat <span class="tag t-sim">simulated AI</span></h3>
+<label><input type="checkbox" id="conv"> In a supportive conversation now</label>
+<label for="tag">AI reply's emote tag <select id="tag"><option value="">missing</option><option>none</option><option>sad</option><option>crying</option><option>angry</option><option>anxious</option><option>happy</option><option>calm</option><option>celebrate</option><option value="party">party (not on the list)</option></select></label></div>
+<div class="grp"><h3>Modes</h3><div class="row">
+<label><input type="checkbox" id="safety"> Safety mode</label>
+<label><input type="checkbox" id="rest"> Rest mode</label>
+<label><input type="checkbox" id="quiet"> Quiet hours</label>
+<label><input type="checkbox" id="rm"> Reduced motion</label></div></div>
+<div class="grp"><h3>What decided BOBO's state</h3>
+<div class="trace" id="trace"></div></div>
+</div>
+<div>
+<div class="screens">
+<div class="scr"><div class="hd">Home · BOBO's bubble</div>
+<div class="room" id="room"><div class="win" id="win"></div><div class="wtag" id="wtag"></div><div class="hp" id="hpTag"></div><div class="badge"><div class="bell" id="bell">🔔 0</div></div>
+<div class="bubble" id="bubble"><div id="bLine"></div><div class="sub" id="bSub"></div><div class="acts" id="bActs"></div></div>
+<div class="pet"><div class="fbox" id="fHome"></div></div><div class="floor"></div></div></div>
+<div class="scr"><div class="hd">Watch <span class="tag t-sim">simulated</span></div>
+<div class="watch"><div class="face"><div style="width:70px;height:70px"><div class="fbox" id="fWatch"></div></div><div class="l" id="wLine"></div><div class="acts" id="wActs"></div></div></div>
+<p class="small" style="margin:0 10px 10px">Reads the same resolved state as Home: same face, shorter line, 2 buttons at most.</p></div>
+<div class="scr"><div class="hd">Chat header</div>
+<div class="chathd"><div style="width:72px;height:72px;flex:none"><div class="fbox" id="fChat"></div></div><div><span class="nm">BOBO</span> <span class="tag t-ai">AI</span><div class="sb">A pet, not a therapist</div></div></div>
+<div class="toast hide" id="cToast"></div>
+<div class="msg" id="cLine"></div><p class="small" style="margin:0 12px 10px" id="cNote"></p></div>
+<div class="scr"><div class="hd">Body card</div>
+<div class="bodyc"><div class="sk" id="bodySky"></div><div class="msg" style="margin:10px 0 0" id="bodyLine"></div></div></div>
+<div class="scr"><div class="hd">Memories</div>
+<div class="pol" id="pol"></div>
+<div class="memo"><div class="frame"><img class="px" src="sprites/09.png" alt="Memorial photo of Mochi"></div><div><b>Mochi</b> · 12 Nov – 26 Nov<div class="small">Memorial photo. Static: never animated, never changes with your mood.</div></div></div></div>
+<div class="scr"><div class="hd">Friends · hug reactions <span class="tag t-sim">simulated</span></div>
+<div class="isle"><div class="who"><div class="fb"><div class="fbox" id="fMine"></div></div>Your BOBO</div><div class="who"><div class="fb"><div class="fbox" id="fJason"></div></div>Jason's BOBO<br><span class="small" id="jVibe">shared vibe: cloudy</span></div></div>
+<div style="padding:10px"><button class="chip sm p" id="sendHug">Send hug</button> <span class="small" id="hugNote">Hug 0 of 3 today for Jason's BOBO</span>
+<p class="small" style="margin:6px 0 0">Expressions only. The V8 island layout and animations stay as approved (see tab 3).</p></div></div>
+<div class="scr"><div class="hd">Me header</div>
+<div class="mehd"><div style="width:84px;height:84px"><div class="fbox" id="fMe"></div></div><div><b style="font-family:Fredoka;font-size:18px">BOBO</b><div class="small" id="meLine"></div></div></div>
+<p class="small" style="margin:0 12px 10px">Settings stay still: no hops or reactions here.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="tests" class="hide"><div class="card"><h2 style="font-size:20px;margin-bottom:4px">Conflict tests</h2><p class="small">Each test feeds one context into the same resolver the screens use and checks the result. "Load" puts that context into tab 1 so you can see it. Tests run in your browser every time this page opens.</p><div id="testSum" style="margin:8px 0;font-weight:800"></div><div style="overflow:auto"><table id="testTable"></table></div></div></section>
+<section id="ba" class="hide"><p class="small" style="font-size:14px">Left: the official canvas today. Right: rendered from preview-only copies of the same screens. Only the sprite or the line changed.</p><div class="ba" id="baList"></div></section>
+<section id="anim" class="hide"><p class="small" style="font-size:14px">Sprites cross-fade in 0.18 s in the same frame, so BOBO never jumps. With reduced motion on (tab 1), sprites swap instantly and nothing moves.</p><div class="seq" id="seqs"></div></section>
+<section id="map" class="hide">
+<div class="card" style="margin-bottom:14px"><h2 style="font-size:20px">Sprite reference board</h2><p class="small">Yellow = draft emote (D24). Pink = not used in normal states. Tap one to jump to its row.</p><div class="board" id="board"></div></div>
+<div class="card"><h2 style="font-size:20px;margin-bottom:8px">Sprite mapping table (proposed, not final)</h2><div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="mapFilter"></div><div style="max-height:640px;overflow:auto"><table id="mapTable"></table></div></div>
+</section>
+<section id="fix" class="hide"></section>
+</div>
+<script src="app.js"></script>
+<script src="tabs.js"></script>
+</body>
+</html>

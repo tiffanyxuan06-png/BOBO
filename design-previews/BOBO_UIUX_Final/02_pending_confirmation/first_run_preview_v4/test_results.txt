@@ -1,0 +1,96 @@
+PASS · Welcome renders · 
+PASS · Tour Part 1 starts on live Home · 
+PASS · Part 1 has no Skip · 
+PASS · Tabs locked during tour (aria-disabled) · 
+PASS · Part 1 completes to Part 2 notice · 
+PASS · Part 2 notice offers Skip · 
+PASS · After Part 2 skip → Create account · signup
+PASS · Create account enabled with valid form · 
+PASS · Create account → stork opening · 
+PASS · Stork has Skip · 
+PASS · Stork ends with "Your life grows a little life." + Meet Your BOBO · 
+PASS · Meet Your BOBO → Name · 
+PASS · Start → Home (Concept F) · 
+PASS · Create account before Part 1 redirects to tour · 
+PASS · Sign in (returning) → Home with no stork · 
+PASS · Unknown username points to tour, no account · 
+PASS · Demo account Aina → Home, no stork · 
+PASS · Reduced motion: still final frame · 
+PASS · New BOBO after a passing → stork with Skip · 
+PASS · Replay note shown · 
+PASS · Skip → Name · 
+PASS · 360 px: no horizontal overflow on Home · 
+PASS · 360 px: BOBO is 150 px · 
+PASS · 360 px: 5 tabs, Home selected · 
+PASS · 360 px: tab targets ≥ 44 px · 52,52,52,52,52
+PASS · 360 px: window opens Body tab · 
+PASS · 360 px: Body "now" matches window tag (38) · 38
+PASS · 360 px: no horizontal overflow on Body · 
+PASS · 360 px: Weather report opens Body tab · 
+PASS · 360 px: More opens sheet with Friends · Care Circle and Me · 
+PASS · 360 px: More highlighted while open · 
+PASS · 360 px: Friends placeholder says not available · 
+PASS · 360 px: Me placeholder · 
+PASS · 360 px: Chat tab placeholder · 
+PASS · 360 px: Memories tab placeholder · 
+PASS · 360 px: Back to Home · 
+PASS · 390 px: no horizontal overflow on Home · 
+PASS · 390 px: BOBO is 150 px · 
+PASS · 390 px: 5 tabs, Home selected · 
+PASS · 390 px: tab targets ≥ 44 px · 52,52,52,52,52
+PASS · 390 px: window opens Body tab · 
+PASS · 390 px: Body "now" matches window tag (38) · 38
+PASS · 390 px: no horizontal overflow on Body · 
+PASS · 390 px: Weather report opens Body tab · 
+PASS · 390 px: More opens sheet with Friends · Care Circle and Me · 
+PASS · 390 px: More highlighted while open · 
+PASS · 390 px: Friends placeholder says not available · 
+PASS · 390 px: Me placeholder · 
+PASS · 390 px: Chat tab placeholder · 
+PASS · 390 px: Memories tab placeholder · 
+PASS · 390 px: Back to Home · 
+PASS · 430 px: no horizontal overflow on Home · 
+PASS · 430 px: BOBO is 150 px · 
+PASS · 430 px: 5 tabs, Home selected · 
+PASS · 430 px: tab targets ≥ 44 px · 52,52,52,52,52
+PASS · 430 px: window opens Body tab · 
+PASS · 430 px: Body "now" matches window tag (38) · 38
+PASS · 430 px: no horizontal overflow on Body · 
+PASS · 430 px: Weather report opens Body tab · 
+PASS · 430 px: More opens sheet with Friends · Care Circle and Me · 
+PASS · 430 px: More highlighted while open · 
+PASS · 430 px: Friends placeholder says not available · 
+PASS · 430 px: Me placeholder · 
+PASS · 430 px: Chat tab placeholder · 
+PASS · 430 px: Memories tab placeholder · 
+PASS · 430 px: Back to Home · 
+PASS · Stress relaxed: window 18 = Weather report 18 = Body 18 · 
+PASS · Stress steady: window 38 = Weather report 38 = Body 38 · 
+PASS · Stress busy: window 62 = Weather report 62 = Body 62 · 
+PASS · Stress high: window 84 = Weather report 84 = Body 84 · 
+PASS · Body: next day disabled on Today · 
+PASS · Body: ◀ goes to Yesterday · 
+PASS · Body: stops at 6 days back · 
+PASS · Body: ▶ moves forward · 
+PASS · Body: has HRV, Sleep, Steps, Workout rows · 
+PASS · Body: demo label present · 
+PASS · Body: HP separation note · 
+PASS · Body: time-of-day picker updates detail · 7:30 am · Relaxed · 24
+PASS · Body tab resets to Today · 
+PASS · "How do I feel today?" opens the existing Check in · 
+PASS · Mood check-in shows as dot + "you said" (manual) · 
+PASS · No watch data: Body shows empty state, no invented readings · 
+PASS · Body browsing never changes HP · 
+PASS · Meal Done → +HP and quest · 
+PASS · ⌚ opens Watch sheet · 
+PASS · Watch Send hug works · 
+PASS · Hugs pill still works (Care Circle shortcut) · 
+PASS · Lamp toggles · 
+PASS · Check in opens feelings · 
+PASS · Log toast · 
+PASS · HP sticker toast · 
+PASS · 360 px: coach card inside phone · 
+PASS · 430 px: coach card inside phone · 
+PASS · No page errors · 
+
+94 pass, 0 fail
