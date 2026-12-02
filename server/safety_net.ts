@@ -1,5 +1,5 @@
-// Deterministic input safety net, run BEFORE the guard (TRD §6.3, team decision 30 Nov).
-// A hit is treated exactly like guard "Unsafe, Suicide & Self-Harm": safety mode, no AI call.
+// Deterministic input safety net, run BEFORE any AI call (TRD §6.3, team decision 30 Nov).
+// A hit is safety mode, no AI call.
 // Malay and Chinese lines are pending team review.
 
 /** Lowercase, drop apostrophes ("don't" → "dont"), turn other punctuation into spaces, collapse spaces. */

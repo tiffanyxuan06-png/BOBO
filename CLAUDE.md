@@ -34,7 +34,7 @@ Follow the existing codebase's framework, folders and conventions. **Do not add 
 ## Rules that must never break
 
 1. **Scope is fixed.** Build only what the prompt and the docs say. P1 items only after the Phase 4 gate. Never add Google login, password reset, friend invite links / QR, streak pressure (visible streak counters, penalties, guilt), push notifications, payments. The only login-based reward allowed is the silent 14-day colour unlock (PRD v3.3 C4 / C16).
-2. **Never show unchecked AI text.** Every AI reply passes the Qwen3Guard input and output checks, or a fixed reply is shown. No token streaming (TRD §6).
+2. **Check AI text before showing it.** Crisis messages (keyword safety net, or a YES from the risk check) always get safety mode, never an AI reply. Every AI reply passes the local post-check (`checkReply`), or a fixed reply is shown. Qwen3Guard is not used (team decision 3 Dec 2026). No token streaming (TRD §6).
 3. **US$20 AI budget.** RunPod only; the app's kill switch turns AI off at US$18; no other paid APIs.
 4. **Secrets stay on the server.** Never put keys in code, the browser bundle, logs or docs. Use `.env` (git-ignored); `.env.example` has names only.
 5. **Privacy (PDPA).** Users read and change only their own rows; friends see only `friend_cards_full`; no one, including admins, reads others' chats, moods, memories or logs. Logs never contain message text, moods, memories or passwords.

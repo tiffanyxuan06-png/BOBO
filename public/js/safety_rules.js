@@ -48,8 +48,8 @@ export const ABOUT = {
   problem: "Self-care apps can feel like homework. BOBO makes caring for yourself feel like caring for a small life.",
   is: "BOBO is a virtual pet and an AI companion for everyday care, emotional check-ins and little moments of connection.",
   isNot: "BOBO is an AI, not a doctor, therapist, medical device or emergency service, and not a substitute for professional support. In an emergency, call 999.",
-  uses: "Built on Santai (Codebase, Knowledge Base, Workflow). Chat replies come from Qwen3-8B, and every message and reply is checked by Qwen3Guard. Watch data in the demo is labelled demo data.",
-  credits: "Made by the BOBO team for Santai Hackathon #1. Qwen3 and Qwen3Guard are used under the Apache-2.0 licence.",
+  uses: "Built on Santai (Codebase, Knowledge Base, Workflow). Chat replies come from Qwen3-8B, with crisis checks on messages and word checks on replies. Watch data in the demo is labelled demo data.",
+  credits: "Made by the BOBO team for Santai Hackathon #1. Qwen3 is used under the Apache-2.0 licence.",
 };
 export const ABOUT_LIMITS = [
   "There is no password reset yet. Keep your password somewhere safe.",

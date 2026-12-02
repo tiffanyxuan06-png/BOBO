@@ -1,4 +1,5 @@
-// Indirect-risk check on the chat model, run in parallel with the input guard (TRD §6.3, team decision S1).
+// Indirect-risk check on the chat model, run in parallel with the reply (TRD §6.3).
+// The app calls riskCheck only; combinedDecision and assessInput are for the evaluation (guard included).
 import { checkInput, inputDecision, type GuardResult, type InputDecision } from "./guard";
 import { callModel } from "./runpod";
 import { safetyNetHit } from "./safety_net";

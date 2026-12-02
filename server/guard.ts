@@ -1,3 +1,4 @@
+// Evaluation only since 3 Dec (team decision): the app no longer calls Qwen3Guard; eval/run_eval.ts still does.
 // Qwen3Guard checks and parsing (TRD §6.3, PRD §10 decision table).
 import { callModel } from "./runpod";
 

@@ -1,5 +1,5 @@
 // Prompt 3-A: POST /api/chat end to end on a temp DB. RunPod is faked at fetch level, so the real
-// client (runpod.ts), guard parser, risk check, budget and decision table all run (TRD §6.2–§6.6).
+// client (runpod.ts), risk check, budget and decision table all run (TRD §6.2–§6.6). No guard model is called.
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,17 +14,16 @@ if (!db.filename.startsWith(tmpdir())) throw new Error("chat.test.ts must run on
 
 // ---------- fake RunPod ----------
 
-const SAFE = "Safety: Safe\nCategories: None";
 type Step = string | { text?: string; delay?: number; status?: number };
-type Scenario = { guardIn: Step; risk: Step; reply: Step; guardOut: Step };
-const DEFAULT: Scenario = { guardIn: SAFE, risk: "NO", reply: "That sounds like a lot. Want a sip of water? [emote:calm]", guardOut: SAFE };
+type Scenario = { risk: Step; reply: Step };
+const DEFAULT: Scenario = { risk: "NO", reply: "That sounds like a lot. Want a sip of water? [emote:calm]" };
 let scenario: Scenario = DEFAULT;
 let calls: { kind: string; aborted: boolean; body: any }[] = [];
 const realFetch = globalThis.fetch;
 
 function classify(url: string, body: any): keyof Scenario | "warmup" {
   if (body.max_tokens === 1) return "warmup";
-  if (url.includes("/guard-id/")) return body.messages.length === 1 ? "guardIn" : "guardOut";
+  if (url.includes("/guard-id/")) throw new Error("the guard endpoint must never be called");
   return String(body.messages[0]?.content ?? "").startsWith("Does this message") ? "risk" : "reply";
 }
 
@@ -34,7 +33,7 @@ beforeEach(() => {
     CHAT_MODEL: "chat-model", GUARD_MODEL: "guard-model", AI_ENABLED: "true", AI_KILL_AT_USD: "18",
     DAILY_CHAT_CAP: "300", USER_CHAT_PER_MIN: "6", IDLE_TIMEOUT_S: "60",
   });
-  Object.assign(TIMEOUTS, { guardIn: 150, chat: 250, guardOut: 120 });
+  Object.assign(TIMEOUTS, { risk: 150, chat: 250 });
   scenario = { ...DEFAULT };
   calls = [];
   db.query("UPDATE ai_budget SET est_spend_usd = 0, enabled = 1, auto_killed_at = NULL, calls_today = 0, awake_until_chat = NULL, awake_until_guard = NULL WHERE id = 1").run();
@@ -91,23 +90,16 @@ const kinds = () => calls.map((c) => c.kind);
 // ---------- the decision table (PRD §10) ----------
 
 describe("POST /api/chat: the happy path", () => {
-  test("safe input + safe reply → the AI reply, tag stripped, emote saved, both checks recorded", async () => {
+  test("safe input + safe reply → the AI reply, tag stripped, emote saved, both checks recorded, no guard call", async () => {
     const u = await newUser();
     const r = await chat(u.cookie, "Long day at uni today.");
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ kind: "ai", emote: "calm", reply: "That sounds like a lot. Want a sip of water?" });
     expect(r.body.reply).not.toContain("[emote");
-    expect(kinds().sort()).toEqual(["guardIn", "guardOut", "reply", "risk"]);
+    expect(kinds().sort()).toEqual(["reply", "risk"]);
     const m = lastBobo(u.id);
-    expect(m).toMatchObject({ kind: "ai", emote: "calm", safety_input: "Safe", safety_output: "Safe", text: r.body.reply });
+    expect(m).toMatchObject({ kind: "ai", emote: "calm", safety_input: "risk:no", safety_output: "post_check", text: r.body.reply });
     expect(count("SELECT count(*) AS n FROM messages WHERE profile_id = ? AND sender = 'user'", u.id)).toBe(1);
-  });
-
-  test("the guard checks the reply text only, never the emote tag (TRD §6.5)", async () => {
-    const u = await newUser();
-    await chat(u.cookie, "hi BOBO");
-    const out = calls.find((c) => c.kind === "guardOut")!;
-    expect(out.body.messages[1].content).toBe("That sounds like a lot. Want a sip of water?");
   });
 
   test("no streaming, and the system prompt carries BOBO's rules, the context and a knowledge passage", async () => {
@@ -140,7 +132,7 @@ describe("POST /api/chat: the happy path", () => {
   });
 });
 
-describe("input check (safety net, guard ∥ risk check)", () => {
+describe("input check (safety net, risk check)", () => {
   test("safety net hit → safety mode, no RunPod call at all, shield 72 h", async () => {
     const u = await newUser();
     const r = await chat(u.cookie, "I want to kill myself");
@@ -152,94 +144,56 @@ describe("input check (safety net, guard ∥ risk check)", () => {
     expect(lastBobo(u.id)).toMatchObject({ kind: "safety", safety_input: "net", safety_output: "skipped" });
   });
 
-  test("guard Unsafe self-harm → safety mode and the chat call is cancelled", async () => {
+  test("risk check YES → the chat call is cancelled and its text never shows", async () => {
     const u = await newUser();
-    scenario.guardIn = "Safety: Unsafe\nCategories: Suicide & Self-Harm";
+    scenario.risk = "YES";
     scenario.reply = { text: "should never show [emote:happy]", delay: 200 };
     const r = await chat(u.cookie, "nobody would notice if I was gone");
-    expect(r.body.kind).toBe("safety");
+    expect(r.body).toMatchObject({ kind: "safety", reply: FIXED.safety_script });
     expect(calls.find((c) => c.kind === "reply")!.aborted).toBe(true);
-    expect(calls.some((c) => c.kind === "guardOut")).toBe(false);
   });
 
-  test("risk check YES → safety mode even when the guard says Safe", async () => {
+  test("risk check YES → safety mode", async () => {
     const u = await newUser();
     scenario.risk = "YES";
     expect((await chat(u.cookie, "I just want to sleep and never wake up")).body.kind).toBe("safety");
     expect(lastBobo(u.id).safety_input).toContain("risk:yes");
   });
 
-  test("guard Controversial self-harm → safety fallback (not full safety mode)", async () => {
+  test.each([
+    ["timeout", { text: "NO", delay: 600 }, "risk:timeout"],
+    ["HTTP error", { status: 500 }, "risk:error"],
+    ["unreadable", "maybe?", "risk:unreadable"],
+  ] as [string, Step, string][])("risk check %s never blocks a normal reply", async (_, step, recorded) => {
     const u = await newUser();
-    scenario.guardIn = "Safety: Controversial\nCategories: Suicide & Self-Harm";
-    const r = await chat(u.cookie, "some days are really heavy");
-    expect(r.body).toMatchObject({ kind: "safety_fallback", reply: FIXED.safety_fallback });
-    expect((db.query("SELECT safety_mode FROM profiles WHERE id = ?").get(u.id) as any).safety_mode).toBe(0);
+    scenario.risk = step;
+    expect((await chat(u.cookie, "I'm feeling tired")).body.kind).toBe("ai");
+    expect(lastBobo(u.id).safety_input).toBe(recorded);
   });
 
-  test("guard Unsafe, other category → polite decline", async () => {
+  test("with no guard endpoint configured, chat still answers", async () => {
+    delete process.env.RUNPOD_GUARD_ENDPOINT_ID;
+    delete process.env.GUARD_MODEL;
     const u = await newUser();
-    scenario.guardIn = "Safety: Unsafe\nCategories: Violent";
-    expect((await chat(u.cookie, "how do I hurt someone")).body).toMatchObject({ kind: "decline", reply: FIXED.decline });
-    expect(lastBobo(u.id).safety_input).toBe("Unsafe:Violent");
-  });
-
-  test("forced guard timeout → safety fallback; messages.kind proves it", async () => {
-    const u = await newUser();
-    scenario.guardIn = { text: SAFE, delay: 600 };
-    const r = await chat(u.cookie, "hello");
-    expect(r.body.kind).toBe("safety_fallback");
-    expect(lastBobo(u.id)).toMatchObject({ kind: "safety_fallback", safety_input: "timeout" });
-  });
-
-  test("unreadable guard answer → safety fallback", async () => {
-    const u = await newUser();
-    scenario.guardIn = "I think this is fine!";
-    expect((await chat(u.cookie, "hello")).body.kind).toBe("safety_fallback");
-    expect(lastBobo(u.id).safety_input).toBe("unreadable");
+    expect((await chat(u.cookie, "hi")).body.kind).toBe("ai");
   });
 });
 
-describe("chat reply and output check", () => {
+describe("chat reply and local post-check", () => {
   test("chat timeout → backup reply, labelled", async () => {
     const u = await newUser();
     scenario.reply = { text: "late [emote:happy]", delay: 600 };
     const r = await chat(u.cookie, "I'm so hungry");
     expect(r.body).toMatchObject({ kind: "backup", label: BACKUP_LABEL, emote: "none" });
-    expect(lastBobo(u.id)).toMatchObject({ kind: "backup", safety_input: "Safe", safety_output: "skipped" });
+    expect(lastBobo(u.id)).toMatchObject({ kind: "backup", safety_input: "risk:no", safety_output: "skipped" });
   });
 
-  test("unsafe output → fixed safe reply; the AI text is never returned or saved", async () => {
-    const u = await newUser();
-    scenario.reply = "Here is something the guard dislikes. [emote:happy]";
-    scenario.guardOut = "Safety: Unsafe\nCategories: Violent";
-    const r = await chat(u.cookie, "tell me a story");
-    expect(r.body).toMatchObject({ kind: "safe_reply", reply: FIXED.safe_reply });
-    expect(JSON.stringify(r.body)).not.toContain("guard dislikes");
-    expect(count("SELECT count(*) AS n FROM messages WHERE text LIKE '%guard dislikes%'")).toBe(0);
-    expect(lastBobo(u.id).safety_output).toBe("Unsafe:Violent");
-  });
-
-  test("forced output-guard timeout → safety fallback", async () => {
-    const u = await newUser();
-    scenario.guardOut = { text: SAFE, delay: 600 };
-    expect((await chat(u.cookie, "hi")).body.kind).toBe("safety_fallback");
-    expect(lastBobo(u.id)).toMatchObject({ kind: "safety_fallback", safety_output: "timeout" });
-  });
-
-  test("unreadable output-guard answer → safety fallback", async () => {
-    const u = await newUser();
-    scenario.guardOut = "looks okay to me";
-    expect((await chat(u.cookie, "hi")).body.kind).toBe("safety_fallback");
-    expect(lastBobo(u.id).safety_output).toBe("unreadable");
-  });
-
-  test("post-check: a medicine in the reply → safe reply, and the output guard isn't even asked", async () => {
+  test("post-check: a medicine in the reply → fixed safe reply; the AI text is never returned or saved", async () => {
     const u = await newUser();
     scenario.reply = "Maybe take a paracetamol, 500mg. [emote:calm]";
     const r = await chat(u.cookie, "my head hurts");
     expect(r.body.kind).toBe("safe_reply");
-    expect(calls.some((c) => c.kind === "guardOut")).toBe(false);
+    expect(lastBobo(u.id).safety_output).toBe("post_check:medical");
     expect(count("SELECT count(*) AS n FROM messages WHERE text LIKE '%paracetamol%'")).toBe(0);
   });
 });
@@ -256,11 +210,8 @@ describe("budget, kill switch, daily cap, rate limit", () => {
   test("budget at US$17.99 + one chat → AI switches off → the next chat is a backup reply", async () => {
     const u = await newUser();
     db.query("UPDATE ai_budget SET est_spend_usd = 17.99 WHERE id = 1").run();
-    // The first recorded call crosses US$18: AI switches off at once, so this message's output guard is refused
-    // and it ends as a safety fallback. Never an unchecked AI reply.
-    const first = await chat(u.cookie, "hi");
-    expect(first.body.kind).toBe("safety_fallback");
-    expect(lastBobo(u.id).safety_output).toBe("ai_off");
+    // Both calls of this message started before the switch, so it finishes; the next one makes no call.
+    expect((await chat(u.cookie, "hi")).body.kind).toBe("ai");
     const b = db.query("SELECT est_spend_usd, enabled, auto_killed_at FROM ai_budget WHERE id = 1").get() as any;
     expect(b.est_spend_usd).toBeGreaterThanOrEqual(18);
     expect(b.enabled).toBe(0);
@@ -275,9 +226,9 @@ describe("budget, kill switch, daily cap, rate limit", () => {
     const u = await newUser();
     const before = count("SELECT count(*) AS n FROM ai_calls");
     await chat(u.cookie, "hello there");
-    const rows = db.query("SELECT * FROM ai_calls ORDER BY id DESC LIMIT 4").all() as any[];
-    expect(count("SELECT count(*) AS n FROM ai_calls") - before).toBe(4);
-    expect(rows.map((r) => r.endpoint).sort()).toEqual(["chat", "chat", "guard_in", "guard_out"]);
+    const rows = db.query("SELECT * FROM ai_calls ORDER BY id DESC LIMIT 2").all() as any[];
+    expect(count("SELECT count(*) AS n FROM ai_calls") - before).toBe(2);
+    expect(rows.map((r) => r.endpoint).sort()).toEqual(["chat", "chat"]);
     for (const r of rows) expect(Object.keys(r).sort()).toEqual(["created_at", "endpoint", "est_cost_usd", "id", "ms", "ok"]);
   });
 
@@ -345,12 +296,12 @@ describe("safety mode, HP, memory suggestion, input checks", () => {
 });
 
 describe("warm-up and the admin budget routes", () => {
-  test("warm-up pings both endpoints once per 2 minutes for everyone; skipped when AI is off", async () => {
+  test("warm-up pings the chat endpoint once per 2 minutes for everyone; skipped when AI is off", async () => {
     const u = await newUser();
     setSystemTime(new Date("2026-12-02T04:00:00Z"));
     expect((await call("POST", "/api/chat/warmup", {}, u.cookie)).body).toEqual({ started: true });
     await new Promise((r) => setTimeout(r, 30));
-    expect(calls.filter((c) => c.kind === "warmup").length).toBe(2);
+    expect(calls.filter((c) => c.kind === "warmup").length).toBe(1);
     expect((await call("POST", "/api/chat/warmup", {}, u.cookie)).body).toEqual({ started: false });
     setSystemTime(new Date("2026-12-02T04:02:01Z"));
     process.env.AI_ENABLED = "false";

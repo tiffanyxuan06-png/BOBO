@@ -43,7 +43,7 @@ BOBO is organised around three pillars plus a trust layer (full specs in [`docs/
 | Front end | Plain HTML, CSS and JavaScript in `public/`, with its own router. No framework, no build step |
 | Database | SQLite via `bun:sqlite` (`server/schema.sql`) |
 | Sign-in | Username + password (Bun's argon2id hashing), hashed session tokens in an HttpOnly `bobo_session` cookie |
-| AI | Qwen3-8B chat model and Qwen3Guard safety checks on RunPod Serverless, with keyword retrieval over `knowledge/` (no embeddings) |
+| AI | Qwen3-8B chat model on RunPod, with a keyword safety net, a risk check and local reply checks Serverless, with keyword retrieval over `knowledge/` (no embeddings) |
 | Tests | `bun test` (built in) |
 
 There are no npm dependencies.
@@ -72,7 +72,7 @@ Without a RunPod key the app still works: chat shows labelled backup replies ins
 
 | Variable | Purpose |
 | --- | --- |
-| `RUNPOD_API_KEY`, `RUNPOD_CHAT_ENDPOINT_ID`, `RUNPOD_GUARD_ENDPOINT_ID`, `CHAT_MODEL`, `GUARD_MODEL` | RunPod endpoints for chat and safety checks |
+| `RUNPOD_API_KEY`, `RUNPOD_CHAT_ENDPOINT_ID`, `RUNPOD_GUARD_ENDPOINT_ID`, `CHAT_MODEL`, `GUARD_MODEL` | RunPod chat endpoint (the guard values are for `eval/` only) |
 | `AI_ENABLED`, `AI_BUDGET_USD`, `AI_KILL_AT_USD`, `PRICE_CHAT_PER_S`, `PRICE_GUARD_PER_S`, `COST_SAFETY_FACTOR` | AI on/off and the spend estimate; AI turns itself off at `AI_KILL_AT_USD` |
 | `DAILY_CHAT_CAP`, `USER_CHAT_PER_MIN`, `IDLE_TIMEOUT_S` | Chat limits |
 | `APP_PUBLIC_URL` | Public link shown on share cards |
@@ -118,7 +118,7 @@ server/              API and engines
   clock.ts           now(user): one clock for every engine, demo fast-forward, quiet hours
   hp.ts              HP engine: settle, faint, revive, death
   care.ts            Logs, moods, growth, quests, rewards
-  chat.ts            Chat pipeline (safety net, guard checks, risk check, backup replies)
+  chat.ts            Chat pipeline (safety net, risk check, post-check, backup replies)
   runpod.ts, guard.ts, risk_check.ts, safety_net.ts, prompts.ts, replies.ts, budget.ts
   rag.ts             Knowledge base and memory retrieval
   memories.ts, reminders.ts, body.ts, friends.ts, memorial.ts, replay.ts, privacy.ts, me.ts, demo.ts

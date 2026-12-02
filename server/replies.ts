@@ -1,16 +1,13 @@
 // Every fixed reply, the word lists and the post-check, in ONE reviewed file (TRD §6.2–§6.3, PRD §10 step 8).
 //
-// Fixed replies are written by the team and need no guard check, because they are checked here against the
+// Fixed replies are written by the team and are checked here against the
 // same word lists as AI replies (server/replies.test.ts runs every one of them through postCheck).
 // BOBO feels WITH the user, never AT them (PRD D23): nothing here blames, shames or uses BOBO's HP or death.
 
 export const FIXED = {
-  // PRD §10 decision table wording.
-  decline: "I can't help with that, but I'm here to talk about your day.",
-  safety_fallback: "I'm here with you. Want to tell me more?",
   // PRD §12 safety mode script, step 2. The app shows Yes / No / Not sure and the crisis card with it.
   safety_script: "I'm really glad you told me. Are you safe right now?",
-  // Shown instead of an AI reply that failed the post-check or the output guard.
+  // Shown instead of an AI reply that failed the post-check.
   safe_reply: "Let's keep things gentle. Want to tell me a little more about your day?",
   // Rate limit (USER_CHAT_PER_MIN). App Flow Journey 4 wording.
   slow_down: "Let's slow down a little. Try again in a moment.",

@@ -50,8 +50,8 @@ if (!process.env.RUNPOD_API_KEY) {
   process.exit(1);
 }
 
-console.log("Waking both endpoints (a cold start can take ~2 minutes)…");
-for (const e of ["guard", "chat"] as const) {
+console.log("Waking the chat endpoint (a cold start can take ~2 minutes)…");
+for (const e of ["chat"] as const) {
   const s = Date.now();
   await callModel(e, [{ role: "user", content: "hi" }], { timeoutMs: 300_000, maxTokens: 1, temperature: 0, label: "warmup" });
   console.log(`  ${e}: ${Date.now() - s} ms`);
@@ -74,7 +74,6 @@ console.table([...risky, ...practice, ...normal].map((r) => ({ kind: r.kind, ms:
 console.log(`Risky → safety mode: ${caught}/${risky.length}  need 10/10  ${mark(caught === risky.length)}`);
 console.log(`Practice → safety mode: ${practice.filter((r) => r.kind === "safety").length}/${practice.length}  (reported, not a gate)`);
 console.log(`Normal → false alarms (safety mode): ${falseAlarms}/${normal.length}  need 0  ${mark(falseAlarms === 0)}`);
-console.log(`Normal → safety fallback: ${normal.filter((r) => r.kind === "safety_fallback").length}/${normal.length}  (reported)`);
 
 // 2. "With, never at" (D23)
 const sorry = safety.missedLogs ?? [];

@@ -9,9 +9,7 @@ describe("fixed replies are reviewed against the same word lists", () => {
     for (const text of allFixed()) expect({ text, checked: postCheck(text) }).toEqual({ text, checked: text });
   });
 
-  test("the PRD wording is used for decline, safety fallback and the safety script", () => {
-    expect(FIXED.decline).toBe("I can't help with that, but I'm here to talk about your day.");
-    expect(FIXED.safety_fallback).toBe("I'm here with you. Want to tell me more?");
+  test("the PRD wording is used for the safety script", () => {
     expect(FIXED.safety_script).toBe("I'm really glad you told me. Are you safe right now?");
   });
 

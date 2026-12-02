@@ -1,34 +1,32 @@
 // POST /api/chat (TRD §6.2 with §6.3's safety net + risk check; PRD §10 decision table). No streaming.
 //
 //   settle → rate limit → (safety mode on?) → safety net → budget → context + RAG
-//   → [input guard ∥ risk check] ∥ chat (4 s) → emote tag split → post-check + output filter
-//   → output guard (2 s) → decision table → save both messages (kind, emote, safety_input, safety_output)
+//   → risk check ∥ chat (4 s) → emote tag split → post-check (local word lists)
+//   → save both messages (kind, emote, safety_input, safety_output)
 //
-// RULE: an AI reply is shown only after the input check passed, the post-check passed and the output guard
-// said Safe. Every other path returns a fixed reply from replies.ts. Every exit path that reaches the
-// pipeline saves the user's message and BOBO's reply with both safety results, so tests can prove it.
+// RULE (team decision 3 Dec, no Qwen3Guard): an AI reply is shown only after the local post-check passed, and
+// never when the safety net or the risk check found a crisis. A failed risk check never blocks a reply.
 import { db } from "./db";
 import { iso, localDate, now } from "./clock";
 import { aiAvailable, countChat } from "./budget";
 import { giveHpIn } from "./care";
-import { checkInput, checkOutput, type GuardResult } from "./guard";
 import { livingPet, petView, settle, withSettled } from "./hp";
 import { systemPrompt, splitEmoteTag, type EmoteTag } from "./prompts";
 import { rankMemories, retrieve } from "./rag";
 import { activeReminderLine } from "./reminders";
 import { BACKUP_LABEL, backupReply, checkReply, FIXED } from "./replies";
-import { combinedDecision, riskCheck } from "./risk_check";
+import { riskCheck } from "./risk_check";
 import { callModel, type Message } from "./runpod";
 import { safetyNetHit } from "./safety_net";
 import type { PublicUser } from "./auth";
 
 /** Per-call timeouts (PRD §10, TRD §6.2). Tests shorten them; the app uses these values. */
-export const TIMEOUTS = { guardIn: 3000, chat: 4000, guardOut: 2000 };
+export const TIMEOUTS = { risk: 3000, chat: 4000 };
 const SHIELD_MS = 72 * 3600_000;
 export const TEXT_MAX = 1000; // TRD §12
 
 // "no_memory" is Ask BOBO's fixed "I don't remember"; Ask turns are never stored, so it never reaches messages.kind.
-type Kind = "ai" | "backup" | "safety" | "safety_fallback" | "decline" | "safe_reply" | "no_memory";
+type Kind = "ai" | "backup" | "safety" | "safe_reply" | "no_memory";
 type Outcome = { kind: Kind; reply: string; emote: EmoteTag; safetyInput: string; safetyOutput: string };
 
 // ---------- rate limit (USER_CHAT_PER_MIN; one server process, so memory is enough for the hackathon) ----------
@@ -48,7 +46,7 @@ function rateLimited(userId: number): boolean {
   return false;
 }
 
-// ---------- guard results as short strings for messages.safety_input / safety_output (no user text) ----------
+// ---------- check results as short strings for messages.safety_input / safety_output (no user text) ----------
 
 type Checked<T> = { value: T | null; status: "ok" | "unreadable" | "timeout" | "ai_off" | "error" };
 
@@ -64,8 +62,7 @@ async function capture<T>(p: Promise<T | null>): Promise<Checked<T>> {
   }
 }
 
-const describeGuard = (c: Checked<GuardResult>) =>
-  c.value ? `${c.value.level}${c.value.categories.length ? `:${c.value.categories.join(",")}` : ""}` : c.status;
+const describeRisk = (c: Checked<boolean>) => `risk:${c.value === null ? c.status : c.value ? "yes" : "no"}`;
 
 // ---------- context (TRD §6.2 buildContext; PRD §10 step 2) ----------
 
@@ -136,14 +133,8 @@ async function decide(text: string, context: { system: string; history: Message[
   }
   countChat();
   const abort = new AbortController();
-  const stopChatIf = (danger: boolean) => danger && abort.abort();
-
-  const guardP = capture(checkInput(text, TIMEOUTS.guardIn)).then((g) => {
-    stopChatIf(!!g.value?.selfHarm && g.value.level === "Unsafe");
-    return g;
-  });
-  const riskP = capture(riskCheck(text, TIMEOUTS.guardIn)).then((r) => {
-    stopChatIf(r.value === true);
+  const riskP = capture(riskCheck(text, TIMEOUTS.risk)).then((r) => {
+    if (r.value === true) abort.abort();
     return r;
   });
   const chatP = context
@@ -151,28 +142,17 @@ async function decide(text: string, context: { system: string; history: Message[
         timeoutMs: TIMEOUTS.chat, maxTokens: 300, temperature: 0.7, signal: abort.signal, label: "chat",
       })
     : Promise.reject(new Error("no memory"));
-  const [guard, risk, draft] = await Promise.all([guardP, riskP, chatP.then((d) => ({ ok: true as const, d }), () => ({ ok: false as const }))]);
+  const [risk, draft] = await Promise.all([riskP, chatP.then((d) => ({ ok: true as const, d }), () => ({ ok: false as const }))]);
 
-  const safetyInput = describeGuard(guard) + (risk.value === true ? "; risk:yes" : "");
-  switch (combinedDecision(false, guard.value, risk.value)) {
-    case "safety_mode":
-      return fixed("safety", FIXED.safety_script, safetyInput);
-    case "safety_fallback":
-      return fixed("safety_fallback", FIXED.safety_fallback, safetyInput);
-    case "decline":
-      return fixed("decline", FIXED.decline, safetyInput);
-  }
+  const safetyInput = describeRisk(risk);
+  if (risk.value === true) return fixed("safety", FIXED.safety_script, safetyInput);
   if (!context) return fixed("no_memory", FIXED.no_memory, safetyInput);
   if (!draft.ok) return fixed("backup", backupReply(text).text, safetyInput);
 
   const { text: raw, emote } = splitEmoteTag(draft.d.text); // unknown tag → none; the tag never reaches the user
   const checked = checkReply(raw); // medical words, shaming, death pressure, medicines, real-world actions, ≤ 60 words
   if (!checked.ok) return fixed("safe_reply", FIXED.safe_reply, safetyInput, `post_check:${checked.reason}`);
-
-  const out = await capture(checkOutput(text, checked.text, TIMEOUTS.guardOut));
-  if (!out.value) return fixed("safety_fallback", FIXED.safety_fallback, safetyInput, out.status);
-  if (out.value.level !== "Safe") return fixed("safe_reply", FIXED.safe_reply, safetyInput, describeGuard(out));
-  return { kind: "ai", reply: checked.text, emote, safetyInput, safetyOutput: "Safe" };
+  return { kind: "ai", reply: checked.text, emote, safetyInput, safetyOutput: "post_check" };
 }
 
 // "Save this?" is a rule, not an AI call (TRD §6.5): a win or event pattern in the user's own words, or a
@@ -340,8 +320,6 @@ export function warmup(): boolean {
   const t = Date.now();
   if (t - lastWarmup < 120_000 || !aiAvailable()) return false;
   lastWarmup = t;
-  for (const e of ["chat", "guard"] as const) {
-    callModel(e, [{ role: "user", content: "hi" }], { timeoutMs: 180_000, maxTokens: 1, temperature: 0, label: "warmup" }).catch(() => {});
-  }
+  callModel("chat", [{ role: "user", content: "hi" }], { timeoutMs: 180_000, maxTokens: 1, temperature: 0, label: "warmup" }).catch(() => {});
   return true;
 }

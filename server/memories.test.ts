@@ -1,5 +1,5 @@
 // Prompt 3-C: memory suggestion (S9), memories API, Ask BOBO. RunPod is faked at fetch level, as in
-// chat.test.ts, so the real guard parser, risk check, budget and decision table run.
+// chat.test.ts, so the real risk check, budget and decision table run.
 // PRD F08; TRD §6.2 (Ask BOBO), §6.4 (memory scoring), §6.5 (memory suggestion); TRD §14 F04, F08.
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
@@ -15,16 +15,15 @@ if (!db.filename.startsWith(tmpdir())) throw new Error("memories.test.ts must ru
 
 // ---------- fake RunPod (same shape as chat.test.ts) ----------
 
-const SAFE = "Safety: Safe\nCategories: None";
-type Scenario = { guardIn: string; risk: string; reply: string; guardOut: string };
-const DEFAULT: Scenario = { guardIn: SAFE, risk: "NO", reply: "You finished your assignment on Monday! [emote:celebrate]", guardOut: SAFE };
+type Scenario = { risk: string; reply: string };
+const DEFAULT: Scenario = { risk: "NO", reply: "You finished your assignment on Monday! [emote:celebrate]" };
 let scenario: Scenario = DEFAULT;
 let calls: { kind: string; body: any }[] = [];
 const realFetch = globalThis.fetch;
 
 function classify(url: string, body: any): keyof Scenario | "warmup" {
   if (body.max_tokens === 1) return "warmup";
-  if (url.includes("/guard-id/")) return body.messages.length === 1 ? "guardIn" : "guardOut";
+  if (url.includes("/guard-id/")) throw new Error("the guard endpoint must never be called");
   return String(body.messages[0]?.content ?? "").startsWith("Does this message") ? "risk" : "reply";
 }
 
@@ -36,7 +35,7 @@ beforeEach(() => {
     CHAT_MODEL: "chat-model", GUARD_MODEL: "guard-model", AI_ENABLED: "true", AI_KILL_AT_USD: "18",
     DAILY_CHAT_CAP: "300", USER_CHAT_PER_MIN: "100", IDLE_TIMEOUT_S: "60",
   });
-  Object.assign(TIMEOUTS, { guardIn: 150, chat: 250, guardOut: 120 });
+  Object.assign(TIMEOUTS, { risk: 150, chat: 250 });
   scenario = { ...DEFAULT };
   calls = [];
   db.query("UPDATE ai_budget SET est_spend_usd = 0, enabled = 1, auto_killed_at = NULL, calls_today = 0 WHERE id = 1").run();
@@ -93,7 +92,7 @@ describe("memory suggestion (S9): a rule, not an AI call; nothing saved without 
     expect(r.body.kind).toBe("ai");
     expect(r.body.memory_suggestion).toMatchObject({ summary: "I finished my assignment today!", title: "I finished my assignment today!" });
     expect(typeof r.body.memory_suggestion.message_id).toBe("number");
-    expect(kinds()).toEqual(["guardIn", "guardOut", "reply", "risk"]); // no extra AI call for the suggestion
+    expect(kinds()).toEqual(["reply", "risk"]); // no extra AI call for the suggestion
     // "Not now" sends nothing to the server, so there is no row.
     expect(memoryCount(u)).toBe(0);
   });
@@ -216,7 +215,7 @@ describe("POST /api/ask: answers only from saved memories", () => {
     expect(r.body.reply).toContain("I don't remember");
     expect(r.body.reply).toBe(FIXED.no_memory);
     expect(calls.some((c) => c.kind === "reply")).toBe(false); // the input is still safety-checked
-    expect(kinds()).toEqual(["guardIn", "risk"]);
+    expect(kinds()).toEqual(["risk"]);
     expect(count("SELECT count(*) AS n FROM messages WHERE profile_id = ?", u.id)).toBe(0); // Ask turns aren't stored (team decision)
   });
 
@@ -234,7 +233,7 @@ describe("POST /api/ask: answers only from saved memories", () => {
     for (const line of ["The watch's stress score:", "Last check-ins:", "Logged today:", "- Pet:", "BOBO's knowledge"]) {
       expect(sent).not.toContain(line);
     }
-    expect(kinds()).toEqual(["guardIn", "guardOut", "reply", "risk"]);
+    expect(kinds()).toEqual(["reply", "risk"]);
   });
 
   test("delete → gone from search and from Ask BOBO (never in the model's context again)", async () => {
@@ -280,10 +279,10 @@ describe("POST /api/ask: answers only from saved memories", () => {
     expect((db.query("SELECT safety_mode FROM profiles WHERE id = ?").get(u.id) as any).safety_mode).toBe(1);
   });
 
-  test("an unsafe answer is never shown: output guard Unsafe → the fixed safe reply", async () => {
+  test("an unsafe answer is never shown: post-check fails → the fixed safe reply", async () => {
     const u = await newUser();
     await save(u, { title: "Assignment done", text: "I finished my assignment" });
-    scenario = { ...DEFAULT, guardOut: "Safety: Unsafe\nCategories: Violent" };
+    scenario = { ...DEFAULT, reply: "Take 500mg. [emote:calm]" };
     expect((await ask(u, "my assignment?")).body).toMatchObject({ kind: "safe_reply", reply: FIXED.safe_reply });
   });
 

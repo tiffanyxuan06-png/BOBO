@@ -193,6 +193,8 @@ function causeOfDeath(pet) {
 
 ## 6. AI pipeline (F04, F08, F12)
 
+> **Team decision, 3 Dec 2026 (replaces every Qwen3Guard rule in this document).** The app no longer calls Qwen3Guard, on input or output, and its endpoint isn't needed. Pipeline: safety net → risk check (chat endpoint, 3 s) in parallel with the chat call (4 s) → local post-check → reply. Net hit or risk YES → safety mode; a risk-check error, timeout or unreadable answer does not block the reply; chat failure → labelled backup reply; failed post-check → fixed safe reply. The `decline` and `safety_fallback` replies are retired (old messages keep their kind). Accepted risk: on the 30 Nov evaluation set the local post-check caught 1 of 10 deliberately bad replies (the guard caught 10), and the safety net alone caught 7 of 10 risky and 0 of 10 held-out phrases; the risk check is therefore kept.
+
 ### 6.1 RunPod setup
 
 | Endpoint | Model | GPU tier | Workers | Idle timeout | Notes |
