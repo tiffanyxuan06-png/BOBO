@@ -2,12 +2,33 @@
 // First time after S2 (?first=1, ends with "Enter BOBO's world"); later opened from Me.
 // Every change goes through settingsPatch (allow-list) → PATCH /api/settings.
 import { el } from "../dom.js";
-import { MEMORY_MODE_LABELS, REMINDER_LABELS, settingsPatch, SETTINGS_DEFAULTS } from "../home_rules.js";
+import { MEMORY_MODE_LABELS, REMINDER_LABELS, settingsPatch } from "../home_rules.js";
 
 export function renderPreferences(ctx) {
+  const { store } = ctx;
+  const root = el("div", { class: "preferences" });
+  // Never draw the form from the built-in defaults: opened directly, the saved settings aren't here yet, and a
+  // default memory mode on screen would misstate what the user chose.
+  async function open() {
+    if (!store.state.model) {
+      root.replaceChildren(el("p", { class: "status", role: "status" }, "Loading…"));
+      await store.load({ userId: ctx.state.user?.id });
+    }
+    const { model } = store.state;
+    root.replaceChildren(...(model
+      ? form(ctx, model.settings)
+      : [el("div", { class: "status", role: "alert" }, [
+          el("p", {}, store.state.error),
+          el("button", { class: "btn primary", type: "button", onclick: open }, "Try again"),
+        ])]));
+  }
+  open();
+  return root;
+}
+
+function form(ctx, settings) {
   const { api, store } = ctx;
   const first = new URLSearchParams(location.search).get("first") === "1";
-  const settings = store.state.model?.settings ?? SETTINGS_DEFAULTS;
   const status = el("p", { class: "save-status", role: "status", "aria-live": "polite" });
 
   // Save one change at once; on failure put the old value back and say why.
@@ -103,7 +124,7 @@ export function renderPreferences(ctx) {
   };
   const meOnly = first ? [] : [toggle("sfx_on", "Sound effects (stork sounds)"), toggle("reduced_motion", "Reduced motion (BOBO and the stork stay still)")];
 
-  return el("div", { class: "preferences" }, [
+  return [
     el("p", {}, first ? "Set things up the way you like. You can change these any time in Me." : "Changes save as soon as you make them."),
     reminders,
     quiet,
@@ -112,5 +133,5 @@ export function renderPreferences(ctx) {
     ...meOnly,
     status,
     el("div", { class: "actions" }, el("a", { class: "btn primary", href: first ? "/home" : "/me" }, first ? "Enter BOBO's world" : "Done")),
-  ]);
+  ];
 }
