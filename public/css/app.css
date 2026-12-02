@@ -2743,3 +2743,204 @@ body.watch-open .watch:not([hidden]) {
 .field legend {
   font-weight: 800;
 }
+
+/* ---------- Phase 5: S8–S9 Chat, S16–S17 Body, S11–S13 Memories, S21–S23 Faint / Memorial, S14 Me, S15 Watch, S24 About ----------
+   Chat: first_run_preview_v5 Chat (PENDING DESIGN USED), official canvas Chat board for reference.
+   Body: first_run_preview_v4 body_360_390_430.png (PENDING DESIGN USED). Memories / Me: official canvas boards (reference).
+   Memorial: care_circle_friends_v8_canvas board 5 (approved). Watch, About, Replay: tokens only (no approved design).
+   Safety mode (S10) and the crisis card are NOT restyled here: every safety text, number and button stays as it was. */
+
+/* Chat header: white card, ink outline, radius 14, drop shadow (v5 header card). */
+.chat-header {
+  top: -20px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+}
+.chat-name {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+}
+.chat-disclosure {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+/* BOBO's messages = the dialogue box (white, 2.5 px ink, radius 14, drop shadow). Yours = apricot-soft, 2 px ink. */
+.msg {
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  font-size: 15px;
+  font-weight: 600;
+}
+.msg.bobo {
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+}
+.msg.user {
+  border-width: 2px;
+  border-radius: var(--radius);
+}
+/* Backup replies: dashed outline AND the "backup reply" words in a tag, so it never relies on colour. */
+.msg[data-kind="backup"] {
+  border-style: dashed;
+}
+.msg-label {
+  margin-top: var(--space-2);
+  padding: 1px 8px;
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  background: var(--color-honey);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.msg.typing .typing-dots {
+  color: var(--muted);
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.quick-replies .chip,
+.chips .chip {
+  border: var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+  font-size: 15px;
+}
+.chat-composer {
+  background: var(--color-bg);
+}
+.chat-composer .btn.primary {
+  min-width: 84px;
+}
+
+/* S9 memory card: honey sticky note with an ink outline (v5 chat_memory_card_390.png). */
+.memory-card {
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--color-honey);
+  box-shadow: var(--shadow-pop);
+}
+
+/* Body cards = v4 stacked cards (white, 2.5 px ink, radius 14, drop shadow). */
+.body-tab .card {
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+}
+.body-tab .card h2 {
+  font-size: 17px;
+}
+/* "Time of day" slider: apricot thumb and fill (v4) instead of the browser's blue. */
+.body-tab input[type="range"],
+.stress-check input[type="range"] {
+  accent-color: var(--primary);
+  min-height: 44px;
+}
+
+/* Memories (official canvas board, reference): dark Replay banner, dark selected filter, dashed Ask BOBO. */
+.replay-banner {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--text);
+  box-shadow: 0 3px 0 var(--color-brown);
+  color: var(--color-surface);
+  font-weight: 800;
+  text-decoration: none;
+}
+.chips .chip[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--color-surface);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ask-banner {
+  border: var(--border-w) dashed var(--color-brown);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--primary);
+  font-weight: 800;
+}
+.memory-item {
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+/* Memorial (V8 board 5): memorial garden art above the tombs, white tomb cards, rose "Send flowers". */
+.memorial::before,
+.tomb::before {
+  content: "";
+  display: block;
+  aspect-ratio: 390 / 330;
+  margin: 0 0 var(--space-4);
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  background: url("/assets/friends_v8/garden/memorial_garden.png") center / cover no-repeat;
+  box-shadow: var(--shadow-pop);
+  image-rendering: pixelated;
+}
+.tomb-tile {
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+}
+.tomb .btn.primary {
+  background: var(--color-rose);
+  color: var(--color-white);
+}
+
+/* S21 faint / S21b death: same paper card language; gentle, no alarm colours. */
+.faint,
+.death {
+  text-align: center;
+}
+.countdown {
+  font-family: var(--font-heading);
+  font-size: 20px;
+}
+
+/* S14 Me: account card and settings rows as white cards (official canvas Me board, reference). */
+.me .account {
+  border: var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+}
+.me .list {
+  background: var(--color-white);
+}
+.avatar {
+  border: 2px solid var(--text);
+}
+
+/* S15 watch (labelled simulation, no approved design): ink frame like the phone, tokens only. */
+body.watch-open .watch:not([hidden]) {
+  border: var(--outline);
+  box-shadow: var(--shadow-pop);
+}
+
+/* S24 About: sections as paper cards (tokens only). */
+.about .section {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+/* S13 Replay preview (no approved design; v6 is a proposal): ink outline only. */
+.replay-preview {
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+}
