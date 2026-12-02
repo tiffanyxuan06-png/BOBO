@@ -102,7 +102,7 @@ export function renderHome(ctx) {
     if (pet.status !== "alive") return emoteFor({ status: pet.status, hp: pet.hp });
     return (
       playing ??
-      emoteFor({ status: pet.status, hp: pet.hp, resting: !!pet.resting_until, stressLevel: model.stress_level, safety: model.safety })
+      emoteFor({ status: pet.status, hp: pet.hp, resting: !!pet.resting_until, stressLevel: model.stress_level, safety: model.safety, quiet: model.quiet })
     );
   }
 

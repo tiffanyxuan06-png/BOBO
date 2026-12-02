@@ -69,14 +69,15 @@ export function stressLevel(score) {
 
 /**
  * BOBO's resting look for its own state (no reaction playing).
- * state: { status, hp, resting, stressLevel, safety }
+ * state: { status, hp, resting, stressLevel, safety, quiet }
  * Returns an emote number, or null for a dead BOBO (the tomb only, no emote).
  */
 export function emoteFor(state = {}) {
-  const { status = "alive", hp = 100, resting = false, stressLevel: level = "none", safety = false } = state;
+  const { status = "alive", hp = 100, resting = false, stressLevel: level = "none", safety = false, quiet = false } = state;
   if (status === "dead") return null;
   if (status === "fainted") return 4; // 04 dizzy
   if (safety) return 9; // safety mode: 09 relieved, still
+  if (quiet) return 24; // quiet hours: 24 sleeping (Emotion v2.2; PRD F02 "asleep 24")
   if (hp <= 20) return 6; // HP 20% warning: 06 sleepy (tired, never sad)
   if (hp <= 40) return 23; // HP 40% warning: 23 drowsy
   if (resting) return 6; // rest mode: sleepy

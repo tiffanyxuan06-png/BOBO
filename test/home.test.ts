@@ -62,6 +62,13 @@ describe("emoteFor: BOBO's own look", () => {
     expect(seen.has(26)).toBe(false);
   });
 
+  test("quiet hours → 24 sleeping, over low HP and stress; faint and safety still win (Emotion v2.2)", () => {
+    expect(emoteFor({ hp: 100, quiet: true, stressLevel: "high" })).toBe(24);
+    expect(emoteFor({ hp: 20, quiet: true })).toBe(24);
+    expect(emoteFor({ status: "fainted", hp: 0, quiet: true })).toBe(4);
+    expect(emoteFor({ hp: 100, quiet: true, safety: true })).toBe(9);
+  });
+
   test("stress looks: no data 03, relaxed 02, steady 18, busy 13, high 28", () => {
     expect(emoteFor({ hp: 100, stressLevel: "none" })).toBe(3);
     expect(emoteFor({ hp: 100, stressLevel: "relaxed" })).toBe(2);
