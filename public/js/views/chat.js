@@ -8,10 +8,11 @@
 // - A silent warm-up call when the screen opens; a gentle break suggestion after 30 minutes of chat.
 // - 3-C: a "Save this?" reply shows the S9 card (Save / Edit / Not now); nothing is saved without a tap.
 // - 3-C: /chat?mode=ask is Ask BOBO (App Flow S11 → S8): it answers only from saved memories.
+import { config } from "../config.js";
+import { copy } from "../copy.js";
 import { el } from "../dom.js";
-import { BREAK_TEXT, breakDue, CHAT_DISCLOSURE, GREETING, QUICK_REPLIES, sendFailure, TEXT_LIMIT, uiFor } from "../chat_rules.js";
+import { breakDue, sendFailure, TEXT_LIMIT, uiFor } from "../chat_rules.js";
 import { emoteFor, frameAt } from "../pet.js";
-import { ASK } from "../memory_rules.js";
 import { openCrisisCard } from "./crisis.js";
 import { saveMemoryCard } from "./memories.js";
 import { petImage, setEmote } from "./pet_figure.js";
@@ -42,12 +43,12 @@ export function renderChat(ctx) {
   };
 
   // ---------- header: BOBO's face + the AI disclosure ----------
-  const petName = () => model()?.pet?.name ?? "BOBO";
+  const petName = () => model()?.pet?.name ?? copy.app.name;
   const face = petImage({ emote: stateFace(), name: petName(), colour: model()?.pet?.colour, size: "small" });
   const nameLine = el("p", { class: "chat-name" }, petName());
   const header = el("header", { class: "chat-header" }, [
     face,
-    el("div", {}, [nameLine, el("p", { class: "chat-disclosure" }, CHAT_DISCLOSURE)]),
+    el("div", {}, [nameLine, el("p", { class: "chat-disclosure" }, copy.chat.disclosure)]),
   ]);
 
   // While a reply's frames play, faceTimer is set; afterwards BOBO goes back to its own state face.
@@ -59,16 +60,16 @@ export function renderChat(ctx) {
     const step = () => {
       const e = frameAt(frames, Date.now() - started);
       setEmote(face, e ?? stateFace(), petName());
-      faceTimer = e == null ? null : setTimeout(step, 250);
+      faceTimer = e == null ? null : setTimeout(step, config.faceTickMs);
     };
     step();
   }
 
   // ---------- the message list ----------
-  const log = el("ol", { class: "chat-log", "aria-live": "polite", "aria-label": "Messages" });
+  const log = el("ol", { class: "chat-log", "aria-live": "polite", "aria-label": copy.chat.messages });
   const typingText = el("span", { class: "visually-hidden" });
   const typing = el("li", { class: "msg bobo typing", role: "status", hidden: true }, [
-    el("span", { class: "typing-dots", "aria-hidden": "true" }, "• • •"),
+    el("span", { class: "typing-dots", "aria-hidden": "true" }, copy.chat.dots),
     typingText,
   ]);
 
@@ -86,15 +87,15 @@ export function renderChat(ctx) {
     const li = el("li", { class: `msg ${item.who}`, "data-kind": item.kind ?? null }, [el("p", { class: "msg-text" }, item.text)]);
     if (item.label) li.append(el("span", { class: "msg-label" }, item.label));
     if (item.retry) {
-      li.append(el("button", { class: "btn msg-retry", type: "button", onclick: () => retry(item) }, "Retry"));
+      li.append(el("button", { class: "btn msg-retry", type: "button", onclick: () => retry(item) }, copy.errors.retry));
     }
     return li;
   }
 
   function quickReplies() {
     return el("li", { class: "quick-replies" }, [
-      el("p", { class: "visually-hidden" }, "Quick replies"),
-      ...QUICK_REPLIES.map((q) => el("button", { class: "btn chip", type: "button", onclick: () => send(q) }, q)),
+      el("p", { class: "visually-hidden" }, copy.chat.quickRepliesLabel),
+      ...copy.chat.quickReplies.map((q) => el("button", { class: "btn chip", type: "button", onclick: () => send(q) }, q)),
     ]);
   }
 
@@ -103,8 +104,8 @@ export function renderChat(ctx) {
     const children = items.length
       ? items.map(bubble)
       : askMode
-        ? [bubble({ who: "bobo", text: ASK.greeting })]
-        : [bubble({ who: "bobo", text: GREETING }), quickReplies()]; // empty state (App Flow §4)
+        ? [bubble({ who: "bobo", text: copy.chat.ask.greeting })]
+        : [bubble({ who: "bobo", text: copy.chat.greeting }), quickReplies()]; // empty state (App Flow §4)
     log.replaceChildren(...children, typing);
     scrollDown();
   }
@@ -118,10 +119,10 @@ export function renderChat(ctx) {
     id: "chat-input", name: "text", rows: 2, maxlength: TEXT_LIMIT, autocomplete: "off",
     "aria-describedby": "chat-error",
   });
-  const sendBtn = el("button", { class: "btn primary", type: "submit" }, "Send");
+  const sendBtn = el("button", { class: "btn primary", type: "submit" }, copy.chat.send);
   const error = el("p", { class: "field-error", id: "chat-error", role: "alert", hidden: true });
   const form = el("form", { class: "chat-composer", novalidate: true }, [
-    el("label", { for: "chat-input", class: "visually-hidden" }, "Message BOBO"),
+    el("label", { for: "chat-input", class: "visually-hidden" }, copy.chat.inputLabel),
     input,
     sendBtn,
     error,
@@ -166,7 +167,7 @@ export function renderChat(ctx) {
       playFace(ui.frames);
       if (!convo.breakShown && breakDue(convo.times, Date.now())) {
         convo.breakShown = true;
-        convo.items.push({ who: "bobo", text: BREAK_TEXT, kind: "break" });
+        convo.items.push({ who: "bobo", text: copy.chat.breakText, kind: "break" });
       }
       setBusy(false);
       drawLog();
@@ -199,7 +200,7 @@ export function renderChat(ctx) {
   // Opened directly, the pet arrives after the first draw: its own name and colour replace the fallback.
   function drawPet() {
     nameLine.textContent = petName();
-    typingText.textContent = `${petName()} is typing…`;
+    typingText.textContent = copy.chat.typing(petName());
     if (model()?.pet) face.dataset.colour = model().pet.colour;
     if (!faceTimer) setEmote(face, stateFace(), petName());
   }
@@ -215,7 +216,7 @@ export function renderChat(ctx) {
   queueMicrotask(() => input.focus({ preventScroll: true }));
   // Ask BOBO mode says what it does, and leads back to normal chat.
   const askBanner = askMode
-    ? el("p", { class: "banner ask-banner" }, [ASK.banner, " ", el("a", { href: "/chat" }, "Back to chat")])
+    ? el("p", { class: "banner ask-banner" }, [copy.chat.ask.banner, " ", el("a", { href: "/chat" }, copy.chat.back)])
     : null;
   return el("div", { class: "chat" }, [header, askBanner, log, form]);
 }

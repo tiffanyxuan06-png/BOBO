@@ -1,5 +1,6 @@
 // Me > Colours & accessories (App Flow §3 Me: "Pick an unlocked colour … no sound").
 // Shows unlocked items only; locked ones are not listed here.
+import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { DEFAULT_COLOUR, emoteFor, tintLabel, TINTS } from "../pet.js";
 import { petImage } from "./pet_figure.js";
@@ -15,10 +16,10 @@ export function renderColours(ctx) {
     if (!model?.pet) {
       root.replaceChildren(
         loading
-          ? el("p", { role: "status" }, "Loading…")
+          ? el("p", { role: "status" }, copy.errors.loading)
           : el("div", { class: "status", role: "alert" }, [
-              el("p", {}, "Couldn't load your colours."),
-              el("button", { class: "btn primary", type: "button", onclick: () => store.load({ userId: ctx.state.user?.id }) }, "Try again"),
+              el("p", {}, copy.colours.loadError),
+              el("button", { class: "btn primary", type: "button", onclick: () => store.load({ userId: ctx.state.user?.id }) }, copy.app.tryAgain),
             ]),
       );
       return;
@@ -33,14 +34,14 @@ export function renderColours(ctx) {
       radio.addEventListener("change", async () => {
         if (!radio.checked) return;
         error.hidden = true;
-        status.textContent = "Saving…";
+        status.textContent = copy.errors.saving;
         try {
           await api.settings({ colour: id });
-          status.textContent = "Saved";
+          status.textContent = copy.colours.saved;
           await store.load({ userId: ctx.state.user?.id });
         } catch (err) {
           status.textContent = "";
-          error.textContent = err.status ? err.message : "Couldn't connect. Try again.";
+          error.textContent = err.status ? err.message : copy.errors.connect;
           error.hidden = false;
           const prev = root.querySelector(`input[value="${CSS.escape(current)}"]`);
           if (prev) prev.checked = true;
@@ -54,13 +55,13 @@ export function renderColours(ctx) {
 
     // replaceChildren() would print a null as the word "null", so empty parts are left out.
     root.replaceChildren(...[
-      el("fieldset", { class: "field" }, [el("legend", {}, "Colours"), ...options]),
-      unlocked.length === 1 ? el("p", { class: "hint" }, "New colours unlock as BOBO grows.") : null,
+      el("fieldset", { class: "field" }, [el("legend", {}, copy.colours.title), ...options]),
+      unlocked.length === 1 ? el("p", { class: "hint" }, copy.colours.hint) : null,
       el("section", { class: "section", "aria-labelledby": "acc-title" }, [
-        el("h3", { id: "acc-title" }, "Accessories"),
+        el("h3", { id: "acc-title" }, copy.colours.accessories),
         model.accessories.length
           ? el("ul", { class: "plain-list" }, model.accessories.map((a) => el("li", {}, String(a))))
-          : el("p", { class: "empty" }, "No accessories yet."),
+          : el("p", { class: "empty" }, copy.colours.noAccessories),
       ]),
       status,
       error,

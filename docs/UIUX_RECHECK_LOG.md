@@ -1462,3 +1462,26 @@ Hits per category: COPY 775, DATA 26, CONFIG 70, ASSET 41, STYLE 203.
 | 3 | – | TEST ADDED | 3 tests | `test/ui_debug.test.ts` | – |
 
 Checked and already real: username and email (S14), pet name, HP, stars, growth, quests, reminders, hugs (S4), reminders (S7), body bars, gaps, HRV, sleep, steps and their source badge (S16), memories and dates (S11, S12), replay stats (S13), friends, vibes, check-in times (S18), tombs, dates, flowers (S22, S23), watch (S15). Missing readings show as gaps or "No data"; Body shows no HP; friends' cards and memorials show no cause, best memory or revives (checked in the click-through).
+
+
+### Phase 4: central copy, tokens, assets, config
+
+| Phase | Screen (S#) | Type | What | File:line | Fix / reason |
+| --- | --- | --- | --- | --- | --- |
+| 4 | all | HARDCODE REMOVED | Every user-facing string in the views, `app.js`, `music.js`, `routes.js` | `public/js/copy.js` | Wording unchanged. Safety, crisis, HP and banner texts stay once in the tested `*_rules.js` files and are passed on by `copy.js` word for word |
+| 4 | all | HARDCODE REMOVED | Image, sprite, island, QR and music paths | `public/js/assets.js` | Emotes by name from `pet.js` `EMOTES`; room sprites, QR and music are marked `placeholder: true` |
+| 4 | all | HARDCODE REMOVED | Front-end timings, limits, layout numbers | `public/js/config.js` | No HP, reward, reminder or memory value moved |
+| 4 | all | HARDCODE REMOVED | Type sizes, spacing, radii, borders, shadows, durations, letter spacing, repeated sizes and line heights, the memorial garden URL | `public/css/app.css` → `tokens.css` | Proof: with every token expanded, the new `app.css` is identical to the old one, line for line (2,962 lines, 0 different) |
+| 4 | all | FIXED | B11: `/audio/bobo-loop.mp3` 404 after the first tap | `public/js/music.js` | Nothing is requested while `assets.music.placeholder` is true; the toggle still saves `music_on` |
+| 4 | – | HARDCODE REMOVED | Unused route `blurb` / `actions` / `links` and their two renderers | `routes.js`, `app.js` | Leftovers of screens that now have their own view; only `/body/stress` and `/me/demo` show a blurb |
+| 4 | S1 | HARDCODE KEPT (reason) | "Start" | `views/welcome.js` | `test/tutorial.test.ts` reads that exact source text, and tests can't be edited |
+| 4 | S10 | HARDCODE KEPT (reason) | Crisis numbers and names | `public/js/crisis.js` | Must work with no other file; `test/safety_ui.test.ts` reads the number there. Wording unchanged |
+| 4 | all | HARDCODE KEPT (reason) | Texts inside `*_rules.js`, `pet.js`, `api.js` | – | Locked or tested files (C13, C14, C21; "only change when a failing test proves it"). The views get them through `copy.js` |
+| 4 | all | HARDCODE KEPT (reason) | Static shell text | `public/index.html` | No build step: the shell must show before any script runs (tab names, Need help, `<title>`) |
+| 4 | S13, S23 | HARDCODE KEPT (reason) | Canvas font sizes and text positions | `views/card.js` | Drawing coordinates of a 1080 px PNG; colours and fonts come from tokens |
+| 4 | S4, S16, S18 | HARDCODE KEPT (reason) | Inline `left/top/width/height` | `views/home.js`, `body.js`, `care_circle.js` | Computed from `config.room`, `config.hrvBox`, `assets.island` or from state (percentages) |
+| 4 | all | HARDCODE KEPT (reason) | Sizes used once (phone frame 390 × 844, island 306 px…), `top/right/left` nudges, keyframe distances, gradient stops, media query widths | `css/app.css` | One-off geometry; a media query can't read a custom property |
+| 4 | S4 | HARDCODE KEPT (reason) | `config.room.hours` (day / evening / night) | `config.js` | Front-end light only. Quiet hours come from the account |
+| 4 | – | TEST ADDED | Every `copy` / `assets` / `config` value a screen uses exists | `test/check_hardcode.test.ts` | – |
+
+Checked: `bun test` 614 pass, 0 fail; click-through at 390 px 46/46 with 0 console or network errors; sweep of 33 screens with 0 errors, 0 broken images and no horizontal scroll.

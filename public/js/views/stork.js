@@ -1,36 +1,36 @@
 // S2 Stork delivery + name (App Flow Journey 1 step 5, §3 Onboarding; PRD F02).
 // Still images for now (box opens with 22 shocked, BOBO jumps out with 32 greeting); the final
 // 5 s stork animation is the design teammate's. Skip jumps to the end frame.
+import { config } from "../config.js";
+import { copy } from "../copy.js";
 import { el } from "../dom.js";
-import { COPY, nameError, petNameFrom } from "../home_rules.js";
-import { TINTS } from "../pet.js";
+import { nameError, petNameFrom } from "../home_rules.js";
+import { DEFAULT_COLOUR, tintLabel, TINTS } from "../pet.js";
 import { petImage } from "./pet_figure.js";
-
-const DELIVERY_MS = 1500;
 
 // Default ginger-cream selected and 7 locked circles (App Flow Journey 1 step 5).
 function colourRow() {
   return el("fieldset", { class: "colour-row" }, [
-    el("legend", {}, "Colour"),
+    el("legend", {}, copy.stork.colour),
     el("ul", { class: "swatches" }, [
-      el("li", { class: "swatch", "data-colour": "ginger", "aria-current": "true" }, "Ginger-cream (selected)"),
+      el("li", { class: "swatch", "data-colour": DEFAULT_COLOUR, "aria-current": "true" }, copy.stork.selected(tintLabel(DEFAULT_COLOUR))),
       ...TINTS.map((id, i) =>
         el("li", { class: "swatch locked", "data-colour": id }, [
-          el("span", { "aria-hidden": "true" }, "🔒"),
-          el("span", { class: "visually-hidden" }, `Colour ${i + 1}, locked`),
+          el("span", { "aria-hidden": "true" }, copy.stork.lock),
+          el("span", { class: "visually-hidden" }, copy.stork.lockedColour(i + 1)),
         ]),
       ),
     ]),
-    el("p", { class: "hint" }, COPY.colourLocked),
+    el("p", { class: "hint" }, copy.stork.colourHint),
   ]);
 }
 
 /** The name form. Next saves the name (empty → "BOBO"), then S3 the first time, otherwise Home. */
 function nameForm({ api, state, store, navigate }) {
-  const input = el("input", { id: "pet-name-input", name: "name", value: "BOBO", autocomplete: "off", "aria-describedby": "pet-name-hint pet-name-error" });
+  const input = el("input", { id: "pet-name-input", name: "name", value: petNameFrom(""), autocomplete: "off", "aria-describedby": "pet-name-hint pet-name-error" });
   const fieldError = el("p", { class: "field-error", id: "pet-name-error", hidden: true });
   const formError = el("p", { class: "form-error", role: "alert", hidden: true });
-  const next = el("button", { class: "btn primary", type: "submit" }, "Next");
+  const next = el("button", { class: "btn primary", type: "submit" }, copy.stork.next);
 
   const showFieldError = (msg) => {
     fieldError.textContent = msg ?? "";
@@ -40,7 +40,7 @@ function nameForm({ api, state, store, navigate }) {
   const setBusy = (busy) => {
     next.disabled = busy;
     next.toggleAttribute("aria-busy", busy);
-    next.textContent = busy ? "Saving…" : "Next";
+    next.textContent = busy ? copy.errors.saving : copy.stork.next;
   };
   input.addEventListener("input", () => showFieldError(nameError(input.value)));
 
@@ -65,7 +65,7 @@ function nameForm({ api, state, store, navigate }) {
     } catch (err) {
       if (err.field === "name") showFieldError(err.message);
       else {
-        formError.textContent = err.status ? err.message : "Couldn't connect. Try again.";
+        formError.textContent = err.status ? err.message : copy.errors.connect;
         formError.hidden = false;
       }
       setBusy(false);
@@ -74,9 +74,9 @@ function nameForm({ api, state, store, navigate }) {
 
   const form = el("form", { class: "form", novalidate: true, onsubmit: submit }, [
     el("div", { class: "field" }, [
-      el("label", { for: "pet-name-input" }, "Name your BOBO"),
+      el("label", { for: "pet-name-input" }, copy.stork.nameLabel),
       input,
-      el("p", { class: "hint", id: "pet-name-hint" }, "Leave it as BOBO, or pick any name up to 20 characters."),
+      el("p", { class: "hint", id: "pet-name-hint" }, copy.stork.nameHint),
       fieldError,
     ]),
     colourRow(),
@@ -97,8 +97,8 @@ export function renderStork(ctx) {
     root.replaceChildren(
       // End-frame text from the approved Q7 content (01_approved/first_run_content): tagline + "Meet Your BOBO".
       el("section", { class: "stork-name", "aria-labelledby": "stork-hello" }, [
-        el("p", { class: "stork-tagline" }, "Your life grows a little life."),
-        el("h2", { id: "stork-hello" }, "Meet Your BOBO"),
+        el("p", { class: "stork-tagline" }, copy.stork.tagline),
+        el("h2", { id: "stork-hello" }, copy.stork.hello),
         petImage({ emote: 32 }),
         form,
       ]),
@@ -112,13 +112,13 @@ export function renderStork(ctx) {
     el("section", { class: "stork-delivery", "aria-labelledby": "stork-title" }, [
       // On-screen text of the approved Q7 storyboard (0.2–2.0 s and 2.0–4.0 s), shown together: the 9 s timing
       // and the stork art are not built yet (art and sounds are placeholders, MISSING_REGISTER M8).
-      el("h2", { id: "stork-title" }, "In a magical kingdom in the sky, storks deliver newborn BOBOs."),
-      el("p", { class: "stork-line" }, "Today, one is on its way to you."),
+      el("h2", { id: "stork-title" }, copy.stork.title),
+      el("p", { class: "stork-line" }, copy.stork.line),
       petImage({ emote: 22, still: true }),
-      el("div", { class: "actions" }, el("button", { class: "btn", type: "button", onclick: showName }, "Skip")),
+      el("div", { class: "actions" }, el("button", { class: "btn", type: "button", onclick: showName }, copy.stork.skip)),
     ]),
   );
-  timer = setTimeout(showName, DELIVERY_MS);
+  timer = setTimeout(showName, config.storkMs);
   onLeave(() => clearTimeout(timer));
   return root;
 }

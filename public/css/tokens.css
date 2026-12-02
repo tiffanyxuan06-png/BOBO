@@ -127,4 +127,101 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+
+  /* ---------- Values moved from app.css in the debug pass, unchanged (name = the value in px or ms) ---------- */
+  /* Type sizes */
+  --text-11: 11px;
+  --text-11_5: 11.5px;
+  --text-12: 12px;
+  --text-12_5: 12.5px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-30: 30px;
+  --text-40: 40px;
+  --text-64: 64px;
+  /* Border and outline widths */
+  --line-1: 1px;
+  --line-1_5: 1.5px;
+  --line-2: 2px;
+  --line-3: 3px;
+  --line-6: 6px;
+  --line-10: 10px;
+  /* Spacing between the --space steps */
+  --gap-1: 1px;
+  --gap-2: 2px;
+  --gap-3: 3px;
+  --gap-5: 5px;
+  --gap-6: 6px;
+  --gap-7: 7px;
+  --gap-9: 9px;
+  --gap-10: 10px;
+  --gap-14: 14px;
+  --gap-20: 20px;
+  --gap-23: 23px;
+  --gap-64: 64px;
+  /* More corner radii */
+  --radius-4: 4px;
+  --radius-5: 5px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-9: 9px;
+  --radius-28: 28px;
+  --radius-46: 46px;
+  --radius-pill: 999px;
+  /* Shadows */
+  --shadow-phone: 0 30px 60px -24px var(--shadow);
+  --shadow-sticky: 0 2px 0 var(--color-sticky-shadow);
+  --shadow-float: 0 8px 24px var(--shadow);
+  --shadow-drop: 0 3px 0 var(--shadow);
+  --shadow-brown: 0 3px 0 var(--color-brown);
+  /* Sizes used more than once (--tap = smallest tap target) */
+  --size-1: 1px;
+  --size-6: 6px;
+  --size-8: 8px;
+  --size-11: 11px;
+  --size-14: 14px;
+  --size-15: 15px;
+  --size-19: 19px;
+  --size-20: 20px;
+  --size-24: 24px;
+  --size-28: 28px;
+  --size-32: 32px;
+  --tap: 44px;
+  --size-48: 48px;
+  --size-52: 52px;
+  --size-56: 56px;
+  --size-96: 96px;
+  --size-170: 170px;
+  --size-176: 176px;
+  --size-220: 220px;
+  --size-300: 300px;
+  --size-320: 320px;
+  /* Letter spacing */
+  --track-minus-1px: -1px;
+  --track-0_08em: 0.08em;
+  --track-0_5px: 0.5px;
+  --track-2px: 2px;
+  /* Line heights used more than once */
+  --leading-1_1: 1.1;
+  --leading-1_25: 1.25;
+  --leading-1_4: 1.4;
+  /* Durations */
+  --dur-500: 0.5s;
+  --dur-600: 0.6s;
+  --dur-800: 0.8s;
+  --dur-1400: 1.4s;
+  --dur-1800: 1.8s;
+  --dur-2400: 2.4s;
+  --dur-3000: 3s;
+  --dur-4000: 4s;
+  --dur-6000: 6s;
+  /* Images used by CSS (same path as assets.memorialGarden in js/assets.js) */
+  --image-memorial-garden: url("/assets/friends_v8/garden/memorial_garden.png");
 }

@@ -2,14 +2,15 @@
 // Stress slider → a demo watch reading, BOBO changes within 1 s. +1 day / +3 days → moves BOBO's clock; HP
 // is recalculated. Hiding this panel is NOT the access control: the server refuses /api/demo/* for real
 // accounts (403). Everything here is labelled "demo".
+import { config } from "../config.js";
+import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { STRESS_LOOKS, stressLevel } from "../pet.js";
 
 /** Shown only to a signed-in demo account (the CSS also hides it on phones). */
 export const showDemoPanel = (state) => !!(state.user && state.is_demo);
 
-const SLIDER_WAIT_MS = 150; // send while dragging, at most every 150 ms, so BOBO follows within 1 s
-const describe = (v) => `${v} · ${STRESS_LOOKS[stressLevel(v)].word}`;
+const describe = (v) => copy.demoPanel.score(v, STRESS_LOOKS[stressLevel(v)].word);
 
 /** Status + error lines shared by the panel's controls. */
 function feedback() {
@@ -23,7 +24,7 @@ function feedback() {
       error.hidden = true;
     },
     fail(err) {
-      error.textContent = err.status ? err.message : "Couldn't connect. Try again.";
+      error.textContent = err.status ? err.message : copy.errors.connect;
       error.hidden = false;
     },
   };
@@ -31,7 +32,7 @@ function feedback() {
 
 /** The stress slider. Requests go one at a time, in order, so the last slider position always wins. */
 function stressSlider({ api, store }, fb) {
-  const slider = el("input", { id: "demo-stress", type: "range", min: 0, max: 100, step: 1, value: 50, "aria-describedby": "demo-stress-out" });
+  const slider = el("input", { id: "demo-stress", type: "range", min: 0, max: 100, step: 1, value: config.demoSliderStart, "aria-describedby": "demo-stress-out" });
   const out = el("output", { id: "demo-stress-out", for: "demo-stress" }, STRESS_LOOKS.none.word); // until there is a reading
   let timer = null;
   let sending = Promise.resolve();
@@ -39,7 +40,7 @@ function stressSlider({ api, store }, fb) {
     sending = sending.then(async () => {
       try {
         store.applyMe(await api.demoStress(value));
-        fb.ok(`Watch stress set to ${describe(value)} (demo)`);
+        fb.ok(copy.demoPanel.stressSet(describe(value)));
       } catch (err) {
         fb.fail(err);
       }
@@ -48,7 +49,7 @@ function stressSlider({ api, store }, fb) {
   slider.addEventListener("input", () => {
     out.textContent = describe(Number(slider.value));
     clearTimeout(timer);
-    timer = setTimeout(() => send(Number(slider.value)), SLIDER_WAIT_MS);
+    timer = setTimeout(() => send(Number(slider.value)), config.sliderWaitMs);
   });
   slider.addEventListener("change", () => {
     clearTimeout(timer);
@@ -60,7 +61,7 @@ function stressSlider({ api, store }, fb) {
     slider.value = String(v);
     out.textContent = describe(v);
   };
-  const node = el("div", { class: "field" }, [el("label", { for: "demo-stress" }, "Watch stress score (demo)"), slider, out]);
+  const node = el("div", { class: "field" }, [el("label", { for: "demo-stress" }, copy.demoPanel.stress), slider, out]);
   return { node, sync };
 }
 
@@ -74,8 +75,8 @@ function fastForwardButtons({ api, store, toast }, fb) {
       const me = await api.demoFastForward(days);
       store.applyMe(me);
       const fainted = me.pet?.status === "fainted";
-      fb.ok(`Moved ${days} ${days === 1 ? "day" : "days"} ahead (demo). ${fainted ? `${me.pet.name} fainted.` : me.pet ? `HP is ${me.pet.hp}%.` : ""}`);
-      if (fainted) toast(`${me.pet.name} fainted (demo)`);
+      fb.ok(copy.demoPanel.moved(days, fainted ? copy.demoPanel.fainted(me.pet.name) : me.pet ? copy.demoPanel.hp(me.pet.hp) : ""));
+      if (fainted) toast(copy.demoPanel.faintedToast(me.pet.name));
     } catch (err) {
       fb.fail(err);
     } finally {
@@ -83,20 +84,20 @@ function fastForwardButtons({ api, store, toast }, fb) {
       b.removeAttribute("aria-busy");
     }
   };
-  for (const [days, label] of [[1, "+1 day"], [3, "+3 days"]]) {
+  for (const { days, label } of copy.demoPanel.forward) {
     const b = el("button", { class: "btn", type: "button" }, label);
     b.addEventListener("click", () => press(b, days));
     buttons.push(b);
   }
-  return el("div", { class: "field" }, [el("p", { class: "field-label" }, "Fast-forward BOBO's clock"), el("div", { class: "actions demo-days" }, buttons)]);
+  return el("div", { class: "field" }, [el("p", { class: "field-label" }, copy.demoPanel.clock), el("div", { class: "actions demo-days" }, buttons)]);
 }
 
 export function mountDemoPanel(container, ctx) {
   const fb = feedback();
   const stress = stressSlider(ctx, fb);
   container.replaceChildren(
-    el("h2", { id: "demo-panel-title" }, ["Demo Controls ", el("span", { class: "demo-badge" }, "demo")]),
-    el("p", { class: "hint" }, "For the presentation. Changes here are demo data and reset every night."),
+    el("h2", { id: "demo-panel-title" }, [copy.demoPanel.title, el("span", { class: "demo-badge" }, copy.app.demo)]),
+    el("p", { class: "hint" }, copy.demoPanel.intro),
     stress.node,
     fastForwardButtons(ctx, fb),
     fb.status,

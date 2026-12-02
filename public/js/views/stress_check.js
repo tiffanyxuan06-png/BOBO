@@ -2,8 +2,10 @@
 // /api/me says stress_check_due. Every answer counts toward 3 a day; closing the sheet counts as Not now.
 // calm / stressed are saved as the user's own mood (intensity 3); "stressed" never starts the shield.
 // "stressed" OFFERS the hard-day nudge (S19, prompt 4-D) after the sheet closes; nothing is sent without a tick.
+import { config } from "../config.js";
+import { copy } from "../copy.js";
 import { el } from "../dom.js";
-import { breathePhase, STRESS_CHECK } from "../body_rules.js";
+import { breathePhase } from "../body_rules.js";
 import { petImage } from "./pet_figure.js";
 import { openHardDaySheet } from "./care_circle.js";
 
@@ -11,7 +13,7 @@ let open = false;
 let closedAt = 0; // a failed "Not now" (e.g. offline) must not reopen the sheet straight away
 
 /** True while the sheet is open, or for 2 minutes after it closed. */
-export const stressCheckBusy = () => open || Date.now() - closedAt < 120_000;
+export const stressCheckBusy = () => open || Date.now() - closedAt < config.stressCheckPauseMs;
 
 export function openStressCheck({ api, store, toast, navigate }) {
   if (open) return;
@@ -23,7 +25,7 @@ export function openStressCheck({ api, store, toast, navigate }) {
   const body = el("div", { class: "stress-check-body" });
   const dialog = el("dialog", { class: "sheet stress-check", "aria-labelledby": "stress-check-title" }, [
     petImage({ emote: 28, name: store.state.model?.pet?.name, colour: store.state.model?.pet?.colour, size: "small" }),
-    el("h2", { id: "stress-check-title" }, STRESS_CHECK.title),
+    el("h2", { id: "stress-check-title" }, copy.stressCheck.title),
     body,
     error,
   ]);
@@ -37,7 +39,7 @@ export function openStressCheck({ api, store, toast, navigate }) {
       return true;
     } catch (err) {
       answered = false;
-      error.textContent = err?.status ? err.message : "Couldn't connect. Try again.";
+      error.textContent = err?.status ? err.message : copy.errors.connect;
       error.hidden = false;
       for (const b of dialog.querySelectorAll("button")) b.disabled = false;
       return false;
@@ -46,7 +48,7 @@ export function openStressCheck({ api, store, toast, navigate }) {
 
   async function choose(answer) {
     if (!(await send(answer))) return;
-    if (answer !== "not_now") toast?.(STRESS_CHECK.saved);
+    if (answer !== "not_now") toast?.(copy.stressCheck.saved);
     dialog.close();
   }
 
@@ -57,13 +59,13 @@ export function openStressCheck({ api, store, toast, navigate }) {
     const phase = el("p", { class: "breathe-phase", "aria-live": "polite" });
     const left = el("p", { class: "muted" });
     const circle = el("div", { class: "breathe-circle", "aria-hidden": "true" });
-    const stop = el("button", { class: "btn", type: "button", onclick: () => dialog.close() }, "Stop");
+    const stop = el("button", { class: "btn", type: "button", onclick: () => dialog.close() }, copy.stressCheck.stop);
     body.replaceChildren(circle, phase, left, el("div", { class: "actions" }, stop));
     let last = "";
     const tick = () => {
       const s = breathePhase((Date.now() - started) / 1000);
       if (s.phase !== last) { phase.textContent = s.phase; last = s.phase; } // announce only when it changes
-      left.textContent = `${s.left} s left`;
+      left.textContent = copy.stressCheck.secondsLeft(s.left);
       circle.dataset.phase = s.phase === "Breathe in" ? "in" : "out";
       if (s.phase === "Done") {
         clearInterval(timer);
@@ -72,16 +74,16 @@ export function openStressCheck({ api, store, toast, navigate }) {
       }
     };
     tick();
-    timer = setInterval(tick, 250);
+    timer = setInterval(tick, config.breatheTickMs);
     stop.focus();
   }
 
   body.replaceChildren(
-    el("div", { class: "actions chips-row", role: "group", "aria-label": "How do you feel?" },
-      STRESS_CHECK.chips.map((c) => el("button", { class: "btn chip", type: "button", onclick: () => choose(c.answer) }, c.label))),
+    el("div", { class: "actions chips-row", role: "group", "aria-label": copy.stressCheck.question },
+      copy.stressCheck.chips.map((c) => el("button", { class: "btn chip", type: "button", onclick: () => choose(c.answer) }, c.label))),
     el("div", { class: "actions" }, [
-      el("button", { class: "btn", type: "button", onclick: breathe }, STRESS_CHECK.breathe),
-      el("button", { class: "btn", type: "button", onclick: () => choose("not_now") }, STRESS_CHECK.notNow),
+      el("button", { class: "btn", type: "button", onclick: breathe }, copy.stressCheck.breathe),
+      el("button", { class: "btn", type: "button", onclick: () => choose("not_now") }, copy.stressCheck.notNow),
     ]),
   );
 

@@ -1,68 +1,69 @@
 // S26 Sign up / Sign in (App Flow Journey 1 step 4, §3 Onboarding).
 // Labels above fields, each error under its own field, the main button disabled until the form
 // is valid. The rules and wording live in auth_rules.js (tested); the server checks everything again.
-import { canSubmitSignIn, canSubmitSignUp, MESSAGES, PASSWORD_MIN, signUpErrors } from "./auth_rules.js";
+import { copy } from "../copy.js";
+import { canSubmitSignIn, canSubmitSignUp, signUpErrors } from "./auth_rules.js";
 
 const SIGN_UP_FORM = `
   <form class="form" novalidate>
     <div class="field">
-      <label for="username">Username</label>
+      <label for="username">${copy.auth.username}</label>
       <input id="username" name="username" autocomplete="username" autocapitalize="none"
              spellcheck="false" maxlength="20" aria-describedby="username-hint username-error" required />
-      <p class="hint" id="username-hint">3–20 letters, numbers or underscores, saved in lowercase. You'll use this to sign in.</p>
+      <p class="hint" id="username-hint">${copy.auth.usernameHint}</p>
       <p class="field-error" id="username-error" hidden></p>
     </div>
     <div class="field">
-      <label for="email">Email</label>
+      <label for="email">${copy.auth.email}</label>
       <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
              autocapitalize="none" spellcheck="false" maxlength="254" aria-describedby="email-error" required />
       <p class="field-error" id="email-error" hidden></p>
     </div>
     <div class="field">
-      <label for="password">Password</label>
+      <label for="password">${copy.auth.password}</label>
       <input id="password" name="password" type="password" autocomplete="new-password"
              maxlength="128" aria-describedby="password-hint password-error" required />
-      <p class="hint" id="password-hint">At least ${PASSWORD_MIN} characters.</p>
+      <p class="hint" id="password-hint">${copy.auth.passwordHint}</p>
       <p class="field-error" id="password-error" hidden></p>
     </div>
     <div class="field">
       <label class="check">
         <input type="checkbox" name="isAdult" aria-describedby="isAdult-hint isAdult-error" required />
-        <span>I am 18 or older</span>
+        <span>${copy.auth.isAdult}</span>
       </label>
-      <p class="hint" id="isAdult-hint">${MESSAGES.under18}</p>
+      <p class="hint" id="isAdult-hint">${copy.auth.under18}</p>
       <p class="field-error" id="isAdult-error" hidden></p>
     </div>
     <div class="field">
       <label class="check">
         <input type="checkbox" name="pdpaConsent" aria-describedby="pdpaConsent-error" required />
-        <span>I agree BOBO uses my data only to run BOBO (PDPA). I can delete everything at any time.</span>
+        <span>${copy.auth.pdpa}</span>
       </label>
       <p class="field-error" id="pdpaConsent-error" hidden></p>
     </div>
     <div class="form-error" role="alert" hidden></div>
-    <p class="hint" id="submit-hint">${MESSAGES.incomplete}</p>
-    <button class="btn primary" type="submit" aria-describedby="submit-hint" disabled>Create account</button>
+    <p class="hint" id="submit-hint">${copy.auth.incomplete}</p>
+    <button class="btn primary" type="submit" aria-describedby="submit-hint" disabled>${copy.auth.create}</button>
   </form>
 `;
 
 const SIGN_IN_FORM = `
   <form class="form" novalidate>
     <div class="field">
-      <label for="username">Username</label>
+      <label for="username">${copy.auth.username}</label>
       <input id="username" name="username" autocomplete="username" autocapitalize="none"
              spellcheck="false" maxlength="20" aria-describedby="username-error" required />
       <p class="field-error" id="username-error" hidden></p>
     </div>
     <div class="field">
-      <label for="password">Password</label>
+      <label for="password">${copy.auth.password}</label>
       <input id="password" name="password" type="password" autocomplete="current-password"
              maxlength="128" aria-describedby="password-error" required />
       <p class="field-error" id="password-error" hidden></p>
     </div>
     <div class="form-error" role="alert" hidden></div>
-    <p class="hint" id="submit-hint">${MESSAGES.signInIncomplete}</p>
-    <button class="btn primary" type="submit" aria-describedby="submit-hint" disabled>Sign in</button>
+    <p class="hint" id="submit-hint">${copy.auth.signInIncomplete}</p>
+    <button class="btn primary" type="submit" aria-describedby="submit-hint" disabled>${copy.auth.signIn}</button>
   </form>
 `;
 
@@ -79,9 +80,9 @@ export function renderAuth({ api, navigate, afterSignIn }) {
 
   const root = document.createElement("div");
   root.innerHTML = `
-    <div class="segmented" role="group" aria-label="Sign up or sign in">
-      <button type="button" data-mode="signup" aria-pressed="${isSignUp}">Sign up</button>
-      <button type="button" data-mode="signin" aria-pressed="${!isSignUp}">Sign in</button>
+    <div class="segmented" role="group" aria-label="${copy.auth.mode}">
+      <button type="button" data-mode="signup" aria-pressed="${isSignUp}">${copy.auth.signUp}</button>
+      <button type="button" data-mode="signin" aria-pressed="${!isSignUp}">${copy.auth.signIn}</button>
     </div>
     ${isSignUp ? SIGN_UP_FORM : SIGN_IN_FORM}
   `;
@@ -142,7 +143,7 @@ export function renderAuth({ api, navigate, afterSignIn }) {
       const again = document.createElement("button");
       again.type = "button";
       again.className = "link-btn";
-      again.textContent = "Retry";
+      again.textContent = copy.errors.retry;
       again.addEventListener("click", retry);
       formError.append(" ", again);
     }
@@ -157,7 +158,7 @@ export function renderAuth({ api, navigate, afterSignIn }) {
     formError.hidden = true;
     submit.disabled = true;
     submit.setAttribute("aria-busy", "true");
-    submit.textContent = isSignUp ? "Creating account…" : "Signing in…";
+    submit.textContent = isSignUp ? copy.auth.creating : copy.auth.signingIn;
 
     try {
       await (isSignUp ? api.signUp(values) : api.signIn(values));
@@ -166,16 +167,16 @@ export function renderAuth({ api, navigate, afterSignIn }) {
     } catch (err) {
       if (!err.status) {
         // No network or no answer: keep everything typed and offer Retry (Journey 1).
-        showFormError(MESSAGES.network, send);
+        showFormError(copy.auth.network, send);
       } else if (err.field && form.elements[err.field]) {
         let message = err.message;
         let extra;
         if (err.status === 409 && err.field === "email") {
-          message = MESSAGES.emailTaken;
+          message = copy.auth.emailTaken;
           extra = document.createElement("a");
           extra.href = "/auth?mode=signin";
           extra.className = "link-btn";
-          extra.textContent = "Sign in";
+          extra.textContent = copy.auth.signIn;
         }
         serverErrors[err.field] = true;
         setFieldError(err.field, message, extra);
