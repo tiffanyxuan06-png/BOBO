@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOBO · first-run story and content updates (preview)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3B2F2A;--muted:#6B5A51;--paper:#FFF8EF;--wall:#F8E9D6;--dot:#EED6BC;--apricot:#A8502C;--apricot-soft:#FCE6D6;--rose:#A8475E;--rose-soft:#F8E2E7;--sage:#3F7158;--sage-soft:#E2EFE6;--demo:#3D6E96;--demo-bg:#E3EEF7;--honey:#FFF1CF;--line:#EADCCB;--sans:Nunito,system-ui,sans-serif;--round:Fredoka,Nunito,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background-color:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+h1,h2,h3{font-family:var(--round);font-weight:600;margin:0}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
+.px{image-rendering:pixelated}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 16px 60px}
+.banner{background:var(--honey);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:14px;margin:10px 0 14px}
+.chip{min-height:44px;border-radius:12px;border:2.5px solid var(--ink);background:#fff;font:800 15px var(--sans);padding:0 14px;box-shadow:0 3px 0 var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.chip.p{background:var(--apricot);color:#fff}.chip.on{background:var(--apricot-soft)}.chip.sm{min-height:38px;font-size:13px;padding:0 10px}
+.chip[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.lay{display:grid;grid-template-columns:300px auto 1fr;gap:18px;align-items:start}
+@media (max-width:1100px){.lay{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:12px;font-size:13.5px;line-height:1.5}
+.panel h3{font-size:15px;margin:10px 0 6px}.panel .g{display:flex;flex-wrap:wrap;gap:6px}
+.small{font-size:12.5px;color:var(--muted);font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}
+.t-new{background:var(--sage-soft);color:var(--sage)}.t-chg{background:var(--apricot-soft);color:#9E4A28}.t-same{background:#eee;color:#555}.t-open{background:#FBE2EE;color:#8A2F5A}.t-sim{background:var(--honey);color:#6B4E00}
+/* phone */
+.phone{position:relative;border:3px solid var(--ink);border-radius:30px;overflow:hidden;background:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px;box-shadow:0 4px 0 var(--ink)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.help{position:absolute;right:12px;top:12px;z-index:40;height:44px;border:2px solid var(--ink);border-radius:12px;background:var(--rose-soft);color:var(--rose);font:800 13px var(--sans);padding:0 10px;cursor:pointer}
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);padding:14px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:12px}
+.ttl{font:600 30px var(--round)}
+.lead{font-size:15px;font-weight:700;line-height:1.45;color:var(--ink);max-width:320px}
+.demo{display:inline-block;background:var(--demo-bg);color:var(--demo);font:800 11px var(--sans);border-radius:6px;padding:2px 7px}
+.btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+.btns .chip{width:100%;min-height:48px}
+/* coach marks over the real Home */
+.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.dim{position:absolute;border-radius:16px;box-shadow:0 0 0 2000px rgba(59,47,42,.55);border:3px solid #FFF1CF;pointer-events:none;transition:all .25s}
+.spot{position:absolute;border-radius:16px;cursor:pointer;background:transparent;border:0}
+.spot.pulse:after{content:'';position:absolute;inset:-6px;border-radius:18px;border:3px solid #FFD879;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+.coach{position:absolute;left:12px;right:12px;z-index:30}
+.coach .card{padding:12px 14px}
+.coach h3{font-size:18px;margin:2px 0 4px}
+.coach p{margin:0;font-size:14px;font-weight:700;line-height:1.4}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.dots{display:flex;gap:5px}.dots i{width:8px;height:8px;border-radius:50%;background:#E2CDB4;border:1.5px solid var(--ink)}.dots i.on{background:var(--apricot)}
+.hint{font:800 12px var(--sans);color:var(--apricot)}
+/* forms */
+.form{padding:70px 18px 18px;display:flex;flex-direction:column;gap:10px;overflow:auto;height:100%}
+.field label{display:block;font-weight:800;font-size:13px;margin:0 0 4px}
+.field input{width:100%;min-height:46px;border:2px solid var(--ink);border-radius:12px;padding:0 12px;font:700 15px var(--sans);background:#fff}
+.field .err{color:#B33A31;font-size:12px;font-weight:800;margin-top:3px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;font-weight:700;min-height:44px}
+.check input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:#A8502C}
+.link{background:none;border:0;color:var(--apricot);font:800 14px var(--sans);text-decoration:underline;min-height:44px;cursor:pointer}
+/* stork scene */
+.stage{position:absolute;inset:0;overflow:hidden;background:#BFE3FA}
+.stage .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:bottom;image-rendering:pixelated}
+.sprite{position:absolute;image-rendering:pixelated;will-change:transform}
+.endtxt{position:absolute;left:0;right:0;bottom:60px;text-align:center;opacity:0;transition:opacity .8s;padding:0 20px}
+.endtxt.show{opacity:1}
+.endtxt .ttl{font-size:24px;margin-bottom:12px;text-shadow:0 2px 0 #fff}
+.skip{position:absolute;right:12px;top:64px;z-index:40}
+.snd{position:absolute;left:12px;top:12px;z-index:40}
+.toast{position:absolute;left:12px;right:12px;bottom:20px;z-index:60;background:var(--ink);color:#fff;font-weight:800;font-size:13px;border-radius:12px;padding:9px 12px}
+/* gallery */
+.sec{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:14px;margin-top:16px}
+.sec h2{font-size:21px;margin-bottom:6px}
+.pair{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.pair figure{margin:0}.pair img{width:280px;border:2px solid var(--ink);border-radius:14px;display:block;background:#fff}
+.pair figcaption{font-weight:800;font-size:13px;margin:0 0 4px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--apricot-soft)}
+.strip{display:flex;gap:10px;overflow-x:auto}.strip figure{margin:0;flex:none}.strip figure>img{width:190px;border:2px solid var(--ink);border-radius:12px}
+.watchmock{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.watch{width:200px;height:244px;border-radius:48px;background:#2A2320;padding:14px;box-shadow:0 0 0 4px #5A4A42;flex:none}
+.watch .face{width:100%;height:100%;border-radius:34px;background:#16110F;color:#FFF8EF;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;text-align:center}
+.watch .face img{width:64px;height:64px}
+.watch .hearts{font:700 12px 'Pixelify Sans',monospace;color:#F2A7B6}
+.watch .l{font-size:12.5px;font-weight:800;line-height:1.2}
+.watch .wb{display:flex;gap:5px}.watch .wb button{min-height:30px;font:800 11.5px var(--sans);border-radius:15px;border:0;background:var(--apricot);color:#fff;padding:0 10px;cursor:pointer}.watch .wb button.s{background:#4A3F3A}
+.watch .nudge{font-size:10.5px;font-weight:700;color:#E9DCCB}
+body.rm .sprite{transition:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 style="font-size:28px">BOBO · first-run story and content updates</h1>
+<div class="banner">Separate preview for approval. It follows BOBO_Requirements.md and doesn't redesign anything: every existing screen keeps its approved layout, colours, type and art, and only the outdated content changes. The new first-run screens reuse the existing components (cream cards, ink outlines, apricot buttons, Fredoka / Nunito, Need help on every screen). The stork, box and sky are placeholder pixel art until the final art is ready. Demo data is labelled. Nothing is applied to the official canvas, repo, docs or handoff zip.</div>
+<div class="lay">
+<div class="panel">
+<h3 style="margin-top:0">Jump to a step</h3>
+<div class="g" id="jump"></div>
+<h3>Phone width</h3><div class="g" id="wid"></div>
+<h3>Show</h3>
+<label style="display:flex;gap:6px;align-items:center;font-weight:700;min-height:32px"><input type="checkbox" id="rmc"> Reduced motion</label>
+<h3>Flow</h3>
+<ol style="margin:0;padding-left:18px">
+<li>Welcome <span class="tag t-new">new</span></li>
+<li>Tour Part 1, can't be skipped <span class="tag t-new">new</span></li>
+<li>Part 2 notice, then Part 2 (skip any time) <span class="tag t-new">new</span></li>
+<li>Sign up / sign in, no guest <span class="tag t-new">new</span></li>
+<li>Stork opening, 9 s, Skip <span class="tag t-new">new</span></li>
+<li>Name your BOBO (default "BOBO") <span class="tag t-new">new</span></li>
+<li>Home, unchanged <span class="tag t-same">existing</span></li>
+</ol>
+<p class="small">Tour screens use real screenshots of the existing Home with the approved emotion fixes, under a coach-mark layer. In the app the tour runs on the live Home with demo data and writes nothing (handoff prompt 4F). At 360 and 430 px the tour screenshots are scaled; the live Home reflows as approved.</p>
+</div>
+<div class="phone" id="phone" style="width:390px;height:844px"></div>
+<div class="panel" id="notes"></div>
+</div>
+<div class="sec"><h2>Stork opening · key frames (9 s storyboard)</h2><p class="small">Placeholder pixel stork, box and sky. Timings follow the requirements storyboard exactly.</p><div class="strip" id="frames"></div></div>
+<div class="sec"><h2>Watch simulator · content update only</h2>
+<p class="small">The requirements keep only: the watch frame beside the phone, BOBO, hearts, one reminder, Done / Later, nudges and Send hug. Together and Me-time aren't in the official canvas, so there's nothing to remove. Added: hearts and a nudge row with Send hug, inside the existing sheet layout.</p>
+<div class="pair"><figure><figcaption>Current (official canvas)</figcaption><img src="shots/watch_before.png" alt=""></figure><figure><figcaption>Updated · same sheet, nudge + Send hug added</figcaption><img src="shots/watch_after.png" alt=""></figure>
+<div><p style="font-weight:800;margin:0 0 6px">Desktop: watch frame beside the phone</p><div class="watchmock"><img src="shots/home_meal.png" alt="" style="width:200px;border:2px solid var(--ink);border-radius:18px"><div class="watch" aria-label="Watch simulator"><div class="face"><img class="px" src="sprites/10.png" alt="BOBO, hungry"><div class="hearts" aria-label="HP 72 percent">♥♥♥♡ 72%</div><div class="l">Eaten yet?</div><div class="wb"><button onclick="wtoast('Logged from the watch · simulated')">Done</button><button class="s" onclick="wtoast('I\'ll ask again later')">Later</button></div><div class="nudge">Aina's BOBO could use company</div><div class="wb"><button class="s" onclick="wtoast('Hug sent · simulated')">♡ Send hug</button></div></div></div></div><p class="small" id="wt" style="min-height:20px"></p></div></div></div>
+<div class="sec"><h2>Mochi → BOBO</h2><p class="small">Requirement Q3: "Mochi" was a naming error. All 8 mentions in the official Memories screen change to "BOBO" (memorial card, tomb sheet, share card text). Nothing else changes.</p>
+<div class="pair"><figure><figcaption>Current</figcaption><img src="shots/memorial_before.png" alt=""></figure><figure><figcaption>Updated</figcaption><img src="shots/memorial_after.png" alt=""></figure><figure><figcaption>Updated · tomb sheet</figcaption><img src="shots/tomb_after.png" alt=""></figure></div></div>
+<div class="sec"><h2>Body · no change needed</h2><p class="small">The official Body sheet has no egg, guest option, Together button or placeholder pet, so it stays as approved. Those outdated items were in the 27 Nov prototype screenshots only.</p><div class="pair"><figure><figcaption>Current (kept)</figcaption><img src="shots/body_current.png" alt=""></figure></div></div>
+<div class="sec" id="decide"></div>
+</div>
+<script src="fr.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stork delivery key frames</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+</style>
+</helmet>
+<div style="width:1505px;height:540px;box-sizing:border-box;background:#FFF8EF;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;padding:24px 28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px">
+
+<sc-for list="{{ frames }}" as="f" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="height:420px;border-radius:24px;background:#E3EEF7;position:relative;overflow:hidden">
+<div style="position:absolute;left:18px;top:52px;width:70px;height:26px;border-radius:13px;background:#FFFFFF"></div>
+<div style="position:absolute;right:26px;top:150px;width:90px;height:30px;border-radius:15px;background:#FFFFFF"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:110px;background:#CFE3C9"></div>
+<div style="position:absolute;left:-20px;right:-20px;bottom:86px;height:40px;border-radius:50%;background:#CFE3C9"></div>
+
+<sc-if value="{{ f.showStork }}" hint-placeholder-val="{{ true }}">
+<svg width="{{ f.storkW }}" height="{{ f.storkH }}" viewBox="0 0 160 120" role="img" aria-label="White stork carrying a box" style="position:absolute;left:{{ f.storkX }};top:{{ f.storkY }};transform:{{ f.storkFlip }}">
+<path d="M58 60c10-22 40-30 62-18-10 6-22 10-34 10z" fill="#FFFFFF" stroke="#3B2F2A" stroke-width="2.5" stroke-linejoin="round"></path>
+<path d="M92 44l30-22 8 10-26 16z" fill="#3B2F2A"></path>
+<ellipse cx="72" cy="66" rx="30" ry="15" fill="#FFFFFF" stroke="#3B2F2A" stroke-width="2.5"></ellipse>
+<path d="M46 62c-8-10-12-22-8-30" fill="none" stroke="#3B2F2A" stroke-width="2.5" stroke-linecap="round"></path>
+<circle cx="38" cy="30" r="9" fill="#FFFFFF" stroke="#3B2F2A" stroke-width="2.5"></circle>
+<circle cx="35" cy="28" r="1.8" fill="#3B2F2A"></circle>
+<path d="M30 31L8 38l22 1z" fill="#D9573B" stroke="#A8402A" stroke-width="1.5" stroke-linejoin="round"></path>
+<path d="M78 80l-6 16M86 80l4 16" stroke="#D9573B" stroke-width="3" stroke-linecap="round"></path>
+<sc-if value="{{ f.carry }}" hint-placeholder-val="{{ true }}">
+<path d="M14 39l2 30" stroke="#6B5A51" stroke-width="2"></path>
+<rect x="2" y="68" width="30" height="26" rx="4" fill="#F3B48F" stroke="#A8502C" stroke-width="2.5"></rect>
+<path d="M17 68v26M2 81h30" stroke="#FFFFFF" stroke-width="3"></path>
+</sc-if>
+</svg>
+</sc-if>
+
+<sc-if value="{{ f.showBox }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;bottom:78px;transform:translateX(-50%) rotate({{ f.boxTilt }});width:96px;height:78px;border-radius:10px;background:#F3B48F;border:3px solid #A8502C;box-sizing:border-box"></div>
+<div style="position:absolute;left:50%;bottom:78px;transform:translateX(-50%) rotate({{ f.boxTilt }});width:12px;height:78px;background:#FFFFFF"></div>
+<sc-if value="{{ f.sparkle }}" hint-placeholder-val="{{ false }}">
+<svg width="150" height="60" viewBox="0 0 150 60" aria-hidden="true" style="position:absolute;left:50%;bottom:160px;transform:translateX(-50%)"><path d="M20 30l4-10 4 10 10 4-10 4-4 10-4-10-10-4z" fill="#F2C66D"></path><path d="M120 16l3-8 3 8 8 3-8 3-3 8-3-8-8-3z" fill="#F2C66D"></path><path d="M74 8l2-6 2 6 6 2-6 2-2 6-2-6-6-2z" fill="#E8A7A0"></path></svg>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ f.showPet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;bottom:{{ f.petBottom }};transform:translateX(-50%);width:{{ f.petSize }};height:{{ f.petClip }};overflow:hidden;display:flex;align-items:flex-start;justify-content:center">
+<img class="px" src="/_blob/2c85d944599918bfcc0716a688a871fa" alt="BOBO" style="width:{{ f.petSize }};height:{{ f.petSize }}">
+</div>
+<sc-if value="{{ f.openBox }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:110px;height:56px;border-radius:0 0 12px 12px;background:#F3B48F;border:3px solid #A8502C;box-sizing:border-box"></div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ f.final }}" hint-placeholder-val="{{ false }}">
+<svg width="120" height="40" viewBox="0 0 120 40" aria-hidden="true" style="position:absolute;left:50%;top:150px;transform:translateX(-50%)"><path d="M20 34s-12-7-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z" fill="#E98AA2"></path><path d="M60 26s-9-5-9-11a4.5 4.5 0 0 1 9-1.5 4.5 4.5 0 0 1 9 1.5c0 6-9 11-9 11z" fill="#F2A7B8"></path><path d="M100 34s-12-7-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z" fill="#E98AA2"></path></svg>
+<div style="position:absolute;left:0;right:0;top:40px;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:20px">Your life grows a little life.</div>
+<div style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);height:44px;border-radius:22px;background:#A8502C;color:#FFFFFF;font-weight:800;font-size:15px;padding:0 20px;display:flex;align-items:center;white-space:nowrap">Meet your BOBO</div>
+</sc-if>
+
+<sc-if value="{{ f.skipShow }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;right:12px;top:12px;font-size:12px;font-weight:800;background:#FFFFFF;border-radius:8px;padding:2px 8px">Skip</span></sc-if>
+</div>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:16px">{{ f.time }}</span>
+<span style="font-size:13px;color:#6B5A51;line-height:1.35">{{ f.note }}</span>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1505,"height":540}}'>
+class Component extends DCLogic {
+renderVals() {
+const base = { showStork: false, carry: false, showBox: false, sparkle: false, showPet: false, openBox: false, final: false, boxTilt: '0deg', storkW: '150px', storkH: '112px', storkX: '0px', storkY: '0px', storkFlip: 'none', petSize: '130px', petClip: '130px', petBottom: '78px', skipShow: true };
+return {
+frames: [
+Object.assign({}, base, { time: '0 – 1 s · arrive', note: 'Stork glides in from the top right with the box in its beak. Soft wing sound after the first tap only.', showStork: true, carry: true, storkX: '120px', storkY: '30px' }),
+Object.assign({}, base, { time: '1 – 2 s · land', note: 'It dips to the grass and sets the box down in the centre.', showStork: true, carry: true, storkX: '70px', storkY: '160px', storkW: '170px', storkH: '128px' }),
+Object.assign({}, base, { time: '2 – 3 s · wiggle', note: 'Stork flies off to the left. The box wobbles ±6° with sparkles.', showStork: true, storkX: '8px', storkY: '20px', storkW: '96px', storkH: '72px', storkFlip: 'scaleX(-1)', showBox: true, sparkle: true, boxTilt: '-6deg' }),
+Object.assign({}, base, { time: '3 – 4.5 s · peek', note: 'Lid pops. BOBO peeks out (22 shocked → 32 greeting), blinks once.', showPet: true, openBox: true, petClip: '70px', petBottom: '118px' }),
+Object.assign({}, base, { time: '4.5 – 5 s · hello', note: 'BOBO hops out, hearts rise, tagline and button fade in. Reduced motion shows only this frame.', showPet: true, final: true, petSize: '150px', petClip: '150px', petBottom: '110px', skipShow: false })
+]
+};
+}
+}
+</script>
+</body>
+</html>

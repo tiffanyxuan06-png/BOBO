@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO feels your day</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#1E1B24}
+.ph{width:360px;height:740px;border:1px solid #fff;border-radius:40px;background:linear-gradient(170deg,#FFF0E8 0%,#FBEFF4 45%,#F1EAFB 100%);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;box-shadow:0 24px 60px rgba(110,80,170,.18)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 8px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.help{font:inherit;font-size:12px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.75);padding:6px 12px;min-height:32px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.1)}
+.bd{flex:1;padding:8px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.tabs{display:flex;justify-content:space-around;margin:0 14px 14px;padding:12px 0;border-radius:24px;background:rgba(255,255,255,.8);font-size:11px;color:#6B6078;box-shadow:0 4px 16px rgba(110,80,170,.1)}
+.tabs .on{color:#1E1B24;font-weight:700}
+.box{border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:12px 14px;font-size:13px;line-height:1.45;background:rgba(255,255,255,.66);box-shadow:0 4px 18px rgba(110,80,170,.08)}
+.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.85);padding:10px 16px;min-height:44px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.08)}
+.pri{background:#1E1B24;border-color:#1E1B24;color:#fff}
+.lbl{font-size:11px;color:#6B6078;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.out{width:360px;font-size:13px;line-height:1.5;margin:18px 0 0;color:#3D3548}
+.tag{display:inline-block;font-size:10px;font-weight:600;border-radius:999px;padding:3px 8px;color:#5B4A86;background:#ECE4FB}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.8);padding:8px 14px;min-height:36px;color:#1E1B24}
+</style>
+</helmet>
+<div style="width:1656px;height:1080px;box-sizing:border-box;padding:40px 48px;background:linear-gradient(135deg,#EEE6FD 0%,#F7EEF8 50%,#FDEFE6 100%);display:flex;flex-direction:column;gap:24px">
+<div>
+<h1 style="margin:0;font-size:28px">2 · Mochi feels your day</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#444">Demo scenes 2, 3 and 5 · F13, F03, F01, F06, F10 · Body signal → Mochi reacts and asks → one small action → hearts refill, room unlocks</p>
+</div>
+<div style="display:flex;gap:40px">
+
+<div>
+<div class="ph">
+<div class="top"><span>Body</span><button class="help">Need help</button></div>
+<div class="bd">
+<div class="row"><span class="tag">source: demo watch day</span><span class="tag">simulated</span></div>
+<div class="lbl">Today's stress score</div>
+<div class="box" style="padding:10px">
+<div style="display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid #999">
+<div style="flex:1;height:20%;background:#cfcfcf"></div><div style="flex:1;height:20%;background:#cfcfcf"></div><div style="flex:1;height:30%;background:#8FB8DE"></div><div style="flex:1;height:35%;background:#8FB8DE"></div><div style="flex:1;height:45%;background:#8FB8DE"></div><div style="flex:1;height:60%;background:#E9A86A"></div><div style="flex:1;height:70%;background:#E9A86A"></div><div style="flex:1;height:85%;background:#E39AB0"></div><div style="flex:1;height:90%;background:#E39AB0"></div><div style="flex:1;height:80%;background:#E39AB0"></div><div style="flex:1;height:55%;background:#E9A86A"></div><div style="flex:1;height:40%;background:#8FB8DE"></div>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:10px;color:#555;margin-top:4px"><span>sleep</span><span>12 PM</span><span>3 PM ● stressed</span><span>6 PM</span></div>
+</div>
+<div class="row" style="font-size:11px;color:#444"><span>▢ relaxed 0–25</span><span>▢ steady 26–50</span><span>▢ busy 51–75</span><span>▢ high 76–100</span></div>
+<div class="lbl">HRV · last 7 days</div>
+<div class="box" style="height:90px;padding:10px;box-sizing:border-box"><svg width="100%" height="50" viewBox="0 0 280 50" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,30 46,26 93,32 140,22 186,28 233,18 280,20" fill="none" stroke="#2A2236" stroke-width="2"/></svg><div style="font-size:11px;color:#555">Long-term trends matter more than single readings.</div></div>
+<div class="lbl">Summary</div>
+<div class="box">Sleep 6 h 10 m · Steps 4,820<br>Calmest 9 AM · Busiest 2–4 PM</div>
+</div>
+<nav class="tabs"><span>Home</span><span class="on">Body</span><span>Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S16 Body.</b> Outcome: the stress spike from the demo slider shows as pink bars, with Aina's own mood dot on top. No raw dashboard: one timeline, one trend, one summary.</p>
+</div>
+
+<div>
+<div class="ph" style="background:linear-gradient(170deg,#E9E2F3,#DCD4EA)">
+<div class="top"><span>Mochi's room</span><button class="help">Need help</button></div>
+<div style="flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:30px">
+<svg width="140" height="130" viewBox="0 0 140 130" aria-hidden="true"><ellipse cx="70" cy="77" rx="52" ry="44" fill="#000" opacity=".06"/><ellipse cx="70" cy="74" rx="52" ry="44" fill="#FFBE7A"/><ellipse cx="51.8" cy="52" rx="14.56" ry="7.04" fill="#fff" opacity=".6"/><ellipse cx="41.4" cy="82.8" rx="6.24" ry="3.52" fill="#FF8FB1" opacity=".45"/><ellipse cx="98.6" cy="82.8" rx="6.24" ry="3.52" fill="#FF8FB1" opacity=".45"/><path d="M50 66 l10 4 M90 66 l-10 4" stroke="#2A2236" stroke-width="2"/><path d="M58 90 q12 -6 24 0" stroke="#2A2236" fill="none" stroke-width="2"/><path d="M118 40 l16 -16 l4 22z" fill="#fff" stroke="#2A2236" stroke-width="2"/><path d="M104 20 q4 -8 8 0" stroke="#2A2236" fill="none"/></svg>
+</div>
+<div style="background:#fff;border-top:1px solid #fff;border-radius:32px 32px 0 0;background:rgba(255,255,255,.92);padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="width:40px;height:4px;border-radius:2px;background:#bbb;align-self:center"></div>
+<div style="font-size:13px;color:#555">Your watch's stress score has been high for 30 min.</div>
+<div style="font-size:20px;font-weight:700">Mochi noticed a busy body signal. How do you feel?</div>
+<div class="row"><button class="chip">Calm</button><button class="chip">Busy</button><button class="chip" style="border-color:#B79CF5;border-width:2.5px;font-weight:600">Stressed</button></div>
+<div class="box" style="font-size:12px;color:#444">Your answer is saved as your mood and always wins over the watch.</div>
+<button class="btn pri">Breathe with Mochi · 1 min</button>
+<button class="btn">Not now</button>
+</div>
+</div>
+<p class="out"><b>S17 Stress check.</b> Outcome: Mochi turns orange and fans itself; the sheet asks, never tells. Aina taps "Stressed". Max 3 prompts a day, none after walking or in quiet hours.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Mochi's room</span><button class="help">Need help</button></div>
+<div class="bd">
+<div class="box" style="border:2px solid #C6B0F8;display:flex;flex-direction:column;gap:10px;padding:16px">
+<div class="row" style="align-items:center"><svg width="44" height="40" viewBox="0 0 120 110" aria-hidden="true"><ellipse cx="60" cy="65" rx="48" ry="42" fill="#000" opacity=".06"/><ellipse cx="60" cy="62" rx="48" ry="42" fill="#C6B0F8"/><ellipse cx="43.2" cy="41" rx="13.44" ry="6.72" fill="#fff" opacity=".6"/><ellipse cx="33.6" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><ellipse cx="86.4" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><circle cx="44" cy="58" r="6" fill="#2A2236"/><circle cx="76" cy="58" r="6" fill="#2A2236"/></svg><span class="tag">meal reminder · 1:30 PM</span></div>
+<div style="font-size:18px;font-weight:700">Have you eaten yet? My tummy's rumbling for you.</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<button class="btn">Done</button><button class="btn">Not yet</button><button class="btn">Remind me later</button><button class="btn pri">Chat with BOBO</button>
+</div>
+</div>
+<div class="lbl">If "Not yet"</div>
+<div class="box">Busy or not hungry?<div class="row" style="margin-top:8px"><button class="chip">Busy</button><button class="chip">Not hungry</button></div><div style="margin-top:8px;color:#444">Smaller step: "How about a banana and some water?"</div></div>
+<div class="lbl">If "Remind me later"</div>
+<div class="row"><button class="chip">15 min</button><button class="chip">30 min</button><button class="chip">60 min</button></div>
+<div class="lbl">If "Chat with BOBO"</div>
+<div class="box">Chat opens with the reminder as context.</div>
+</div>
+<nav class="tabs"><span class="on">Home</span><span>Body</span><span>Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S7 Reminder card.</b> Outcome: the reminder talks back. All 4 replies do something; none shame. The same card shows on the watch with Done / Later.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Mochi's room</span><button class="help">Need help</button></div>
+<div class="bd" style="gap:10px">
+<div class="box" style="text-align:center;font-weight:600;border-color:#B79CF5">+1 ♥ · Quest done: Eat a meal</div>
+<div style="height:220px;border:1px solid #fff;border-radius:28px;background:linear-gradient(180deg,#FFE9DC,#F5E4FA);position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;box-sizing:border-box">
+<span class="tag" style="position:absolute;top:10px;left:10px">new item unlocked</span>
+<div style="position:absolute;bottom:10px;left:50px;right:50px;height:36px;border:1.5px dashed #E9A47E;border-radius:8px;background:#FFD9C4;display:flex;align-items:center;justify-content:center;font-size:11px">picnic blanket</div>
+<svg width="110" height="110" viewBox="0 0 120 120" aria-hidden="true" style="position:relative"><ellipse cx="60" cy="65" rx="48" ry="42" fill="#000" opacity=".06"/><ellipse cx="60" cy="62" rx="48" ry="42" fill="#C6B0F8"/><ellipse cx="43.2" cy="41" rx="13.44" ry="6.72" fill="#fff" opacity=".6"/><ellipse cx="33.6" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><ellipse cx="86.4" cy="70.4" rx="5.76" ry="3.36" fill="#FF8FB1" opacity=".45"/><path d="M40 56 q4 -6 8 0 M72 56 q4 -6 8 0" stroke="#2A2236" fill="none" stroke-width="2"/><path d="M48 72 q12 12 24 0" stroke="#2A2236" fill="none" stroke-width="2"/><path d="M14 20 l6 6 M106 18 l-6 8 M60 4 v10" stroke="#2A2236" stroke-width="2"/></svg>
+</div>
+<div style="text-align:center;font-size:13px;color:#444">"Yum! Thanks for eating with me."</div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span>♥♥♥♥♥ (4 → 5)</span><span>★★★</span></div>
+<div class="lbl">Quick log · one tap</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<button class="btn" style="border-width:2.5px;font-weight:600">Meal ✓</button><button class="btn">Water</button><button class="btn">Walk</button><button class="btn">Sleep</button><button class="btn">Rest</button><button class="btn">Study break</button>
+</div>
+<div class="box" style="font-size:12px;color:#444">Logged 1:42 PM · source: manual</div>
+</div>
+<nav class="tabs"><span class="on">Home</span><span>Body</span><span>Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S6 Quick log → celebration.</b> Outcome: "I ate a banana" updates Home within 1 s. Mochi celebrates, a heart refills, the quest ticks and the picnic blanket appears. A repeat tap never gives the reward twice.</p>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1656,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

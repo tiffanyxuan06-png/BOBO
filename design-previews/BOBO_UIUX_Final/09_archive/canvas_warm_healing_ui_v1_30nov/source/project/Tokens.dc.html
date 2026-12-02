@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO tokens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+</style>
+</helmet>
+<div style="width:1200px;height:980px;box-sizing:border-box;background:#FFF8EF;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;padding:40px 44px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px">
+
+<div style="display:flex;flex-direction:column;gap:20px">
+<div>
+<h1 style="margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:34px">Warm healing · tokens v1</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#6B5A51">Oat paper, cocoa ink, apricot for action, sage for health, rose for care. Every text pair below passes 4.5:1.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<sc-for list="{{ base }}" as="c" hint-placeholder-count="6">
+<div style="border-radius:16px;border:1.5px solid #EADCCB;overflow:hidden;background:#FFFFFF">
+<div style="height:54px;background:{{ c.hex }}"></div>
+<div style="padding:8px 10px;display:flex;flex-direction:column">
+<span style="font-weight:800;font-size:13px">{{ c.name }}</span>
+<span style="font-size:12px;color:#6B5A51">{{ c.hex }} · {{ c.use }}</span>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">ACCENT PAIRS · TEXT ON SOFT</span>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<sc-for list="{{ pairs }}" as="p" hint-placeholder-count="6">
+<div style="border-radius:14px;background:{{ p.soft }};padding:10px 12px;display:flex;flex-direction:column;gap:2px">
+<span style="font-weight:800;font-size:14px;color:{{ p.deep }}">{{ p.name }} · {{ p.ratio }}</span>
+<span style="font-size:12px;color:{{ p.deep }}">{{ p.deep }} on {{ p.soft }}</span>
+<span style="font-size:12px;color:{{ p.deep }}">{{ p.use }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">STATUS · ALWAYS WITH A WORD OR NUMBER</span>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FFFFFF;border-radius:16px;border:1.5px solid #EADCCB;padding:14px">
+<div style="display:flex;align-items:center;gap:10px"><span style="width:70px;font-size:13px;font-weight:800">HP 60–100</span><div style="flex:1;height:12px;border-radius:6px;background:#EFE4D6"><div style="width:80%;height:100%;border-radius:6px;background:#4F8A6B"></div></div><span style="font-size:13px;width:40px">80%</span></div>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:70px;font-size:13px;font-weight:800">HP 21–59</span><div style="flex:1;height:12px;border-radius:6px;background:#EFE4D6"><div style="width:40%;height:100%;border-radius:6px;background:#D9A441"></div></div><span style="font-size:13px;width:40px">40%</span></div>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:70px;font-size:13px;font-weight:800">HP 0–20</span><div style="flex:1;height:12px;border-radius:6px;background:#EFE4D6"><div style="width:16%;height:100%;border-radius:6px;background:#C9694F"></div></div><span style="font-size:13px;width:40px">16%</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;background:#E2EFE6;color:#3F7158;border-radius:12px;padding:5px 10px"><span style="width:10px;height:10px;border-radius:5px;background:#6FA88A"></span>Relaxed</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;background:#E3EEF7;color:#3D6E96;border-radius:12px;padding:5px 10px"><span style="width:10px;height:10px;border-radius:5px;background:#6E9CC4"></span>Steady</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;background:#FFF1CF;color:#8A5A12;border-radius:12px;padding:5px 10px"><span style="width:10px;height:10px;border-radius:5px;background:#E0A04A"></span>Busy</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;background:#F8E2E7;color:#A8475E;border-radius:12px;padding:5px 10px"><span style="width:10px;height:10px;border-radius:5px;background:#D77F9C"></span>High</span>
+</div>
+<span style="font-size:12px;color:#6B5A51">Low HP uses warm clay, not alarm red: BOBO looks tired, never in danger.</span>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="background:#FFFFFF;border-radius:20px;border:1.5px solid #EADCCB;padding:18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">TYPE · FREDOKA FOR VOICE, NUNITO FOR READING</span>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:34px;line-height:1.1">Display 34 · Fredoka 600</span>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:26px">Title 26 · Fredoka 600</span>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:18px">Card title 18 · Fredoka 600</span>
+<span style="font-size:16px">Body 16 · Nunito 400. BOBO speaks in short, kind sentences.</span>
+<span style="font-size:15px;font-weight:800">Button 15 · Nunito 800</span>
+<span style="font-size:13px;color:#6B5A51">Caption 13 · Nunito 600, minimum size anywhere</span>
+<span style="font-size:12px;color:#6B5A51">Pixel art is for BOBO only. No pixel font in text.</span>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div style="background:#FFFFFF;border-radius:20px;border:1.5px solid #EADCCB;padding:16px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">RADIUS</span>
+<div style="display:flex;gap:10px;align-items:flex-end">
+<div style="width:40px;height:40px;border-radius:12px;background:#FCE6D6"></div>
+<div style="width:48px;height:48px;border-radius:20px;background:#FCE6D6"></div>
+<div style="width:56px;height:56px;border-radius:28px;background:#FCE6D6"></div>
+</div>
+<span style="font-size:12px;color:#6B5A51">12 chips · 20 cards · 28 room, pills</span>
+</div>
+<div style="background:#FFFFFF;border-radius:20px;border:1.5px solid #EADCCB;padding:16px;display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">SPACING</span>
+<div style="display:flex;gap:6px;align-items:flex-end">
+<div style="width:4px;height:4px;background:#A8502C"></div><div style="width:8px;height:8px;background:#A8502C"></div><div style="width:12px;height:12px;background:#A8502C"></div><div style="width:16px;height:16px;background:#A8502C"></div><div style="width:24px;height:24px;background:#A8502C"></div><div style="width:32px;height:32px;background:#A8502C"></div>
+</div>
+<span style="font-size:12px;color:#6B5A51">4 · 8 · 12 · 16 · 24 · 32. Touch targets 44+.</span>
+</div>
+</div>
+
+<div style="background:#FFFFFF;border-radius:20px;border:1.5px solid #EADCCB;padding:16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#6B5A51">BUTTONS</span>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button style="height:48px;border-radius:24px;border:none;background:#A8502C;color:#FFFFFF;font-family:Nunito,sans-serif;font-weight:800;font-size:15px;padding:0 20px">Primary</button>
+<button style="height:48px;border-radius:24px;border:1.5px solid #EADCCB;background:#FFFFFF;color:#3B2F2A;font-family:Nunito,sans-serif;font-weight:800;font-size:15px;padding:0 20px">Secondary</button>
+<button style="height:48px;border-radius:24px;border:none;background:#A8475E;color:#FFFFFF;font-family:Nunito,sans-serif;font-weight:800;font-size:15px;padding:0 20px">Care (hug)</button>
+<button style="height:48px;border-radius:24px;border:1.5px solid #F1C9D3;background:#F8E2E7;color:#A8475E;font-family:Nunito,sans-serif;font-weight:800;font-size:15px;padding:0 20px">Need help</button>
+</div>
+<span style="font-size:12px;color:#6B5A51">Destructive actions use brick #B23F33, only in Me › Delete.</span>
+</div>
+
+<div style="display:flex;align-items:center;gap:14px;background:#F6EADB;border-radius:20px;padding:14px 16px">
+<img class="px" src="/_blob/3d07720c86237acd52f067acc4e22641" alt="BOBO cheerful" style="width:80px;height:80px">
+<span style="font-size:14px;line-height:1.45">Soft shadows only (0 4 14 cocoa at 8%). No gradients, no glassmorphism. Rounded everything except BOBO, who stays crisp pixel art.</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+base: [
+{ name: 'Paper', hex: '#FFF8EF', use: 'app background' },
+{ name: 'Oat', hex: '#F6EADB', use: 'room, wells' },
+{ name: 'Line', hex: '#EADCCB', use: 'borders' },
+{ name: 'Ink', hex: '#3B2F2A', use: 'text 12.3:1' },
+{ name: 'Muted', hex: '#6B5A51', use: 'captions 6.2:1' },
+{ name: 'Apricot', hex: '#A8502C', use: 'primary 5.5:1' }
+],
+pairs: [
+{ name: 'Apricot', deep: '#9E4A28', soft: '#FCE6D6', ratio: '5.0:1', use: 'quests, CTAs' },
+{ name: 'Sage', deep: '#3F7158', soft: '#E2EFE6', ratio: '4.8:1', use: 'health, relaxed' },
+{ name: 'Rose', deep: '#A8475E', soft: '#F8E2E7', ratio: '4.6:1', use: 'care, hugs, help' },
+{ name: 'Honey', deep: '#8A5A12', soft: '#FFF1CF', ratio: '5.3:1', use: 'busy, rewards' },
+{ name: 'Sky', deep: '#3D6E96', soft: '#E3EEF7', ratio: '4.6:1', use: 'steady, demo label' },
+{ name: 'Lilac', deep: '#6A55A8', soft: '#EEE8FA', ratio: '5.1:1', use: 'growth, Replay' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO Memories</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#A8502C}a:hover{color:#7E3A1F}
+.px{image-rendering:pixelated}
+</style>
+</helmet>
+<div style="width:390px;height:980px;box-sizing:border-box;background:#FFF8EF;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;display:flex;flex-direction:column;gap:12px;padding:14px 16px 0;position:relative">
+
+<header style="display:flex;align-items:center;justify-content:space-between;padding:0 2px">
+<h1 style="margin:0;font-family:Fredoka,sans-serif;font-weight:600;font-size:26px">Our memories</h1>
+<button style="height:44px;border-radius:22px;border:1.5px solid #F1C9D3;background:#F8E2E7;color:#A8475E;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;padding:0 14px;cursor:pointer">Need help</button>
+</header>
+
+<div role="tablist" aria-label="Memories sections" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#F6EADB;border-radius:22px;padding:4px">
+<button role="tab" aria-selected="{{ isMoments }}" onClick="{{ toMoments }}" style="height:40px;border-radius:18px;border:none;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;cursor:pointer;background:{{ bgMoments }};color:{{ fgMoments }}">Moments</button>
+<button role="tab" aria-selected="{{ isReplay }}" onClick="{{ toReplay }}" style="height:40px;border-radius:18px;border:none;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;cursor:pointer;background:{{ bgReplay }};color:{{ fgReplay }}">Replay</button>
+<button role="tab" aria-selected="{{ isMemorial }}" onClick="{{ toMemorial }}" style="height:40px;border-radius:18px;border:none;font-family:Nunito,sans-serif;font-weight:800;font-size:14px;cursor:pointer;background:{{ bgMemorial }};color:{{ fgMemorial }}">Memorial</button>
+</div>
+
+<sc-if value="{{ isMoments }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<a href="#" style="background:#EEE8FA;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-decoration:none;color:#3B2F2A">
+<img class="px" src="/_blob/0b6f2c8ce0870de640c1c535a1494a82" alt="" style="width:52px;height:52px">
+<span style="flex:1;display:flex;flex-direction:column"><span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:17px">Your week with BOBO is ready</span><span style="font-size:13px;color:#6A55A8;font-weight:700">24–30 Nov · 5 slides · share card</span></span>
+</a>
+<label style="display:flex;align-items:center;gap:8px;height:46px;border-radius:16px;border:1.5px solid #EADCCB;background:#FFFFFF;padding:0 12px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5A51" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input placeholder="Search memories" aria-label="Search memories" style="border:none;outline:none;flex:1;font-family:Nunito,sans-serif;font-size:15px;background:transparent;color:#3B2F2A">
+</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button style="height:34px;border-radius:17px;border:none;background:#3B2F2A;color:#FFFFFF;font-weight:800;font-size:13px;padding:0 14px;font-family:Nunito,sans-serif">All</button>
+<button style="height:34px;border-radius:17px;border:1.5px solid #EADCCB;background:#FFFFFF;color:#3B2F2A;font-weight:700;font-size:13px;padding:0 14px;font-family:Nunito,sans-serif">This week</button>
+<button style="height:34px;border-radius:17px;border:1.5px solid #EADCCB;background:#FFFFFF;color:#3B2F2A;font-weight:700;font-size:13px;padding:0 14px;font-family:Nunito,sans-serif">Happy</button>
+<button style="height:34px;border-radius:17px;border:1.5px solid #EADCCB;background:#FFFFFF;color:#3B2F2A;font-weight:700;font-size:13px;padding:0 14px;font-family:Nunito,sans-serif">Hard days</button>
+</div>
+<sc-for list="{{ moments }}" as="m" hint-placeholder-count="3">
+<a href="#" style="background:#FFFFFF;border-radius:20px;border:1.5px solid #EADCCB;padding:12px;display:flex;gap:12px;text-decoration:none;color:#3B2F2A">
+<div style="width:56px;height:56px;border-radius:16px;background:{{ m.tint }};display:flex;align-items:center;justify-content:center;flex:none"><img class="px" src="{{ m.img }}" alt="" style="width:48px;height:48px"></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:12px;color:#6B5A51;font-weight:700">{{ m.date }}</span>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:16px">{{ m.title }}</span>
+<span style="font-size:13px;color:#6B5A51">{{ m.who }}</span>
+</div>
+</a>
+</sc-for>
+<a href="#" style="height:48px;border-radius:16px;border:1.5px dashed #D9C6B0;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:#A8502C;font-weight:800;font-size:14px">Ask BOBO about your memories</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ isReplay }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+<div style="width:250px;height:444px;border-radius:24px;background:#FCE6D6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box">
+<span style="font-size:12px;font-weight:800;color:#9E4A28;letter-spacing:.6px">YOUR WEEK WITH BOBO</span>
+<img class="px" src="/_blob/70454ec0b051b7e980420aa97b86177a" alt="BOBO sparkling" style="width:150px;height:150px">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:22px;text-align:center">The Cozy Recharger</span>
+<span style="font-size:13px;color:#6B5A51">24–30 Nov</span>
+</div>
+<span style="font-size:13px;color:#6B5A51">Full card design: see the Life Replay 9:16 board</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMemorial }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-size:14px;color:#6B5A51">Every BOBO you cared for is remembered here.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<a href="#" style="background:#FFFFFF;border-radius:20px;border:1.5px solid #EADCCB;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#3B2F2A">
+<div style="width:96px;height:96px;border-radius:48px;background:#F6EADB;display:flex;align-items:center;justify-content:center;position:relative"><span style="position:absolute;top:6px;width:44px;height:10px;border-radius:50%;border:3px solid #F2C66D"></span><img class="px" src="/_blob/f4cea060363308a6a2b60f964b748605" alt="Mochi, resting" style="width:80px;height:80px"></div>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:17px">Mochi</span>
+<span style="font-size:12px;color:#6B5A51">12 Oct – 2 Nov</span>
+<span style="font-size:13px;color:#A8475E;font-weight:800">4 flowers</span>
+</a>
+<a href="#" style="background:#FFF8EF;border-radius:20px;border:1.5px dashed #D9C6B0;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:#A8502C;font-weight:800;font-size:14px;text-align:center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A8502C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Welcome a new BOBO</a>
+</div>
+</div>
+</sc-if>
+
+<nav aria-label="Main" style="position:absolute;left:0;right:0;bottom:0;height:78px;background:#FFFFFF;border-top:1.5px solid #EADCCB;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 6px 10px;box-sizing:border-box;font-size:12px">
+<a href="Main.dc.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:#6B5A51;font-weight:700">Home</a>
+<a href="#" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:#6B5A51;font-weight:700">Chat</a>
+<a href="#" aria-current="page" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:#A8502C;font-weight:800"><span style="background:#FCE6D6;border-radius:15px;padding:6px 10px">Memories</span></a>
+<a href="Friends.dc.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:#6B5A51;font-weight:700">Friends</a>
+<a href="#" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:#6B5A51;font-weight:700">Me</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":980}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { tab: 'moments' }; }
+renderVals() {
+const t = this.state.tab;
+const on = (k) => t === k;
+const bg = (k) => on(k) ? '#FFFFFF' : 'transparent';
+const fg = (k) => on(k) ? '#A8502C' : '#6B5A51';
+return {
+isMoments: on('moments'), isReplay: on('replay'), isMemorial: on('memorial'),
+bgMoments: bg('moments'), bgReplay: bg('replay'), bgMemorial: bg('memorial'),
+fgMoments: fg('moments'), fgReplay: fg('replay'), fgMemorial: fg('memorial'),
+toMoments: () => this.setState({ tab: 'moments' }),
+toReplay: () => this.setState({ tab: 'replay' }),
+toMemorial: () => this.setState({ tab: 'memorial' }),
+moments: [
+{ date: 'Today · 10:42 AM', title: 'Finished my assignment', who: 'Mood: happy · you', img: '/_blob/0b6f2c8ce0870de640c1c535a1494a82', tint: '#FFF1CF' },
+{ date: 'Fri · 8:16 PM', title: 'A quieter evening', who: 'Mood: calm · you', img: '/_blob/433130cb8ca3f8259fd0ab473a7b501c', tint: '#E2EFE6' },
+{ date: 'Wed · 2:04 PM', title: 'The walk helped', who: 'Mood: tired · BOBO suggested', img: '/_blob/5db038f74cd7981e03bf910a90800884', tint: '#E3EEF7' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

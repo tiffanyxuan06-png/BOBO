@@ -1,0 +1,625 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>BOBO Design Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column for findings; wide gallery rows for phone wireframes; scorecard before detail. */
+:root{
+  --bg:#F3F3F1; --surface:#FFFFFF; --ink:#1D1C1A; --muted:#66625D; --line:#DEDBD6;
+  --accent:#B5651D; --accent-soft:#F6E6D6;
+  --good:#2E7D55; --warn:#A86B12; --bad:#B83A33;
+  --good-soft:#E2F1E8; --warn-soft:#F7ECD9; --bad-soft:#F8E1DF;
+  --wf-bg:#FAFAF9; --wf-fill:#ECEBE8; --wf-line:#C9C6C0; --wf-ink:#44413D;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171615; --surface:#201F1D; --ink:#EEECE8; --muted:#A39E97; --line:#36332F;
+  --accent:#E59A55; --accent-soft:#3A2A1C;
+  --good:#6CC496; --warn:#E2AE55; --bad:#EE7B73;
+  --good-soft:#1C3328; --warn-soft:#3A2E18; --bad-soft:#3E2220;
+  --wf-bg:#262523; --wf-fill:#33312E; --wf-line:#4C4945; --wf-ink:#D6D2CC; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171615; --surface:#201F1D; --ink:#EEECE8; --muted:#A39E97; --line:#36332F;
+  --accent:#E59A55; --accent-soft:#3A2A1C;
+  --good:#6CC496; --warn:#E2AE55; --bad:#EE7B73;
+  --good-soft:#1C3328; --warn-soft:#3A2E18; --bad-soft:#3E2220;
+  --wf-bg:#262523; --wf-fill:#33312E; --wf-line:#4C4945; --wf-ink:#D6D2CC; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.6rem;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+.prose{max-width:68ch}
+.eyebrow{font:600 .72rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.mono{font-family:var(--f-mono);font-size:.85em}
+.muted{color:var(--muted)}
+section{padding-block:48px 8px;display:grid;gap:20px;border-top:1px solid var(--line)}
+header.hero{padding-block:40px 32px;display:grid;gap:16px}
+.hero .lead{font-size:1.1rem;max-width:62ch;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 .78rem/1 var(--f-mono);padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.good{background:var(--good-soft);color:var(--good);border-color:transparent}
+.callout{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:8px}
+.callout.key{border-color:var(--accent);background:var(--accent-soft)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+nav.toc a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line)}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Scorecard */
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.score{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:10px;align-content:start}
+.score .num{font:700 2.4rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.score .num small{font-size:1rem;color:var(--muted);font-weight:500}
+.meter{height:8px;border-radius:4px;background:var(--wf-fill);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.score ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.92rem}
+.score h4{margin:6px 0 0;font:600 .72rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* Tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:620px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font:600 .72rem/1.2 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--wf-bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap}
+
+/* Emote grid */
+.emotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.emote{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px;display:grid;justify-items:center;gap:2px;text-align:center}
+.emote img{width:64px;height:64px}
+.emote b{font:600 .7rem/1 var(--f-mono);color:var(--muted)}
+.emote span{font-size:.72rem;line-height:1.25}
+.emote em{font-style:normal;font-size:.65rem;color:var(--accent);line-height:1.2}
+.emote.unused{opacity:.5}
+
+/* Swatches */
+.swgroups{display:grid;gap:20px}
+.swrow{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:112px;display:grid;gap:4px;font-size:.75rem}
+.sw i{display:block;height:56px;border-radius:8px;border:1px solid var(--line)}
+.sw i.dash{background:repeating-linear-gradient(45deg,var(--wf-fill) 0 6px,var(--surface) 6px 12px)!important}
+.sw code{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+
+/* Phone wireframes */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:28px 20px}
+figure{margin:0;display:grid;gap:10px;align-content:start;justify-items:center}
+figcaption{width:100%;max-width:268px;font-size:.84rem;display:grid;gap:4px}
+figcaption .id{font:600 .74rem/1 var(--f-mono);color:var(--accent)}
+figcaption .note{color:var(--muted)}
+.phone{width:260px;height:540px;max-width:100%;border:2px solid var(--wf-line);border-radius:30px;background:var(--wf-bg);color:var(--wf-ink);
+  display:flex;flex-direction:column;overflow:hidden;font-size:11px;line-height:1.35;position:relative}
+.phone .tb{display:flex;align-items:center;gap:6px;padding:14px 12px 8px;font-weight:600;font-size:12px}
+.phone .tb .t{flex:1}
+.phone .tb .ic{border:1px solid var(--wf-line);border-radius:999px;padding:2px 7px;font-size:10px;font-weight:500}
+.phone .body{flex:1;padding:4px 12px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.phone .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--wf-line);padding:7px 4px 12px;text-align:center;font-size:9.5px;gap:2px}
+.phone .tabs span{display:grid;justify-items:center;gap:2px}
+.phone .tabs span::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--wf-fill);border:1px solid var(--wf-line)}
+.phone .tabs .on{font-weight:700}
+.phone .tabs .on::before{background:var(--wf-ink)}
+.blk{background:var(--wf-fill);border-radius:8px;padding:7px 9px}
+.out{border:1px solid var(--wf-line);border-radius:8px;padding:7px 9px}
+.btn{border:1.5px solid var(--wf-ink);border-radius:999px;padding:7px 10px;text-align:center;font-weight:600}
+.btn.solid{background:var(--wf-ink);color:var(--wf-bg)}
+.btn.ghost{border-style:dashed;font-weight:500}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1}
+.bar{height:7px;border-radius:4px;background:var(--wf-fill);overflow:hidden}
+.bar i{display:block;height:100%}
+.lbl{font-size:9px;color:var(--muted)}
+.tag{display:inline-block;font:600 8.5px/1 var(--f-mono);border:1px solid var(--wf-line);border-radius:4px;padding:2px 4px;vertical-align:middle}
+.petstage{position:relative;height:150px;border-radius:12px;background:var(--wf-fill);display:grid;place-items:center}
+.ring{position:absolute;width:116px;height:116px;border-radius:50%;border:5px solid}
+.petstage img{width:104px;height:104px;position:relative}
+.dimmed{position:absolute;inset:0;background:color-mix(in srgb,var(--wf-ink) 35%,transparent)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--wf-bg);border-top:2px solid var(--wf-line);border-radius:18px 18px 0 0;padding:14px 12px 16px;display:flex;flex-direction:column;gap:7px}
+.bubble{max-width:82%;padding:7px 9px;border-radius:12px;background:var(--wf-fill)}
+.bubble.me{align-self:flex-end;background:var(--wf-ink);color:var(--wf-bg)}
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.faces div{border:1px solid var(--wf-line);border-radius:8px;display:grid;justify-items:center;padding:4px 0;font-size:10px}
+.faces div.sel{border:2px solid var(--wf-ink)}
+.faces img{width:44px;height:44px}
+.qr{width:34px;height:34px;background:repeating-conic-gradient(var(--wf-ink) 0 25%,var(--wf-bg) 0 50%) 0 0/8px 8px;border:2px solid var(--wf-ink)}
+.tombs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tomb{border:1px solid var(--wf-line);border-radius:30px 30px 8px 8px;padding:10px 6px;text-align:center;display:grid;gap:2px}
+.watch{width:150px;height:180px;border:2px solid var(--wf-line);border-radius:34px;background:var(--wf-bg);color:var(--wf-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:10px;padding:10px}
+.watch img{width:58px;height:58px}
+
+/* Live previews */
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;align-content:start;min-width:0}
+.stage{position:relative;height:190px;border-radius:12px;background:var(--wf-fill);display:grid;place-items:center}
+.stage .ring{width:150px;height:150px;border-width:7px;transition:border-color .3s}
+.stage img{width:132px;height:132px;position:relative;cursor:pointer}
+.stage .badge{position:absolute;left:10px;top:10px;font:600 .72rem/1 var(--f-mono);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 7px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.88rem;margin:0}
+.readout dt{color:var(--muted)} .readout dd{margin:0}
+.hpbar{height:16px;border-radius:8px;background:var(--wf-fill);overflow:hidden;position:relative}
+.hpbar i{display:block;height:100%;transition:width .2s,background .2s}
+.hpbar b{position:absolute;right:8px;top:0;font:600 .72rem/16px var(--f-mono);color:var(--ink)}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035,.97)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px)}65%{transform:translateY(0) scale(1.05,.95)}}
+.breathing{animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.breathing.bouncing{animation:bounce .45s ease-out 1}
+@media (prefers-reduced-motion:reduce){.breathing,.breathing.bouncing{animation:none}}
+
+/* Demo timeline */
+.timeline{display:flex;width:100%;min-width:640px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.timeline div{padding:10px 6px;font-size:.72rem;line-height:1.25;border-right:1px solid var(--line);background:var(--surface);display:grid;gap:3px;align-content:start}
+.timeline div:last-child{border-right:0}
+.timeline b{font-family:var(--f-mono);font-size:.68rem;color:var(--muted)}
+.timeline .p1{box-shadow:inset 0 4px 0 #6B8FD6}.timeline .p2{box-shadow:inset 0 4px 0 var(--accent)}.timeline .p3{box-shadow:inset 0 4px 0 #C0679A}.timeline .pt{box-shadow:inset 0 4px 0 var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:4px;margin-right:6px;vertical-align:middle}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.84rem}
+.steps span{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.steps span.hot{border-color:var(--bad);color:var(--bad)}
+.steps .arr{border:0;background:none;padding:0;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.issues{display:grid;gap:10px}
+.issue{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.issue .sev{grid-row:span 2;align-self:start}
+.issue p{font-size:.9rem;color:var(--muted)}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+</style>
+
+<div class="wrap">
+<header class="hero">
+  <span class="eyebrow">Santai Hackathon #1 · Design review · 30 Nov 2026</span>
+  <h1>BOBO design review against PRD v3.1</h1>
+  <p class="lead">What exists today, what it looks like, and how it scores on Viral Potential, Practical Functionality and Clarity &amp; UX. Nothing in the project was changed for this review.</p>
+  <div class="chips">
+    <span class="chip bad">No built UI or code yet</span>
+    <span class="chip bad">No wireframe or UI brief files in the folder</span>
+    <span class="chip warn">No colour or type tokens defined</span>
+    <span class="chip good">32 character emotes ready</span>
+    <span class="chip good">Every screen and button specified in App Flow v1</span>
+  </div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#exists">What exists</a><a href="#scores">Scorecard</a><a href="#character">Character</a><a href="#colour">Colour</a><a href="#type">Typography</a>
+    <a href="#nav">Navigation</a><a href="#screens">Screens</a><a href="#interactions">Interactions</a><a href="#flows">Flows</a>
+    <a href="#issues">Inconsistencies</a><a href="#improve">Improvements</a>
+  </nav>
+</header>
+
+<section id="exists">
+  <span class="eyebrow">Starting point</span>
+  <h2>What "the current version" actually is</h2>
+  <div class="callout key prose">
+    <p><b>BOBO has no designed screens yet.</b> Build day 1 is today (30 Nov). The folder holds the PRD, a handoff zip with App Flow v1, TRD v1, schema, build prompts and the emote art. The handoff's own <span class="mono">CLAUDE.md</span> says developers build unstyled, accessible screens and that styling belongs to the design teammate. The wireframe brief (<span class="mono">BOBO_Team_Brief_v3.1.html</span>) and <span class="mono">BOBO UIUX Brief v1.md</span> are referenced but not in the folder.</p>
+    <p>So every phone screen below is a <b>low-fidelity reconstruction</b> from App Flow v1 and the handoff PRD, drawn with the real emotes. It shows the specified layout and content, not a visual design anyone has approved.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Asset</th><th>Location</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>PRD v3.1 (newer)</td><td class="mono">BOBO_Handoff_v1/docs/</td><td>Pixel hamster, RunPod Qwen3-8B + Qwen3Guard, emote map, D23. Treat as source of truth.</td></tr>
+      <tr><td>PRD v3.1 (older)</td><td class="mono">BOBO PRD v3.1.md (root)</td><td>Same version number, different content: cream-white CSS-drawn pet, hosted Qwen. Stale.</td></tr>
+      <tr><td>App Flow v1</td><td class="mono">handoff docs/</td><td>Every screen S1–S27, every button, empty/error states, banner order. Basis for the wireframes here.</td></tr>
+      <tr><td>Emotes (32)</td><td class="mono">handoff assets/emotes/</td><td>Ready. Sizes vary 262–370 px; TRD plans to pad them square.</td></tr>
+      <tr><td>Emotes zip</td><td class="mono">BOBO_32_emotes.zip</td><td><span class="mono">14_bobo_waving.png</span> is blank (617 bytes, alpha ≤ 4). Use the handoff copy.</td></tr>
+      <tr><td>Palette</td><td class="mono">BOBO pic.zip › bobo_palette.png</td><td>Sampled from real-hamster photo references; does not match the emote art.</td></tr>
+      <tr><td>Wireframes, UI brief, tokens</td><td>—</td><td>Missing.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="scores">
+  <span class="eyebrow">Judging criteria · equal weight</span>
+  <h2>Scorecard</h2>
+  <p class="prose muted">My estimate of how the <i>specified</i> design would score if built as written. Scores assume execution matches the spec; scope risk is noted under Practical Functionality.</p>
+  <div class="scores">
+    <article class="score">
+      <h3>Viral Potential</h3>
+      <div class="num">6.5<small> / 10</small></div>
+      <div class="meter"><i style="width:65%"></i></div>
+      <h4>Strong</h4>
+      <ul><li>Life Replay borrows a format people already share (Wrapped).</li><li>Pixel hamster emotes read like stickers; very postable.</li><li>Memorial tombs are a novel, talkable hook.</li></ul>
+      <h4>Holding it back</h4>
+      <ul><li>No invite link or QR for friends (App Flow decision 6). Exact-username search only, so the friend loop has friction.</li><li>Replay is buried: Memories tab › banner › 5 slides. First organic share comes after a week.</li><li>No day-1 share moment (stork arrival, naming).</li><li>Cause of death never shown on cards removes the most meme-able line.</li><li>Card visual design undefined; PRD itself lists "cards look plain" as a risk.</li></ul>
+    </article>
+    <article class="score">
+      <h3>Practical Functionality</h3>
+      <div class="num">7<small> / 10</small></div>
+      <div class="meter"><i style="width:70%"></i></div>
+      <h4>Strong</h4>
+      <ul><li>Unusually complete spec: every button, empty, loading and error state.</li><li>Real AI with input and output safety checks, labelled backup replies.</li><li>Server-side demo flag, nightly reset, judge demo login.</li></ul>
+      <h4>Holding it back</h4>
+      <ul><li>Scope: 27+ screens, watch simulator, Demo Controls, 2-part tutorial, stork animation, realtime friends, in 9 days with nothing built.</li><li>Core value relies on fake watch data; real-world use is manual logging.</li><li>Three logging entry points (quest, + Log, reminder) do the same job.</li></ul>
+    </article>
+    <article class="score">
+      <h3>Clarity &amp; UX</h3>
+      <div class="num">5.5<small> / 10</small></div>
+      <div class="meter"><i style="width:55%"></i></div>
+      <h4>Strong</h4>
+      <ul><li>Kind copy rules ("No meal logged"), one banner at a time, Need help everywhere.</li><li>Accessibility targets set (4.5:1, 44 px, reduced motion, not colour alone).</li></ul>
+      <h4>Holding it back</h4>
+      <ul><li>Home stacks 3 meters around one pet: stress ring, HP bar, growth bar, plus stars, quests, banner and 6 icons.</li><li>Same face means different things (see Inconsistencies 5).</li><li>Colour meanings collide: green, amber/orange and pink each carry two meanings.</li><li>~6 steps before Home for a new user; 12+ new terms (HP, revives, growth, shield, rest mode, quiet hours…).</li><li>No visual system yet: no palette, type, spacing or components.</li></ul>
+    </article>
+  </div>
+</section>
+
+<section id="character">
+  <span class="eyebrow">F02 · 32 emotes · handoff PRD emote map</span>
+  <h2>Character</h2>
+  <p class="prose">A pixel-art ginger-and-cream hamster with a dark-brown outline and pink cheeks, drawn as separate PNGs. Micro-animations (breathe, bounce, celebrate hop, heart overlay) are CSS on these images. Faded tiles are marked unused (P2) in the PRD.</p>
+  <div class="emotes" id="emoteGrid"></div>
+</section>
+
+<section id="colour">
+  <span class="eyebrow">Colour</span>
+  <h2>Colour palette</h2>
+  <p class="prose">There is no UI palette. What exists are colours in the art, a photo-reference palette that disagrees with it, and semantic colours named in words only. Hatched swatches have no value in any document.</p>
+  <div class="swgroups">
+    <div class="callout"><h3>A · In the emote art (sampled)</h3>
+      <div class="swrow">
+        <div class="sw"><i style="background:#F8E8D8"></i>Cream belly<code>≈ #F8E8D8</code></div>
+        <div class="sw"><i style="background:#E8A870"></i>Ginger fur<code>≈ #E8A870</code></div>
+        <div class="sw"><i style="background:#F8B8B0"></i>Cheek / ear pink<code>≈ #F8B8B0</code></div>
+        <div class="sw"><i style="background:#402010"></i>Outline brown<code>≈ #402010</code></div>
+        <div class="sw"><i style="background:#6E6BC8"></i>Blanket violet<code>≈ #6E6BC8</code></div>
+      </div></div>
+    <div class="callout"><h3>B · bobo_palette.png (real-hamster photo reference)</h3>
+      <div class="swrow">
+        <div class="sw"><i style="background:#F0E4CE"></i><code>#F0E4CE</code></div>
+        <div class="sw"><i style="background:#E3CCA7"></i><code>#E3CCA7</code></div>
+        <div class="sw"><i style="background:#B9B29C"></i><code>#B9B29C</code></div>
+        <div class="sw"><i style="background:#D4AD7D"></i><code>#D4AD7D</code></div>
+        <div class="sw"><i style="background:#A09277"></i><code>#A09277</code></div>
+        <div class="sw"><i style="background:#86775E"></i><code>#86775E</code></div>
+        <div class="sw"><i style="background:#625444"></i><code>#625444</code></div>
+        <div class="sw"><i style="background:#3A2C20"></i><code>#3A2C20</code></div>
+        <div class="sw"><i style="background:#D5B0AB"></i>nose/ears<code>#D5B0AB</code></div>
+        <div class="sw"><i style="background:#38160D"></i>eyes<code>#38160D</code></div>
+      </div>
+      <p class="muted">Muted, grey-leaning browns. The emotes are warmer and more saturated. Pick one source before tokens are made.</p></div>
+    <div class="callout"><h3>C · Semantic colours named in the PRD (no values)</h3>
+      <div class="swrow">
+        <div class="sw"><i class="dash"></i>HP 60–100 · green</div>
+        <div class="sw"><i class="dash"></i>HP 21–59 · amber</div>
+        <div class="sw"><i class="dash"></i>HP 0–20 · red</div>
+        <div class="sw"><i class="dash"></i>Stress none · grey</div>
+        <div class="sw"><i class="dash"></i>Relaxed · green</div>
+        <div class="sw"><i class="dash"></i>Steady · blue</div>
+        <div class="sw"><i class="dash"></i>Busy · orange</div>
+        <div class="sw"><i class="dash"></i>High · pink</div>
+        <div class="sw"><i class="dash"></i>7 rainbow tints (hue-rotate)</div>
+      </div>
+      <p class="muted">Green, amber/orange and pink each appear twice with different meanings, and "high stress pink" matches BOBO's own cheeks.</p></div>
+  </div>
+</section>
+
+<section id="type">
+  <span class="eyebrow">Typography</span>
+  <h2>Typography</h2>
+  <div class="grid2">
+    <div class="callout"><h3>Specified</h3><p>Body text 16 px (PRODUCT.md). Contrast 4.5:1. That is all.</p></div>
+    <div class="callout"><h3>Not specified</h3><p>Font families, display face, type scale, weights, line heights, number style for HP and timers, the pixel-art vs smooth-UI pairing, and any CJK fallback if Chinese copy is planned for the Warm 治愈系 direction.</p></div>
+  </div>
+</section>
+
+<section id="nav">
+  <span class="eyebrow">App Flow v1 §5</span>
+  <h2>Navigation</h2>
+  <p class="prose">Five bottom tabs. Top bar on every screen: page title, 🔊 music, ♡ Need help. Friends hide behind a 👥 icon on Home; Replay and Memorial both live inside Memories.</p>
+<pre class="mermaid">
+flowchart LR
+  S1[S1 Welcome] -->|Start| S25[S25 Tutorial P1 + P2] --> S26[S26 Sign up] --> S2[S2 Stork + name] --> S3[S3 Preferences] --> S4
+  S1 -->|Load Demo| S1b[S1b Aina / Jason] --> S4
+  subgraph Tabs
+    S4[Home S4]
+    S16[Body S16]
+    S8[Chat S8]
+    S11[Memories S11]
+    S14[Me S14]
+  end
+  S4 --> S5[S5 Check in] & S6[S6 Log] & S7[S7 Reminder] & S18[S18 Care Circle via icon] & S21[S21 Faint]
+  S16 --> S17[S17 Stress check]
+  S8 --> S9[S9 Save memory] & S10[S10 Safety]
+  S11 --> S12[S12 Memory] & S13[S13 Life Replay] & S22[S22 Memorial]
+  S22 --> S23[S23 Tomb]
+  S14 --> S24[S24 About]
+</pre>
+  <div class="callout"><p><b>Depth check.</b> Star viral feature (Replay) is 2 taps deep inside a secondary tab. Pillar 3 (Care Circle) has no tab; it is an icon. Body, a tab, is mostly demo data. The tab bar weights the product toward tracking, while the pitch weights it toward pet, sharing and friends.</p></div>
+</section>
+
+<section id="screens">
+  <span class="eyebrow">Reconstructed low-fi wireframes · real emotes · demo data</span>
+  <h2>Screen layouts</h2>
+  <p class="prose muted">Content and order follow App Flow v1. Grey boxes mean "styling undecided". Notes under each phone are review comments.</p>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<section id="interactions">
+  <span class="eyebrow">F13 · F14 · F02 · try it</span>
+  <h2>Interactions as specified</h2>
+  <p class="prose">These two previews run the PRD's own rules on the real emotes. Tap BOBO to see the bounce and a random tap face.</p>
+  <div class="live">
+    <div class="panel">
+      <h3>Stress-reactive pet (F13)</h3>
+      <div class="stage"><span class="badge">demo</span><div class="ring" id="sRing"></div><img id="sImg" class="breathing" alt="BOBO" src="e/18.png"></div>
+      <label for="sRange">Watch stress score: <b id="sVal">40</b></label>
+      <input type="range" id="sRange" min="-1" max="100" value="40">
+      <dl class="readout"><dt>Level</dt><dd id="sLevel"></dd><dt>Ring</dt><dd id="sCol"></dd><dt>Line</dt><dd id="sLine"></dd></dl>
+    </div>
+    <div class="panel">
+      <h3>HP and faint (F14)</h3>
+      <div class="stage"><img id="hImg" class="breathing" alt="BOBO" src="e/18.png"></div>
+      <div class="hpbar"><i id="hFill"></i><b id="hNum"></b></div>
+      <div aria-label="Revives left">★ ★ ★ <span class="muted">revives</span></div>
+      <label for="hRange">HP</label>
+      <input type="range" id="hRange" min="0" max="100" value="72">
+      <dl class="readout"><dt>Banner</dt><dd id="hBanner"></dd><dt>Note</dt><dd id="hNote" class="muted"></dd></dl>
+    </div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Interaction</th><th>Spec</th><th>Review</th></tr></thead>
+    <tbody>
+      <tr><td>Idle breathing</td><td>CSS scale loop on PNG</td><td>Fine. Off under reduced motion.</td></tr>
+      <tr><td>Tap BOBO</td><td>Bounce + random 01 shy / 21 winking / 05 surprised + one cheerful line</td><td>Good delight moment; make it the first thing judges discover.</td></tr>
+      <tr><td>Feel-with, then comfort</td><td>Hard mood face ~1.5 s, then 15 loving or 09 relieved</td><td>Strongest emotional idea in the spec. 1.5 s may be missed; consider a visible transition.</td></tr>
+      <tr><td>Celebrate hop</td><td>31 celebrating on quest done; 16 party on unlock</td><td>Unlocks are silent (D21) and only a dot on Me › Colours, so the reward is easy to miss.</td></tr>
+      <tr><td>Hug received</td><td>CSS heart lands on pet, 20 heart eyes, toast, +10 HP</td><td>Heart also used by ♡ Need help. Pick distinct icons.</td></tr>
+      <tr><td>Stork delivery</td><td>5 s SVG layers, "soft pastels, dreamy"</td><td>Style brief predates the pixel hamster; smooth pastel stork + pixel pet will clash.</td></tr>
+      <tr><td>Colour unlock</td><td>CSS hue-rotate on PNG</td><td>Also shifts cheeks and outline. PRD already plans accessories as fallback; test on day 2.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="flows">
+  <span class="eyebrow">PRD §4 · App Flow §2</span>
+  <h2>User flows</h2>
+  <h3>3-minute demo script (2 min 50 s)</h3>
+  <div class="legend"><span><i style="background:#6B8FD6"></i>Pillar 1 · feels your day</span><span><i style="background:var(--accent)"></i>Pillar 2 · worth sharing</span><span><i style="background:#C0679A"></i>Pillar 3 · care</span><span><i style="background:var(--muted)"></i>Trust / hook</span></div>
+  <div style="overflow-x:auto"><div class="timeline" id="timeline"></div></div>
+  <p class="prose muted">Pillar 1 gets 85 s across 5 scenes. Sharing (the Viral criterion) gets 35 s of 170 s, and lands near the end.</p>
+  <div class="grid2">
+    <div class="callout"><h3>New user, first run</h3><div class="steps">
+      <span>S1 Welcome</span><span class="arr">→</span><span>Tutorial part 1</span><span class="arr">→</span><span>Part 2 or skip</span><span class="arr">→</span><span class="hot">Sign up (3 fields + 2 ticks)</span><span class="arr">→</span><span>Stork 5 s</span><span class="arr">→</span><span>Name</span><span class="arr">→</span><span class="hot">Preferences</span><span class="arr">→</span><span>Home</span></div>
+      <p class="muted">Target: tutorial + sign-up + first check-in under 3 min. Preferences can wait until after Home.</p></div>
+    <div class="callout"><h3>Everyday check-in</h3><div class="steps">
+      <span>Home banner</span><span class="arr">→</span><span>S7 Reminder</span><span class="arr">→</span><span>I've eaten</span><span class="arr">→</span><span>+20 HP · quest · hop · blanket</span></div>
+      <p class="muted">Tight and clear. The best loop in the product.</p></div>
+    <div class="callout"><h3>Hard day → hug</h3><div class="steps">
+      <span>Stress &gt; 75 for 30 min</span><span class="arr">→</span><span>S17 How do you feel?</span><span class="arr">→</span><span>stressed</span><span class="arr">→</span><span>S19 pick friends</span><span class="arr">→</span><span>Friend S20 Send hug</span><span class="arr">→</span><span>Heart on BOBO</span></div>
+      <p class="muted">Consent-first and demo-able. Needs two windows; rehearse.</p></div>
+    <div class="callout"><h3>Neglect → faint → death</h3><div class="steps">
+      <span>HP 40% drowsy</span><span class="arr">→</span><span>20% sleepy</span><span class="arr">→</span><span>0 faint</span><span class="arr">→</span><span>Revive star + care</span><span class="arr">→</span><span>or Death</span><span class="arr">→</span><span>Memorial</span></div>
+      <p class="muted">Well safeguarded. Three protections (quiet hours, rest mode, shield) are hard for users to tell apart.</p></div>
+  </div>
+</section>
+
+<section id="issues">
+  <span class="eyebrow">Weaknesses and inconsistencies</span>
+  <h2>Inconsistencies</h2>
+  <div class="issues" id="issues"></div>
+</section>
+
+<section id="improve">
+  <span class="eyebrow">Proposals only · nothing applied</span>
+  <h2>Potential improvements</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Change</th><th>Criterion</th><th>Effort</th></tr></thead>
+    <tbody id="improveRows"></tbody>
+  </table></div>
+  <div class="callout key prose">
+    <h3>Before the Warm 治愈系 pass</h3>
+    <p>Three decisions unblock the visual work: (1) which PRD v3.1 is canonical, (2) whether colours come from the emote art or the photo palette, and (3) whether the share and friend surfaces move up the navigation. The aesthetic can then be built as one token file that every screen reads, matching the handoff rule that developers never hard-code colours or fonts.</p>
+  </div>
+</section>
+</div>
+
+<script>
+const E=(n)=>`e/${String(n).padStart(2,'0')}.png`;
+// Emote map (handoff PRD F02, F08, F13, F14)
+const emotes=[[1,'shy','Tap BOBO'],[2,'sparkling happy','Stress 0–25'],[3,'curious','No stress data'],[4,'dizzy','Fainted'],[5,'surprised','Tap BOBO'],[6,'sleepy','Sleepy · HP ≤ 20%'],[7,'sleeping blanket','Asleep'],[8,'sick','Unused (P2)'],[9,'relieved','Calm · Safety · after angry/stress'],[10,'hungry','No meal logged'],[11,'eating','Meal log'],[12,'drinking','Water log'],[13,'studying','Stress 51–75'],[14,'waving','Welcome'],[15,'loving','Comforting · after sad'],[16,'party','Unlock'],[17,'snacking','Snack log'],[18,'cheerful','Happy · Stress 26–50'],[19,'excited','Replay hello'],[20,'heart eyes','Hug received'],[21,'winking','Tap BOBO'],[22,'shocked','Stork box opens'],[23,'drowsy','Tired mood · HP ≤ 40%'],[24,'sleeping','Asleep'],[25,'sad','Sad mood'],[26,'crying','Sad 4–5'],[27,'angry','Angry mood'],[28,'anxious','Stressed · Stress 76–100'],[29,'fever','Unused (P2)'],[30,'confused','Backup reply'],[31,'celebrating','Quest done'],[32,'greeting','Stork arrival']];
+document.getElementById('emoteGrid').innerHTML=emotes.map(([n,name,use])=>`<div class="emote${use.startsWith('Unused')?' unused':''}"><img src="${E(n)}" alt="${name}" loading="lazy"><b>${String(n).padStart(2,'0')}</b><span>${name}</span><em>${use}</em></div>`).join('');
+
+const tabs=(on)=>`<div class="tabs">${['Home','Body','Chat','Memories','Me'].map(t=>`<span class="${t===on?'on':''}">${t}</span>`).join('')}</div>`;
+const top=(t)=>`<div class="tb"><span class="t">${t}</span><span class="ic">🔊</span><span class="ic">♡ Need help</span></div>`;
+const phone=(id,name,note,inner)=>`<figure><div class="phone" role="img" aria-label="${id} ${name} wireframe">${inner}</div><figcaption><span class="id">${id}</span><b>${name}</b><span class="note">${note}</span></figcaption></figure>`;
+const hp=(v,c)=>`<div class="row"><span style="flex:0">HP</span><div class="bar"><i style="width:${v}%;background:${c}"></i></div><b style="flex:0">${v}%</b><span style="flex:0">★★★</span></div>`;
+const dot='<span style="flex:0 0 16px;height:16px;border-radius:50%;border:1px dashed var(--wf-line)"></span>';
+
+const screens=[
+ phone('S1','Welcome','Clear promise and AI notice above the fold. Two equal CTAs compete; demo login is for judges only but looks primary.',
+  `<div class="body" style="justify-content:center;align-items:center;text-align:center;gap:10px"><img src="${E(14)}" alt="" style="width:110px"><b style="font-size:17px">BOBO</b><span>Your life grows a little life.</span><div class="out">BOBO is an AI, not a therapist.</div><div class="btn solid" style="width:100%">Start</div><div class="btn" style="width:100%">Load Demo Experience</div><span class="lbl">Sign in</span></div>`),
+ phone('S2','Stork delivery + name','The emotional peak of onboarding. No share or save moment here yet.',
+  `<div class="body" style="align-items:center;text-align:center;gap:8px;padding-top:16px"><div class="petstage" style="width:100%;height:170px"><span class="lbl" style="position:absolute;top:8px;right:10px">Skip</span><span class="lbl" style="position:absolute;top:8px;left:10px">stork + box (SVG)</span><img src="${E(32)}" alt=""></div><span>Name your BOBO</span><div class="out" style="width:100%;text-align:left">BOBO</div><div class="row" style="justify-content:center;gap:5px"><span style="flex:0 0 16px;height:16px;border-radius:50%;background:#E8A870;border:2px solid var(--wf-ink)"></span>${dot.repeat(7)}</div><span class="lbl">🔒 Colours unlock as BOBO grows.</span><div class="btn solid" style="width:100%">Next</div></div>`),
+ phone('S4','Home','Densest screen: ring, HP, stars, growth, banner, 3 quests, 2 CTAs, 👥 ⌚ 🔔, top bar. The pet competes with its own meters.',
+  `${top('Home')}<div class="body"><div class="blk">🍙 Have you eaten yet? ›</div><div class="row" style="justify-content:flex-end;gap:4px"><span class="out" style="flex:0;padding:2px 6px">👥</span><span class="out" style="flex:0;padding:2px 6px">⌚</span><span class="out" style="flex:0;padding:2px 6px">🔔</span></div><div class="petstage"><div class="ring" style="border-color:#7FA7E0"></div><img src="${E(18)}" alt=""><span class="tag" style="position:absolute;left:8px;top:8px">demo</span><span class="lbl" style="position:absolute;bottom:6px">picnic blanket 🔒</span></div>${hp(72,'#5BA86F')}<div class="row"><span style="flex:0">Growth</span><div class="bar"><i style="width:87%;background:var(--wf-ink)"></i></div><b style="flex:0;white-space:nowrap">70/80</b></div><div class="out">☐ Eat a meal <span class="lbl" style="float:right">Skip</span></div><div class="out">☐ Drink 4 glasses <span class="lbl" style="float:right">Skip</span></div><div class="out">☐ Take a 10-min rest <span class="lbl" style="float:right">Skip</span></div><div class="row"><div class="btn">+ Check in</div><div class="btn">+ Log</div></div></div>${tabs('Home')}`),
+ phone('S7','Reminder card','Best interaction in the spec. Four replies is the right number. "Remind me later ▾" needs a second step.',
+  `${top('Home')}<div class="body" style="opacity:.35"><div class="petstage"></div><div class="blk" style="height:60px"></div></div><div class="dimmed"></div><div class="sheet"><div class="row"><img src="${E(10)}" alt="" style="flex:0 0 56px;width:56px"><b style="font-size:13px">Have you eaten yet?</b></div><div class="btn solid">I've eaten</div><div class="btn">Not yet</div><div class="btn">Remind me later ▾</div><div class="btn ghost">Chat with BOBO</div></div>`),
+ phone('S5','Mood check-in','Picking a BOBO face is charming. Tired uses 23 drowsy, the same face as the HP 40% warning.',
+  `${top('Check in')}<div class="body"><b>How are you feeling?</b><div class="faces">${[[18,'Happy'],[9,'Calm'],[23,'Tired'],[28,'Stressed',1],[25,'Sad'],[27,'Angry']].map(([n,l,s])=>`<div class="${s?'sel':''}"><img src="${E(n)}" alt="">${l}</div>`).join('')}</div><span>Intensity</span><div class="row" style="justify-content:space-between">${[1,2,3,4,5].map(i=>`<span style="flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid var(--wf-ink);${i===3?'background:var(--wf-ink)':''}"></span>`).join('')}</div><div class="out" style="height:40px">Note (optional)</div><div class="row" style="gap:4px"><span class="out" style="flex:0">#exam</span><span class="out" style="flex:0">#sleep</span><span class="out" style="flex:0">+ tag</span></div><div class="btn solid">Save</div></div>${tabs('Home')}`),
+ phone('S8 + S9','Chat with memory card','AI label in header is good. Save-memory card inline keeps consent visible.',
+  `${top('Chat')}<div class="body"><div class="row"><img src="${E(9)}" alt="" style="flex:0 0 30px;width:30px"><b style="flex:0">BOBO</b><span class="tag" style="flex:0">AI</span><span></span><span class="lbl" style="flex:0">⋯</span></div><div class="bubble me">I'm too stressed to eat</div><div class="bubble">That sounds heavy. Could a banana and a glass of water help a little?</div><div class="bubble me">I finished my assignment!</div><div class="out" style="display:grid;gap:5px"><b>Save this little win?</b><span class="lbl">"Finished the assignment on a stressful day"</span><div class="row"><div class="btn solid" style="padding:5px 4px">Save</div><div class="btn" style="padding:5px 4px">Edit</div><div class="btn ghost" style="padding:5px 4px">Not now</div></div></div><div class="row" style="gap:4px"><span class="out" style="flex:0;white-space:nowrap">I'll try a snack</span><span class="out" style="flex:0;white-space:nowrap">Tell me more</span></div><div class="out" style="margin-top:auto">Message BOBO… <b style="float:right">Send</b></div></div>${tabs('Chat')}`),
+ phone('S16','Body','Data-dense for a cozy app and mostly demo data. Bars rely on colour; levels need words or icons too.',
+  `${top('Body')}<div class="body"><div class="row"><b>Today's stress</b><span class="tag" style="flex:0">demo</span></div><div style="display:flex;align-items:flex-end;gap:2px;height:70px">${[20,25,18,15,30,45,60,72,80,85,78,55,40,30,25,35,50,66,40,30,22,18].map(v=>`<i style="flex:1;height:${v}%;background:${v>75?'#E58FB0':v>50?'#E8A25A':v>25?'#7FA7E0':'#6FBF86'};border-radius:2px"></i>`).join('')}</div><span class="lbl">6 AM ··········· 10 PM</span><b>HRV · 7 days</b><svg viewBox="0 0 220 60" width="100%" height="56" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" points="5,40 40,32 75,36 110,22 145,28 180,18 215,24"/></svg><span class="lbl">Long-term trends matter more than single readings.</span><div class="row"><div class="blk">Sleep<br><b>6h 40m</b></div><div class="blk">Steps<br><b>5,210</b></div></div><div class="row"><div class="blk">Calmest<br><b>7–8 AM</b></div><div class="blk">Busiest<br><b>2–3 PM</b></div></div></div>${tabs('Body')}`),
+ phone('S13','Life Replay','The star feature. Reached via Memories › banner. Eye toggles are good privacy design. Card art undefined.',
+  `<div class="tb"><span class="t">‹ Your week</span><span class="ic">9:16</span><span class="ic">1:1</span></div><div class="body"><div class="out" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center"><span class="lbl">1 / 5</span><img src="${E(19)}" alt="" style="width:96px"><b style="font-size:13px">Your week with BOBO</b><span>23 – 29 Nov</span><div class="blk" style="width:100%;text-align:left">12 meals logged · 👁<br>4 rests · 👁<br>Stress · hidden</div><div class="row" style="width:100%;margin-top:auto"><div class="qr" style="flex:0 0 34px"></div><span class="lbl" style="text-align:left">Meet your own BOBO<br>URL placeholder</span></div></div><div class="row" style="padding-bottom:12px"><div class="btn solid">Share</div><div class="btn">Download</div></div></div>`),
+ phone('S21','Faint and revive','Kind wording, clear choice. Rest mode beside Revive may read as "save" (team already discussed).',
+  `${top('Home')}<div class="body" style="opacity:.35"><div class="petstage"></div></div><div class="dimmed"></div><div class="sheet" style="align-items:center;text-align:center"><img src="${E(4)}" alt="" style="width:84px"><b style="font-size:13px">BOBO fainted</b><span>One small care action will wake BOBO up.</span><span class="lbl">Revive window · 23 h 12 m left</span><div class="btn solid" style="width:100%">Revive BOBO (uses 1 of 3 ★)</div><div class="btn" style="width:100%">Turn on rest mode</div></div>`),
+ phone('S22 + S23','Memorial and tomb','Most novel screen. Cause of death shows here for the owner only.',
+  `${top('Memorial')}<div class="body"><span class="lbl">Memories › Memorial</span><div class="tombs"><div class="tomb">🪦<b>Mochi</b><span class="lbl">12 Oct – 2 Nov</span><span class="lbl">from loneliness</span><span>🌸 4</span></div><div class="tomb" style="border-style:dashed;align-content:center">＋<b>Welcome a new BOBO</b></div></div><div class="blk"><b>Mochi</b> · best memory: "first picnic"<br>Items: picnic blanket · revives used 3<div class="row" style="margin-top:6px"><div class="btn solid">Send flowers</div><div class="btn">Share card</div></div></div></div>${tabs('Memories')}`),
+ phone('S10','Safety mode','Correct pattern: no tabs, still pet, music off, numbers tap-to-call and offline.',
+  `<div class="tb"><span class="t">Safety mode</span></div><div class="body" style="gap:8px"><img src="${E(9)}" alt="" style="width:70px;align-self:center"><b style="text-align:center">I'm really glad you told me. Are you safe right now?</b><div class="row"><div class="btn">Yes</div><div class="btn">No</div><div class="btn">Not sure</div></div><div class="out" style="display:grid;gap:3px"><b>Help lines · Malaysia</b><span>999 · Emergency</span><span>03-7627 2929 · Befrienders KL</span><span>15555 · Talian HEAL</span><span>1800-180-066 · MIASA</span><span>15999 · Talian Kasih</span></div><div class="btn">Message a friend I trust</div><div class="btn ghost">I'm okay to continue</div></div>`),
+ phone('S18','Care Circle','Pillar 3 lives behind a Home icon. Username-only search; no invite link.',
+  `${top('Care Circle')}<div class="body"><div class="row"><div class="out">Exact username</div><div class="btn" style="flex:0">Search</div></div><div class="out" style="display:grid;gap:5px"><div class="row"><img src="${E(18)}" alt="" style="flex:0 0 40px;width:40px"><span><b>Jason</b> · BOBO<br><span class="lbl">☀️ · checked in 2 h ago</span></span></div><div class="row"><div class="btn">🤗 Hug</div><div class="btn">💬 Want to talk?</div></div></div><div class="out" style="display:grid;gap:5px;opacity:.6"><div class="row"><img src="${E(9)}" alt="" style="flex:0 0 40px;width:40px"><span><b>Mei</b> · Kuih<br><span class="lbl">⛅ · yesterday</span></span></div></div><span class="lbl">2 of 8 friends</span></div>${tabs('Home')}`),
+ phone('S14','Me / Settings','Long list, sensible grouping. Colour unlocks hide here as a dot.',
+  `${top('Me')}<div class="body" style="gap:5px">${['Reminders · quiet hours','Memory mode · Ask before saving','Colours & accessories •','Music · On','Rest mode · 3 days left','Data sources · Load demo week','Delete chat history','Delete all memories','Delete everything','About BOBO','Sign out'].map(r=>`<div class="out">${r} <span style="float:right">›</span></div>`).join('')}</div>${tabs('Me')}`),
+ `<figure><div class="phone" style="border:0;background:none;align-items:center;justify-content:center;gap:14px"><div class="watch"><span class="lbl">simulated</span><img src="${E(18)}" alt=""><span>HP 72% ★★★</span><div class="btn solid" style="padding:3px 10px">Done</div><span class="lbl">Later</span></div><div class="watch"><span class="lbl">simulated</span><img src="${E(9)}" alt=""><span style="text-align:center">Aina's BOBO could use some company</span><div class="btn solid" style="padding:3px 10px">Send hug</div></div></div><figcaption><span class="id">S15 + S20</span><b>Watch simulator</b><span class="note">Small surface, so one action per screen is right. Real value is in the demo, not in real use.</span></figcaption></figure>`
+];
+document.getElementById('gallery').innerHTML=screens.join('');
+
+// Stress preview (handoff PRD F13 table)
+const sR=document.getElementById('sRange');
+function stress(){const v=+sR.value;let L;
+ if(v<0)L=['No data',3,'#9A968F','grey','Hi! What are you up to?'];
+ else if(v<=25)L=['Relaxed',2,'#5FB57A','green','Full of energy today!'];
+ else if(v<=50)L=['Steady',18,'#6E9BDB','blue','Nice and steady.'];
+ else if(v<=75)L=['Busy',13,'#E39A4C','orange','Busy day? A 1-minute stretch could help.'];
+ else L=['High',28,'#E383A8','pink',"It's okay to pause. Want to breathe with me?"];
+ document.getElementById('sVal').textContent=v<0?'no data':v;
+ document.getElementById('sLevel').textContent=L[0];
+ document.getElementById('sRing').style.borderColor=L[2];
+ document.getElementById('sCol').textContent=L[3]+' (placeholder hue; spec gives no value)';
+ document.getElementById('sLine').textContent='"'+L[4]+'"';
+ const img=document.getElementById('sImg');img.src=E(L[1]);img.dataset.base=img.src;}
+sR.addEventListener('input',stress);stress();
+
+// HP preview (handoff PRD F14 + App Flow J6)
+const hR=document.getElementById('hRange');
+function hpf(){const v=+hR.value,img=document.getElementById('hImg');let face=18,col='#4FA56B',ban='None',note='Pet shows its mood or stress face.';
+ if(v<=59){col='#D39A2E'}
+ if(v<=40){face=23;ban='"BOBO is getting hungry and lonely" + Turn on rest mode';note='23 drowsy is also the face for the user\'s "Tired" mood.'}
+ if(v<=20){face=6;col='#CF4A42';ban='"BOBO is tired, a snack would help 🌻"';note='Low HP looks tired, never sad (D23).'}
+ if(v===0){face=4;ban='Revive (3 left) + 24 h countdown';note='Faint sheet S21 opens on next app open, never in quiet hours.'}
+ img.src=E(face);img.dataset.base=img.src;const f=document.getElementById('hFill');f.style.width=v+'%';f.style.background=col;
+ document.getElementById('hNum').textContent=v+'%';document.getElementById('hBanner').textContent=ban;document.getElementById('hNote').textContent=note;}
+hR.addEventListener('input',hpf);hpf();
+
+// Tap BOBO: bounce + random tap face, then back to the state face
+document.querySelectorAll('.stage img').forEach(img=>img.addEventListener('click',()=>{img.src=E([1,21,5][Math.floor(Math.random()*3)]);img.classList.remove('bouncing');void img.offsetWidth;img.classList.add('bouncing');clearTimeout(img._t);img._t=setTimeout(()=>{img.src=img.dataset.base;img.classList.remove('bouncing')},900)}));
+
+// Demo timeline
+const scenes=[['Hook','pt',10],['Stork','pt',10],['Feels your day','p1',20],['Asks, not nags','p1',15],['Real chat','p1',20],['Small action','p1',15],['Care · hug','p3',20],['Memory','p1',15],['Real stakes','p2',20],['Life Replay','p2',15],['Safety','pt',10]];
+document.getElementById('timeline').innerHTML=scenes.map(([n,c,s],i)=>`<div class="${c}" style="flex:${s}"><b>${i} · ${s}s</b>${n}</div>`).join('');
+
+// Inconsistencies
+const issues=[
+ ['bad','Two different files are both "PRD v3.1"','Root copy: cream-white pet drawn in CSS, hosted Qwen, stress looks "fanning itself / blanket and cloud". Handoff copy: pixel ginger hamster, RunPod Qwen3-8B + Qwen3Guard, emote map, D23 negative emotions. Anyone opening the root file builds the wrong pet.'],
+ ['bad','Design sources are referenced but absent','PRD points to BOBO_Team_Brief_v3.pdf; PRODUCT.md to brief/BOBO_Team_Brief_v3.1.html and BOBO UIUX Brief v1.md. None are in the folder or the handoff zip. The shared tokens file from prompt 1-C does not exist yet.'],
+ ['bad','Palette file disagrees with the art','bobo_palette.png (#B9B29C, #A09277…) is a muted real-hamster palette. Emotes use saturated ginger ≈ #E8A870, cream ≈ #F8E8D8 and pink cheeks ≈ #F8B8B0.'],
+ ['warn','Broken asset in BOBO_32_emotes.zip','14_bobo_waving.png is 617 bytes and effectively transparent. The handoff copy is fine; 15_loving was also replaced there. The old zip invites the wrong files.'],
+ ['warn','One face, several meanings','23 drowsy = user "Tired" mood and HP ≤ 40% warning. 18 cheerful = Happy mood and stress 26–50. 09 relieved = Calm mood, safety mode and post-anger. 28 anxious = Stressed mood and stress 76–100. Users cannot read the pet\'s state from its face alone.'],
+ ['warn','Colour meanings collide','Green = HP healthy and stress relaxed. Amber HP vs orange busy stress. Pink = high stress ring and BOBO\'s cheeks. Three coloured indicators sit around one pet on Home.'],
+ ['warn','Icon collision on the heart','♡ Need help in the top bar; heart overlay and 20 heart eyes for hugs; 🤗 Hug button. The safety control should not look like a love/hug control.'],
+ ['warn','Stork art style vs pet art style','Stork spec: "cute, dreamy, soft pastels", SVG layers. Pet: pixel art. Mixed rendering will look like two apps.'],
+ ['warn','Social pillar vs friend mechanics','Pillar 3 and the target "6 of 10 would invite a friend" vs App Flow decision 6: no invite links or QR for friends, exact username search only, max 8.'],
+ ['warn','Memorial card hides the hook','The tomb line "passed away from loneliness" is the most shareable sentence in the product, but D10 forbids it on any shared card, even by choice.'],
+ ['info','Same action, many doors','Logging a meal: quest row, + Log, reminder banner, chat quick reply, watch. Check-in: + Check in, daily prompt, stress check. Needs one obvious primary action.'],
+ ['info','Three protections, one idea','Quiet hours (delay), rest mode (protect, 3 days/month) and hard-time shield (protect, 72 h) are distinct in rules but look identical to a user ("HP didn\'t drop").'],
+ ['info','Minor wording drift','Demo scene 3 lists "Done / Not yet / Later / Chat"; App Flow S7 uses "I\'ve eaten". Root PRD says Load Demo Experience opens a shared sandbox; handoff opens an Aina/Jason sheet.']
+];
+const sevName={bad:'High',warn:'Medium',info:'Low'};
+document.getElementById('issues').innerHTML=issues.map(([s,t,d],i)=>`<div class="issue"><span class="chip ${s==='info'?'':s} sev">${sevName[s]}</span><b>${i+1}. ${t}</b><p>${d}</p></div>`).join('');
+
+const imp=[
+ ['Mark the handoff PRD v3.1 canonical; rename or archive the root copy','All','XS'],
+ ['Build one token file from the emote art: cream, ginger, outline brown, cheek pink, plus a separate semantic set for HP and stress that never reuses pet colours','Clarity','S'],
+ ['Pick a type pair: rounded display face that suits pixel art + plain readable body face; tabular numbers for HP and timers; CJK fallback if Chinese copy is used','Clarity','S'],
+ ['Home: one primary meter (HP); stress as a small labelled chip instead of a second ring; growth as a level badge or moved to Me','Clarity','M'],
+ ['Merge + Check in and + Log into one "+" sheet: How do you feel / What did you do','Clarity · Function','S'],
+ ['Add a short text badge under the pet face ("Tired", "Low HP", "Busy day") so repeated faces are never ambiguous','Clarity','XS'],
+ ['Surface Replay on Home and add a day-1 "BOBO has arrived" share card after the stork','Viral','M'],
+ ['Allow an invite link or QR for friends (consent stays: both sides accept)','Viral','S'],
+ ['Optional toggle to show the cause of death on the memorial card, off by default','Viral','XS'],
+ ['Distinct icons: lifebuoy or "Help" text for Need help; heart only for hugs','Clarity · Trust','XS'],
+ ['Defer Preferences (S3) until after the first Home visit; keep tutorial Part 1 under 30 s','Clarity','S'],
+ ['Draw the stork in the same pixel style, or use a still pixel image (PRD fallback)','Clarity','S'],
+ ['Fold the Body tab into a Home card for the hackathon; keep its graphs one tap deep','Function · Clarity','M']
+];
+document.getElementById('improveRows').innerHTML=imp.map(([c,k,e],i)=>`<tr><td>${i+1}</td><td>${c}</td><td>${k}</td><td class="mono">${e}</td></tr>`).join('');
+</script>
+
+<!--claude-mermaid-runtime-begin:3847-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+function source(el){
+var out='';
+for(var n=el.firstChild;n;n=n.nextSibling){
+if(n.nodeType===3)out+=n.data;
+else if(n.nodeName==='BR')out+='<br>';
+else if(n.nodeType===1)out+=(out.slice(-1)==='<'&&n.textContent[0]==='>'?'<'+n.localName+'>':'')+source(n);
+}
+return out;
+}
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:source(pre),text:pre.textContent};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).catch(function(e){
+if(it.src===it.text)throw e;
+return mermaid.render(id,it.text);
+}).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+
+</body></html>
