@@ -1,0 +1,77 @@
+# BOBO UI/UX recheck log (branch `design/strict-cindy-uiux-prd33`)
+
+Restyle of the front end to Cindy's approved designs, following PRD v3.3 (`design-previews/prd_reference/BOBO_PRD_v3.3.md`) and `design-previews/BOBO_UIUX_Final/00_README/APPROVAL_STATUS.md`. Nothing here was pushed. Every item below is for the team to debug and recheck.
+
+Screenshots: `docs/uiux_screens/before/` (Phase 0) and `docs/uiux_screens/after/` (Phase 7), same file names, 390 px wide, signed in as the demo account Aina (seeded locally with `bun seed/demo.ts`). `console.json` in each folder lists the browser console errors per screen.
+
+## Phase 0: baseline
+
+### Tests before any change
+
+`bun test` → **598 pass, 0 fail** (4864 expect() calls, 35 files, 85 s). `server/prelaunch.test.ts` prints "request failed: Error" while still passing (expected log from a negative test).
+
+### Starting point
+
+The repo already carried part of Cindy's design before this branch (PR #11, commits `1218295`, `72e8727`, `8300b8e`): cozy-room tokens in `public/css/tokens.css`, self-hosted Fredoka and Nunito, the Concept F room on Home, the dialogue box and "Today's tiny things" notes, and BOBO sleeping (24) in quiet hours. This branch checks and extends that work; it does not redo it.
+
+### View → PRD screen → design source
+
+Design priority used: 1) `01_approved/*`, 2) `02_pending_confirmation` v5 → v4 → v3 → body_nav_proposal (logged as PENDING DESIGN USED), 3) official canvas renders (reference look only). Never used: `03_proposals_in_review`, `09_archive`.
+
+| View (`public/js/views/`) | PRD screen | Design followed | Status of that design |
+|---|---|---|---|
+| welcome.js | S1 | `01_approved/first_run_content/Q7_origin_story.md` (copy) + `02_pending_confirmation/first_run_preview_v5` (layout) | content approved; layout PENDING |
+| auth.js (+ auth_rules.js, read only) | S1b, S26 | first_run_preview_v5 sign-in / sign-up | PENDING |
+| stork.js | S2 | first_run_content (9 s, Skip, reduced motion) + v5 layout; stork art = placeholder | content approved; layout PENDING; art not made |
+| preferences.js | S3 | first_run_preview_v5 | PENDING |
+| tutorial.js | S25 | first_run_preview_v5 (tour on live Home components) | PENDING |
+| home.js, pet_figure.js | S4 | `01_approved/home_concept_F` + `01_approved/emotion_context_v2.2` | approved (room art pending) |
+| mood.js | S5 | home_concept_F / emotion v2.2 check-in sheet | approved |
+| log.js | S6 | home_concept_F | approved |
+| reminder.js | S7 | home_concept_F dialogue box + emotion v2.2 | approved |
+| watch.js | S15 | NO DESIGN (no approved watch; v3–v5 watch sheet pending) → tokens only | none approved |
+| rest_mode.js | S14 (rest mode) | official canvas Me board (reference) | reference |
+| faint.js | S21, S21b | emotion v2.2 faint state (look only) → tokens | approved (state), no screen design |
+| chat.js | S8, S9 | official canvas Chat board (reference) + first_run_preview_v5 Chat | reference + PENDING |
+| crisis.js | S10 | colours/fonts only (all safety text, numbers and buttons unchanged) | – |
+| card.js | S9 memory card | v5 `chat_memory_card_390.png` | PENDING |
+| body.js | S16 | first_run_preview_v4 / v5 Body | PENDING |
+| stress_check.js | S17 | v4 / v5 stress sheet | PENDING |
+| memories.js | S11, S12 | official canvas Memories board (reference). Preview v6 NOT used | reference |
+| replay.js | S13 | NO DESIGN (v6 is a proposal) → tokens only | none approved |
+| memorial.js | S22, S23 | `care_circle_friends_v8_canvas` board 5 "Friend's Memorial" | approved, frozen |
+| care_circle.js | S18, S19, S20 | `care_circle_friends_v8_canvas` + official canvas Friends board + `05_assets/env_friends_v8` | approved, frozen |
+| me.js, colours.js | S14 | official canvas Me board (reference) + v4/v5 More sheet | reference + PENDING |
+| about.js | S24 | NO DESIGN → tokens only | – |
+| demo_panel.js | ~~S27~~ (removed by PRD C7) | NO DESIGN, not styled into the main UI | – |
+
+### PRD conflicts and pending items that touch the front end
+
+| # | Item | Decision on this branch |
+|---|---|---|
+| P1 | `CLAUDE.md` and `design-previews/README.md` say the official PRD is **v3.1**; this task says follow **v3.3**. PRD v3.3 line 3 says "approved", line 5 says "Not approved". | Followed v3.3 for frontend scope, as the task asks; changed nothing that v3.1 and v3.3 disagree on in behaviour. Needs team ratification. |
+| P2 | Navigation: v3.1 Home·Body·Chat·Memories·Me; D27 (Cindy, approved earlier, now under review) Home·Chat·Memories·Friends·Me; v3.3 C8 Home·Body·Chat·Memories·More (pending Cindy). | Kept the current tabs and routes; restyled only. See CONFLICT rows. |
+| P3 | C5/C6: v3.3 moves demo accounts inside Sign in and renames buttons ("Take the quick tour", "I already have an account"); the app has "Start" and "Load Demo Experience" on Welcome, and `test/tutorial.test.ts` requires a `/tutorial` link labelled exactly "Start". | Kept current behaviour and labels (tests are off-limits). Logged. |
+| P4 | C7 removes S27 Demo Controls; the app ships `demo_panel.js`. | Left as is, not styled into the main UI. |
+| P5 | C4 / U17: 14-day colour unlock vs `CLAUDE.md` rule 1 "never add streaks". | Not touched. |
+| P6 | U1 / U6 (C14): emotion mappings pending. v2.2 uses draft emotes 33 (busy), 34 (high), 35 (stretch) and 10 (meal reminder); the code uses 13 (busy), 28 (high). | No mapping changed. |
+| P7 | U2 / U3 (C13): HP values provisional. | Display only; no HP logic touched. |
+| P8 | U8: demo triggers without Demo Controls. | Not touched. |
+| P9 | U10: which demo-week entry points remain. | Existing "Load demo week" entry points kept. |
+| P10 | U12 (C18): workout in official Body pending. | Workout not shown from the official API. |
+| P11 | U14 (C16): growth-level rewards pending. | Nothing built. |
+| P12 | Global tokens not approved (`04_design_system/tokens_from_previews.css`). | Values taken from approved previews' own CSS; any token from that file is logged. |
+| P13 | Missing from the bundle (MISSING_REGISTER M1–M8): Emotion v2.2 written spec, final room art, stork art and sounds, emotes 33–36, v5 screenshots. | Placeholders kept; logged per screen. |
+
+## Log
+
+| Phase | Screen (S#) | Type | What | Design file | PRD ref | Code file | Notes |
+|---|---|---|---|---|---|---|---|
+| 0 | all | CONFLICT (PRD vs design / yj vs Cindy) | Source-of-truth conflict: CLAUDE.md names PRD v3.1; task and v3.3 name v3.3; v3.3 contradicts itself on approval (line 3 vs line 5). | `design-previews/README.md`, `UPLOAD_PROVENANCE.md` #1, #7 | v3.3 header | CLAUDE.md | Team to ratify v3.3 before merge. |
+| 0 | nav (all) | CONFLICT – nav C8 vs Cindy pending | Three tab bars on record (v3.1, D27, C8). Current app = v3.1 (Home·Body·Chat·Memories·Me). Kept as is. | `APPROVAL_STATUS.md` rows D27 / Body·More | §9 nav, C8 | `public/index.html` | Approved boards draw D27 (Friends tab, no Body); v3.3 wants More sheet. |
+| 0 | S1 | CONFLICT (PRD vs design / yj vs Cindy) | PRD S1 says "Take the quick tour" / "I already have an account"; `test/tutorial.test.ts` locks Welcome's Start link text to "Start". | first_run_preview_v5 | S1, C5 | welcome.js | Kept "Start". |
+| 0 | S1, S1b | CONFLICT (PRD vs design / yj vs Cindy) | C6 puts demo accounts inside Sign in; app has "Load Demo Experience" on Welcome. Behaviour change → not done. | first_run_preview_v3–v5 | C6, D17 | welcome.js, auth.js | |
+| 0 | ~~S27~~ | CONFLICT (PRD vs design / yj vs Cindy) | C7 removed Demo Controls; `demo_panel.js` still ships. | – | C7 | demo_panel.js | Code decision for later (PRD "Follow-up needed"). |
+| 0 | S4 | NOT DONE – needs behaviour | Emotion v2.2 states with no matching state in code: stretch reminder (35, draft), wind-down/sleep reminder (23 → 24), meal reminder face 10, supportive-conversation-open face 15, hug-received face 20/15, quest-done gentle 15, safety face 9 in Home overlay. Not mapped (C14/C21). | `01_approved/emotion_context_v2.2/app.js` | C14, U1/U6 | pet.js (read only) | v2.2 written spec missing (M7). |
+| 0 | S4, S16 | CONFLICT (PRD vs design / yj vs Cindy) | v2.2 busy = 33, high = 34 (draft emotes); code busy = 13, high = 28 (PRD C14 "13 and 28 here"). Kept 13/28. | emotion_context_v2.2 | C14, F13 | pet.js | Emotes 33–36 are drafts. |
+| 0 | all | POSSIBLE FUNCTION LOSS | Console shows one 404 on Welcome, on the watch overlay and after Need help (before any change). | – | – | – | Pre-existing; see Phase 7 for the resource. |
