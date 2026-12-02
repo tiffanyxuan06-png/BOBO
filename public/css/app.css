@@ -100,6 +100,16 @@ h3 {
   }
 }
 
+/* Phones: only the screen area scrolls, never the page behind it, so a tab can't open part-way down
+   (behaviour only; nothing visible changes). */
+@media (max-width: 599px) {
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
 /* ---------- Top bar ---------- */
 
 .topbar {

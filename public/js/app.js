@@ -245,8 +245,19 @@ function paint(screen, content, focus) {
   }
 
   els.view.replaceChildren(content);
-  els.view.scrollTop = 0;
   if (focus) els.view.focus({ preventScroll: true });
+  scrollToTop();
+}
+
+// Every screen opens at its top, even when the last one was scrolled down. The screen area is shared,
+// so also: stop a fling still running on it (iOS keeps it going and ignores scrollTop), and undo any
+// scroll of the page itself (a phone can move it, e.g. older Safari focusing the view).
+function scrollToTop() {
+  els.view.style.overflowY = "hidden";
+  els.view.scrollTop = 0;
+  void els.view.offsetHeight; // apply the pause before scrolling is turned back on
+  els.view.style.overflowY = "";
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
 }
 
 function buildView(route, params = {}) {

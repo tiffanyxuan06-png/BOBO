@@ -103,7 +103,8 @@ export function renderChat(ctx) {
         ? [bubble({ who: "bobo", text: ASK.greeting })]
         : [bubble({ who: "bobo", text: GREETING }), quickReplies()]; // empty state (App Flow §4)
     log.replaceChildren(...children, typing);
-    scrollDown();
+    // A new chat opens at the top (BOBO's greeting first); a running one shows its latest message.
+    if (items.length) scrollDown();
   }
   const scrollDown = () => requestAnimationFrame(() => {
     const view = document.getElementById("view");
