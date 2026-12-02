@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOBO UI/UX hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&family=Pixelify+Sans:wght@500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: cozy, tidy studio shelf for one design project
+IDEA: a pinboard on the wall of BOBO's cozy room
+PICTURE: the 7 latest design cards, each a chunky pixel-outlined card
+COLOUR and TYPE: oat paper, cocoa ink, apricot actions, sage done, rose care; Fredoka + Nunito, Pixelify for tags
+LAYOUT: title, latest board grid, files shelf, specs, older boards, missing items
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#F8E9D6,#2A211D);--card:light-dark(#FFF8EF,#3A2E28);--ink:light-dark(#3B2F2A,#F6E9DA);--soft:light-dark(#6E5A4E,#CDB9A8);
+--line:light-dark(#3B2F2A,#120D0B);--apricot:light-dark(#F4A261,#E8945A);--sage:light-dark(#CFE6C2,#4C6B45);--rose:light-dark(#F7D0DA,#6E3D4A);--honey:light-dark(#FBE3B0,#6A5326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:radial-gradient(light-dark(#EBD5BD,#3A2E28) 1.2px,transparent 1.2px);background-size:18px 18px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px;margin-bottom:6px}h3{font-size:19px}
+.lead{color:var(--soft);max-width:64ch;margin:10px 0 0}
+.sec-note{color:var(--soft);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:18px;box-shadow:3px 3px 0 var(--line);padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.tag{font-family:"Pixelify Sans",monospace;font-size:13px;display:inline-block;padding:2px 10px;border:2px solid var(--line);border-radius:999px;align-self:flex-start}
+.t-ok{background:var(--sage)}.t-wait{background:var(--honey)}.t-ref{background:var(--rose)}.t-area{background:var(--card)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;font:700 15px Nunito,sans-serif;color:#3B2F2A;background:var(--apricot);border:2.5px solid var(--line);border-radius:14px;box-shadow:3px 3px 0 var(--line);text-decoration:none;cursor:pointer;margin-top:auto;align-self:flex-start}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn:focus-visible,a:focus-visible{outline:3px solid #4F7BA6;outline-offset:3px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.meta{font-family:"Pixelify Sans",monospace;font-size:13px;color:var(--soft)}
+.judge{width:100%;border:2.5px solid var(--line);border-radius:12px;display:block;background:#fff}
+ul.plain{margin:0;padding-left:20px}ul.plain li{margin:4px 0}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.item a{color:var(--ink);font-weight:700}
+.status{font-size:14px;color:var(--soft);margin-top:10px;min-height:1.5em}
+.warn{background:var(--honey);border:2.5px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:3px 3px 0 var(--line)}
+footer{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<span class="tag t-area">Santai Hack Week · updated 2 Dec 2026</span>
+<h1 style="margin-top:12px">BOBO UI/UX design interface</h1>
+<p class="lead">Every latest BOBO design file in one place: the current design boards, the asset zips, the judging criteria and the specs. Older boards are listed at the bottom for reference.</p>
+</header>
+
+<section class="band" id="latest">
+<h2>Latest design boards</h2>
+<p class="sec-note">These 7 are also in the "BOBO UI/UX design interface" folder on your Artifacts page.</p>
+<div class="grid" id="latestGrid"></div>
+</section>
+
+<section class="band" id="files">
+<h2>Files</h2>
+<p class="sec-note">The original files from the Santai Hack Week project.</p>
+<div class="grid">
+<div class="card"><span class="tag t-area">Zip · 66 files · 2.8 MB</span><h3>BOBO_Handoff_v1.zip</h3><p>Original v1 handoff pack (29 Nov). The base the 1 Dec design sync merged against.</p><div class="row"><button class="btn" data-file="BOBO_Handoff_v1.zip">Download</button></div></div>
+<div class="card"><span class="tag t-area">Zip · 32 PNGs · 2.5 MB</span><h3>BOBO_32_emotes.zip</h3><p>The original pixel emotes 01–32. Reuse these exactly; never regenerate them.</p><div class="row"><button class="btn" data-file="BOBO_32_emotes.zip">Download</button></div></div>
+<div class="card"><span class="tag t-area">Image · PNG</span><h3>Judging criteria</h3><img class="judge" src="files/Judging_criteria.png" alt="Santai Hack Week judging criteria"><div class="row"><button class="btn ghost" data-file="Judging_criteria.png">Download</button></div></div>
+</div>
+<p class="status" id="dlStatus" role="status"></p>
+</section>
+
+<section class="band" id="specs">
+<h2>Specs and docs</h2>
+<p class="sec-note">These 4 docs live in the Santai Hack Week project's docs list.</p>
+<div class="list">
+<div class="item"><div><strong>BOBO PRD v3.1</strong><div class="meta">30 Nov · main product spec</div></div><span class="tag t-wait">Out of date</span></div>
+<div class="item"><div><strong>BOBO_Design_Sync_Status</strong><div class="meta">1 Dec · repo vs approved design, 8 open conflicts</div></div><span class="tag t-ok">Current</span></div>
+<div class="item"><div><strong>BOBO_Care_Circle_Asset_Spec</strong><div class="meta">1 Dec · Friends V8 art, anchors, responsive rules</div></div><span class="tag t-ok">Final</span></div>
+<div class="item"><div><strong>HOME_ASSET_SPEC</strong><div class="meta">1 Dec · Concept F room art, 16 images to generate</div></div><span class="tag t-wait">Proposed</span></div>
+</div>
+<div class="warn" style="margin-top:18px">
+<h3>Changes made after PRD v3.1</h3>
+<ul class="plain" style="margin-top:8px">
+<li>Story: storks from a sky kingdom deliver newborn BOBOs. The opening is 9 s, with Skip and a reduced-motion version (PRD says 5 s).</li>
+<li>The stork opening also replays when a new BOBO arrives after a permanent death. It never replays after a revive or a normal sign-in.</li>
+<li>7 fur colours unlock after 14 login days in a row. A missed day resets the count until they unlock. Once unlocked, they stay. A missed login never costs HP or rewards. (PRD ties colours to growth levels.)</li>
+<li>Aina and Jason demo accounts stay but aren't shown prominently on the welcome screen. There's no presenter Demo Controls panel.</li>
+<li>HP numbers such as +20 are placeholders until you approve the HP mechanics.</li>
+<li>Emotion and context system v2.2 approved. Home Concept F layout approved; the final room art is still pending.</li>
+<li>Friends / Care Circle v1.3 is final and frozen.</li>
+<li>Tabs: proposal to bring Body back as Home · Body · Chat · Memories · More. Waiting for your approval.</li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="missing">
+<h2>Not in this hub yet</h2>
+<p class="sec-note">These were made in earlier chats but never uploaded to the project, so I couldn't add them. Upload them to the project and I'll add them here.</p>
+<ul class="plain">
+<li>Handoff v1.3 (final Friends design) and the interim design handoff v1.4</li>
+<li>Draft emotes 33–36 and any newer emote drafts</li>
+<li>Friends V8 environment art (<code>assets/env/friends/</code>)</li>
+<li>The merged working copy described in the design sync doc</li>
+</ul>
+</section>
+
+<section class="band" id="older">
+<h2>Older boards (kept for reference)</h2>
+<div class="list" id="olderList"></div>
+</section>
+
+<footer class="band">Organised 2 Dec 2026 from the Santai Hack Week project and your artifacts.</footer>
+
+<script>
+{
+const latest=[
+["BOBO Cozy Room UI · latest","Main design canvas: all current boards, including Friends","Main canvas","t-ok","https://claude.ai/artifact/QLFhf9TqYCG5PSqgpMMDV4"],
+["BOBO Home · Concept F · Cozy Home","Approved Home layout and interactions; room art pending","Home · approved","t-ok","https://claude.ai/artifact/AcmLdzEvaczDGmZWXFRdTY"],
+["BOBO Home version check","Side-by-side check of Home versions","Home","t-area","https://claude.ai/artifact/Vai1YDtxxUU26cPph9w72F"],
+["BOBO · first-run preview v3","Stork opening, naming and first-run flow","Onboarding","t-ok","https://claude.ai/artifact/Hpb6raGPjcccuU6Zzxp53m"],
+["BOBO emotion & context · preview v2","Emotion and context system v2.2","Emotion · approved","t-ok","https://claude.ai/artifact/AJ1czmy2cMb2iuFA29YBHg"],
+["BOBO Care Circle · Island preview","Friends island, gardens, map and memorial","Friends · final","t-ok","https://claude.ai/artifact/4YdbzqWRrEUyCpsSbvQwkn"],
+["BOBO Body navigation proposal","Home · Body · Chat · Memories · More","Nav · waiting","t-wait","https://claude.ai/artifact/Q5TBVrbavBZgdXUbRzPPTb"]];
+const older=[
+["BOBO · first-run preview v2","1 Dec","https://claude.ai/artifact/54fS2gUCSddwQMviW1LE2R"],
+["BOBO · first-run story & content updates","1 Dec","https://claude.ai/artifact/3YmftPGdUfLVEPihGX31WT"],
+["BOBO Home tab · 5 visual concepts","1 Dec","https://claude.ai/artifact/CmEgNNMTtL9DCRTZCys8kr"],
+["BOBO Warm Healing UI v1","30 Nov","https://claude.ai/artifact/3NVLfjzYhdU7CaY3ahaZvb"],
+["BOBO Design Review","30 Nov","https://claude.ai/artifact/8pEyr8vb7cjCg97y6qKxCt"],
+["BOBO UI/UX prototype","28 Nov","https://claude.ai/artifact/GsoBnTZFGeH4RGctyqabmA"],
+["BOBO wireframes","27 Nov","https://claude.ai/artifact/4uWewiB6iE744LEvb6cN8e"]];
+document.getElementById('latestGrid').innerHTML=latest.map(([t,d,tag,c,u])=>`<div class="card"><span class="tag ${c}">${tag}</span><h3>${t}</h3><p>${d}</p><a class="btn" href="${u}" target="_blank" rel="noopener">Open</a></div>`).join('');
+document.getElementById('olderList').innerHTML=older.map(([t,d,u])=>`<div class="item"><a href="${u}" target="_blank" rel="noopener">${t}</a><span class="meta">${d}</span></div>`).join('');
+const st=document.getElementById('dlStatus');
+const urls={'BOBO_Handoff_v1.zip':'/_blob/3c53f103e0b2046aaef656ec779dd7a9','BOBO_32_emotes.zip':'/_blob/101e98bb3879213caec2f6b2554f7818'};
+let dl=null;
+if(window.claude&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
+document.querySelectorAll('[data-file]').forEach(b=>b.addEventListener('click',async()=>{
+const f=b.dataset.file;const src=urls[f]||('files/'+f);
+if(!dl){st.textContent='Opening '+f+'…';location.href=src;return}
+try{st.textContent='Preparing '+f+'…';const r=await fetch(src);if(!r.ok)throw new Error(r.status);const blob=await r.blob();await dl.save({filename:f,data:blob});st.textContent='Saved '+f+'.'}
+catch(e){st.textContent='Download of '+f+' was cancelled or failed. Try again.'}
+}));
+}
+</script>
+</body>
+</html>

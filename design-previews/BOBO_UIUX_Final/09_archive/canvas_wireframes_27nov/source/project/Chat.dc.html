@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO chat and memories</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#1E1B24}
+.ph{width:360px;height:740px;border:1px solid #fff;border-radius:40px;background:linear-gradient(170deg,#FFF0E8 0%,#FBEFF4 45%,#F1EAFB 100%);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;box-shadow:0 24px 60px rgba(110,80,170,.18)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 8px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.help{font:inherit;font-size:12px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.75);padding:6px 12px;min-height:32px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.1)}
+.bd{flex:1;padding:8px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.tabs{display:flex;justify-content:space-around;margin:0 14px 14px;padding:12px 0;border-radius:24px;background:rgba(255,255,255,.8);font-size:11px;color:#6B6078;box-shadow:0 4px 16px rgba(110,80,170,.1)}
+.tabs .on{color:#1E1B24;font-weight:700}
+.box{border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:12px 14px;font-size:13px;line-height:1.45;background:rgba(255,255,255,.66);box-shadow:0 4px 18px rgba(110,80,170,.08)}
+.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.85);padding:10px 16px;min-height:44px;color:#1E1B24;box-shadow:0 2px 8px rgba(110,80,170,.08)}
+.pri{background:#1E1B24;border-color:#1E1B24;color:#fff}
+.lbl{font-size:11px;color:#6B6078;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.out{width:360px;font-size:13px;line-height:1.5;margin:18px 0 0;color:#3D3548}
+.tag{display:inline-block;font-size:10px;font-weight:600;border-radius:999px;padding:3px 8px;color:#5B4A86;background:#ECE4FB}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid #fff;border-radius:999px;background:rgba(255,255,255,.8);padding:8px 14px;min-height:36px;color:#1E1B24}
+</style>
+</helmet>
+<div style="width:1656px;height:1080px;box-sizing:border-box;padding:40px 48px;background:linear-gradient(135deg,#EEE6FD 0%,#F7EEF8 50%,#FDEFE6 100%);display:flex;flex-direction:column;gap:24px">
+<div>
+<h1 style="margin:0;font-size:28px">3 · Real conversation and memories you approve</h1>
+<p style="margin:6px 0 0;font-size:15px;color:#444">Demo scenes 4 and 7 · F04, F08, F05 · Qwen + RAG + memory · Nothing is saved without a tap</p>
+</div>
+<div style="display:flex;gap:40px">
+
+<div>
+<div class="ph">
+<div class="top"><span>Chat with Mochi</span><button class="help">Need help</button></div>
+<div style="padding:0 20px 8px;font-size:11px;color:#555;border-bottom:1.5px solid #ddd">BOBO is an AI, not a therapist</div>
+<div class="bd" style="gap:10px;padding-top:12px">
+<div class="box" style="align-self:flex-start;max-width:78%;background:#fff">Have you eaten yet? <span class="tag">from meal reminder</span></div>
+<div class="box" style="align-self:flex-end;max-width:78%;border-color:#B79CF5">I'm too stressed to eat</div>
+<div class="box" style="align-self:flex-start;max-width:82%;background:#fff">That sounds like a lot. Even a tiny bite helps. Could you grab a banana and a glass of water? I'll wait right here.</div>
+<div class="row" style="font-size:11px;color:#555"><span>Used: stress 82 (demo) · mood "stressed" · 0 meals today</span></div>
+<div class="box" style="align-self:flex-end;max-width:78%;border-color:#B79CF5">I ate a banana!</div>
+<div class="box" style="align-self:flex-start;max-width:82%;background:#fff">Yay! +1 heart for both of us.</div>
+<div class="box" style="align-self:flex-start;border-style:dashed;border-color:#D7C9F3;color:#555">● ● ● Mochi is typing</div>
+<div style="flex:1"></div>
+<div class="row"><button class="chip">I ate</button><button class="chip">Not hungry</button><button class="chip">Just tired</button></div>
+<div class="row" style="flex-wrap:nowrap"><label style="flex:1"><span style="position:absolute;left:-9999px">Message</span><input placeholder="Talk to Mochi…" style="width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #fff;border-radius:12px"></label><button class="btn pri">Send</button></div>
+</div>
+<nav class="tabs"><span>Home</span><span>Body</span><span class="on">Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S8 Chat.</b> Outcome: a real Qwen reply in under 5 s, kind, under 60 words, at most one small action. On failure: Retry, then a labelled "backup reply".</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Chat with Mochi</span><button class="help">Need help</button></div>
+<div class="bd" style="gap:10px">
+<div class="box" style="align-self:flex-end;max-width:78%;border-color:#B79CF5">I finished my assignment!</div>
+<div class="box" style="align-self:flex-start;max-width:82%;background:#fff">You did it! I'm so proud of you.</div>
+<div class="box" style="border:2px solid #C6B0F8;display:flex;flex-direction:column;gap:8px">
+<div class="lbl">Save this little win?</div>
+<div style="font-size:14px"><b>Finished my assignment</b><br>27 Nov · mood: proud <span class="tag">AI-suggested</span></div>
+<div class="row"><button class="btn pri" style="flex:1">Save</button><button class="btn">Edit</button><button class="btn">Not now</button></div>
+</div>
+<div class="box" style="text-align:center;font-size:12px;color:#555">Saved to Our Memories</div>
+<div class="box" style="align-self:flex-end;max-width:78%;border-color:#B79CF5">What did I achieve this week?</div>
+<div class="box" style="align-self:flex-start;max-width:86%;background:#fff">From your saved memories: you finished your assignment (27 Nov) and went for a walk with Jason (25 Nov).<div class="row" style="margin-top:6px"><span class="tag">2 memories used</span></div></div>
+<div class="box" style="font-size:12px;color:#555;border-style:dashed;border-color:#D7C9F3">No memories match? "I don't have that saved yet."</div>
+</div>
+<nav class="tabs"><span>Home</span><span>Body</span><span class="on">Chat</span><span>Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S9 Save memory + Ask BOBO.</b> Outcome: BOBO spots a meaningful moment and asks. Ask BOBO answers only from saved memories and never invents one.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>Our Memories</span><button class="help">Need help</button></div>
+<div class="bd" style="gap:10px">
+<label><span style="position:absolute;left:-9999px">Search memories</span><input placeholder="Search memories" style="width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #fff;border-radius:12px"></label>
+<div class="row"><button class="chip" style="border-color:#B79CF5;font-weight:600">All</button><button class="chip">Happy</button><button class="chip">Hard days</button><button class="chip">This week</button></div>
+<div class="box" style="border:2px solid #C6B0F8;display:flex;justify-content:space-between;align-items:center"><span><b>Your week with Mochi</b><br>23–29 Nov is ready</span><button class="btn pri">Play</button></div>
+<div class="box" style="background:#fff"><div class="lbl">I noticed</div>On days you logged lunch before 2 PM, your stress score after 6 PM was lower (5 of 7 days, 23–29 Nov).<div style="font-size:11px;color:#555;margin-top:4px">Data used: meal logs, demo stress · not a diagnosis</div></div>
+<div class="lbl">27 Nov</div>
+<div class="box">◉ Finished my assignment <span class="tag">proud · you</span></div>
+<div class="lbl">25 Nov</div>
+<div class="box">◉ Walk with Jason after class <span class="tag">happy · you</span></div>
+<div class="box">◉ Long day at the lab <span class="tag">tired · AI</span></div>
+<div class="box" style="display:flex;justify-content:space-between"><span>Memorial · 1 tomb</span><span>›</span></div>
+</div>
+<nav class="tabs"><span>Home</span><span>Body</span><span>Chat</span><span class="on">Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S11 Memories timeline.</b> Outcome: saved moments by date with mood icons; search by word, mood or week. User moods and AI labels look different. The Replay banner and Memorial live here.</p>
+</div>
+
+<div>
+<div class="ph">
+<div class="top"><span>‹ Memory</span><button class="help">Need help</button></div>
+<div class="bd">
+<div class="lbl">27 Nov 2026 · 4:12 PM</div>
+<div style="font-size:22px;font-weight:700">Finished my assignment</div>
+<div class="box" style="line-height:1.5">Submitted it after three late nights. Celebrated with Mochi and a teh tarik.</div>
+<div class="lbl">Mood</div>
+<div class="row"><span class="box" style="padding:8px 12px">Proud · 4/5 <span class="tag">you</span></span></div>
+<div class="lbl">Tags</div>
+<div class="row"><span class="tag">study</span><span class="tag">win</span></div>
+<div class="lbl">From</div>
+<div class="box" style="font-size:12px;color:#444">Chat, 27 Nov · "I finished my assignment!"</div>
+<div style="flex:1"></div>
+<div class="row"><button class="btn" style="flex:1">Edit</button><button class="btn" style="flex:1;border-color:#F3C2D2;color:#B4234F">Delete</button></div>
+<div class="box" style="font-size:12px;color:#444;border-style:dashed;border-color:#D7C9F3">Delete removes it from search and from Mochi's memory for good.</div>
+</div>
+<nav class="tabs"><span>Home</span><span>Body</span><span>Chat</span><span class="on">Memories</span><span>Me</span></nav>
+</div>
+<p class="out"><b>S12 Memory detail.</b> Outcome: the user can read, edit or delete any memory. A deleted memory never comes back in chat or Ask BOBO.</p>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1656,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

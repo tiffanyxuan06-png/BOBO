@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mochi character sheet and visual system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes mBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.97)}}
+.m-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:mBreathe 3.2s ease-in-out infinite}
+@keyframes mBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-16px)}65%{transform:translateY(0) scale(1.05,.95)}}
+.m-bounce{transform-box:fill-box;transform-origin:50% 100%;animation:mBounce .9s ease-in-out infinite}
+@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.m-blink{transform-box:fill-box;transform-origin:center;animation:mBlink 4s infinite}
+@keyframes mSway{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+.m-sway{transform-box:fill-box;transform-origin:0% 100%;animation:mSway .5s ease-in-out infinite}
+@keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.m-float{animation:mFloat 3s ease-in-out infinite}
+@keyframes mRise{0%{transform:translateY(10px);opacity:0}30%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.m-rise{transform-box:fill-box;animation:mRise 1.6s ease-out infinite}
+@keyframes mTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.m-twinkle{animation:mTwinkle 1.4s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:1440px;height:1060px;box-sizing:border-box;padding:48px 56px;background:#F6F1EA;font-family:Nunito, system-ui, sans-serif;color:#2E2A35;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+<div>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:44px;font-weight:600">Meet Mochi</div>
+<div style="font-size:17px;color:#5E5768;max-width:760px;line-height:1.45">A soft rice-cake pet with a sprout that grows. The body colour is the user's choice; the halo behind Mochi carries the stress level, so the face, the props and a word always say it too.</div>
+</div>
+<div style="display:flex;gap:12px;align-items:flex-end">
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><dc-import name="Mochi" look="happy" color="{{c.id}}" size="{{ 96 }}" hint-size="96px,96px"></dc-import><span style="font-size:13px;font-weight:800">{{c.label}}</span></div>
+</sc-for>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:14px">
+<sc-for list="{{looks}}" as="l" hint-placeholder-count="14">
+<div style="background:#FFFDF9;border:1px solid #E7DFD3;border-radius:22px;padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center">
+<dc-import name="Mochi" look="{{l.id}}" color="milk" size="{{ 132 }}" hint-size="132px,132px"></dc-import>
+<div style="font-size:15px;font-weight:800">{{l.name}}</div>
+<div style="font-size:12px;color:#5E5768;line-height:1.35">{{l.when}}</div>
+<div style="font-size:12px;font-weight:700;color:#3D3745;line-height:1.35">"{{l.line}}"</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:20px">
+<div style="background:#FFFDF9;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;border:1px solid #E7DFD3">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">Palette</div>
+<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px">
+<sc-for list="{{palette}}" as="p" hint-placeholder-count="8">
+<div style="display:flex;flex-direction:column;gap:3px"><span style="height:38px;border-radius:10px;background:{{p.hex}};border:1px solid #E2D9CB"></span><span style="font-size:11.5px;font-weight:800">{{p.name}}</span><span style="font-size:11px;color:#5E5768">{{p.hex}}</span></div>
+</sc-for>
+</div>
+<div style="font-size:12px;color:#5E5768">Text #2E2A35 on Oat passes 12:1. Muted #5E5768 passes 5.6:1. White on Matcha ink passes 5.3:1.</div>
+</div>
+<div style="background:#FFFDF9;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px;border:1px solid #E7DFD3">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">Type</div>
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:34px;font-weight:600;line-height:1.1">Fredoka 600</div>
+<div style="font-size:13px;color:#5E5768">Titles, pet names, Replay cards. Round and friendly.</div>
+<div style="font-size:18px;font-weight:800">Nunito 800 for labels and buttons</div>
+<div style="font-size:15px;line-height:1.5">Nunito 400–700 for body text. 14–17 px on phone, 12–15 px on the watch. Sentence case everywhere.</div>
+</div>
+<div style="background:#FFFDF9;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;border:1px solid #E7DFD3">
+<div style="font-family:Fredoka, Nunito, sans-serif;font-size:20px;font-weight:600">Components and motion</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button style="min-height:44px;border-radius:14px;border:none;background:#4C7546;color:#FFFFFF;font-size:14px;font-weight:800;padding:0 16px;font-family:inherit">Primary</button>
+<button style="min-height:44px;border-radius:14px;border:1px solid #D9CFBF;background:#FFFDF9;font-size:14px;font-weight:800;padding:0 16px;color:#2E2A35;font-family:inherit">Secondary</button>
+<button style="min-height:44px;border-radius:999px;border:1px solid #F0C9D3;background:#FFF4F6;font-size:13px;font-weight:800;padding:0 14px;color:#7A2E43;font-family:inherit">Need help</button>
+</div>
+<div style="display:flex;gap:2px;align-items:center">
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z" fill="#E8667A"></path></svg><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z" fill="#E8667A"></path></svg><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 9.2 5.1C19 15.6 12 20 12 20z" fill="#E2D9CB"></path></svg>
+<span style="width:12px"></span>
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" fill="#E9B949"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" fill="#E9B949"></path></svg><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" fill="#E2D9CB"></path></svg>
+<span style="font-size:12.5px;font-weight:800;color:#5E5768;margin-left:6px">hearts · revive stars</span>
+</div>
+<div style="font-size:12.5px;line-height:1.5;color:#3D3745">Breathe 3.2 s idle · blink every 4 s · bounce on tap and wins · fan sways when busy · hearts rise on a hug · sheets slide up 280 ms · reduced-motion turns all of it off. 44 px touch targets.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      colors: [['milk', 'Milk'], ['peach', 'Peach'], ['matcha', 'Matcha'], ['taro', 'Taro']].map((c) => ({ id: c[0], label: c[1] })),
+      looks: [
+        ['nodata', 'No data', 'No watch data yet', 'Hi! What are you up to?'],
+        ['relaxed', 'Relaxed · 0–25', 'Green halo, sparkles, bounce', 'Full of energy today!'],
+        ['steady', 'Steady · 26–50', 'Blue halo, calm smile', 'Nice and steady.'],
+        ['busy', 'Busy · 51–75', 'Orange halo, fans itself', 'A 1-minute stretch could help.'],
+        ['high', 'High · 76–100', 'Pink halo, blanket, small cloud', "It's okay to pause."],
+        ['happy', 'Happy', 'Default after care', 'That made my day.'],
+        ['calm', 'Calm', 'Breathing with you', 'In… and out.'],
+        ['sleepy', 'Sleepy', 'Quiet hours and bedtime', 'Sleepy time soon?'],
+        ['hungry', 'Hungry and lonely', 'At 2 hearts or fewer', 'I miss you a little.'],
+        ['comfort', 'Comforting', 'Hard day, safety mode, hug', "I'm right here with you."],
+        ['celebrate', 'Celebrate', 'Quest done, wins, hatching', 'Yay! You did it!'],
+        ['fainted', 'Fainted', '0 hearts · revive with a star', 'Zzz… one small care, please.'],
+        ['ghost', 'Memorial', 'After the 4th faint, in a tomb', 'Thank you for caring for me.']
+      ].map((l) => ({ id: l[0], name: l[1], when: l[2], line: l[3] })),
+      palette: [['Oat', '#F6F1EA'], ['Cream', '#FFFDF9'], ['Ink', '#2E2A35'], ['Muted', '#5E5768'], ['Matcha ink', '#4C7546'], ['Peach', '#FFDCCB'], ['Heart', '#E8667A'], ['Star', '#E9B949'], ['Relaxed', '#5E9E52'], ['Steady', '#4C86BF'], ['Busy', '#C9782F'], ['High', '#C65A78']].map((p) => ({ name: p[0], hex: p[1] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

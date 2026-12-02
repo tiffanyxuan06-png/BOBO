@@ -1,0 +1,2953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOBO UI/UX review</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm review shelf for one design team; the designs speak, the hub stays quiet
+IDEA: BOBO's own cozy-room wall, with each design pinned under a status tag
+PICTURE: the live original previews and boards, framed at full width
+COLOUR and TYPE: the previews' own tokens (wall, paper, ink, apricot, sage, honey, rose); Fredoka, Nunito, Pixelify Sans
+LAYOUT: section rail on the left (top scroller on phones), one section at a time, status-tagged blocks
+*/
+:root{color-scheme:light dark;
+--wall:light-dark(#F8E9D6,#2A211D);--paper:light-dark(#FFF8EF,#3A2E28);--ink:light-dark(#3B2F2A,#F6E9DA);--muted:light-dark(#6B5A51,#CDB9A8);
+--line:light-dark(#EADCCB,#54443B);--apricot:light-dark(#A8502C,#E8945A);--dot:light-dark(#EED6BC,#3A2E28);
+--ok:light-dark(#E2EFE6,#2F4A3A);--okk:light-dark(#3F7158,#9FD0B2);--wait:light-dark(#FFF1CF,#5A4720);--waitk:light-dark(#7A5A12,#F3D58C);
+--prop:light-dark(#EEE8FA,#3E355A);--propk:light-dark(#5A4A8C,#CBBEF0);--ref:light-dark(#F8E2E7,#5A2F3A);--refk:light-dark(#A8475E,#F2B6C3);
+--ph:light-dark(#E3EEF7,#24394C);--phk:light-dark(#3D6E96,#A9CBE6);--arc:light-dark(#ECE6E0,#3A3431);--arck:light-dark(#6B5A51,#CDB9A8);
+--rev:light-dark(#FCE6D6,#5A3622);--revk:light-dark(#A8502C,#F2B48C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--wall);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:18px 18px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px;background:var(--paper);border-right:2px solid var(--line)}
+.rail h1{font-size:26px;padding:0 8px}.rail .sub{font-size:13px;color:var(--muted);padding:2px 8px 14px;margin:0}
+.rail nav{display:flex;flex-direction:column;gap:2px}
+.rail a{display:block;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;min-height:44px}
+.rail a:hover{background:var(--wall)}.rail a[aria-current]{background:var(--apricot);color:#fff}
+main{padding:clamp(18px,3vw,40px) max(3vw,16px);max-width:1240px;width:100%}
+main h2{font-size:clamp(30px,4vw,42px)}
+.lead{color:var(--muted);max-width:70ch;margin:8px 0 22px;font-size:17px}
+.blk{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px;margin:0 0 20px}
+.blk>header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px}
+.blk>header h3{font-size:21px;flex:1 1 280px}
+.src{font-family:"Pixelify Sans",monospace;font-size:13px;color:var(--muted);margin:0;flex-basis:100%;overflow-wrap:anywhere}
+.note{margin:0 0 12px;color:var(--muted);max-width:75ch}
+.b{font-family:"Pixelify Sans",monospace;font-size:13px;padding:3px 10px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.b-ok{background:var(--ok);color:var(--okk)}.b-wait{background:var(--wait);color:var(--waitk)}.b-prop{background:var(--prop);color:var(--propk)}
+.b-ref{background:var(--ref);color:var(--refk)}.b-ph{background:var(--ph);color:var(--phk)}.b-arc{background:var(--arc);color:var(--arck)}.b-rev{background:var(--rev);color:var(--revk)}
+.s-ok{border-left:6px solid var(--okk)}.s-wait{border-left:6px solid var(--waitk)}.s-prop{border-left:6px solid var(--propk)}.s-ref{border-left:6px solid var(--refk)}
+.s-ph{border-left:6px solid var(--phk)}.s-arc{border-left:6px solid var(--arck);opacity:.92}.s-rev{border-left:6px solid var(--revk)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.warn{background:var(--wait);border-radius:16px;padding:16px 18px;margin:0 0 20px;color:light-dark(#3B2F2A,#FFF1CF)}
+.warn h3{font-size:19px;margin-bottom:6px}.warn ol{margin:0;padding-left:20px}.warn li{margin:6px 0}
+.fw{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.fbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:var(--wall);font-size:13px;color:var(--muted)}
+.fw iframe{display:block;width:100%;border:0;background:#FFF8EF}
+.fw.big{position:fixed;inset:0;z-index:50;border-radius:0;border:0;display:flex;flex-direction:column}
+.fw.big iframe{flex:1;height:auto!important}
+.btn{font:700 14px Nunito,sans-serif;min-height:40px;padding:6px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn:focus-visible,a:focus-visible,.zoom:focus-visible,summary:focus-visible{outline:3px solid #3D6E96;outline-offset:2px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.gal.one{grid-template-columns:minmax(0,1fr)}.gal.one img{max-height:720px}
+.gal.sm{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}
+.gal.emo{grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
+figure{margin:0}
+.zoom{display:block;width:100%;padding:6px;border:1.5px solid var(--line);border-radius:12px;background:light-dark(#fff,#2A211D);cursor:zoom-in}
+.zoom img{display:block;width:100%;height:auto;object-fit:contain;max-height:420px;margin:auto}
+.emo .zoom img{image-rendering:pixelated}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px;text-align:center}
+.tall{max-height:760px;overflow:auto;border:2px solid var(--line);border-radius:12px;background:#fff}
+.tall img{display:block;width:100%;height:auto}
+.lnk{background:none;border:0;color:var(--apricot);font:inherit;text-decoration:underline;cursor:pointer;padding:0;width:auto;display:inline}
+details.doc{border:1.5px solid var(--line);border-radius:12px;margin-top:10px;background:light-dark(#fff,#2A211D)}
+details.doc summary{cursor:pointer;padding:12px 14px;font-weight:800;min-height:44px}
+details.doc summary .src{display:inline;margin-left:8px}
+.md{padding:0 16px 14px;overflow-x:auto}.md h1{font-size:24px;margin:10px 0}.md h2{font-size:20px;margin:16px 0 6px}.md h3{font-size:17px;margin:12px 0 4px}
+.md table{border-collapse:collapse;font-size:14px;margin:8px 0;min-width:520px}.md th,.md td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.md th{background:var(--wall)}.md code{font-size:13px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:light-dark(#fff,#2A211D);border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:13px}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.sw{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;font-size:14px}
+.sw i{grid-row:span 2;width:44px;height:44px;border-radius:10px;border:1.5px solid rgba(0,0,0,.15)}.sw span{color:var(--muted);font-family:"Pixelify Sans",monospace;font-size:13px}
+.fonts{margin-top:14px;border-top:1.5px solid var(--line);padding-top:8px}.fonts p{margin:6px 0}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(30,22,18,.88);display:flex;flex-direction:column}
+.lb[hidden]{display:none}.lb .bar{display:flex;gap:8px;justify-content:flex-end;padding:10px}
+.lb .vw{flex:1;overflow:auto;padding:0 10px 10px;display:flex;justify-content:center;align-items:flex-start}
+.lb img{max-width:100%;height:auto;background:#fff}.lb.full img{max-width:none}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}
+.rail{position:sticky;top:0;height:auto;z-index:20;padding:10px 10px 8px;border-right:0;border-bottom:2px solid var(--line)}
+.rail h1{font-size:20px}.rail .sub{display:none}
+.rail nav{flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity}.rail a{flex:none;white-space:nowrap;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail"><h1>BOBO UI/UX</h1><p class="sub">Review hub · from BOBO_UIUX_Final.zip, 2 Dec 2026</p><nav id="nav"><a href="#overview" data-s="overview">Overview and approval status</a><a href="#nav" data-s="nav">Tabs and navigation</a><a href="#onboarding" data-s="onboarding">Onboarding and stork opening</a><a href="#home" data-s="home">Home</a><a href="#body" data-s="body">Body</a><a href="#chat" data-s="chat">Chat</a><a href="#memories" data-s="memories">Memories and Life Replay</a><a href="#more" data-s="more">More / Me</a><a href="#friends" data-s="friends">Friends · Care Circle</a><a href="#watch" data-s="watch">Apple Watch</a><a href="#bobo" data-s="bobo">BOBO expressions and animations</a><a href="#rooms" data-s="rooms">Rooms and environments</a><a href="#tokens" data-s="tokens">Colour and type tokens</a><a href="#flows" data-s="flows">Wireframes and interaction flows</a></nav></aside>
+<main id="main"><section id="s-overview" data-sec="overview" hidden><h2>Overview and approval status</h2><p class="lead">Every design below is the original file from BOBO_UIUX_Final.zip (2 Dec 2026). Interactive previews run from their own HTML, CSS, JS and art, unedited. Canvas boards are shown as the renders supplied in the ZIP, because the canvas files need the claude.ai canvas viewer.</p><div class="legend"><span class="b b-ok">Approved</span><span class="b b-rev">Approved earlier · now under review</span><span class="b b-wait">Pending confirmation</span><span class="b b-prop">Proposal · not built</span><span class="b b-ref">Reference only</span><span class="b b-ph">Placeholder art · not final</span><span class="b b-arc">Archive · superseded</span></div>
+<div class="warn"><h3>Conflicts in the source files (shown side by side, not merged)</h3><ol>
+<li><b>Bottom tab bar.</b> D27 (Home · Chat · Memories · Friends · Me) was approved and is drawn in approved Home Concept F and the official canvas. Home · Body · Chat · Memories · More is pending: the ZIP credits it to "yj"; on 2 Dec Cindy asked for Body back and it awaits her final approval.</li>
+<li><b>Preview v5 status.</b> APPROVAL_STATUS.md lists v5 as pending with no approval recorded. The v6 proposal README calls it "approved Preview v5". This hub follows APPROVAL_STATUS.md.</li>
+<li><b>Previews v3 and v4.</b> The ZIP credits approval to "yj"; Cindy says they still await her confirmation. Shown as pending.</li>
+<li><b>Home.</b> Approved Home Concept F differs from the official canvas Home board. The canvas Home, Chat, Memories and Me boards are reference only ("other tabs still to be refined").</li>
+<li><b>Expressions 33–36</b> appear inside approved and pending previews but are still drafts.</li>
+</ol></div><article class="blk s-ok"><header><span class="b b-ok">Approved</span><h3>Approval status register</h3><p class="src">00_README/APPROVAL_STATUS.md</p></header><details class="doc" open><summary>APPROVAL_STATUS.md <span class="src">00_README/APPROVAL_STATUS.md</span></summary><div class="md"><h1>Approval status</h1>
+<p>A design counts as approved only where Cindy (UI/UX owner) approved it explicitly. Newest does not mean approved. Checked 2 Dec 2026 against the Project's memory and docs, the preview docs in the ZIP, the claude.ai artifacts, Gmail, Google Drive and Notion (the last three hold no design decisions).</p>
+<table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Status</th>
+<th>Evidence</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cozy room direction</td>
+<td>Approved</td>
+<td>Cindy chose it over scrapbook and little-world</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Home Concept F: layout and interactions</td>
+<td>Approved 1 Dec</td>
+<td>Cindy; room art pending (she is generating it)</td>
+<td><code>01_approved/home_concept_F</code></td>
+</tr>
+<tr>
+<td>Emotion &amp; context system v2.2</td>
+<td>Approved</td>
+<td>Cindy, 1 Dec; no written spec</td>
+<td><code>01_approved/emotion_context_v2.2</code></td>
+</tr>
+<tr>
+<td>Friends · Care Circle V8 (Handoff v1.3)</td>
+<td>Approved, frozen</td>
+<td>Cindy, 1 Dec</td>
+<td><code>01_approved/care_circle_friends_v8_canvas</code>, official canvas Friends board, <code>05_assets/env_friends_v8</code></td>
+</tr>
+<tr>
+<td>Official canvas: Home, Chat, Memories, Me boards</td>
+<td>Reference</td>
+<td>Cindy: other tabs still to be refined</td>
+<td><code>01_approved/official_canvas_cozy_room_latest</code></td>
+</tr>
+<tr>
+<td>First-run content: Q7 story, 9 s opening, Skip, reduced motion, colour-unlock and replay rules</td>
+<td>Approved (content)</td>
+<td>Cindy, 1–2 Dec</td>
+<td><code>01_approved/first_run_content</code></td>
+</tr>
+<tr>
+<td>Bottom tabs Home · Chat · Memories · Friends · Me (D27)</td>
+<td>Approved earlier, now under review</td>
+<td>Cindy decided D27; on 2 Dec she asked for Body back</td>
+<td>as drawn in approved designs</td>
+</tr>
+<tr>
+<td>Bottom tabs Home · Body · Chat · Memories · More</td>
+<td>Pending</td>
+<td>ZIP: "approved by yj"; Cindy 2 Dec: awaiting her final approval</td>
+<td><code>02_pending_confirmation/body_nav_proposal</code>, v4, v5</td>
+</tr>
+<tr>
+<td>First-run preview v3</td>
+<td>Pending</td>
+<td>Cindy: waiting; ZIP: yj</td>
+<td><code>02_pending_confirmation/first_run_preview_v3</code></td>
+</tr>
+<tr>
+<td>First-run preview v4 (Body tab, More)</td>
+<td>Pending</td>
+<td>ZIP only (yj)</td>
+<td><code>02_pending_confirmation/first_run_preview_v4</code></td>
+</tr>
+<tr>
+<td>First-run preview v5 (Chat)</td>
+<td>Pending</td>
+<td>No approval recorded</td>
+<td><code>02_pending_confirmation/first_run_preview_v5</code></td>
+</tr>
+<tr>
+<td>Preview v6 (Memories, Life Replay)</td>
+<td>Proposal</td>
+<td>11 decisions open</td>
+<td><code>03_proposals_in_review/</code></td>
+</tr>
+<tr>
+<td>Emotes 01–32</td>
+<td>Approved (Cindy's art; reuse exactly)</td>
+<td>–</td>
+<td><code>05_assets/emotes_*</code></td>
+</tr>
+<tr>
+<td>Emotes 33–36</td>
+<td>Draft</td>
+<td>Cindy wants to see drafts first</td>
+<td><code>05_assets/emotes_draft_33-36</code></td>
+</tr>
+<tr>
+<td>Home room art, stork art and sounds</td>
+<td>Not made (placeholders)</td>
+<td>Specs are proposals</td>
+<td><code>05_assets/home_room_placeholder</code>, <code>stork_placeholder</code>, <code>asset_specs</code></td>
+</tr>
+<tr>
+<td>App-wide design tokens</td>
+<td>Not approved</td>
+<td>Copied from previews for reference only</td>
+<td><code>04_design_system</code></td>
+</tr>
+<tr>
+<td>Watch screens</td>
+<td>No approved dedicated design</td>
+<td>Watch sheet inside v3–v5 (pending)</td>
+<td>see <code>FILE_INDEX.md</code></td>
+</tr>
+<tr>
+<td>Everything in <code>09_archive</code></td>
+<td>Archive</td>
+<td>Superseded</td>
+<td><code>09_archive</code></td>
+</tr>
+</tbody>
+</table>
+<h2>For team confirmation</h2>
+<ol>
+<li>Who is "yj"? Approvals for v3, v4 and the Body tab are credited to yj.</li>
+<li>Tab bar: D27 or Home · Body · Chat · Memories · More?</li>
+<li>Preview v5 (Chat), v4 (Body, More) and v3 (onboarding).</li>
+<li>Emotes 33–36.</li>
+<li>App-wide colour tokens.</li>
+<li>Preview v6 decisions D1–D11.</li>
+</ol></div></details></article><article class="blk s-ref"><header><span class="b b-ref">Reference only</span><h3>Missing-files register</h3><p class="src">00_README/MISSING_REGISTER.md</p></header><p class="note">Not in the ZIP, so not shown here: v6 mockup PNGs and board.html, v5 per-state screenshot folders, v4 nav_proposal.png, Handoff v1.3/v1.4, final room, stork and sound assets.</p><details class="doc"><summary>MISSING_REGISTER.md <span class="src">00_README/MISSING_REGISTER.md</span></summary><div class="md"><h1>Missing-files register</h1>
+<p>Searched: the previous <code>BOBO.zip</code> at every nested level, the claude.ai Project (docs, files, memory), all 15 BOBO artifacts and their stored images, Gmail, Google Drive and Notion.</p>
+<h2>Recovered in this version</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>76 canvas images (<code>source/_blob/</code>) for the official, Care Circle and Warm Healing canvases; 26 of them were in no earlier package (older emote renders used on the boards)</td>
+<td>canvas asset stores</td>
+</tr>
+<tr>
+<td>Renders of all 43 canvas boards plus 5 canvas overviews</td>
+<td>local copy of the canvas viewer</td>
+</tr>
+<tr>
+<td>Design tokens file</td>
+<td>copied from the previews' own CSS</td>
+</tr>
+</tbody>
+</table>
+<h2>Still missing (referenced but not found anywhere)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Missing</th>
+<th>Referenced by</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>Preview v6 docs <code>03</code>–<code>06</code>, <code>mockups/</code> (31 PNGs and <code>board.html</code>)</td>
+<td>v6 README</td>
+<td>Proposal readable from <code>01</code>, <code>02</code>, <code>07</code>, <code>08</code> and <code>board_full.png</code>; responsive mockups missing</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Preview v5 <code>02 Changelog.md</code>, <code>04 Preserved features.md</code>, <code>05 Modified files and components.md</code>, <code>screenshots/</code></td>
+<td>v5 README</td>
+<td>Interactive preview complete; per-state screenshots missing</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>v4 <code>screenshots/</code> folder, incl. <code>nav_proposal.png</code> ("approved proposal mock")</td>
+<td>v4 README</td>
+<td>The Body nav proposal page itself is included</td>
+</tr>
+<tr>
+<td>M4</td>
+<td><code>map_layout.json</code></td>
+<td>Care Circle spec V8</td>
+<td>Numbers exist inline in the official canvas Friends board</td>
+</tr>
+<tr>
+<td>M5</td>
+<td><code>BOBO_Handoff_v1.3.zip</code>, <code>BOBO_Handoff_v1.4.zip</code> (design handoffs)</td>
+<td>Project memory</td>
+<td>Friends V8 content is covered by the canvas and assets; v1.4's exact contents unknown</td>
+</tr>
+<tr>
+<td>M6</td>
+<td><code>tokens_design_v1.1.css</code>, <code>tokens_proposed_compatible.css</code>, <code>CHANGES_design.md</code>, Friends Tab Test Report v1.3, <code>2X_design_update_FE.md</code></td>
+<td>Design Sync Status</td>
+<td>Tokens available only as copied from previews</td>
+</tr>
+<tr>
+<td>M7</td>
+<td>Emotion &amp; context v2.2 written spec</td>
+<td>Register U1</td>
+<td>Preview is the only source</td>
+</tr>
+<tr>
+<td>M8</td>
+<td>Final Home room art, stork art and sounds, final emotes 33–36</td>
+<td>specs</td>
+<td>Not made yet</td>
+</tr>
+</tbody>
+</table>
+<h2>Inaccessible</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>claude.ai chats outside this Project (where v4–v6 were made)</td>
+<td>Not readable from here</td>
+</tr>
+<tr>
+<td>Slack and other team chats</td>
+<td>Not connected</td>
+</tr>
+<tr>
+<td>Canvas viewer runtime</td>
+<td>Part of claude.ai; local <code>.dc.html</code> files need it, so renders are provided</td>
+</tr>
+<tr>
+<td>Design review flowchart script (<code>/_runtime/mermaid…</code>)</td>
+<td>Hosted only; the archived page shows no flowcharts offline and logs one script error, same as hosted</td>
+</tr>
+</tbody>
+</table>
+<h2>Verification (2 Dec 2026, from a fresh extract of the final ZIP)</h2>
+<ul>
+<li>13 interactive pages opened in headless Chrome at 390 px: 12 with no missing files and no script errors; the archived design review misses its hosted flowchart script (known, same as hosted).</li>
+<li>284 local <code>src</code>/<code>href</code>/<code>url()</code> references checked: none missing.</li>
+<li>5 canvases: 76 image references, all present in <code>source/_blob/</code>; 43 board renders plus 5 overviews present.</li>
+<li>The Care Circle canvas's nav links point to boards (<code>HomeV2</code>, <code>ChatV2</code>, <code>MeV2</code>, <code>MemoriesV2</code>) that live on the Warm Healing canvas, not in its own source; the same holds on the hosted canvas. Those boards are in <code>09_archive/canvas_warm_healing_ui_v1_30nov/</code>.</li>
+</ul>
+<p>Not verified: Safari, Firefox and real phones; every interaction path inside each preview (only page load and rendering were checked; v3–v5 have their own test reports in their folders).</p></div></details></article></section><section id="s-nav" data-sec="nav" hidden><h2>Tabs and navigation</h2><p class="lead">Two tab bars exist. Neither is merged into the other here.</p><article class="blk s-rev"><header><span class="b b-rev">Approved earlier · now under review</span><h3>D27 tab bar: Home · Chat · Memories · Friends · Me</h3><p class="src">as drawn in 01_approved/home_concept_F and the official canvas</p></header><p class="note">Approved earlier (decision D27). Under review since 2 Dec. Try it live in the Home section, which runs approved Concept F.</p><div class="gal one"><figure><button class="zoom" data-img="img/canvas/01_Home.png" aria-label="Open Official canvas · Home board (reference) with the D27 bar"><img src="img/canvas/01_Home.png" alt="Official canvas · Home board (reference) with the D27 bar" loading="lazy"></button><figcaption>Official canvas · Home board (reference) with the D27 bar</figcaption></figure></div></article><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>Home · Body · Chat · Memories · More</h3><p class="src">02_pending_confirmation/body_nav_proposal/index.html</p></header><p class="note">Credited to yj in the ZIP; awaiting Cindy's final approval.</p><div class="fw"><div class="fbar"><span>Live preview · original files, unchanged</span><button class="btn" data-x>Expand</button></div><iframe data-src="p/bodynav/index.html" title="preview" loading="lazy" style="height:820px"></iframe></div></article><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>Nav before and after (preview v4)</h3><p class="src">02_pending_confirmation/first_run_preview_v4/nav_before_after.png</p></header><div class="gal one"><figure><button class="zoom" data-img="img/v4/nav_before_after.png" aria-label="Open Nav before and after, v4"><img src="img/v4/nav_before_after.png" alt="Nav before and after, v4" loading="lazy"></button><figcaption>Nav before and after, v4</figcaption></figure></div></article></section><section id="s-onboarding" data-sec="onboarding" hidden><h2>Onboarding and stork opening</h2><p class="lead">The story and timing are approved content. The screens and art are not yet approved.</p><article class="blk s-ok"><header><span class="b b-ok">Approved · content only</span><h3>Q7 origin story, on-screen text and replay rules</h3><p class="src">01_approved/first_run_content/Q7_origin_story.md</p></header><details class="doc" open><summary>Q7_origin_story.md <span class="src">01_approved/first_run_content/Q7_origin_story.md</span></summary><div class="md"><h1>Q7 · BOBO's origin story</h1>
+<p>Source: Q7 of <code>BOBO_Requirements.md</code>, as given by Cindy in chat on 1 Dec 2026. The storyboard, Skip, reduced-motion and sound rules are in <code>03_design/specs/STORK_ASSET_SPEC_S-2.md</code>.</p>
+<h2>Story</h2>
+<p>In a distant, magical kingdom in the sky, storks deliver newborn BOBOs to their owners. A stork with pure white feathers and a long red beak carries a small box with a newborn BOBO inside. It flies in from the top of the screen and gently sets the box down in the centre. Then it flies away. The box shakes gently while soft sparkles and little hearts appear around it. The box opens, and BOBO peeks out, jumps out and smiles at the user. Their journey together begins.</p>
+<h2>On-screen text</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.2–2.0 s</td>
+<td>In a magical kingdom in the sky, storks deliver newborn BOBOs.</td>
+</tr>
+<tr>
+<td>2.0–4.0 s</td>
+<td>Today, one is on its way to you.</td>
+</tr>
+<tr>
+<td>8.2 s →</td>
+<td>Your life grows a little life. + <strong>Meet Your BOBO</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>When it plays</h2>
+<ul>
+<li>The user's first BOBO: full opening, right after Create account.</li>
+<li>A new BOBO after a permanent death: replays.</li>
+<li>Never after a revive, a sign-in, or for the tutorial BOBO.</li>
+</ul></div></details></article><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>First-run preview v5: Welcome, stork, hatch, naming, tour</h3><p class="src">02_pending_confirmation/first_run_preview_v5/interactive/index.html</p></header><p class="note">Latest pending build. Starts at Welcome. Use Review shortcuts on the right of the preview to jump; ↺ Restart from Welcome replays the opening. v3 and v4 are earlier pending versions of the same flow and are not embedded.</p><div class="fw"><div class="fbar"><span>Live preview · original files, unchanged</span><button class="btn" data-x>Expand</button></div><iframe data-src="p/v5/index.html" title="preview" loading="lazy" style="height:860px"></iframe></div></article><article class="blk s-ph"><header><span class="b b-ph">Placeholder art · not final</span><h3>Stork and box art</h3><p class="src">05_assets/stork_placeholder/</p></header><div class="gal sm"><figure><button class="zoom" data-img="img/stork/box.png" aria-label="Open box"><img src="img/stork/box.png" alt="box" loading="lazy"></button><figcaption>box</figcaption></figure><figure><button class="zoom" data-img="img/stork/box_open.png" aria-label="Open box open"><img src="img/stork/box_open.png" alt="box open" loading="lazy"></button><figcaption>box open</figcaption></figure><figure><button class="zoom" data-img="img/stork/heart.png" aria-label="Open heart"><img src="img/stork/heart.png" alt="heart" loading="lazy"></button><figcaption>heart</figcaption></figure><figure><button class="zoom" data-img="img/stork/scene.png" aria-label="Open scene"><img src="img/stork/scene.png" alt="scene" loading="lazy"></button><figcaption>scene</figcaption></figure><figure><button class="zoom" data-img="img/stork/stork_down.png" aria-label="Open stork down"><img src="img/stork/stork_down.png" alt="stork down" loading="lazy"></button><figcaption>stork down</figcaption></figure><figure><button class="zoom" data-img="img/stork/stork_down_nb.png" aria-label="Open stork down nb"><img src="img/stork/stork_down_nb.png" alt="stork down nb" loading="lazy"></button><figcaption>stork down nb</figcaption></figure><figure><button class="zoom" data-img="img/stork/stork_up.png" aria-label="Open stork up"><img src="img/stork/stork_up.png" alt="stork up" loading="lazy"></button><figcaption>stork up</figcaption></figure><figure><button class="zoom" data-img="img/stork/stork_up_nb.png" aria-label="Open stork up nb"><img src="img/stork/stork_up_nb.png" alt="stork up nb" loading="lazy"></button><figcaption>stork up nb</figcaption></figure></div></article><article class="blk s-prop"><header><span class="b b-prop">Proposal · not built</span><h3>Stork asset spec S-2</h3><p class="src">05_assets/asset_specs/STORK_ASSET_SPEC_S-2.md</p></header><details class="doc"><summary>STORK_ASSET_SPEC_S-2.md <span class="src">05_assets/asset_specs/STORK_ASSET_SPEC_S-2.md</span></summary><div class="md"><h1>BOBO stork opening · asset spec (STORK_ASSET_SPEC, proposed S-2)</h1>
+<p>Status: <strong>proposed, not final.</strong> It follows Q7 of BOBO_Requirements.md: the official origin story, the 9-second storyboard, Skip and reduced motion. The artwork and sounds are not final. This spec lists every image and sound the opening needs, so you can generate the art with AI, the same way as the Home room. Nothing here changes BOBO's sprites, the team repo, the official canvas, the docs or the handoff ZIP.</p>
+<p>Files live in <code>assets/stork/</code>. Effects go in <code>assets/stork/fx/</code>, sounds in <code>assets/stork/sfx/</code>.</p>
+<h2>The story (Q7)</h2>
+<p>In a distant, magical kingdom in the sky, storks deliver newborn BOBOs to their owners. A stork with pure white feathers and a long red beak carries a small box with a newborn BOBO inside. It flies in from the top of the screen and gently sets the box down in the centre. Then it flies away. The box shakes gently while soft sparkles and little hearts appear around it. The box opens, and BOBO peeks out, jumps out and smiles at the user. Their journey together begins.</p>
+<p>The kingdom itself is <strong>not drawn</strong>: Q7 asks for a minimal sky, clouds and grass with a fixed camera. The story text tells the kingdom part.</p>
+<p>On-screen text (HTML, never in the art):</p>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.2–2.0 s</td>
+<td>In a magical kingdom in the sky, storks deliver newborn BOBOs.</td>
+</tr>
+<tr>
+<td>2.0–4.0 s</td>
+<td>Today, one is on its way to you.</td>
+</tr>
+<tr>
+<td>8.2 s →</td>
+<td>Your life grows a little life. + <strong>Meet Your BOBO</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>When it plays:</strong> when a user receives their own BOBO for the first time, right after Create account. Never for the tutorial BOBO.</p>
+<h2>Summary</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asset</th>
+<th>File</th>
+<th>Display px (w × h)</th>
+<th>Source px (3×)</th>
+<th>Background</th>
+<th>Layer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sky, clouds and meadow</td>
+<td><code>stork_scene.png</code></td>
+<td>432 × 936</td>
+<td>1296 × 2808</td>
+<td>Opaque</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Stork carrying, wings up</td>
+<td><code>stork_carry_up.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Stork carrying, wings down</td>
+<td><code>stork_carry_down.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Stork landing (setting the box down)</td>
+<td><code>stork_land.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Stork flying away, wings up</td>
+<td><code>stork_fly_up.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Stork flying away, wings down</td>
+<td><code>stork_fly_down.png</code></td>
+<td>168 × 132</td>
+<td>504 × 396</td>
+<td>Key <code>#FF00FF</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Box, closed</td>
+<td><code>box_closed.png</code></td>
+<td>about 94 × 82 (see 7)</td>
+<td>3×</td>
+<td>Traced from emote 36</td>
+<td>2</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Box, open and empty</td>
+<td><code>box_open.png</code></td>
+<td>same as 7</td>
+<td>3×</td>
+<td>Traced from emote 36</td>
+<td>2</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Landing puff (4 frames)</td>
+<td><code>fx/fx_puff.png</code></td>
+<td>32 × 16 per frame</td>
+<td>384 × 48 sheet</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Sparkle (4 frames)</td>
+<td>reuse Home <code>fx/fx_sparkle.png</code></td>
+<td>14 × 14</td>
+<td>–</td>
+<td>–</td>
+<td>4</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Heart (4 frames)</td>
+<td><code>fx/fx_heart.png</code></td>
+<td>16 × 16 per frame</td>
+<td>192 × 48 sheet</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>6 images to generate</strong> (IDs 1–6). The box (7–8) is traced from emote 36 in code, so it matches BOBO's own box exactly. The effects (9–11) are tiny frame sprites; I recommend I draw them in code at the same pixel size and palette, because AI frame sprites failed in Friends V8.</p>
+<p>Not in any image, drawn by the app: BOBO (original sprites 36 → 18 → 32), the story text, every button (Skip, Sound, Meet Your BOBO, Need help), the box shadow and every glow.</p>
+<h2>Ribbon and box (kept from S-1)</h2>
+<p>The stork holds only a pink ribbon loop in its beak. The box is a separate layer that the app hangs from the ribbon's knot. At 6.0 s, emote 36 (box peek) replaces the closed box in exactly the same spot. Because the box comes from emote 36, the two always match, and the swap never jumps. If the box were drawn into the stork art, it would never match emote 36 exactly.</p>
+<h2>Canvas, crop and safe area</h2>
+<ul>
+<li><strong>Scene canvas:</strong> 432 × 936 display px, a tall 9:16-style phone frame. It is centred horizontally and anchored to the <strong>bottom</strong> of the screen, so the meadow and box always sit in the same place and only the sky is cropped.</li>
+<li><strong>Fixed camera:</strong> one scene, no pans, zooms or cuts.</li>
+<li><strong>Coordinates:</strong> every box below is <code>x, y, width, height</code> on this canvas.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Phone</th>
+<th>Visible canvas</th>
+<th>Screen y = canvas y −</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>360 × 780</td>
+<td>x 36–396, y 156–936</td>
+<td>156</td>
+</tr>
+<tr>
+<td>390 × 844</td>
+<td>x 21–411, y 92–936</td>
+<td>92</td>
+</tr>
+<tr>
+<td>430 × 932</td>
+<td>x 1–431, y 4–936</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Safe area:</strong> x 36–396, y 156–936.</li>
+<li><strong>Top UI band:</strong> canvas y 156–270 on the smallest phone holds Sound (left), Skip and Need help (right). Plain sky only.</li>
+<li><strong>Stork entry:</strong> from beyond the upper-right corner, outside the canvas, so it appears to fly in from the top of the screen.</li>
+<li><strong>Ground line:</strong> canvas y 720. The box lands with its bottom on this line, centred at x 216.</li>
+<li><strong>Caption zone:</strong> canvas y 790–900, plain meadow, so the story text is readable.</li>
+</ul>
+<h2>Pixel size and style</h2>
+<ul>
+<li>Same as Home and Friends V8: <strong>1 art pixel = 2 display px = 6 source px.</strong> Generate at the listed aspect ratio; I snap every image to the 6-px grid with nearest-neighbour scaling.</li>
+<li><strong>Outline:</strong> 1 art pixel, dark cocoa <code>#3B2F2A</code>. Clouds may use a softer outline <code>#8A7F79</code>.</li>
+<li><strong>Rendering:</strong> no anti-aliasing, blur, gradients or soft shadows; 2–4 flat tones per material. The sky is flat horizontal bands.</li>
+<li><strong>Mood:</strong> cute, comforting, dreamy fairy tale, soft pastels.</li>
+<li><strong>Light:</strong> soft morning daylight from the top left.</li>
+<li><strong>View:</strong> side view for the stork; front view, slightly from above, for the meadow and box.</li>
+<li><strong>Palette:</strong></li>
+<li>outline <code>#3B2F2A</code>, soft outline <code>#8A7F79</code></li>
+<li>sky bands <code>#BFE3FA</code> <code>#CFE9F8</code> <code>#DCEBF4</code> <code>#EAF4F9</code></li>
+<li>clouds <code>#FFFFFF</code> <code>#EEF4F8</code> <code>#D7E4EE</code></li>
+<li>meadow (Friends V8) <code>#A8D98A</code> <code>#8CC46F</code> <code>#6FA65A</code>; flowers <code>#F2B5D4</code> <code>#FFD879</code> <code>#FFFFFF</code> <code>#C9B6EE</code></li>
+<li>stork pure white <code>#FFFFFF</code>, shade <code>#EDE8E2</code>, wingtips <code>#8A7F79</code>, long red beak and legs <code>#E04B45</code> <code>#B9463E</code>, cheek <code>#F4B9A6</code></li>
+<li>ribbon <code>#F2A7B6</code> <code>#D9788F</code></li>
+</ul>
+<h2>Rules for every prompt</h2>
+<ul>
+<li><strong>Never draw BOBO</strong>, a hamster, any other pet, or people.</li>
+<li><strong>Never draw the box.</strong> The stork holds only the ribbon loop.</li>
+<li><strong>No castle, kingdom, buildings, text, letters, numbers, signs or UI.</strong></li>
+<li><strong>Keep the landing spot and caption zone clear</strong> in the scene.</li>
+</ul>
+<h2>Shared style prompt (prefix every asset prompt with this)</h2>
+<blockquote>
+<p>Cozy pixel-art game asset, 16-bit style, crisp hard-edged pixels on a regular grid, 1-pixel dark cocoa outline (#3B2F2A), flat 2–4 tone shading, no anti-aliasing, no blur, no gradients, no glow, soft morning daylight from the top left, dreamy fairy-tale mood, soft pastel palette of sky blue, cream, blush pink, lilac and fresh green, matching a cozy healing life-sim game. Cute, comforting and wholesome. No characters, no animals unless described, no people, no text, no letters, no numbers, no UI.</p>
+</blockquote>
+<h2>Layer order (bottom to top)</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What</th>
+<th>IDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Sky, clouds and meadow</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Box shadow (code)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Box, then BOBO (original sprites, code)</td>
+<td>7–8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Stork</td>
+<td>2–6</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Effects</td>
+<td>9–11</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Story text, buttons (HTML)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h2>Assets</h2>
+<h3>1 · Sky, clouds and meadow · <code>stork_scene.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 432 × 936 at (0, 0). <strong>Aspect:</strong> 6:13 (use 9:16 and I'll extend the sky). <strong>Background:</strong> opaque.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Box</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sky</td>
+<td>0, 0, 432, 640</td>
+<td>4 flat bands, lightest near the horizon</td>
+</tr>
+<tr>
+<td>Top UI band</td>
+<td>0, 0, 432, 270</td>
+<td>Plain sky only</td>
+</tr>
+<tr>
+<td>Clouds</td>
+<td>anywhere in 0, 280, 432, 300</td>
+<td>3–4 small soft clouds, none in the upper-right corner where the stork enters (x 300–432, y 156–340)</td>
+</tr>
+<tr>
+<td>Cloud bank</td>
+<td>0, 560, 432, 90</td>
+<td>A low soft layer of round clouds along the horizon</td>
+</tr>
+<tr>
+<td>Far hills</td>
+<td>0, 610, 432, 70</td>
+<td>Two soft rounded green hills</td>
+</tr>
+<tr>
+<td>Meadow</td>
+<td>0, 680, 432, 256</td>
+<td>Friends V8 grass, small flowers and tufts at the sides</td>
+</tr>
+<tr>
+<td>Landing spot</td>
+<td>150, 690, 132, 60</td>
+<td><strong>Plain short grass, nothing on it</strong></td>
+</tr>
+<tr>
+<td>BOBO jump area</td>
+<td>60, 600, 180, 140</td>
+<td>No tall plants above the grass line</td>
+</tr>
+<tr>
+<td>Caption zone</td>
+<td>36, 790, 360, 110</td>
+<td>Plain grass, low contrast, no flowers</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] Tall portrait background, aspect 9:16. Top two thirds: calm pastel morning sky in four flat horizontal bands of light blue, lightest near the horizon, with three or four small soft white clouds in the middle of the sky and the upper-right corner left empty. Across the horizon, a soft low bank of round white clouds. Below, two gentle rounded green hills. The bottom quarter is a soft meadow of fresh green grass with small pink, yellow, white and lilac flowers along the left and right edges only. The centre of the meadow is plain short grass, and the lowest strip is plain grass with no flowers. No buildings, no castle, no birds, no characters, no text.</p>
+</blockquote>
+<h3>2–6 · Stork · <code>stork_carry_up/down.png</code>, <code>stork_land.png</code>, <code>stork_fly_up/down.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 168 × 132 per frame. <strong>Source:</strong> 504 × 396. <strong>Aspect:</strong> 14:11. <strong>Background:</strong> key <code>#FF00FF</code>.</li>
+<li><strong>All five frames share one box.</strong> The body stays in the same place in every frame; only wings, legs and the ribbon move. Generate 2 first, then make 3–6 by <strong>editing 2</strong> (image-to-image).</li>
+<li><strong>Facing:</strong> left. It enters from the upper right and leaves to the upper left.</li>
+<li><strong>Anchors (inside the frame):</strong> beak tip at (40, 52). Ribbon knot (box top centre) at (52, 118) in frames 2–4.</li>
+<li><strong>Character (Q7):</strong> a stork with <strong>pure white feathers and a long red beak</strong>, drawn cute and round in BOBO's style: big round head, small round body, short neck, small dark eye with a white highlight, a blush-pink cheek, grey wingtips, red-orange legs. Gentle, never realistic or scary.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pose</th>
+<th>Wings</th>
+<th>Legs</th>
+<th>Ribbon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>Carry, wings up</td>
+<td>Raised high</td>
+<td>Tucked back</td>
+<td>Hanging from beak</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Carry, wings down</td>
+<td>Swept low</td>
+<td>Tucked back</td>
+<td>Hanging from beak</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Landing</td>
+<td>Spread wide, angled back to brake</td>
+<td>Reaching forward and down</td>
+<td>Slightly slack</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Flying away, wings up</td>
+<td>Raised high</td>
+<td>Tucked back</td>
+<td>None, beak closed, body tilted up</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Flying away, wings down</td>
+<td>Swept low</td>
+<td>Tucked back</td>
+<td>None, beak closed, body tilted up</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Prompt (2):</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] A cute round chibi stork with pure white feathers flying to the left, side view, aspect 14:11, on a flat magenta (#FF00FF) background. Big round white head, small round body, short neck, small dark eye with a white highlight, a blush-pink cheek, a long red beak (#E04B45), wings raised high with soft grey tips, red-orange legs tucked back. In its beak it holds a soft pink ribbon loop that hangs straight down below the stork and ends in a small knot. Nothing hangs from the ribbon. Gentle storybook style.</p>
+</blockquote>
+<ul>
+<li><strong>Prompt (3, edit of 2):</strong> Keep the same stork, size and pixel positions of the head, body and ribbon. Change only the wings: swept down low below the body.</li>
+<li><strong>Prompt (4, edit of 2):</strong> Keep the same head and ribbon. The stork is landing: body more upright, wings spread wide and angled back, legs reaching forward and down. The ribbon hangs slightly slack.</li>
+<li><strong>Prompts (5–6, edits of 2 and 3):</strong> Keep the same stork and wing pose. Remove the ribbon, close the beak, tilt the body slightly upward as if climbing back into the sky.</li>
+</ul>
+<h3>7–8 · Box · <code>box_closed.png</code>, <code>box_open.png</code></h3>
+<ul>
+<li><strong>Source:</strong> traced in code from <strong>emote 36 (box peek)</strong>, so the colours, outline and proportions are exactly BOBO's own box.</li>
+<li><strong>Size:</strong> the box exactly as it appears in emote 36 with BOBO at 120 px (about 94 × 82).</li>
+<li><strong>Closed:</strong> emote 36's box with the lid shut and BOBO removed. <strong>Open:</strong> flaps open, empty, for after BOBO jumps out.</li>
+<li>No ribbon on the box. You approve both before integration.</li>
+</ul>
+<h3>9–11 · Effects (recommended: I build these in code)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>File</th>
+<th>Frame</th>
+<th>Frames</th>
+<th>Timing</th>
+<th>Anchor</th>
+<th>Used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9</td>
+<td><code>fx/fx_puff.png</code></td>
+<td>32 × 16</td>
+<td>4</td>
+<td>0.08 s each, once</td>
+<td>Box bottom centre (216, 720)</td>
+<td>Box touches the ground at 4.0 s</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Home <code>fx/fx_sparkle.png</code></td>
+<td>14 × 14</td>
+<td>4</td>
+<td>0.35 s each</td>
+<td>4 points circling the box</td>
+<td>4.4–6.6 s</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>fx/fx_heart.png</code></td>
+<td>16 × 16</td>
+<td>4 (pop, float, float, fade)</td>
+<td>0.3 s each</td>
+<td>2 points circling the box; 3 above BOBO's head</td>
+<td>Around the box 4.4–6.6 s; above BOBO from 8.0 s</td>
+</tr>
+</tbody>
+</table>
+<h2>Storyboard (Q7, 9 s)</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Stork</th>
+<th>Box and BOBO</th>
+<th>Effects and text</th>
+<th>Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.0–2.0 s</td>
+<td>Flies in from the upper-right corner carrying the box; frames 2/3 alternate every 0.18 s</td>
+<td>Box hangs from the ribbon knot</td>
+<td>Story line 1 fades in at 0.2 s</td>
+<td>Wing flapping</td>
+</tr>
+<tr>
+<td>2.0–4.0 s</td>
+<td>Descends to the centre; frame 4 from 3.4 s</td>
+<td>Box gently set down, bottom on the ground line at 4.0 s</td>
+<td>Story line 2 at 2.0 s; landing puff at 4.0 s</td>
+<td>Wing flapping; box landing at 4.0 s</td>
+</tr>
+<tr>
+<td>4.0–6.0 s</td>
+<td>Frames 5/6, flies away to the upper left and out of view by 5.8 s</td>
+<td>Closed box shakes gently from 4.4 s (±4°)</td>
+<td>Sparkles and little hearts around the box 4.4–6.6 s; story text gone</td>
+<td>Magical sparkle at 4.6 and 5.6 s</td>
+</tr>
+<tr>
+<td>6.0–8.0 s</td>
+<td>–</td>
+<td>Box opens: emote <strong>36</strong> peeks out (6.0–7.0 s), then emote <strong>18</strong> jumps out to the left in one arc, blinks and smiles (7.0–8.0 s); <code>box_open</code> stays</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>8.0–9.0 s</td>
+<td>–</td>
+<td>Emote <strong>32</strong> smiles at the user</td>
+<td>Hearts rise above BOBO; "Your life grows a little life." and <strong>Meet Your BOBO</strong> fade in at 8.2 s</td>
+<td>–</td>
+</tr>
+<tr>
+<td>9.0 s →</td>
+<td>–</td>
+<td>Final frame holds until the user taps</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Skip:</strong> always visible, top right, from 0.0 s. Goes straight to Name your BOBO and stops all sound.</li>
+</ul>
+<h2>Reduced motion</h2>
+<p>When the phone or BOBO's own setting asks for reduced motion:</p>
+<ul>
+<li>Nothing moves. The app shows the <strong>final frame</strong> as a still: scene, open box, emote 32, two hearts, no stork.</li>
+<li>Both story lines show together above the welcome message, so the story is still told.</li>
+<li><strong>Meet Your BOBO</strong> and Skip appear at once.</li>
+<li>No sound plays.</li>
+<li>The still is composed from the same layers in code; no extra image is needed.</li>
+</ul>
+<h2>Sounds (final implementation)</h2>
+<p>Q7 asks for gentle wing-flapping, box-landing and magical sparkling sounds. The preview uses synthesised placeholders; the final build uses short recorded files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Cue</th>
+<th>Length</th>
+<th>Character</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sfx/wing_flap</code></td>
+<td>Every second wing-down frame, 0–5.8 s</td>
+<td>0.15 s</td>
+<td>Soft feathery flap, no bird call</td>
+<td>−24 dB</td>
+</tr>
+<tr>
+<td><code>sfx/box_land</code></td>
+<td>4.0 s</td>
+<td>0.3 s</td>
+<td>Gentle cushioned landing on grass</td>
+<td>−20 dB</td>
+</tr>
+<tr>
+<td><code>sfx/sparkle</code></td>
+<td>4.6 s and 5.6 s</td>
+<td>0.4 s</td>
+<td>Tiny glassy magical twinkle</td>
+<td>−24 dB</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Formats:</strong> <code>.mp3</code> plus <code>.ogg</code>, mono, 44.1 kHz, trimmed with 10 ms fades.</li>
+<li><strong>Source:</strong> CC0 or self-recorded only. Record each file's source and licence in the submission credits.</li>
+<li><strong>Rules:</strong> no sound before the user's first tap (the Create account tap counts); follows the app's 🔊 setting; Skip stops everything; nothing plays in safety mode.</li>
+<li><strong>Not part of this scene:</strong> colour customisation and colour unlocks have <strong>no sound at all</strong>.</li>
+</ul>
+<h2>Integration checklist (what I check before showing you)</h2>
+<ol>
+<li>Key colour removed with a clean 1-px edge, no magenta fringe.</li>
+<li>Every image snapped to the 6-px source grid; one pixel size across all layers and BOBO.</li>
+<li>The 5 stork frames match pixel for pixel except wings, legs and ribbon; the ribbon knot is at (52, 118) in frames 2–4.</li>
+<li>The box matches emote 36, so the 6.0 s swap doesn't jump.</li>
+<li>Nothing in the scene sits in the top UI band, the stork's entry corner, the landing spot, the jump area or the caption zone.</li>
+<li>No text, castle, BOBO, box or UI in any generated image.</li>
+<li>The opening runs at 360, 390 and 430 px, with Skip at every second, with sound on and off, and with reduced motion on.</li>
+</ol>
+<h2>Changes from S-1</h2>
+<ul>
+<li>Removed the sky-kingdom asset and the drifting clouds: Q7 asks for a minimal sky, clouds and grass with a fixed camera, and the stork enters from the upper-right corner. The kingdom is told in the story text.</li>
+<li>Added little hearts around the shaking box (Q7: "soft sparkles and heart-shaped effects").</li>
+<li>Sounds reduced to the three Q7 names: wing flapping, box landing, magical sparkle. The box pop, hop and welcome chime are gone.</li>
+<li>Stork described as in Q7: pure white feathers, long red beak.</li>
+<li>Plays for the user's first BOBO (Q7).</li>
+</ul></div></details></article><article class="blk s-arc"><header><span class="b b-arc">Archive · superseded</span><h3>Warm Healing v1 · S2 stork delivery, 5 key frames</h3><p class="src">09_archive/canvas_warm_healing_ui_v1_30nov/renders/</p></header><div class="gal one"><figure><button class="zoom" data-img="img/wh/07_S2_Stork_delivery_5_key_frames.png" aria-label="Open S2 stork delivery, 5 key frames"><img src="img/wh/07_S2_Stork_delivery_5_key_frames.png" alt="S2 stork delivery, 5 key frames" loading="lazy"></button><figcaption>S2 stork delivery, 5 key frames</figcaption></figure></div></article></section><section id="s-home" data-sec="home" hidden><h2>Home</h2><p class="lead">Approved layout and interactions are Concept F. Room art is still placeholder.</p><article class="blk s-ok"><header><span class="b b-ok">Approved</span><h3>Home · Concept F · Cozy Home</h3><p class="src">01_approved/home_concept_F/index.html</p></header><p class="note">Approved 1 Dec. Layout and interactions approved; room art pending (Cindy is generating it).</p><div class="fw"><div class="fbar"><span>Live preview · original files, unchanged</span><button class="btn" data-x>Expand</button></div><iframe data-src="p/homeF/index.html" title="preview" loading="lazy" style="height:860px"></iframe></div></article><article class="blk s-ok"><header><span class="b b-ok">Approved</span><h3>Concept F review sheets</h3><p class="src">01_approved/home_concept_F/shots/</p></header><div class="gal "><figure><button class="zoom" data-img="p/homeF/shots/F_compare_ACDF.png" aria-label="Open F compare ACDF"><img src="p/homeF/shots/F_compare_ACDF.png" alt="F compare ACDF" loading="lazy"></button><figcaption>F compare ACDF</figcaption></figure><figure><button class="zoom" data-img="p/homeF/shots/F_full_360.png" aria-label="Open F full 360"><img src="p/homeF/shots/F_full_360.png" alt="F full 360" loading="lazy"></button><figcaption>F full 360</figcaption></figure><figure><button class="zoom" data-img="p/homeF/shots/F_full_390.png" aria-label="Open F full 390"><img src="p/homeF/shots/F_full_390.png" alt="F full 390" loading="lazy"></button><figcaption>F full 390</figcaption></figure><figure><button class="zoom" data-img="p/homeF/shots/F_sheet_interactions.png" aria-label="Open F sheet interactions"><img src="p/homeF/shots/F_sheet_interactions.png" alt="F sheet interactions" loading="lazy"></button><figcaption>F sheet interactions</figcaption></figure><figure><button class="zoom" data-img="p/homeF/shots/F_sheet_layers.png" aria-label="Open F sheet layers"><img src="p/homeF/shots/F_sheet_layers.png" alt="F sheet layers" loading="lazy"></button><figcaption>F sheet layers</figcaption></figure><figure><button class="zoom" data-img="p/homeF/shots/F_sheet_rooms.png" aria-label="Open F sheet rooms"><img src="p/homeF/shots/F_sheet_rooms.png" alt="F sheet rooms" loading="lazy"></button><figcaption>F sheet rooms</figcaption></figure><figure><button class="zoom" data-img="p/homeF/shots/F_sheet_scenarios.png" aria-label="Open F sheet scenarios"><img src="p/homeF/shots/F_sheet_scenarios.png" alt="F sheet scenarios" loading="lazy"></button><figcaption>F sheet scenarios</figcaption></figure><figure><button class="zoom" data-img="p/homeF/shots/F_sheet_widths.png" aria-label="Open F sheet widths"><img src="p/homeF/shots/F_sheet_widths.png" alt="F sheet widths" loading="lazy"></button><figcaption>F sheet widths</figcaption></figure></div></article><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>Home with the Body tab bar</h3><p class="src">02_pending_confirmation/first_run_preview_v5/interactive/index.html</p></header><p class='note'>The same Concept F Home with the pending tab bar is inside preview v5. Open it in the Body section and tap Home under Review shortcuts.</p></article><article class="blk s-ref"><header><span class="b b-ref">Reference only</span><h3>Official canvas · Home board</h3><p class="src">01_approved/official_canvas_cozy_room_latest/renders/01_Home.png</p></header><div class="gal one"><figure><button class="zoom" data-img="img/canvas/01_Home.png" aria-label="Open Official canvas · Home"><img src="img/canvas/01_Home.png" alt="Official canvas · Home" loading="lazy"></button><figcaption>Official canvas · Home</figcaption></figure></div></article></section><section id="s-body" data-sec="body" hidden><h2>Body</h2><p class="lead">No approved Body design exists. All Body screens are pending.</p><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>Body tab in preview v5</h3><p class="src">02_pending_confirmation/first_run_preview_v5/interactive/index.html</p></header><p class="note">Tap Home under Review shortcuts, then the Body tab.</p><div class="fw"><div class="fbar"><span>Live preview · original files, unchanged</span><button class="btn" data-x>Expand</button></div><iframe data-src="p/v5/index.html" title="preview" loading="lazy" style="height:860px"></iframe></div></article><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>Body at 360, 390 and 430 px (preview v4)</h3><p class="src">02_pending_confirmation/first_run_preview_v4/body_360_390_430.png</p></header><div class="gal one"><figure><button class="zoom" data-img="img/v4/body_360_390_430.png" aria-label="Open Body at 360 / 390 / 430 px"><img src="img/v4/body_360_390_430.png" alt="Body at 360 / 390 / 430 px" loading="lazy"></button><figcaption>Body at 360 / 390 / 430 px</figcaption></figure></div></article></section><section id="s-chat" data-sec="chat" hidden><h2>Chat</h2><p class="lead">No approved Chat design exists. Every reply in v5 is simulated and labelled.</p><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>Chat with BOBO · preview v5</h3><p class="src">02_pending_confirmation/first_run_preview_v5/interactive/index.html</p></header><p class="note">Tap Home under Review shortcuts, then the Chat tab, or use the Chat states shortcuts. On Home, Chat with BOBO on the meal reminder also opens it.</p><div class="fw"><div class="fbar"><span>Live preview · original files, unchanged</span><button class="btn" data-x>Expand</button></div><iframe data-src="p/v5/index.html" title="preview" loading="lazy" style="height:860px"></iframe></div></article><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>Chat states at 390 px</h3><p class="src">02_pending_confirmation/first_run_preview_v5/interactive/shots/v5/</p></header><div class="gal "><figure><button class="zoom" data-img="p/v5/shots/v5/chat_backup_390.png" aria-label="Open chat backup · 390 px"><img src="p/v5/shots/v5/chat_backup_390.png" alt="chat backup · 390 px" loading="lazy"></button><figcaption>chat backup · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_delete_confirm_390.png" aria-label="Open chat delete confirm · 390 px"><img src="p/v5/shots/v5/chat_delete_confirm_390.png" alt="chat delete confirm · 390 px" loading="lazy"></button><figcaption>chat delete confirm · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_empty_390.png" aria-label="Open chat empty · 390 px"><img src="p/v5/shots/v5/chat_empty_390.png" alt="chat empty · 390 px" loading="lazy"></button><figcaption>chat empty · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_memory_card_390.png" aria-label="Open chat memory card · 390 px"><img src="p/v5/shots/v5/chat_memory_card_390.png" alt="chat memory card · 390 px" loading="lazy"></button><figcaption>chat memory card · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_memory_saved_390.png" aria-label="Open chat memory saved · 390 px"><img src="p/v5/shots/v5/chat_memory_saved_390.png" alt="chat memory saved · 390 px" loading="lazy"></button><figcaption>chat memory saved · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_offline_390.png" aria-label="Open chat offline · 390 px"><img src="p/v5/shots/v5/chat_offline_390.png" alt="chat offline · 390 px" loading="lazy"></button><figcaption>chat offline · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_reminder_390.png" aria-label="Open chat reminder · 390 px"><img src="p/v5/shots/v5/chat_reminder_390.png" alt="chat reminder · 390 px" loading="lazy"></button><figcaption>chat reminder · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_safety_fallback_390.png" aria-label="Open chat safety fallback · 390 px"><img src="p/v5/shots/v5/chat_safety_fallback_390.png" alt="chat safety fallback · 390 px" loading="lazy"></button><figcaption>chat safety fallback · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_safety_mode_placeholder_390.png" aria-label="Open chat safety mode placeholder · 390 px"><img src="p/v5/shots/v5/chat_safety_mode_placeholder_390.png" alt="chat safety mode placeholder · 390 px" loading="lazy"></button><figcaption>chat safety mode placeholder · 390 px</figcaption></figure><figure><button class="zoom" data-img="p/v5/shots/v5/chat_support_390.png" aria-label="Open chat support · 390 px"><img src="p/v5/shots/v5/chat_support_390.png" alt="chat support · 390 px" loading="lazy"></button><figcaption>chat support · 390 px</figcaption></figure></div></article><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>v5 known limitations</h3><p class="src">02_pending_confirmation/first_run_preview_v5/03 Known limitations.md</p></header><details class="doc"><summary>03 Known limitations.md <span class="src">02_pending_confirmation/first_run_preview_v5/03 Known limitations.md</span></summary><div class="md"><h1>Known limitations</h1>
+<h2>What the preview is</h2>
+<p>Preview v5 is a front-end simulation (plain HTML, CSS and JavaScript) tested in headless Chromium. It shows how Chat looks and behaves. It is <strong>not</strong> the official build and it proves nothing about the AI, the server, sign-in, the database or production safety.</p>
+<h2>Simulated, not real</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>In v5</th>
+<th>In the official build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BOBO's replies</td>
+<td>A small fixed set picked by keywords in what you type. Every one is labelled.</td>
+<td>Qwen3-8B with RAG, both Qwen3Guard checks, the post-check and emote tags (PRD §10). Not modelled or tested here.</td>
+</tr>
+<tr>
+<td>Faces</td>
+<td>The PRD reply-face rule, driven by the simulated reply's tag.</td>
+<td>Driven by the AI's emote tag, checked by the server.</td>
+</tr>
+<tr>
+<td>Backup, failure, offline, too fast</td>
+<td>Triggered from the review panel (backup, failure, offline) or by sending more than 6 messages a minute.</td>
+<td>Triggered by timeouts, AI off, budget, the network and the server rate limit.</td>
+</tr>
+<tr>
+<td>Safety fallback and polite decline</td>
+<td>Triggered from the review panel.</td>
+<td>Triggered by the classifiers (decision table).</td>
+</tr>
+<tr>
+<td>Safety mode</td>
+<td>A <strong>labelled placeholder</strong> only. A few obvious phrases open it as a stand-in; this is <strong>not</strong> the official keyword list or the classifier, and it doesn't detect anything else. S10 itself (Are you safe right now?, crisis lines, music off, HP frozen) is not shown or tested.</td>
+<td><code>crisis.js</code> S10 with the keyword check and Qwen3Guard.</td>
+</tr>
+<tr>
+<td>Memory saving</td>
+<td>"Saved" wins stay in this browser tab until you reload. Nothing is sent or stored.</td>
+<td><code>saveMemoryCard</code> → server → Memories (S9, S11).</td>
+</tr>
+<tr>
+<td>Delete chat history</td>
+<td>Clears the screen only.</td>
+<td>Deletes the user's chat rows on the server.</td>
+</tr>
+<tr>
+<td>+5 HP for the first chat</td>
+<td>Shown as an example value. HP mechanics are provisional (U2).</td>
+<td>Server transaction with <code>reward_events</code>.</td>
+</tr>
+<tr>
+<td>30-minute break</td>
+<td>Reached through the "Chatting 30 min" shortcut, which moves the chat start back 30 minutes.</td>
+<td><code>breakDue</code> on real message times.</td>
+</tr>
+<tr>
+<td>Reminder context</td>
+<td>The sticky note and BOBO's line are simulated.</td>
+<td>The server adds the reminder to BOBO's context.</td>
+</tr>
+<tr>
+<td>Ask BOBO about your memories</td>
+<td>Not in v5. It's designed with v6 because its entry point is in Memories.</td>
+<td>Ask mode in <code>chat.js</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>Not tested</h2>
+<ul>
+<li>Real phones, Safari / iOS, Android Chrome, a real on-screen keyboard and a real screen reader (register U13). The keyboard check shortens the phone frame by 330 px to stand in for an open keyboard.</li>
+<li>Slow networks, real offline detection and app restarts.</li>
+<li>Long-term persistence: the conversation is kept only while the page is open.</li>
+</ul>
+<h2>Open items that affect Chat (unchanged)</h2>
+<ul>
+<li><strong>U1</strong> Emotion &amp; Context v2.2 spec not supplied; v5 keeps the existing PRD reply-face rule.</li>
+<li><strong>U6</strong> Check-in moods vs BOBO expressions; v5 adds no mapping.</li>
+<li><strong>U2 / U3</strong> HP values provisional; the +5 HP line says "example value".</li>
+<li><strong>U15 / U16</strong> Streaming and the keyword grey list stay with the AI / backend team. v5 shows typing dots and doesn't model classification.</li>
+</ul>
+<h2>Small things to know</h2>
+<ul>
+<li>The offline line differs from the official text on purpose (see <code>02 Changelog.md</code>).</li>
+<li>During the tour, "Chat with BOBO" and "Talk to BOBO" still show the v4 overlay, because the tabs are locked there.</li>
+<li>Placeholder room and stork art stay until the final assets arrive (U11).</li>
+</ul></div></details></article><article class="blk s-ref"><header><span class="b b-ref">Reference only</span><h3>Official canvas · Chat board</h3><p class="src">01_approved/official_canvas_cozy_room_latest/renders/02_Chat.png</p></header><div class="gal one"><figure><button class="zoom" data-img="img/canvas/02_Chat.png" aria-label="Open Official canvas · Chat"><img src="img/canvas/02_Chat.png" alt="Official canvas · Chat" loading="lazy"></button><figcaption>Official canvas · Chat</figcaption></figure></div></article></section><section id="s-memories" data-sec="memories" hidden><h2>Memories and Life Replay</h2><p class="lead">Nothing here is built. Preview v6 is a proposal with 11 open decisions.</p><article class="blk s-prop"><header><span class="b b-prop">Proposal · not built</span><h3>Preview v6 · full mockup board</h3><p class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/board_full.png</p></header><p class="note">Our Memories, memory detail, Ask BOBO, Life Replay slides and share cards. The separate 31 mockup PNGs are missing from the ZIP (M1).</p><div class="tall"><img src="img/v6/board_full.png" alt="v6 board" loading="lazy"></div><p class="src">Scroll inside the frame. <button class="lnk zoom" data-img="img/v6/board_full.png">Open full size</button></p></article><article class="blk s-prop"><header><span class="b b-prop">Proposal · not built</span><h3>Decisions needing approval (D1–D11)</h3><p class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/08 Decisions needing approval.md</p></header><details class="doc" open><summary>08 Decisions needing approval.md <span class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/08 Decisions needing approval.md</span></summary><div class="md"><h1>08 · Decisions needing approval</h1>
+<p>Each decision has a recommendation. Approving the proposal with "as recommended" approves all of them. Nothing here changes the official app; these are for the v6 preview, and noted for the official build where relevant.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Options</th>
+<th>Recommendation</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>D1</strong></td>
+<td>Show "＋ Add a memory" (manual save)?</td>
+<td>(a) Yes, in the preview, labelled as beyond the official screen; (b) No</td>
+<td><strong>(a) Yes</strong></td>
+<td>PRD F08 says "Manual save also available" and the API supports it; only the official button is missing. It also gives the empty state a way forward</td>
+</tr>
+<tr>
+<td><strong>D2</strong></td>
+<td>Show mood check-ins on the timeline ("user-approved mood journal entries")?</td>
+<td>(a) Only memories the user saved, with their chosen mood; (b) Also list every check-in, which needs a new official moods API</td>
+<td><strong>(a)</strong></td>
+<td>(b) is a backend change. With (a), a check-in note becomes a memory only when the user saves it, which keeps consent clear</td>
+</tr>
+<tr>
+<td><strong>D3</strong></td>
+<td>Show "BOBO's guess" mood labels?</td>
+<td>(a) Style ready, but no guess is ever created (matches the official server); (b) Simulate guesses on Chat-saved memories, labelled</td>
+<td><strong>(a)</strong></td>
+<td>Inventing a mood label is close to inventing data. The visual difference is still shown in the mockup legend</td>
+</tr>
+<tr>
+<td><strong>D4</strong></td>
+<td>Which week does Life Replay use?</td>
+<td>(a) 7 days ending today (official Replay); (b) Monday–Sunday (official Memories)</td>
+<td><strong>(a)</strong> for the preview, and flag the mismatch to the backend team</td>
+<td>Keeps the official Replay rule. "Your week" on a Wednesday still has 7 days of data</td>
+</tr>
+<tr>
+<td><strong>D5</strong></td>
+<td>Where does "Your life grows a little life." go?</td>
+<td>(a) Summary slide only, under #MyBOBOWeek; (b) Every card footer; (c) Not on cards</td>
+<td><strong>(a)</strong></td>
+<td>Keeps every footer short and readable at phone size, and puts the brand line on the card people post most</td>
+</tr>
+<tr>
+<td><strong>D6</strong></td>
+<td>Demo week and session data on Replay</td>
+<td>(a) Demo week by default, plus real session events (Chat memories, picnic unlock, Jason's hug), each labelled; (b) Demo week only; (c) Session only</td>
+<td><strong>(a)</strong></td>
+<td>Demo scene 9 needs a full week; the session events show the chain working. Labels keep it honest</td>
+</tr>
+<tr>
+<td><strong>D7</strong></td>
+<td>"Sharing can unlock a small accessory" (PRD F11)</td>
+<td>(a) Leave out until reward rules (U14) are decided; (b) Show a labelled placeholder</td>
+<td><strong>(a)</strong></td>
+<td>Growth and reward mechanics must not be finalised (brief). Sharing stays free of rewards for now</td>
+</tr>
+<tr>
+<td><strong>D8</strong></td>
+<td>Persona slide art</td>
+<td>(a) Use the existing hero sprite (18) for every persona; (b) A different existing sprite per persona</td>
+<td><strong>(a)</strong></td>
+<td>No new mapping between personas and expressions without approval (U1, U6)</td>
+</tr>
+<tr>
+<td><strong>D9</strong></td>
+<td>Memorial link on Our Memories</td>
+<td>(a) Shown disabled, "later preview"; (b) Hidden until v8</td>
+<td><strong>(a)</strong></td>
+<td>Matches the official S11 layout and the PRD, without building the Memorial</td>
+</tr>
+<tr>
+<td><strong>D10</strong></td>
+<td>New copy lines (not in official files)</td>
+<td>Approve as written or edit</td>
+<td>Approve</td>
+<td>The lines: "Your memories are safe. Check your connection and try again."; "Saved only when you tap Save. Only you can see it."; the detail privacy line; "Discard changes?"; "Add a title"; "From your saved memories"; "(3 logs or check-ins make a week.)"; "Preview: the image is made in your browser and not uploaded."; "Same eye toggles as the 9:16 card; your choices carry over."</td>
+</tr>
+<tr>
+<td><strong>D11</strong></td>
+<td>CTA punctuation</td>
+<td>(a) "Meet your own BOBO" (PRD F11 and official card); (b) "Meet your own BOBO." (as written in the brief)</td>
+<td><strong>(a)</strong></td>
+<td>Matches the approved PRD; the brief's full stop looks like sentence punctuation</td>
+</tr>
+</tbody>
+</table>
+<h2>Already decided (no action needed)</h2>
+<ul>
+<li>Scrapbook look built only from Concept F tokens, sprites and approved art.</li>
+<li>Private Replay lines (stress, HRV, HP, chats, best memory) hidden by default.</li>
+<li>URL and QR stay labelled placeholders (U9).</li>
+<li>Ask BOBO answers are simulated and labelled; the AI pipeline is not changed.</li>
+<li>Everything is temporary browser storage, labelled; nothing is sent to a server.</li>
+</ul>
+<h2>What happens after approval</h2>
+<p>I build "BOBO - Preview v6" from a copy of v5 following <code>04 Implementation scope.md</code>, run <code>07 Testing plan.md</code>, and deliver it with a testing report, changelog, known limitations, preserved features and screenshots, as with v5. Then I stop for your review.</p></div></details></article><article class="blk s-prop"><header><span class="b b-prop">Proposal · not built</span><h3>Design proposal</h3><p class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/01 Design proposal.md</p></header><details class="doc"><summary>01 Design proposal.md <span class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/01 Design proposal.md</span></summary><div class="md"><h1>01 · Design proposal: Our Memories and Life Replay</h1>
+<p>Preview v6 fills the <strong>Memories</strong> tab, which is a placeholder in v5. It has two parts:</p>
+<ol>
+<li><strong>Our Memories</strong> (S11, S12, Ask BOBO): a little journal of the wins you chose to save.</li>
+<li><strong>Life Replay</strong> (S13, F11): your week turned into a shareable scrapbook card, with BOBO as the main character.</li>
+</ol>
+<p>Everything stays a front-end preview. Memories live in the browser tab (as in v5 Chat) and the Replay uses the labelled demo week plus what the session really did.</p>
+<p>Mockup files are in <code>mockups/png/</code> (named below in brackets).</p>
+<hr />
+<h2>A. Our Memories</h2>
+<h3>A1. Timeline (S11) [<code>m_timeline_390</code>]</h3>
+<p>From top to bottom, under the unchanged Concept F top bar (BOBO name, LV, growth bar, music, <strong>Need help</strong>):</p>
+<ul>
+<li><strong>Title</strong> "📔 Our Memories" with the label <strong>"Preview storage · gone on reload"</strong>.</li>
+<li><strong>Replay banner</strong> in BOBO's dialogue-box style: "✨ Your Week with BOBO is ready ›" with the week dates and a "demo week" label. It opens Life Replay. (Official copy.)</li>
+<li><strong>Search</strong> field "Search memories" (official 300 ms debounce).</li>
+<li><strong>Filter chips</strong>, one horizontal row that scrolls sideways: "📅 This week", then the six moods, each with its BOBO face (Happy 18, Calm 9, Tired 23, Stressed 28, Sad 25, Angry 27, from the PRD mood table).</li>
+<li><strong>Memories grouped by date.</strong> Each date is a washi-tape label ("Today · Wed 2 Dec"); each memory is a taped sticky note with title, the first line of text, the mood tag and where it came from.</li>
+<li>Under the list: <strong>"💬 Ask BOBO about your memories…"</strong> (official), <strong>"＋ Add a memory"</strong> (decision D1) and <strong>"Memorial ›"</strong> shown disabled with "later preview" (the Memorial is out of v6 scope).</li>
+</ul>
+<p><strong>Two mood tags that look different</strong> (PRD F08 rule, official <code>moodTag</code> copy):</p>
+<ul>
+<li><strong>"You felt: Happy"</strong>: solid border, your own choice.</li>
+<li><strong>"BOBO's guess: Happy"</strong>: dashed border, lighter fill, only if AI labels are approved (decision D3). The official build never creates them, so by default no note shows this tag.</li>
+<li>A memory with no mood shows "No mood", never an invented one.</li>
+</ul>
+<p><strong>A memory saved in Chat</strong> shows a <strong>"Just saved"</strong> ribbon and <strong>"💬 Saved from Chat"</strong>. It is the same item the user tapped Save on in v5 Chat, reused from v5's temporary memory state.</p>
+<h3>A2. Search and filters [<code>m_filtered_390</code>]</h3>
+<ul>
+<li>Search, mood and week filters combine. A count line reads out the result: "1 memory · "exam" · Happy · this week · Clear".</li>
+<li>"This week" opens <strong>week navigation</strong> reusing the Body ◀ ▶ control: "This week · 30 Nov – 6 Dec". The official Memories week is Monday to Sunday (see decision D4 on the Replay week).</li>
+</ul>
+<h3>A3. Memory detail (S12) [<code>m_detail_390</code>, <code>m_detail_chat_390</code>]</h3>
+<ul>
+<li>One large taped sticky note: date, title, mood tag, full text, and its source ("Demo week · Aina" or "💬 Saved from Chat, after you tapped Save").</li>
+<li><strong>Edit</strong> and <strong>Delete</strong> buttons.</li>
+<li>A privacy line: "🔒 Only you can see this memory. Friends never see it, and it is never on a share card unless you turn on "Best memory" in Life Replay. BOBO can use it when you Ask BOBO."</li>
+<li>A Chat-saved memory says: "In this preview it lives in this browser tab until you reload."</li>
+</ul>
+<h3>A4. Edit [<code>m_edit_390</code>]</h3>
+<ul>
+<li>Title (80 characters, counter "14 / 80"), "What happened" (1,000 characters), and <strong>"How did you feel? (optional, your own choice)"</strong> with the six BOBO faces plus "No mood". Limits come from the official <code>TITLE_MAX</code> and <code>TEXT_MAX</code>.</li>
+<li>Choosing a mood here always makes it a <strong>user</strong> mood. Editing never turns a user mood into a guess.</li>
+<li>Save and Cancel.</li>
+</ul>
+<h3>A5. Delete [<code>m_delete_390</code>]</h3>
+<ul>
+<li>Bottom sheet with the official copy: <strong>"Delete this memory?"</strong> / "BOBO won't remember it any more."</li>
+<li><strong>"Keep it"</strong> is first and focused; <strong>Delete</strong> is a second, deliberate tap. Then the toast "Memory deleted" (official).</li>
+<li>The dim covers only the page: the top bar with <strong>Need help</strong> stays bright and tappable.</li>
+<li>After delete, the memory is gone from the timeline, search, Ask BOBO and Life Replay (PRD F08 "Done when").</li>
+</ul>
+<h3>A6. Add a memory [<code>m_add_390</code>] (decision D1)</h3>
+<ul>
+<li>Title, "What happened" and optional mood. Save is disabled until there is a title. "Saved only when you tap Save. Only you can see it."</li>
+<li>Date is today. Picking another date is not in the official build, so the mock says so.</li>
+<li>PRD F08 says "Manual save also available" and the official API supports it (<code>POST /api/memories</code>), but the official S11 has no button. So this needs your approval.</li>
+</ul>
+<h3>A7. Ask BOBO [<code>m_ask_390</code>]</h3>
+<ul>
+<li>Opens <strong>Chat in Ask mode</strong> (as the official <code>/chat?mode=ask</code>), so it reuses the v5 Chat screen and its disclaimer "BOBO is an AI, not a therapist."</li>
+<li>A sticky-note banner: "Ask BOBO about your memories · BOBO answers only from what you saved. Back to chat."</li>
+<li>Greeting (official): "Ask me about something you saved, like "What did I achieve this week?""</li>
+<li>Each answer lists <strong>"From your saved memories"</strong> with chips that open the memory it used. This makes "never invents events" visible.</li>
+<li>No match gives the official fixed reply: <strong>"I don't remember that one. Want to tell me about it?"</strong></li>
+<li>Replies are <strong>simulated and labelled</strong> ("Simulated reply · answered only from saved memories"). They are built from the saved list by simple matching; there is no AI call and no change to the AI pipeline. Nothing about an Ask turn is saved (as in the official <code>runAsk</code>).</li>
+<li>The v5 safety stand-in and Need help work the same as in v5 Chat.</li>
+</ul>
+<h3>A8. Empty, loading, error, no match [<code>m_empty</code>, <code>m_loading</code>, <code>m_error</code>, <code>m_nomatch</code>]</h3>
+<p>All use official <code>MEMORY_TEXT</code> copy and a BOBO sprite (never sad, rule 10):</p>
+<ul>
+<li><strong>Empty:</strong> "No memories yet. When something good happens, BOBO will ask if you want to save it." + "💬 Chat with BOBO" + "＋ Add a memory" (if D1 is approved).</li>
+<li><strong>Loading:</strong> "Loading memories…" with three grey sticky-note shapes; the Replay banner says "Checking your week…".</li>
+<li><strong>Error:</strong> "Couldn't load memories." + "Your memories are safe. Check your connection and try again." + Retry. (The second line is new copy, decision D10.)</li>
+<li><strong>No match:</strong> "No memories match. Try another word or mood." + Clear search.</li>
+</ul>
+<hr />
+<h2>B. Life Replay (the star for Viral Potential)</h2>
+<h3>B1. Structure [<code>r1</code>–<code>r6</code>]</h3>
+<p>Opened from the Replay banner in Our Memories. It keeps the Concept F top bar and nav, with "‹ Our Memories" to go back.</p>
+<ul>
+<li>Header: "Your week with BOBO" + "Demo week · labelled".</li>
+<li>The <strong>card</strong> in the middle, at its real ratio (9:16 or 1:1).</li>
+<li>Under the card: ‹ › buttons with the slide name and "2 of 6", plus six dots.</li>
+<li><strong>"Show on the card"</strong>: an eye toggle for every line on the current slide ("👁 Meals: shown" / "🙈 HRV: hidden").</li>
+<li><strong>Format</strong> 9:16 / 1:1, then <strong>⤴ Share</strong> and <strong>⬇ Download</strong>.</li>
+</ul>
+<h3>B2. The six slides (official order and copy rules)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Slide</th>
+<th>Mockup</th>
+<th>What it shows (demo week)</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Hello</td>
+<td><code>r1</code></td>
+<td>BOBO (sprite 19, excited) in a polaroid, "Hello from BOBO!", week dates</td>
+<td>The pet is the hero. Hint: "The pet is the hero. Your stats come next."</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Top wins</td>
+<td><code>r2</code></td>
+<td>Sticky notes: "21 meals logged", "2 rests", "4 check-ins"</td>
+<td>Up to 3 counts above zero. Quests were 0, so they don't appear. Fallback: "Small steps count too"</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Mood weather</td>
+<td><code>r3</code></td>
+<td>7 day tiles (Thu–Wed) with weather icons; "Mostly calm with a sleepy Saturday"</td>
+<td>From your own check-ins only; days without a check-in stay blank. Weather, never scores</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Room and friends</td>
+<td><code>r4</code>, <code>r4b</code></td>
+<td>Demo week: "A cozy week at home" (no unlocks or hugs in the seed). Session: picnic blanket art + "BOBO got a picnic blanket" + "♡ 1 hug from Jason"</td>
+<td>Only real unlock and hug events. Decision D6 on mixing demo and session data</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Persona</td>
+<td><code>r5</code></td>
+<td>"This week you were" + <strong>The Snack Explorer</strong></td>
+<td>One of the 6 approved labels, from the official rule order. 21 meals ≥ 14 → Snack Explorer</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Summary</td>
+<td><code>r6</code>, <code>r6sq</code></td>
+<td>All shown lines + persona + "#MyBOBOWeek" + <strong>"Your life grows a little life."</strong></td>
+<td>9:16 and 1:1. Tagline placement is decision D5</td>
+</tr>
+</tbody>
+</table>
+<p>Approved persona labels only: Cozy Recharger, Snack Explorer, Calm Wanderer, Busy Bee, Comeback Star, Gentle Starter.</p>
+<h3>B3. Privacy and visibility [<code>r6_priv_390</code>]</h3>
+<ul>
+<li>Every line has an eye toggle; turning one off removes it from the card at once.</li>
+<li><strong>Private, hidden by default</strong> (PRD F11 + official <code>PRIVATE_DEFAULT</code>): Watch stress, HRV, HP, Chats, Best memory. They start "🙈 hidden" and the user must turn each one on.</li>
+<li>Best memory shows only a memory <strong>title</strong>, never its text, and only if the user turns it on.</li>
+<li>Choices carry over between slides and formats.</li>
+<li>Cards carry no user IDs, usernames or chat text.</li>
+</ul>
+<h3>B4. Share card footer (every card)</h3>
+<p>Dark ink band at the bottom of the card:</p>
+<ul>
+<li><strong>"Meet your own BOBO"</strong> (the approved CTA; the brief writes it with a full stop, the official card has none, decision D11).</li>
+<li>"Meet BOBO, your virtual companion for everyday care, emotional check-ins and little moments of connection." (PRD F11)</li>
+<li><strong>"Link coming soon (placeholder)"</strong> and a dashed <strong>QR placeholder</strong> box (U9).</li>
+</ul>
+<h3>B5. Share and Download [<code>r_share_390</code>]</h3>
+<ul>
+<li><strong>Share</strong> uses the phone's share sheet where it exists (<code>navigator.share</code> with the PNG). Where it doesn't, it falls back to Download. Toast "Shared" (official).</li>
+<li><strong>Download</strong> saves a PNG at 1080 × 1920 or 1080 × 1080. Toast <strong>"Saved to your downloads"</strong> (official).</li>
+<li>The preview labels: "Preview: the image is made in your browser and not uploaded."</li>
+<li>"Sharing can unlock a small accessory" (PRD F11) is <strong>not</strong> shown: decision D7.</li>
+</ul>
+<h3>B6. Not enough data [<code>r_empty_390</code>]</h3>
+<p>Official copy: <strong>"Not enough this week yet. Log a few things and come back."</strong> with sleepy BOBO (6), plus "(3 logs or check-ins make a week.)" and two ways in: "＋ Log something" (opens the v5 Log sheet) and "☺ Check in" (opens the v5 check-in).</p>
+<p>Loading uses the official "Drawing your week…"; failure uses "Couldn't make the card." + Retry.</p>
+<hr />
+<h2>C. Visual direction: a little scrapbook</h2>
+<p>Built only from Concept F colours, fonts and approved art. No new artwork.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>How it looks</th>
+<th>Built from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page</td>
+<td>Concept F dotted paper</td>
+<td>v5 <code>.F</code> background</td>
+</tr>
+<tr>
+<td>Date headers</td>
+<td>Washi-tape labels, slightly tilted</td>
+<td>Concept F <code>--dot</code> and paper colours</td>
+</tr>
+<tr>
+<td>Memory cards</td>
+<td>Sticky notes with a strip of tape, four soft colours (honey, demo blue, lilac, sage)</td>
+<td>Concept F soft tokens</td>
+</tr>
+<tr>
+<td>Mood tags</td>
+<td>Pill with the BOBO face sprite; dashed for BOBO's guess</td>
+<td>Sprites 9, 18, 23, 25, 27, 28</td>
+</tr>
+<tr>
+<td>BOBO's lines</td>
+<td>The v5 dialogue box with the BOBO name tab</td>
+<td>v5 Chat bubble and Home dialogue style</td>
+</tr>
+<tr>
+<td>Replay card</td>
+<td>Dotted paper with a thick ink border and drop shadow, like a journal page</td>
+<td>v5 card style</td>
+</tr>
+<tr>
+<td>BOBO photo</td>
+<td>Polaroid frame on the transparency checker, slightly tilted</td>
+<td>Sprites 18 / 19</td>
+</tr>
+<tr>
+<td>Wins</td>
+<td>Stacked sticky notes with large pixel numbers</td>
+<td>Pixelify Sans, as on the LV badge</td>
+</tr>
+<tr>
+<td>Weather</td>
+<td>7 small tiles with the day name</td>
+<td>Emoji weather from the official <code>weatherFor</code></td>
+</tr>
+<tr>
+<td>Room</td>
+<td>The approved picnic blanket art</td>
+<td><code>art/picnic.png</code></td>
+</tr>
+<tr>
+<td>Footer</td>
+<td>Dark ink band, as the v5 bottom nav</td>
+<td>v5 nav colours</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Motion</strong> (all of it off under <code>prefers-reduced-motion</code>, where changes are instant):</p>
+<ul>
+<li>A new sticky note settles in with a 200 ms drop and a tiny tilt. "Just saved" pulses once.</li>
+<li>Replay slides slide and fade in 260 ms. With reduced motion, the slide swaps with no movement.</li>
+<li>BOBO in the polaroid does the v5 hop once per slide. No looping animation on the card.</li>
+<li>Downloaded PNGs are always static.</li>
+</ul>
+<hr />
+<h2>D. How the steps connect</h2>
+<p>Chat → Save → Our Memories → Life Replay → Share. Each step gives the next one its meaning:</p>
+<ol>
+<li><strong>Chat:</strong> BOBO notices a win and asks "Save this little win?" Nothing is saved without a tap (D7 in the PRD).</li>
+<li><strong>Save:</strong> the tap is the consent. The saved card says "Saved to your Memories" and offers "📔 See Memories" (v5, unchanged).</li>
+<li><strong>Our Memories:</strong> the same win is on top with "Just saved". The user can read, edit, delete or ask BOBO about it. The journal now holds the user's own words.</li>
+<li><strong>Life Replay:</strong> the week's real counts, moods and unlocks become a card with BOBO as the hero. The user's memories stay private unless "Best memory" is turned on (title only).</li>
+<li><strong>Share:</strong> the user decides what shows, then shares a card that ends with "Meet your own BOBO", the tagline and the link placeholder. Each share invites a new person in.</li>
+</ol>
+<p>Full step-by-step flows are in <code>02 Interaction flows.md</code>.</p>
+<hr />
+<h2>E. Judging criteria</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>How v6 serves it</th>
+<th>Risks and how the proposal handles them</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Viral Potential</strong></td>
+<td>A card designed to be posted: BOBO as the hero, a persona label people identify with ("The Snack Explorer"), mood weather that is fun to compare, #MyBOBOWeek, the tagline and "Meet your own BOBO" on every card, 9:16 for Stories and 1:1 for feeds and WhatsApp. Demo scene 9 ("Aina hides one stat and taps Share") is fully covered.</td>
+<td>The URL and QR are placeholders until U9, so the loop back into the app can't be shown working. Share sheets differ by phone; Download is the fallback.</td>
+</tr>
+<tr>
+<td><strong>Practical Functionality</strong></td>
+<td>Search, mood and week filters, edit, delete with confirmation, Ask BOBO that cites its sources, every empty/loading/error state, all wired to one temporary memory state shared with Chat, so a saved win really appears and really disappears.</td>
+<td>Storage is the browser tab only, labelled. Ask BOBO is simulated matching, labelled. The official backend is not used.</td>
+</tr>
+<tr>
+<td><strong>Clarity &amp; UX</strong></td>
+<td>One journal metaphor throughout; the same nav and top bar; consent and privacy said plainly on the screens where they matter; "You felt" vs "BOBO's guess" visibly different; private stats hidden by default; 44 px targets; Keep-it-first delete.</td>
+<td>The chip row scrolls sideways at every width, so the last moods are off-screen; the row fades at the edge to hint at more.</td>
+</tr>
+</tbody>
+</table></div></details></article><article class="blk s-prop"><header><span class="b b-prop">Proposal · not built</span><h3>Testing plan</h3><p class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/07 Testing plan.md</p></header><details class="doc"><summary>07 Testing plan.md <span class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/07 Testing plan.md</span></summary><div class="md"><h1>07 · Testing plan</h1>
+<p>Same approach as v5: Playwright in headless Chromium, pixel comparisons with PIL, screenshots at 360 / 390 / 430. Results are simulated front-end checks only, not production verification.</p>
+<h2>1. Preservation (must pass before anything else)</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Pass when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v4 and v5 folders unchanged</td>
+<td>File hashes equal to the approved ZIPs</td>
+</tr>
+<tr>
+<td>v5 regression suite on v6</td>
+<td>The 238 v5 checks pass on v6, except checks of the old Memories placeholder, which are replaced</td>
+</tr>
+<tr>
+<td>Pixel comparison v5 vs v6</td>
+<td>Home, Body, Chat, More, onboarding: identical at 360 / 390 / 430 with banners hidden (as in v5)</td>
+</tr>
+<tr>
+<td>Nav</td>
+<td>5 tabs, highlight, onboarding lock unchanged</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Memories</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Pass when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chat → Save → Memories</td>
+<td>The saved win appears on top with "Just saved" and "Saved from Chat"</td>
+</tr>
+<tr>
+<td>Not now</td>
+<td>Nothing is added</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Finds title and text after 300 ms; count announced; Clear resets all filters</td>
+</tr>
+<tr>
+<td>Mood filter</td>
+<td>Shows only that mood; toggles off</td>
+</tr>
+<tr>
+<td>Week filter</td>
+<td>Monday–Sunday range; ▶ disabled on the current week</td>
+</tr>
+<tr>
+<td>User vs AI mood</td>
+<td>"You felt" and "BOBO's guess" look different (border style, not colour only); with D3 off, no guess tags exist</td>
+</tr>
+<tr>
+<td>Edit</td>
+<td>Limits 80 / 1000 enforced; mood chosen in Edit is a user mood; Cancel keeps the original</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Keep it focused first; Esc keeps; Delete removes from timeline, search, Ask and Replay; toast shown</td>
+</tr>
+<tr>
+<td>Add (if D1)</td>
+<td>Save disabled without a title; new memory on top</td>
+</tr>
+<tr>
+<td>States</td>
+<td>Empty, loading, error, no match show official copy</td>
+</tr>
+<tr>
+<td>Reload</td>
+<td>All session memories gone, as labelled</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Ask BOBO</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Pass when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Greeting and banner</td>
+<td>Official copy</td>
+</tr>
+<tr>
+<td>Answer with matches</td>
+<td>Mentions only saved memories; source chips open the right memory</td>
+</tr>
+<tr>
+<td>No match</td>
+<td>Exactly "I don't remember that one. Want to tell me about it?"</td>
+</tr>
+<tr>
+<td>Deleted memory</td>
+<td>Never mentioned after delete</td>
+</tr>
+<tr>
+<td>No storage</td>
+<td>Ask turns are not added to memories and never offer Save</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>v5 safety stand-in and Need help behave as in v5</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Life Replay</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Pass when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slides</td>
+<td>6, in official order, "n of 6", ‹ › and dots</td>
+</tr>
+<tr>
+<td>Data honesty</td>
+<td>Every number equals the demo seed or session counts; nothing appears without a source event</td>
+</tr>
+<tr>
+<td>Persona</td>
+<td>Official rule order gives the expected label for Aina (Snack Explorer) and for 3 more test weeks</td>
+</tr>
+<tr>
+<td>Fallbacks</td>
+<td>"Small steps count too", "A cozy week at home" when there is nothing</td>
+</tr>
+<tr>
+<td>Private defaults</td>
+<td>Watch stress, HRV, HP, Chats, Best memory start hidden; turning on is per line</td>
+</tr>
+<tr>
+<td>Toggles</td>
+<td>Turning a line off removes it from the slide, summary and downloaded PNG</td>
+</tr>
+<tr>
+<td>Not enough</td>
+<td>Under 3 logs + check-ins shows the official copy; after 3 the slides appear</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>Download gives 1080 × 1920 or 1080 × 1080; footer, CTA, tagline and both placeholders present; no user ID</td>
+</tr>
+<tr>
+<td>Share</td>
+<td>Uses the share sheet where available, else falls back to Download; toast</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Accessibility and responsive</h2>
+<ul>
+<li>Every control has a name; 44 px targets; focus order follows reading order; dialogs trap focus and return it.</li>
+<li>Count line and toasts are live regions.</li>
+<li>Card text is real HTML on screen (readable by screen readers); the PNG has alt text in the share.</li>
+<li>Reduced motion: no slide or drop animation.</li>
+<li>No horizontal overflow at 360 / 390 / 430 except the chip row.</li>
+<li>Need help visible and clickable on every v6 screen, including with a dialog open.</li>
+</ul>
+<h2>6. Copy and safety rules</h2>
+<ul>
+<li>Automated scan: no guilt or shaming words, no "streak", no "egg" or "hatch", tagline and CTA exact.</li>
+<li>Every simulated or temporary thing is labelled.</li>
+</ul>
+<h2>7. Not covered (stays open)</h2>
+<p>Real phones, Safari / iOS share sheet, a real screen reader, slow networks (U13); production safety (G1).</p></div></details></article><article class="blk s-ref"><header><span class="b b-ref">Reference only</span><h3>Official canvas · Memories board</h3><p class="src">01_approved/official_canvas_cozy_room_latest/renders/03_Memories.png</p></header><div class="gal one"><figure><button class="zoom" data-img="img/canvas/03_Memories.png" aria-label="Open Official canvas · Memories"><img src="img/canvas/03_Memories.png" alt="Official canvas · Memories" loading="lazy"></button><figcaption>Official canvas · Memories</figcaption></figure></div></article></section><section id="s-more" data-sec="more" hidden><h2>More / Me</h2><p class="lead">No approved More or Me design exists.</p><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>More sheet · preview v5</h3><p class="src">02_pending_confirmation/first_run_preview_v5/interactive/index.html</p></header><p class="note">Tap Home under Review shortcuts, then the More tab.</p><div class="fw"><div class="fbar"><span>Live preview · original files, unchanged</span><button class="btn" data-x>Expand</button></div><iframe data-src="p/v5/index.html" title="preview" loading="lazy" style="height:860px"></iframe></div></article><article class="blk s-ref"><header><span class="b b-ref">Reference only</span><h3>Official canvas · Me board (D27 bar)</h3><p class="src">01_approved/official_canvas_cozy_room_latest/renders/05_Me.png</p></header><div class="gal one"><figure><button class="zoom" data-img="img/canvas/05_Me.png" aria-label="Open Official canvas · Me"><img src="img/canvas/05_Me.png" alt="Official canvas · Me" loading="lazy"></button><figcaption>Official canvas · Me</figcaption></figure></div></article></section><section id="s-friends" data-sec="friends" hidden><h2>Friends · Care Circle</h2><p class="lead">Care Circle V8 is approved and frozen (Handoff v1.3).</p><article class="blk s-ok"><header><span class="b b-ok">Approved · frozen</span><h3>Official canvas · Friends board</h3><p class="src">01_approved/official_canvas_cozy_room_latest/renders/04_Friends.png</p></header><div class="gal one"><figure><button class="zoom" data-img="img/canvas/04_Friends.png" aria-label="Open Official canvas · Friends"><img src="img/canvas/04_Friends.png" alt="Official canvas · Friends" loading="lazy"></button><figcaption>Official canvas · Friends</figcaption></figure></div></article><article class="blk s-ok"><header><span class="b b-ok">Approved · frozen</span><h3>Care Circle V8 canvas boards</h3><p class="src">01_approved/care_circle_friends_v8_canvas/renders/</p></header><div class="gal "><figure><button class="zoom" data-img="img/friendsv8/00_canvas_overview.png" aria-label="Open canvas overview"><img src="img/friendsv8/00_canvas_overview.png" alt="canvas overview" loading="lazy"></button><figcaption>canvas overview</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/01_1_Care_Circle_island_Together.png" aria-label="Open 1 Care Circle island Together"><img src="img/friendsv8/01_1_Care_Circle_island_Together.png" alt="1 Care Circle island Together" loading="lazy"></button><figcaption>1 Care Circle island Together</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/02_2_Friend_s_garden.png" aria-label="Open 2 Friend s garden"><img src="img/friendsv8/02_2_Friend_s_garden.png" alt="2 Friend s garden" loading="lazy"></button><figcaption>2 Friend s garden</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/03_3_Me_time.png" aria-label="Open 3 Me time"><img src="img/friendsv8/03_3_Me_time.png" alt="3 Me time" loading="lazy"></button><figcaption>3 Me time</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/04_4_Island_map.png" aria-label="Open 4 Island map"><img src="img/friendsv8/04_4_Island_map.png" alt="4 Island map" loading="lazy"></button><figcaption>4 Island map</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/05_5_Friend_s_Memorial.png" aria-label="Open 5 Friend s Memorial"><img src="img/friendsv8/05_5_Friend_s_Memorial.png" alt="5 Friend s Memorial" loading="lazy"></button><figcaption>5 Friend s Memorial</figcaption></figure></div></article><article class="blk s-ok"><header><span class="b b-ok">Approved · frozen</span><h3>Friends V8 environment art</h3><p class="src">05_assets/env_friends_v8/</p></header><div class="gal sm"><figure><button class="zoom" data-img="img/friendsv8/island/island_page_a.png" aria-label="Open island · island page a"><img src="img/friendsv8/island/island_page_a.png" alt="island · island page a" loading="lazy"></button><figcaption>island · island page a</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/island/island_page_b.png" aria-label="Open island · island page b"><img src="img/friendsv8/island/island_page_b.png" alt="island · island page b" loading="lazy"></button><figcaption>island · island page b</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/garden/garden_blue.png" aria-label="Open garden · garden blue"><img src="img/friendsv8/garden/garden_blue.png" alt="garden · garden blue" loading="lazy"></button><figcaption>garden · garden blue</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/garden/garden_green.png" aria-label="Open garden · garden green"><img src="img/friendsv8/garden/garden_green.png" alt="garden · garden green" loading="lazy"></button><figcaption>garden · garden green</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/garden/garden_red.png" aria-label="Open garden · garden red"><img src="img/friendsv8/garden/garden_red.png" alt="garden · garden red" loading="lazy"></button><figcaption>garden · garden red</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/garden/memorial_garden.png" aria-label="Open garden · memorial garden"><img src="img/friendsv8/garden/memorial_garden.png" alt="garden · memorial garden" loading="lazy"></button><figcaption>garden · memorial garden</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/bridge_d_down.png" aria-label="Open map · bridge d down"><img src="img/friendsv8/map/bridge_d_down.png" alt="map · bridge d down" loading="lazy"></button><figcaption>map · bridge d down</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/bridge_d_up.png" aria-label="Open map · bridge d up"><img src="img/friendsv8/map/bridge_d_up.png" alt="map · bridge d up" loading="lazy"></button><figcaption>map · bridge d up</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/bridge_h.png" aria-label="Open map · bridge h"><img src="img/friendsv8/map/bridge_h.png" alt="map · bridge h" loading="lazy"></button><figcaption>map · bridge h</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/bridge_v.png" aria-label="Open map · bridge v"><img src="img/friendsv8/map/bridge_v.png" alt="map · bridge v" loading="lazy"></button><figcaption>map · bridge v</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_banner.png" aria-label="Open map · map banner"><img src="img/friendsv8/map/map_banner.png" alt="map · map banner" loading="lazy"></button><figcaption>map · map banner</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_home.png" aria-label="Open map · map home"><img src="img/friendsv8/map/map_home.png" alt="map · map home" loading="lazy"></button><figcaption>map · map home</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_islet_1.png" aria-label="Open map · map islet 1"><img src="img/friendsv8/map/map_islet_1.png" alt="map · map islet 1" loading="lazy"></button><figcaption>map · map islet 1</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_islet_2.png" aria-label="Open map · map islet 2"><img src="img/friendsv8/map/map_islet_2.png" alt="map · map islet 2" loading="lazy"></button><figcaption>map · map islet 2</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_islet_3.png" aria-label="Open map · map islet 3"><img src="img/friendsv8/map/map_islet_3.png" alt="map · map islet 3" loading="lazy"></button><figcaption>map · map islet 3</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_islet_empty.png" aria-label="Open map · map islet empty"><img src="img/friendsv8/map/map_islet_empty.png" alt="map · map islet empty" loading="lazy"></button><figcaption>map · map islet empty</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_preview_m2.png" aria-label="Open map · map preview m2"><img src="img/friendsv8/map/map_preview_m2.png" alt="map · map preview m2" loading="lazy"></button><figcaption>map · map preview m2</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_preview_m3.png" aria-label="Open map · map preview m3"><img src="img/friendsv8/map/map_preview_m3.png" alt="map · map preview m3" loading="lazy"></button><figcaption>map · map preview m3</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/map/map_sea.png" aria-label="Open map · map sea"><img src="img/friendsv8/map/map_sea.png" alt="map · map sea" loading="lazy"></button><figcaption>map · map sea</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/fx/fx_butterfly_px.png" aria-label="Open fx · fx butterfly px"><img src="img/friendsv8/fx/fx_butterfly_px.png" alt="fx · fx butterfly px" loading="lazy"></button><figcaption>fx · fx butterfly px</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/fx/fx_petal_px.png" aria-label="Open fx · fx petal px"><img src="img/friendsv8/fx/fx_petal_px.png" alt="fx · fx petal px" loading="lazy"></button><figcaption>fx · fx petal px</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/fx/wfmask_a.png" aria-label="Open fx · wfmask a"><img src="img/friendsv8/fx/wfmask_a.png" alt="fx · wfmask a" loading="lazy"></button><figcaption>fx · wfmask a</figcaption></figure><figure><button class="zoom" data-img="img/friendsv8/fx/wfmask_b.png" aria-label="Open fx · wfmask b"><img src="img/friendsv8/fx/wfmask_b.png" alt="fx · wfmask b" loading="lazy"></button><figcaption>fx · wfmask b</figcaption></figure></div></article><article class="blk s-ok"><header><span class="b b-ok">Approved · frozen</span><h3>Asset spec V8</h3><p class="src">05_assets/env_friends_v8/ASSET_SPEC_V8.md</p></header><details class="doc"><summary>ASSET_SPEC_V8.md <span class="src">05_assets/env_friends_v8/ASSET_SPEC_V8.md</span></summary><div class="md"><h1>BOBO Care Circle · environment assets (final, V8)</h1>
+<p>Copy of the Project doc <code>claude/BOBO_Care_Circle_Asset_Spec.md</code>. Status: <strong>final</strong> for Santai Hack Week, approved 1 Dec 2026 (V8). The v1.3 update adds responsive rules and touch targets without changing the art. The live design is the "Friends" board on the <strong>BOBO Cozy Room UI · latest</strong> canvas. Paths are relative to <code>assets/env/friends/</code>.</p>
+<p>Package note (2 Dec): <code>map/map_layout.json</code> named below was not found in any source. The same layout data is written inline in the canvas board <code>03_design/approved/official_canvas_cozy_room_latest/project/Friends.dc.html</code>. <code>fx/fx_petal_px.png</code>, <code>fx/fx_butterfly_px.png</code>, <code>fx/wfmask_a.png</code>, <code>fx/wfmask_b.png</code>, the final <code>island/island_page_b.png</code> and the final <code>map/map_sea.png</code> were recovered from the canvas.</p>
+<p>BOBO is never part of any image: friends' BOBOs are the existing sprites in <code>assets/emotes/</code>, drawn on top in code.</p>
+<h2>Files</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Asset</th>
+<th>File</th>
+<th>Source px</th>
+<th>Shown at (px, 390-wide phone)</th>
+<th>Background</th>
+<th>Layer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Island section A</td>
+<td><code>island/island_page_a.png</code></td>
+<td>1170×990</td>
+<td>390×330, card shows x 23–367</td>
+<td>Solid</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Island section B</td>
+<td><code>island/island_page_b.png</code></td>
+<td>1170×990</td>
+<td>390×330</td>
+<td>Solid</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3–5</td>
+<td>Friend's garden (blue, red, green roof)</td>
+<td><code>garden/garden_blue.png</code> <code>garden_red.png</code> <code>garden_green.png</code></td>
+<td>1170×1080</td>
+<td>396×366 at (−15, −2) in a 366×364 card</td>
+<td>Solid</td>
+<td>0</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Memorial garden</td>
+<td><code>garden/memorial_garden.png</code></td>
+<td>1170×990</td>
+<td>390×330 at (−12, 0) in a 366×334 card</td>
+<td>Solid</td>
+<td>0</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Map sea</td>
+<td><code>map/map_sea.png</code></td>
+<td>1104×1680</td>
+<td>368×560, cropped by the card</td>
+<td>Solid</td>
+<td>0</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Map central island</td>
+<td><code>map/map_home.png</code></td>
+<td>552×480</td>
+<td>184×160</td>
+<td>Transparent</td>
+<td>3</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Friend islets</td>
+<td><code>map/map_islet_1.png</code> <code>_2</code> <code>_3</code></td>
+<td>312×288</td>
+<td>104×96</td>
+<td>Transparent</td>
+<td>2</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Empty islet</td>
+<td><code>map/map_islet_empty.png</code></td>
+<td>312×288</td>
+<td>104×96</td>
+<td>Transparent</td>
+<td>2</td>
+</tr>
+<tr>
+<td>11–14</td>
+<td>Bridges (h, v, diagonal down, diagonal up)</td>
+<td><code>map/bridge_h.png</code> <code>bridge_v.png</code> <code>bridge_d_down.png</code> <code>bridge_d_up.png</code></td>
+<td>192×108, 108×192, 168×168</td>
+<td>sized per link (see map_layout.json)</td>
+<td>Transparent</td>
+<td>1</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Title banner (blank)</td>
+<td><code>map/map_banner.png</code></td>
+<td>864×156</td>
+<td>288×52 at (40, 8); "BOBO Island" is HTML on top</td>
+<td>Transparent</td>
+<td>4</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Waterfall masks</td>
+<td><code>fx/wfmask_a.png</code> <code>fx/wfmask_b.png</code></td>
+<td>1170×990</td>
+<td>same box as its island section</td>
+<td>Alpha mask</td>
+<td>1</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Butterfly</td>
+<td><code>fx/fx_butterfly_px.png</code></td>
+<td>52×9 (4 frames of 13×9)</td>
+<td>26×18 per frame</td>
+<td>Transparent</td>
+<td>1</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Petal</td>
+<td><code>fx/fx_petal_px.png</code></td>
+<td>6×6</td>
+<td>12×12</td>
+<td>Transparent</td>
+<td>1</td>
+</tr>
+<tr>
+<td>–</td>
+<td>Map layout</td>
+<td><code>map/map_layout.json</code></td>
+<td>–</td>
+<td>islet, home and bridge boxes for 1–8 friends, plus a compact <code>small</code> layout for 0–2</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>Notes on the files:
+- <strong><code>island_page_b.png</code></strong>: the generated section with the pond, rocks and waterfall from section A grafted onto its front cliff, so both sections read the same while swiping.
+- <strong><code>map_sea.png</code></strong>: the generated sea with its rounded white frame cropped off, resized back to 1104×1680.
+- <strong>Effects (16–18):</strong> made from the supplied art at the scenery's pixel size. The supplied <code>fx_waterfall.png</code> showed as a rectangle over the painted waterfall, the 4 butterfly frames were identical and the petal frames changed shape. None of the three is used.</p>
+<h2>Layers (bottom to top)</h2>
+<ol>
+<li>Scene image (1–7)</li>
+<li>Waterfall shimmer, butterfly, petals (16–18)</li>
+<li>On the map: bridges, then islets, then the central island</li>
+<li>BOBO sprites</li>
+<li>Name and mood-weather tags (on the map these sit above the central island)</li>
+<li>Hotspot buttons, then the HTML UI: header, letter, buttons, Recent care, nav</li>
+</ol>
+<p>Nothing in layers 4–6 is baked into an image.</p>
+<h2>Anchor points (display px, measured on the 390-wide image)</h2>
+<p><strong>Island sections</strong>
+- <strong>Card:</strong> 344×330, with a 23 px margin and 10 px gap, so the next card peeks by 13 px. The image is drawn at x −23.
+- <strong>Section A:</strong> BOBO pads are centred at (107, 183) and (285, 183). Friend BOBOs are 96 px, inside a 120 px wide button at card x 24 and 202, top 112. Empty-garden tags are 96×56 at card (36, 158) and (214, 158).
+- <strong>Section B:</strong> pads are centred at (105, 228) and (285, 225). Buttons are at card (22, 138) and (202, 134). Empty tags are at (34, 176) and (214, 172).
+- <strong>Order:</strong> sections alternate A, B, A, B.</p>
+<p><strong>Friend's garden (card coordinates)</strong>
+- Friend BOBO: 176 px at (100, 160).
+- Your BOBO during a hug: 80 px at (0, 284).
+- The heart flies from (56, 304).</p>
+<p><strong>Memorial (card coordinates)</strong>
+- Past BOBO sprite: 64 px at (151, 128) on the headstone.
+- Sent flowers land at (130, 222), (206, 224), (112, 240), (224, 240) and (168, 236).</p>
+<p><strong>Map</strong> (see <code>map_layout.json</code>)
+- <strong>Islets:</strong> BOBO is 52 px at (26, 4) and the name tag is centred at y 52. The empty tag is centred at y 44.
+- <strong>Shown islets:</strong> each friend plus one empty islet until 8.
+- <strong>Fill order (3–8 friends):</strong> left, right, lower-left, lower-right, upper-left, upper-right, bottom (linked to lower-left, clear of the waterfall), top.
+- <strong>Small circles (0–2 friends):</strong> the compact <code>small</code> layout pulls the islets against the central island.
+- <strong>Bridges:</strong> each one is sized to span from rim to rim of the real artwork.</p>
+<h2>Map auto-fit (used by the app)</h2>
+<ol>
+<li>Measure the box of the central island, the shown islets (plus 8 px on each side and 14 px above for tags) and their bridges.</li>
+<li>Scale the box to fit 352×470, up to 1.3×, or 1.6× for 0–2 friends. Centre it horizontally, starting below the banner at y 72.</li>
+<li>Set the card height to the content, between 320 and 564 px (at least 440 px for 0–2 friends), and centre the islands in it.</li>
+<li>The card top is y 84 for 0–2 friends and y 66 otherwise. The info box follows 14 px below the card.</li>
+</ol>
+<h2>Effects</h2>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>How</th>
+<th>Timing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Waterfall</td>
+<td>White 2 px stripes every 12 px at 70 % opacity, moving down, shown only through <code>wfmask_a/b.png</code> (the painted water column, lip to splash)</td>
+<td>0.6 s, 6 steps, loop</td>
+</tr>
+<tr>
+<td>Butterfly</td>
+<td>4-frame sprite (open, half, closed, half) on a 4 s flight loop</td>
+<td>0.6 s, 4 steps</td>
+</tr>
+<tr>
+<td>Petals</td>
+<td>One 12 px petal, drifting down 150 px while flipping left and right, fading in and out. 3 in the garden and 2 at the memorial, with staggered starts, all beginning under a canopy</td>
+<td>7 s fall, 1.4 s flip</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reduced motion:</strong> every effect stops, petals are hidden and the hug shows its result without the flying heart.</p>
+<h2>Responsive layout, 360–430 px (PRD D32, mandatory)</h2>
+<p>The Friends tab reflows. It never scales the whole screen.</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Width</th>
+<th>Height</th>
+<th>Inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Island card</td>
+<td>screen − 46 px (23 px side margin, 10 px gap, so the next card peeks by 13 px)</td>
+<td>width × 330 / 344</td>
+<td>Image at left −6.686 %, width 113.372 %, height 100 %</td>
+</tr>
+<tr>
+<td>Island BOBO buttons</td>
+<td>34.88 % of the card, centred on the pad</td>
+<td>–</td>
+<td>BOBO image 80 % of the button. Name and mood tags keep their font size (15 / 11 px)</td>
+</tr>
+<tr>
+<td>Friend's garden card</td>
+<td>screen − 24 px</td>
+<td>width × 364 / 366</td>
+<td>Image at (−4.098 %, −0.549 %), size 108.197 % × 100.549 %. Friend BOBO 48.09 % wide at (27.32 %, 43.96 %)</td>
+</tr>
+<tr>
+<td>Memorial card</td>
+<td>screen − 24 px</td>
+<td>width × 334 / 366</td>
+<td>Image at left −3.279 %, size 106.557 % × 98.802 %. Tomb sprite 17.49 % wide at (41.26 %, 38.32 %)</td>
+</tr>
+<tr>
+<td>Map card</td>
+<td>screen − 22 px</td>
+<td>map height × (card width / 368)</td>
+<td>The map keeps its 368 px coordinate system (<code>map_layout.json</code>), scaled by card width / 368</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rules</strong>
+- <strong>Positions:</strong> sprite and effect positions inside a card are percentages: the anchor points above divided by the 390-wide art size. The swipe step is card width + 10 px.
+- <strong>Flow order:</strong> blocks below a card follow it in order with the same gaps as at 390 px:
+  - Island: dots +8 px, buttons +28 px, note +86 px, Recent care +126 px below the top of the card strip.
+  - Garden: info card +10 px, buttons +94 px, note +236 px below the bottom of the card.
+  - Memorial: title +12 px, tomb card +74 px, Send flowers +182 px, rule line +242 px below the bottom of the card.
+- <strong>Text and buttons:</strong> text, buttons, header and nav keep their sizes and 16 px side margins.
+- <strong>Scrolling:</strong> when a screen is taller than the phone, the content area scrolls above the nav; nothing is hidden behind it.</p>
+<p><strong>Verified in the canvas (browser emulation, not a real phone)</strong>
+- At 360 × 780, 390 × 844 and 430 × 932 there is no sideways scroll, and friend tags sit inside their cards.
+- Swiping snaps to each card.
+- No text is under 11 px.
+- On a 360 × 780 screen, the island scrolls by about 26 px.</p>
+<h2>Touch targets</h2>
+<ul>
+<li>Every control has a hit area of at least 44 × 44 px.</li>
+<li>The ‹ › arrows (36 × 40) and the sheet and Invite close buttons (40 × 40) keep their drawn size and get an invisible 4 px padding area on every side (<code>.hit44::after</code>), so their hit area is at least 44 × 44.</li>
+<li>Nav links are at least 48 px tall.</li>
+</ul>
+<h2>Replacing art later</h2>
+<p>Keep the file names, source sizes and anchor points above. If a new island or garden puts its pads or waterfall somewhere else, update only the anchor numbers. For a new island section, also redraw its waterfall mask: a white column where the painted water falls, transparent everywhere else.</p>
+<h2>Rules for regenerating any asset</h2>
+<ul>
+<li><strong>Never generate BOBO.</strong> Friend and user BOBOs are the existing sprites (<code>assets/emotes/</code>), placed on top as their own layer. No hamsters, pets, animals or people in any environment image.</li>
+<li><strong>No text, buttons, labels, icons or UI</strong> in any image. Names, mood weather, "Empty garden" tags, the "BOBO Island" title and every button are live HTML on top.</li>
+<li><strong>One pixel density.</strong> Keep the same pixel size across all assets. Match island page A: about 1 art pixel per 2 display px.</li>
+<li><strong>Outline:</strong> 1 art pixel, dark cocoa <code>#3B2F2A</code>, on every object edge. No anti-aliasing, no blur, no gradients, no soft shadows. 2 to 4 flat tones per material.</li>
+<li><strong>Light:</strong> soft daylight from the top left. Shadows fall down-right, one tone darker.</li>
+<li><strong>View:</strong> the same slightly top-down 3/4 view as the reference.</li>
+<li><strong>Palette:</strong> outline <code>#3B2F2A</code>; grass <code>#A8D98A</code> <code>#8CC46F</code> <code>#6FA65A</code> <code>#4E8A49</code>; cliff and soil <code>#C99A74</code> <code>#A9805C</code> <code>#8A6648</code> <code>#6E4F37</code>; water <code>#C6E9F5</code> <code>#9FD3E6</code> <code>#8CCBE0</code>, foam <code>#FFFFFF</code>; sky <code>#DCEBF4</code> <code>#CFE3F1</code>; cherry blossom <code>#F2B5D4</code> <code>#E98AA2</code> <code>#D9789E</code>; roofs blue <code>#6E9CC4</code> <code>#4F7BA6</code>, red <code>#C9694F</code>, green <code>#7DB36F</code>; walls and paths <code>#FFF4E2</code> <code>#E9DCCF</code>; flowers <code>#F7D888</code> <code>#C9B8F0</code> <code>#FFFFFF</code>.</li>
+<li><strong>Blue stays in the scenery.</strong> Sky and water appear only inside these images. The page around them is warm cream (<code>#F8E9D6</code> with a dot pattern) and is drawn by the app.</li>
+</ul>
+<p>The generation prompts are in the Project copy of this spec.</p></div></details></article></section><section id="s-watch" data-sec="watch" hidden><h2>Apple Watch</h2><p class="lead">There is no approved dedicated watch design. What exists is listed by status.</p><article class="blk s-wait"><header><span class="b b-wait">Pending confirmation</span><h3>Watch sheet and frame · preview v5</h3><p class="src">02_pending_confirmation/first_run_preview_v5/interactive/index.html</p></header><p class="note">The Watch sheet opens from Home inside the preview.</p><div class="fw"><div class="fbar"><span>Live preview · original files, unchanged</span><button class="btn" data-x>Expand</button></div><iframe data-src="p/v5/index.html" title="preview" loading="lazy" style="height:860px"></iframe></div></article><article class="blk s-ok"><header><span class="b b-ok">Approved</span><h3>Watch states in the emotion & context system v2.2</h3><p class="src">01_approved/emotion_context_v2.2/shots/</p></header><p class="note">Approved as part of the emotion system, not as a watch app design.</p><div class="gal "><figure><button class="zoom" data-img="p/emotion/shots/before_home_watch.png" aria-label="Open before · home watch"><img src="p/emotion/shots/before_home_watch.png" alt="before · home watch" loading="lazy"></button><figcaption>before · home watch</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_watch.png" aria-label="Open after · home watch"><img src="p/emotion/shots/after_home_watch.png" alt="after · home watch" loading="lazy"></button><figcaption>after · home watch</figcaption></figure></div></article><article class="blk s-arc"><header><span class="b b-arc">Archive · superseded</span><h3>Wireframes · Watch simulator (27 Nov)</h3><p class="src">09_archive/canvas_wireframes_27nov/renders/07_7_Watch_simulator.png</p></header><div class="gal one"><figure><button class="zoom" data-img="img/wire/07_7_Watch_simulator.png" aria-label="Open Watch simulator"><img src="img/wire/07_7_Watch_simulator.png" alt="Watch simulator" loading="lazy"></button><figcaption>Watch simulator</figcaption></figure></div></article><article class="blk s-arc"><header><span class="b b-arc">Archive · superseded</span><h3>Prototype · phone + Apple Watch simulator (28 Nov)</h3><p class="src">09_archive/canvas_uiux_prototype_28nov/renders/</p></header><div class="gal one"><figure><button class="zoom" data-img="img/proto/02_Clickable_prototype_phone_Apple_Watch_simulator.png" aria-label="Open Phone + Apple Watch simulator"><img src="img/proto/02_Clickable_prototype_phone_Apple_Watch_simulator.png" alt="Phone + Apple Watch simulator" loading="lazy"></button><figcaption>Phone + Apple Watch simulator</figcaption></figure></div></article></section><section id="s-bobo" data-sec="bobo" hidden><h2>BOBO expressions and animations</h2><p class="lead">Emotes 01–32 are Cindy's approved art, shown at 400 px exactly as supplied.</p><article class="blk s-ok"><header><span class="b b-ok">Approved</span><h3>Emotes 01–32</h3><p class="src">05_assets/emotes_400px_01-32/</p></header><p class="note">Names are taken from the approved emotion v2.2 preview.</p><div class="gal emo"><figure><button class="zoom" data-img="img/emotes/01.png" aria-label="Open 01 · shy"><img src="img/emotes/01.png" alt="01 · shy" loading="lazy"></button><figcaption>01 · shy</figcaption></figure><figure><button class="zoom" data-img="img/emotes/02.png" aria-label="Open 02 · sparkling happy"><img src="img/emotes/02.png" alt="02 · sparkling happy" loading="lazy"></button><figcaption>02 · sparkling happy</figcaption></figure><figure><button class="zoom" data-img="img/emotes/03.png" aria-label="Open 03 · curious"><img src="img/emotes/03.png" alt="03 · curious" loading="lazy"></button><figcaption>03 · curious</figcaption></figure><figure><button class="zoom" data-img="img/emotes/04.png" aria-label="Open 04 · dizzy"><img src="img/emotes/04.png" alt="04 · dizzy" loading="lazy"></button><figcaption>04 · dizzy</figcaption></figure><figure><button class="zoom" data-img="img/emotes/05.png" aria-label="Open 05 · surprised"><img src="img/emotes/05.png" alt="05 · surprised" loading="lazy"></button><figcaption>05 · surprised</figcaption></figure><figure><button class="zoom" data-img="img/emotes/06.png" aria-label="Open 06 · sleepy"><img src="img/emotes/06.png" alt="06 · sleepy" loading="lazy"></button><figcaption>06 · sleepy</figcaption></figure><figure><button class="zoom" data-img="img/emotes/07.png" aria-label="Open 07 · sleeping blanket"><img src="img/emotes/07.png" alt="07 · sleeping blanket" loading="lazy"></button><figcaption>07 · sleeping blanket</figcaption></figure><figure><button class="zoom" data-img="img/emotes/08.png" aria-label="Open 08 · sick"><img src="img/emotes/08.png" alt="08 · sick" loading="lazy"></button><figcaption>08 · sick</figcaption></figure><figure><button class="zoom" data-img="img/emotes/09.png" aria-label="Open 09 · relieved"><img src="img/emotes/09.png" alt="09 · relieved" loading="lazy"></button><figcaption>09 · relieved</figcaption></figure><figure><button class="zoom" data-img="img/emotes/10.png" aria-label="Open 10 · hungry"><img src="img/emotes/10.png" alt="10 · hungry" loading="lazy"></button><figcaption>10 · hungry</figcaption></figure><figure><button class="zoom" data-img="img/emotes/11.png" aria-label="Open 11 · eating"><img src="img/emotes/11.png" alt="11 · eating" loading="lazy"></button><figcaption>11 · eating</figcaption></figure><figure><button class="zoom" data-img="img/emotes/12.png" aria-label="Open 12 · drinking"><img src="img/emotes/12.png" alt="12 · drinking" loading="lazy"></button><figcaption>12 · drinking</figcaption></figure><figure><button class="zoom" data-img="img/emotes/13.png" aria-label="Open 13 · studying"><img src="img/emotes/13.png" alt="13 · studying" loading="lazy"></button><figcaption>13 · studying</figcaption></figure><figure><button class="zoom" data-img="img/emotes/14.png" aria-label="Open 14 · waving"><img src="img/emotes/14.png" alt="14 · waving" loading="lazy"></button><figcaption>14 · waving</figcaption></figure><figure><button class="zoom" data-img="img/emotes/15.png" aria-label="Open 15 · loving"><img src="img/emotes/15.png" alt="15 · loving" loading="lazy"></button><figcaption>15 · loving</figcaption></figure><figure><button class="zoom" data-img="img/emotes/16.png" aria-label="Open 16 · party"><img src="img/emotes/16.png" alt="16 · party" loading="lazy"></button><figcaption>16 · party</figcaption></figure><figure><button class="zoom" data-img="img/emotes/17.png" aria-label="Open 17 · snacking"><img src="img/emotes/17.png" alt="17 · snacking" loading="lazy"></button><figcaption>17 · snacking</figcaption></figure><figure><button class="zoom" data-img="img/emotes/18.png" aria-label="Open 18 · cheerful"><img src="img/emotes/18.png" alt="18 · cheerful" loading="lazy"></button><figcaption>18 · cheerful</figcaption></figure><figure><button class="zoom" data-img="img/emotes/19.png" aria-label="Open 19 · excited"><img src="img/emotes/19.png" alt="19 · excited" loading="lazy"></button><figcaption>19 · excited</figcaption></figure><figure><button class="zoom" data-img="img/emotes/20.png" aria-label="Open 20 · heart eyes"><img src="img/emotes/20.png" alt="20 · heart eyes" loading="lazy"></button><figcaption>20 · heart eyes</figcaption></figure><figure><button class="zoom" data-img="img/emotes/21.png" aria-label="Open 21 · winking"><img src="img/emotes/21.png" alt="21 · winking" loading="lazy"></button><figcaption>21 · winking</figcaption></figure><figure><button class="zoom" data-img="img/emotes/22.png" aria-label="Open 22 · shocked"><img src="img/emotes/22.png" alt="22 · shocked" loading="lazy"></button><figcaption>22 · shocked</figcaption></figure><figure><button class="zoom" data-img="img/emotes/23.png" aria-label="Open 23 · drowsy"><img src="img/emotes/23.png" alt="23 · drowsy" loading="lazy"></button><figcaption>23 · drowsy</figcaption></figure><figure><button class="zoom" data-img="img/emotes/24.png" aria-label="Open 24 · sleeping"><img src="img/emotes/24.png" alt="24 · sleeping" loading="lazy"></button><figcaption>24 · sleeping</figcaption></figure><figure><button class="zoom" data-img="img/emotes/25.png" aria-label="Open 25 · sad"><img src="img/emotes/25.png" alt="25 · sad" loading="lazy"></button><figcaption>25 · sad</figcaption></figure><figure><button class="zoom" data-img="img/emotes/26.png" aria-label="Open 26 · crying"><img src="img/emotes/26.png" alt="26 · crying" loading="lazy"></button><figcaption>26 · crying</figcaption></figure><figure><button class="zoom" data-img="img/emotes/27.png" aria-label="Open 27 · angry"><img src="img/emotes/27.png" alt="27 · angry" loading="lazy"></button><figcaption>27 · angry</figcaption></figure><figure><button class="zoom" data-img="img/emotes/28.png" aria-label="Open 28 · anxious"><img src="img/emotes/28.png" alt="28 · anxious" loading="lazy"></button><figcaption>28 · anxious</figcaption></figure><figure><button class="zoom" data-img="img/emotes/29.png" aria-label="Open 29 · fever"><img src="img/emotes/29.png" alt="29 · fever" loading="lazy"></button><figcaption>29 · fever</figcaption></figure><figure><button class="zoom" data-img="img/emotes/30.png" aria-label="Open 30 · confused"><img src="img/emotes/30.png" alt="30 · confused" loading="lazy"></button><figcaption>30 · confused</figcaption></figure><figure><button class="zoom" data-img="img/emotes/31.png" aria-label="Open 31 · celebrating"><img src="img/emotes/31.png" alt="31 · celebrating" loading="lazy"></button><figcaption>31 · celebrating</figcaption></figure><figure><button class="zoom" data-img="img/emotes/32.png" aria-label="Open 32 · greeting"><img src="img/emotes/32.png" alt="32 · greeting" loading="lazy"></button><figcaption>32 · greeting</figcaption></figure></div></article><article class="blk s-wait"><header><span class="b b-wait">Draft</span><h3>Emotes 33–36</h3><p class="src">05_assets/emotes_draft_33-36/</p></header><p class="note">Cindy wants to see drafts first. Names from emotion v2.2.</p><div class="gal emo"><figure><button class="zoom" data-img="img/draft/33.png" aria-label="Open 33 · busy fanning"><img src="img/draft/33.png" alt="33 · busy fanning" loading="lazy"></button><figcaption>33 · busy fanning</figcaption></figure><figure><button class="zoom" data-img="img/draft/34.png" aria-label="Open 34 · high blanket"><img src="img/draft/34.png" alt="34 · high blanket" loading="lazy"></button><figcaption>34 · high blanket</figcaption></figure><figure><button class="zoom" data-img="img/draft/35.png" aria-label="Open 35 · exercise"><img src="img/draft/35.png" alt="35 · exercise" loading="lazy"></button><figcaption>35 · exercise</figcaption></figure><figure><button class="zoom" data-img="img/draft/36.png" aria-label="Open 36 · box peek"><img src="img/draft/36.png" alt="36 · box peek" loading="lazy"></button><figcaption>36 · box peek</figcaption></figure></div></article><article class="blk s-ok"><header><span class="b b-ok">Approved</span><h3>Emotion & context system v2.2 · live</h3><p class="src">01_approved/emotion_context_v2.2/index.html</p></header><p class="note">Approved 1 Dec. No written spec exists (M7); this preview is the only source.</p><div class="fw"><div class="fbar"><span>Live preview · original files, unchanged</span><button class="btn" data-x>Expand</button></div><iframe data-src="p/emotion/index.html" title="preview" loading="lazy" style="height:860px"></iframe></div><p class='note'>Animations are CSS keyframes inside the previews: <code>idle</code>, <code>hop</code>, <code>squish</code>, <code>breathe</code> (Concept F, emotion v2.2, v5); <code>zz</code>, <code>twinkle</code>, <code>steam</code>, <code>rain</code>, <code>pulse</code> (room and weather effects). They are not re-created here. Watch them play in the live preview above.</p></article><article class="blk s-ok"><header><span class="b b-ok">Approved</span><h3>Emotion v2.2 before and after shots</h3><p class="src">01_approved/emotion_context_v2.2/shots/</p></header><div class="gal "><figure><button class="zoom" data-img="p/emotion/shots/after_chat.png" aria-label="Open after · chat"><img src="p/emotion/shots/after_chat.png" alt="after · chat" loading="lazy"></button><figcaption>after · chat</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_friends_hug.png" aria-label="Open after · friends hug"><img src="p/emotion/shots/after_friends_hug.png" alt="after · friends hug" loading="lazy"></button><figcaption>after · friends hug</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_done.png" aria-label="Open after · home done"><img src="p/emotion/shots/after_home_done.png" alt="after · home done" loading="lazy"></button><figcaption>after · home done</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_high.png" aria-label="Open after · home high"><img src="p/emotion/shots/after_home_high.png" alt="after · home high" loading="lazy"></button><figcaption>after · home high</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_hug.png" aria-label="Open after · home hug"><img src="p/emotion/shots/after_home_hug.png" alt="after · home hug" loading="lazy"></button><figcaption>after · home hug</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_meal.png" aria-label="Open after · home meal"><img src="p/emotion/shots/after_home_meal.png" alt="after · home meal" loading="lazy"></button><figcaption>after · home meal</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_nodata.png" aria-label="Open after · home nodata"><img src="p/emotion/shots/after_home_nodata.png" alt="after · home nodata" loading="lazy"></button><figcaption>after · home nodata</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_notyet.png" aria-label="Open after · home notyet"><img src="p/emotion/shots/after_home_notyet.png" alt="after · home notyet" loading="lazy"></button><figcaption>after · home notyet</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_sad.png" aria-label="Open after · home sad"><img src="p/emotion/shots/after_home_sad.png" alt="after · home sad" loading="lazy"></button><figcaption>after · home sad</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_sleep.png" aria-label="Open after · home sleep"><img src="p/emotion/shots/after_home_sleep.png" alt="after · home sleep" loading="lazy"></button><figcaption>after · home sleep</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_stretch.png" aria-label="Open after · home stretch"><img src="p/emotion/shots/after_home_stretch.png" alt="after · home stretch" loading="lazy"></button><figcaption>after · home stretch</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_watch.png" aria-label="Open after · home watch"><img src="p/emotion/shots/after_home_watch.png" alt="after · home watch" loading="lazy"></button><figcaption>after · home watch</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_home_water.png" aria-label="Open after · home water"><img src="p/emotion/shots/after_home_water.png" alt="after · home water" loading="lazy"></button><figcaption>after · home water</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/after_memories.png" aria-label="Open after · memories"><img src="p/emotion/shots/after_memories.png" alt="after · memories" loading="lazy"></button><figcaption>after · memories</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_chat.png" aria-label="Open before · chat"><img src="p/emotion/shots/before_chat.png" alt="before · chat" loading="lazy"></button><figcaption>before · chat</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_friends_hug.png" aria-label="Open before · friends hug"><img src="p/emotion/shots/before_friends_hug.png" alt="before · friends hug" loading="lazy"></button><figcaption>before · friends hug</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_friends_island.png" aria-label="Open before · friends island"><img src="p/emotion/shots/before_friends_island.png" alt="before · friends island" loading="lazy"></button><figcaption>before · friends island</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_home_body.png" aria-label="Open before · home body"><img src="p/emotion/shots/before_home_body.png" alt="before · home body" loading="lazy"></button><figcaption>before · home body</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_home_high.png" aria-label="Open before · home high"><img src="p/emotion/shots/before_home_high.png" alt="before · home high" loading="lazy"></button><figcaption>before · home high</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_home_idle.png" aria-label="Open before · home idle"><img src="p/emotion/shots/before_home_idle.png" alt="before · home idle" loading="lazy"></button><figcaption>before · home idle</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_home_notyet.png" aria-label="Open before · home notyet"><img src="p/emotion/shots/before_home_notyet.png" alt="before · home notyet" loading="lazy"></button><figcaption>before · home notyet</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_home_watch.png" aria-label="Open before · home watch"><img src="p/emotion/shots/before_home_watch.png" alt="before · home watch" loading="lazy"></button><figcaption>before · home watch</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_me.png" aria-label="Open before · me"><img src="p/emotion/shots/before_me.png" alt="before · me" loading="lazy"></button><figcaption>before · me</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_me_delete.png" aria-label="Open before · me delete"><img src="p/emotion/shots/before_me_delete.png" alt="before · me delete" loading="lazy"></button><figcaption>before · me delete</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_memorial.png" aria-label="Open before · memorial"><img src="p/emotion/shots/before_memorial.png" alt="before · memorial" loading="lazy"></button><figcaption>before · memorial</figcaption></figure><figure><button class="zoom" data-img="p/emotion/shots/before_memories.png" aria-label="Open before · memories"><img src="p/emotion/shots/before_memories.png" alt="before · memories" loading="lazy"></button><figcaption>before · memories</figcaption></figure></div></article></section><section id="s-rooms" data-sec="rooms" hidden><h2>Rooms and environments</h2><p class="lead">The cozy room direction is approved. Home room art is placeholder. Friends V8 art is final.</p><article class="blk s-ph"><header><span class="b b-ph">Placeholder art · not final</span><h3>Home room layers (Concept F)</h3><p class="src">05_assets/home_room_placeholder/</p></header><p class="note">Placeholders until Cindy's room art arrives (U11).</p><div class="gal sm"><figure><button class="zoom" data-img="img/room/bed.png" aria-label="Open bed"><img src="img/room/bed.png" alt="bed" loading="lazy"></button><figcaption>bed</figcaption></figure><figure><button class="zoom" data-img="img/room/bed_g.png" aria-label="Open bed g"><img src="img/room/bed_g.png" alt="bed g" loading="lazy"></button><figcaption>bed g</figcaption></figure><figure><button class="zoom" data-img="img/room/bowl.png" aria-label="Open bowl"><img src="img/room/bowl.png" alt="bowl" loading="lazy"></button><figcaption>bowl</figcaption></figure><figure><button class="zoom" data-img="img/room/cup.png" aria-label="Open cup"><img src="img/room/cup.png" alt="cup" loading="lazy"></button><figcaption>cup</figcaption></figure><figure><button class="zoom" data-img="img/room/f_base.png" aria-label="Open f base"><img src="img/room/f_base.png" alt="f base" loading="lazy"></button><figcaption>f base</figcaption></figure><figure><button class="zoom" data-img="img/room/f_hplant.png" aria-label="Open f hplant"><img src="img/room/f_hplant.png" alt="f hplant" loading="lazy"></button><figcaption>f hplant</figcaption></figure><figure><button class="zoom" data-img="img/room/f_lamp_off.png" aria-label="Open f lamp off"><img src="img/room/f_lamp_off.png" alt="f lamp off" loading="lazy"></button><figcaption>f lamp off</figcaption></figure><figure><button class="zoom" data-img="img/room/f_scene_day.png" aria-label="Open f scene day"><img src="img/room/f_scene_day.png" alt="f scene day" loading="lazy"></button><figcaption>f scene day</figcaption></figure><figure><button class="zoom" data-img="img/room/f_scene_eve.png" aria-label="Open f scene eve"><img src="img/room/f_scene_eve.png" alt="f scene eve" loading="lazy"></button><figcaption>f scene eve</figcaption></figure><figure><button class="zoom" data-img="img/room/f_scene_night.png" aria-label="Open f scene night"><img src="img/room/f_scene_night.png" alt="f scene night" loading="lazy"></button><figcaption>f scene night</figcaption></figure><figure><button class="zoom" data-img="img/room/f_shelf.png" aria-label="Open f shelf"><img src="img/room/f_shelf.png" alt="f shelf" loading="lazy"></button><figcaption>f shelf</figcaption></figure><figure><button class="zoom" data-img="img/room/f_tray.png" aria-label="Open f tray"><img src="img/room/f_tray.png" alt="f tray" loading="lazy"></button><figcaption>f tray</figcaption></figure><figure><button class="zoom" data-img="img/room/f_window.png" aria-label="Open f window"><img src="img/room/f_window.png" alt="f window" loading="lazy"></button><figcaption>f window</figcaption></figure><figure><button class="zoom" data-img="img/room/f_wx_busy.png" aria-label="Open f wx busy"><img src="img/room/f_wx_busy.png" alt="f wx busy" loading="lazy"></button><figcaption>f wx busy</figcaption></figure><figure><button class="zoom" data-img="img/room/f_wx_high.png" aria-label="Open f wx high"><img src="img/room/f_wx_high.png" alt="f wx high" loading="lazy"></button><figcaption>f wx high</figcaption></figure><figure><button class="zoom" data-img="img/room/f_wx_none.png" aria-label="Open f wx none"><img src="img/room/f_wx_none.png" alt="f wx none" loading="lazy"></button><figcaption>f wx none</figcaption></figure><figure><button class="zoom" data-img="img/room/flamp.png" aria-label="Open flamp"><img src="img/room/flamp.png" alt="flamp" loading="lazy"></button><figcaption>flamp</figcaption></figure><figure><button class="zoom" data-img="img/room/frame.png" aria-label="Open frame"><img src="img/room/frame.png" alt="frame" loading="lazy"></button><figcaption>frame</figcaption></figure><figure><button class="zoom" data-img="img/room/moon.png" aria-label="Open moon"><img src="img/room/moon.png" alt="moon" loading="lazy"></button><figcaption>moon</figcaption></figure><figure><button class="zoom" data-img="img/room/moon_g.png" aria-label="Open moon g"><img src="img/room/moon_g.png" alt="moon g" loading="lazy"></button><figcaption>moon g</figcaption></figure><figure><button class="zoom" data-img="img/room/picnic.png" aria-label="Open picnic"><img src="img/room/picnic.png" alt="picnic" loading="lazy"></button><figcaption>picnic</figcaption></figure><figure><button class="zoom" data-img="img/room/picnic_g.png" aria-label="Open picnic g"><img src="img/room/picnic_g.png" alt="picnic g" loading="lazy"></button><figcaption>picnic g</figcaption></figure><figure><button class="zoom" data-img="img/room/rug.png" aria-label="Open rug"><img src="img/room/rug.png" alt="rug" loading="lazy"></button><figcaption>rug</figcaption></figure><figure><button class="zoom" data-img="img/room/sparkle.png" aria-label="Open sparkle"><img src="img/room/sparkle.png" alt="sparkle" loading="lazy"></button><figcaption>sparkle</figcaption></figure><figure><button class="zoom" data-img="img/room/steam.png" aria-label="Open steam"><img src="img/room/steam.png" alt="steam" loading="lazy"></button><figcaption>steam</figcaption></figure><figure><button class="zoom" data-img="img/room/zzz.png" aria-label="Open zzz"><img src="img/room/zzz.png" alt="zzz" loading="lazy"></button><figcaption>zzz</figcaption></figure></div></article><article class="blk s-prop"><header><span class="b b-prop">Proposal · not built</span><h3>Home layer diagram and asset spec F-1</h3><p class="src">05_assets/asset_specs/</p></header><div class="gal one"><figure><button class="zoom" data-img="img/specs/home_layer_diagram.png" aria-label="Open Home layer diagram"><img src="img/specs/home_layer_diagram.png" alt="Home layer diagram" loading="lazy"></button><figcaption>Home layer diagram</figcaption></figure></div><details class="doc"><summary>HOME_ASSET_SPEC_F-1.md <span class="src">05_assets/asset_specs/HOME_ASSET_SPEC_F-1.md</span></summary><div class="md"><h1>BOBO Home · Concept F room assets (HOME_ASSET_SPEC, proposed F-1)</h1>
+<p>Status: <strong>proposed, not final.</strong> Concept F's layout and interactions are approved; the artwork is not. This spec lists every image the Home room needs so you can generate them with AI, matching the Friends V8 art. After you send the images, I integrate them into the Concept F preview for your review. Nothing here changes the team repo, the official canvas, Friends V8, the finished docs or the handoff zip.</p>
+<p>Files live in <code>assets/env/home/</code>; effects go in <code>assets/env/home/fx/</code>. Paths below are relative to <code>assets/env/home/</code>.</p>
+<p>Companion files:
+- <code>home_layer_diagram.png</code>: every box, layer, tap area, effect anchor and phone crop drawn on the room.
+- <code>home_layout.json</code>: the same numbers in machine-readable form, for the app.</p>
+<h2>Summary</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Asset</th>
+<th>File</th>
+<th>Display px (w × h)</th>
+<th>Source px (3×)</th>
+<th>Aspect</th>
+<th>Background</th>
+<th>Layer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Base cottage interior</td>
+<td><code>home_base.png</code></td>
+<td>432 × 306</td>
+<td>1296 × 918</td>
+<td>72:51 (≈ 1.41)</td>
+<td>Opaque</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Garden scenery, day</td>
+<td><code>home_scene_day.png</code></td>
+<td>168 × 114</td>
+<td>504 × 342</td>
+<td>28:19 (≈ 1.47)</td>
+<td>Opaque</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Garden scenery, evening</td>
+<td><code>home_scene_eve.png</code></td>
+<td>168 × 114</td>
+<td>504 × 342</td>
+<td>28:19</td>
+<td>Opaque</td>
+<td>1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Garden scenery, night</td>
+<td><code>home_scene_night.png</code></td>
+<td>168 × 114</td>
+<td>504 × 342</td>
+<td>28:19</td>
+<td>Opaque</td>
+<td>1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Watch weather: steady</td>
+<td><code>home_wx_steady.png</code></td>
+<td>168 × 114</td>
+<td>504 × 342</td>
+<td>28:19</td>
+<td>Key <code>#FF00FF</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Watch weather: busy</td>
+<td><code>home_wx_busy.png</code></td>
+<td>168 × 114</td>
+<td>504 × 342</td>
+<td>28:19</td>
+<td>Key <code>#FF00FF</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Watch weather: high</td>
+<td><code>home_wx_high.png</code></td>
+<td>168 × 114</td>
+<td>504 × 342</td>
+<td>28:19</td>
+<td>Key <code>#FF00FF</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Window frame and pink curtains</td>
+<td><code>home_window.png</code></td>
+<td>204 × 132</td>
+<td>612 × 396</td>
+<td>17:11 (≈ 1.55)</td>
+<td>Key <code>#00FFFF</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Floor lamp, on</td>
+<td><code>home_lamp_on.png</code></td>
+<td>42 × 126</td>
+<td>126 × 378</td>
+<td>1:3</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Floor lamp, off</td>
+<td><code>home_lamp_off.png</code></td>
+<td>42 × 126</td>
+<td>126 × 378</td>
+<td>1:3</td>
+<td>Key <code>#FF00FF</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Cozy bedroom (unlock 2)</td>
+<td><code>home_bedroom.png</code></td>
+<td>108 × 90</td>
+<td>324 × 270</td>
+<td>6:5</td>
+<td>Key <code>#FF00FF</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Default rug</td>
+<td><code>home_rug.png</code></td>
+<td>156 × 42</td>
+<td>468 × 126</td>
+<td>26:7 (≈ 3.7)</td>
+<td>Key <code>#FF00FF</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Picnic blanket (unlock 1)</td>
+<td><code>home_picnic.png</code></td>
+<td>168 × 54</td>
+<td>504 × 162</td>
+<td>28:9 (≈ 3.1)</td>
+<td>Key <code>#FF00FF</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Food bowl, full</td>
+<td><code>home_bowl.png</code></td>
+<td>42 × 24</td>
+<td>126 × 72</td>
+<td>7:4</td>
+<td>Key <code>#FF00FF</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Food bowl, empty</td>
+<td><code>home_bowl_empty.png</code></td>
+<td>42 × 24</td>
+<td>126 × 72</td>
+<td>7:4</td>
+<td>Key <code>#FF00FF</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Water cup</td>
+<td><code>home_cup.png</code></td>
+<td>27 × 33</td>
+<td>81 × 99</td>
+<td>9:11</td>
+<td>Key <code>#FF00FF</code></td>
+<td>7</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Steam (4 frames)</td>
+<td><code>fx/fx_steam.png</code></td>
+<td>12 × 16 per frame</td>
+<td>144 × 48 sheet</td>
+<td>3:1 sheet</td>
+<td>Key <code>#FF00FF</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Sparkle (4 frames)</td>
+<td><code>fx/fx_sparkle.png</code></td>
+<td>14 × 14 per frame</td>
+<td>168 × 42 sheet</td>
+<td>4:1 sheet</td>
+<td>Key <code>#FF00FF</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Sleep "z" (4 frames)</td>
+<td><code>fx/fx_zzz.png</code></td>
+<td>20 × 20 per frame</td>
+<td>240 × 60 sheet</td>
+<td>4:1 sheet</td>
+<td>Key <code>#FF00FF</code></td>
+<td>9</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Rain tile</td>
+<td><code>fx/fx_rain.png</code></td>
+<td>24 × 24, tiles</td>
+<td>72 × 72</td>
+<td>1:1</td>
+<td>Key <code>#FF00FF</code></td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>That's <strong>16 images to generate</strong> (IDs 1–16). The 4 effects (17–20) are tiny animated sprites, where Friends V8 had its frame problems. I recommend that I build those 4 in code at the same pixel size and palette as your art. Their prompts are included in case you prefer AI.</p>
+<p>Combined into the base (no separate files): wallpaper, crown moulding, wainscot, wooden floor, bookshelf with books and plants, hanging plant, small framed picture and the feeding mat.</p>
+<p>Kept separate on purpose: everything that changes (scenery by time of day, weather by watch score, lamp on/off, unlocks, bowl full/empty) and everything you can tap (window, lamp, bowl, cup, bed).</p>
+<p>Not in any image, drawn by the app: BOBO, all text, buttons, the weather tag, lock badges, the dialogue box, HP, lighting overlays, tap areas and locked-item outlines.</p>
+<h2>Coordinates and phone widths</h2>
+<ul>
+<li><strong>Room canvas:</strong> 432 × 306 display px. Every box below is <code>x, y, width, height</code> on this canvas (top-left origin).</li>
+<li><strong>Wall and floor:</strong> the wall meets the floor at y 192. The wainscot runs from y 156 to 192.</li>
+<li><strong>Phone widths:</strong> the room keeps the same pixel size and is centred. Wider phones show more of the side walls and floor; the room is never stretched.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Phone</th>
+<th>Visible part of the room</th>
+<th>Subtract from x to get screen x</th>
+<th>Dialogue notch x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>360 × 780</td>
+<td>x 36–396</td>
+<td>36</td>
+<td>168</td>
+</tr>
+<tr>
+<td>390 × 844</td>
+<td>x 21–411</td>
+<td>21</td>
+<td>183</td>
+</tr>
+<tr>
+<td>430 × 932</td>
+<td>x 1–431</td>
+<td>1</td>
+<td>203</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Safe area:</strong> x 36–396. Every object, tap area and effect sits inside it, so nothing is cut at 360 px. The strips at x 0–36 and 396–432 must contain only plain wall and floor, with nothing cut in half.</li>
+<li><strong>Height:</strong> the room is 306 px tall at every width. On a 360 × 780 phone, the page scrolls a little when the dialogue shows 4 buttons; the nav stays fixed.</li>
+</ul>
+<h2>Pixel size and style (all assets)</h2>
+<ul>
+<li><strong>One pixel size everywhere:</strong> 1 art pixel = 2 display px = 6 source px, the same as Friends V8 island page A.</li>
+<li>The room is 216 × 153 art pixels.</li>
+<li>The bowl is about 21 × 12 art pixels.</li>
+<li><strong>Exact sizes are optional:</strong> you don't need to hit the source sizes exactly. Generate at the listed aspect ratio. During integration I snap each image to the 6-px grid with nearest-neighbour scaling, so all layers share one pixel size.</li>
+<li><strong>Outline:</strong> 1 art pixel, dark cocoa <code>#3B2F2A</code>, on every object edge.</li>
+<li><strong>Rendering:</strong> no anti-aliasing, no blur, no gradients, no soft shadows. Use 2–4 flat tones per material.</li>
+<li><strong>Light:</strong> neutral, even daylight from the top left. Don't bake in sunbeams, sunset tint, night darkness or lamp glow. The app adds lighting on top, so one set of art works for day, evening and night. The garden scenery (2–4) is the only exception.</li>
+<li><strong>View:</strong> a front view of the room, slightly from above, so the floor is visible as a strip that recedes. Objects use the same view, so they sit on the floor naturally.</li>
+<li><strong>Palette</strong> (add tones sparingly):</li>
+<li>outline <code>#3B2F2A</code></li>
+<li>wallpaper <code>#F9DCC4</code> <code>#F1C7A6</code>, tiny flowers <code>#F4B9A6</code></li>
+<li>wood: floor <code>#E2B98A</code> <code>#D6A877</code>, seams <code>#B98557</code>; furniture <code>#E0A872</code> <code>#C98B55</code> <code>#A66B3C</code></li>
+<li>curtains <code>#F2A7B6</code> <code>#D9788F</code>, light <code>#FBD3DC</code></li>
+<li>lamp shade <code>#FFD879</code> <code>#E8B54A</code>, off <code>#E9D9B0</code></li>
+<li>quilt <code>#C9B6EE</code> <code>#9C86D1</code>, cream <code>#FFF8EF</code></li>
+<li>picnic red <code>#E86B5F</code> <code>#B9463E</code></li>
+<li>water <code>#8CC8EE</code> <code>#DDF0FB</code></li>
+<li>plants <code>#8FD07A</code> <code>#5FAE54</code> <code>#3E8A3F</code></li>
+<li>Garden scenery uses the Friends V8 palette: grass <code>#A8D98A</code> <code>#8CC46F</code> <code>#6FA65A</code>; blossom <code>#F2B5D4</code> <code>#E98AA2</code>; sky <code>#DCEBF4</code> <code>#CFE3F1</code>; fence and path <code>#FFF4E2</code> <code>#E9DCCF</code>.</li>
+<li><strong>Backgrounds:</strong> AI tools don't give clean transparency, so every cut-out asset is generated on a flat key colour that I remove.</li>
+<li>Use <code>#FF00FF</code> magenta by default.</li>
+<li>Use <code>#00FFFF</code> cyan for the window (8): the curtains are pink, and the glass must be removed cleanly.</li>
+<li>The key colour must not appear in the artwork.</li>
+<li>No shadow or glow on the key colour.</li>
+<li>Leave a margin of at least 6 % around the object.</li>
+</ul>
+<h2>Rules for every prompt</h2>
+<ul>
+<li><strong>Never draw BOBO.</strong> No hamsters, pets, animals or people in any image. BOBO is the original sprite set, placed on top by the app.</li>
+<li><strong>No text, letters, numbers, icons, buttons, signs with writing or UI</strong> of any kind.</li>
+<li><strong>Leave the floor clear</strong> where BOBO stands: the centre of the floor in the base, and the centre of the rug and picnic blanket.</li>
+</ul>
+<h2>Shared style prompt (prefix every asset prompt with this)</h2>
+<blockquote>
+<p>Cozy pixel-art game asset, 16-bit style, crisp hard-edged pixels on a regular grid, 1-pixel dark cocoa outline (#3B2F2A) around every object, flat 2–4 tone shading, no anti-aliasing, no blur, no gradients, no glow, even soft daylight from the top left, front view slightly from above, warm healing palette of peach, cream, honey wood, soft pink and fresh green, matching a cozy farming-life game. Calm, warm, wholesome mood. No characters, no animals, no people, no text, no letters, no numbers, no UI.</p>
+</blockquote>
+<h2>Layer order (bottom to top)</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What</th>
+<th>IDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Base interior</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Garden scenery for the time of day</td>
+<td>2–4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Watch weather overlay, plus rain tile when the score is high</td>
+<td>5–7, 20</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Window frame and curtains</td>
+<td>8</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Lamp</td>
+<td>9–10</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Cozy bedroom (only when unlocked)</td>
+<td>11</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Rug, or the picnic blanket once unlocked</td>
+<td>12–13</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Food bowl and water cup</td>
+<td>14–16</td>
+</tr>
+<tr>
+<td>8</td>
+<td>BOBO (original sprite, 150 px, code)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Lighting overlays (code), then effects</td>
+<td>17–19</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Tap areas, weather tag, lock badges (code)</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h2>Assets</h2>
+<h3>1 · Base cottage interior · <code>home_base.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 432 × 306 at (0, 0). <strong>Source:</strong> 1296 × 918. <strong>Aspect:</strong> 72:51. If your tool only offers fixed ratios, use 3:2 and I'll crop to size.</li>
+<li><strong>Background:</strong> opaque. <strong>Layer:</strong> 0.</li>
+<li><strong>Cropping:</strong> shown centred, x 36–396 at 360 px. Keep the outer 36 px on each side as plain wall and floor.</li>
+<li><strong>Composition:</strong> positions in % of width × height; box in display px.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Box</th>
+<th>% of image</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crown moulding</td>
+<td>0, 0, 432, 6</td>
+<td>top 2 %</td>
+<td>Honey wood strip</td>
+</tr>
+<tr>
+<td>Wallpaper</td>
+<td>0, 6, 432, 150</td>
+<td>2–51 %</td>
+<td>Peach with a tiny scattered flower pattern</td>
+</tr>
+<tr>
+<td>Plain wall behind the window</td>
+<td>90, 6, 204, 132</td>
+<td>x 21–68 %, y 2–45 %</td>
+<td><strong>Wallpaper only, no window.</strong> The window is asset 8</td>
+</tr>
+<tr>
+<td>Small framed picture</td>
+<td>44, 24, 36, 30</td>
+<td>x 10–19 %, y 8–18 %</td>
+<td>Honey frame, tiny landscape inside, no text</td>
+</tr>
+<tr>
+<td>Plain wall behind the lamp</td>
+<td>38, 72, 42, 126</td>
+<td>x 9–19 %, y 24–65 %</td>
+<td>Wallpaper and wainscot only; the lamp is asset 9</td>
+</tr>
+<tr>
+<td>Hanging plant</td>
+<td>298, 0, 20, 60</td>
+<td>x 69–74 %, y 0–20 %</td>
+<td>Terracotta pot on a cord, trailing leaves</td>
+</tr>
+<tr>
+<td>Bookshelf</td>
+<td>318, 36, 78, 162</td>
+<td>x 74–92 %, y 12–65 %</td>
+<td>Standing on the floor; must end at x 396 (92 %)</td>
+</tr>
+<tr>
+<td>Wainscot</td>
+<td>0, 156, 432, 36</td>
+<td>y 51–63 %</td>
+<td>Light vertical wood panels, darker top rail</td>
+</tr>
+<tr>
+<td>Wall / floor line</td>
+<td>y 192</td>
+<td>63 %</td>
+<td>Dark cocoa line</td>
+</tr>
+<tr>
+<td>Wooden floor</td>
+<td>0, 192, 432, 114</td>
+<td>y 63–100 %</td>
+<td>Warm honey planks, receding slightly</td>
+</tr>
+<tr>
+<td>Feeding mat</td>
+<td>36, 266, 94, 36</td>
+<td>x 8–30 %, y 87–99 %</td>
+<td>Small oval pale-blue mat. The bowl and cup sit on it</td>
+</tr>
+<tr>
+<td>Clear floor for BOBO and the rug</td>
+<td>110, 230, 190, 76</td>
+<td>x 25–70 %, y 75–100 %</td>
+<td><strong>Plain planks, nothing on it</strong></td>
+</tr>
+<tr>
+<td>Clear floor for the bedroom</td>
+<td>288, 166, 108, 90</td>
+<td>x 67–92 %, y 54–84 %</td>
+<td>Plain wall and floor only (the bedroom is asset 11). The bookshelf's lower part may show here</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Description:</strong> inside a small cottage. Peach floral wallpaper, light wood wainscot, warm honey floorboards. A three-level bookshelf on the right holds colourful books, a potted plant, a jar and a wicker basket. A small hanging plant sits beside it, and a small framed picture on the left wall. The middle of the wall stays empty for the window. The floor is mostly clear, with a small oval mat at the front left.</li>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] Wide interior background of a small cozy cottage room, front view slightly from above, aspect 72:51. The top 63% is wall: a thin honey-wood crown moulding along the very top, peach wallpaper (#F9DCC4) with a tiny scattered pink flower pattern, and a light wood wainscot with vertical panels across the lower part of the wall (from 51% to 63% of the height), ending in a dark cocoa line where the wall meets the floor. The bottom 37% is warm honey wooden floorboards receding slightly into the room. On the right, from 74% to 92% of the width, a tall three-level wooden bookshelf stands on the floor, holding colourful books, a small potted plant, a little glass jar and a wicker basket. Just left of the bookshelf, a small terracotta hanging plant on a cord with trailing leaves near the top edge. On the left wall, around 10–19% across and near the top, a small framed picture of a tiny green landscape. Front-left on the floor, a small oval pale-blue mat. Keep the middle of the wall, from 21% to 68% across and from the top down to 45%, as plain wallpaper with no window. Keep the centre of the floor and the floor in front of the bookshelf empty planks. Keep the far left 8% and far right 8% as plain wall and floor with no objects. No window, no lamp, no bed, no rug, no characters.</p>
+</blockquote>
+<h3>2–4 · Garden scenery · <code>home_scene_day.png</code>, <code>home_scene_eve.png</code>, <code>home_scene_night.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 168 × 114 at (108, 12). <strong>Source:</strong> 504 × 342. <strong>Aspect:</strong> 28:19.</li>
+<li><strong>Background:</strong> opaque. <strong>Layer:</strong> 1.</li>
+<li><strong>Window opening:</strong> the glass is 156 × 102 at (114, 18). The scenery overhangs it by 6 px on every side, so no edge ever shows.</li>
+<li><strong>Cropping:</strong> none; always fully inside the safe area.</li>
+<li><strong>One garden, three times of day.</strong> Generate the day image first. Make evening and night by <strong>editing the day image</strong> (image-to-image) so every tree, fence post and flower stays in exactly the same place. Only colours and sky change.</li>
+<li><strong>Weather is not in these images.</strong> Clouds and rain from the watch score are separate overlays (5–7). The day sky has at most one small cloud.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Sky</th>
+<th>Garden</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day</td>
+<td>Clear pastel blue, small sun at upper left</td>
+<td>Bright Friends-V8 greens, pink blossom</td>
+</tr>
+<tr>
+<td>Evening</td>
+<td>Peach-to-apricot sunset, low warm sun near the hills</td>
+<td>Warmer, slightly golden greens; blossom pinker</td>
+</tr>
+<tr>
+<td>Night</td>
+<td>Deep navy with a few stars and a crescent moon</td>
+<td>Cool dim greens and blues; blossom muted mauve; fence pale grey-blue</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Description:</strong> the back garden seen through the window, in the Friends V8 style. A strip of sky; soft distant hills; a white picket fence across the middle; lawn with small flowers. A big pink cherry blossom tree at the right third; a round green bush at the left; a pale stone path from the bottom centre to a gap in the fence.</li>
+<li><strong>Prompt (day):</strong></li>
+</ul>
+<blockquote>
+<p>[shared style, but use the Friends V8 island palette] Garden view through a window, aspect 28:19, filling the whole image with no frame. Top 45%: clear pastel blue sky with a small pixel sun at the upper left and at most one small white cloud. Behind the fence, soft rounded green hills. A white picket fence runs across the middle. The lower half is lawn in fresh greens with small pink, yellow, white and lavender flowers. A large pink cherry blossom tree with a brown trunk stands at the right third, its canopy reaching the top edge. A round green bush sits at the left. A pale stone path winds from the bottom centre to a gap in the fence. Same style as a cozy floating-island garden. No buildings, no characters, no text, no window frame.</p>
+</blockquote>
+<ul>
+<li><strong>Prompt (evening, edit of the day image):</strong></li>
+</ul>
+<blockquote>
+<p>Keep exactly the same composition, objects and pixel positions. Change the time to sunset: peach-to-apricot sky, a low warm sun just above the hills, greens shifted slightly warmer and golden, blossom a little pinker, longer soft shadows one tone darker. No new objects.</p>
+</blockquote>
+<ul>
+<li><strong>Prompt (night, edit of the day image):</strong></li>
+</ul>
+<blockquote>
+<p>Keep exactly the same composition, objects and pixel positions. Change the time to a calm night: deep navy sky with a few small stars and a crescent moon at the upper right, greens and fence in cool dim blue-green tones, blossom a muted mauve, gentle moonlit highlights on the top edges. No lights, no new objects.</p>
+</blockquote>
+<h3>5–7 · Watch weather overlays · <code>home_wx_steady.png</code>, <code>home_wx_busy.png</code>, <code>home_wx_high.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 168 × 114 at (108, 12), the same box as the scenery. <strong>Source:</strong> 504 × 342. <strong>Aspect:</strong> 28:19.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>; everything not cloud is magenta. <strong>Layer:</strong> 2.</li>
+<li><strong>Purpose:</strong> these show the wearable stress score only. They never change with the time of day. The text tag ("Steady · 38 · watch score · demo") is HTML at (118, 22), never in the image.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Score</th>
+<th>Overlay</th>
+<th>App adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No data</td>
+<td>none</td>
+<td>A pale cream veil over the glass</td>
+</tr>
+<tr>
+<td>Relaxed (0–25)</td>
+<td>none</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Steady (26–50)</td>
+<td><code>home_wx_steady.png</code>: 2 small white clouds</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Busy (51–75)</td>
+<td><code>home_wx_busy.png</code>: 3 soft grey clouds and 2–3 white wind streaks</td>
+<td>–</td>
+</tr>
+<tr>
+<td>High (76–100)</td>
+<td><code>home_wx_high.png</code>: a heavy grey cloud bank across the top 40 %</td>
+<td>Rain tile (20), a 25 % grey dim over the glass</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Night:</strong> the app darkens these overlays to match the night sky. Don't make night versions.</li>
+<li><strong>Prompts:</strong></li>
+</ul>
+<blockquote>
+<p><strong>5:</strong> [shared style] Two small fluffy white pixel clouds on a flat magenta (#FF00FF) background, aspect 28:19, one at the upper left third and one at the upper right third. Nothing else.</p>
+<p><strong>6:</strong> [shared style] Three soft grey pixel clouds across the upper half, plus two or three thin white horizontal wind streaks lower down, on a flat magenta (#FF00FF) background, aspect 28:19. Nothing else.</p>
+<p><strong>7:</strong> [shared style] A heavy bank of dark grey rain clouds across the top 40% of the image, layered in three grey tones, on a flat magenta (#FF00FF) background, aspect 28:19. No rain drops. Nothing else.</p>
+</blockquote>
+<h3>8 · Window frame and pink curtains · <code>home_window.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 204 × 132 at (90, 6). <strong>Source:</strong> 612 × 396. <strong>Aspect:</strong> 17:11.</li>
+<li><strong>Background:</strong> key <code>#00FFFF</code>. Everything outside the frame <strong>and every glass pane</strong> is flat cyan. <strong>Layer:</strong> 3, above the scenery.</li>
+<li><strong>Glass:</strong> the panes together fill 156 × 102 at (114, 18), which is (24, 12) inside this image.</li>
+<li><strong>Description:</strong></li>
+<li>A wide honey-wood window frame with four panes: a vertical and a horizontal mullion crossing at the centre.</li>
+<li>A deeper sill along the bottom, holding a small terracotta flower box with pink and yellow flowers.</li>
+<li>A dark wood curtain rod across the top, slightly wider than the frame.</li>
+<li>Soft pink curtains hang on both sides, tied back with honey ribbons about two thirds down. They overlap the frame edges but never the glass panes.</li>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] A single wide wooden cottage window with four glass panes, front view, aspect 17:11, on a flat cyan (#00FFFF) background. The glass panes themselves are also flat cyan (#00FFFF), empty and see-through, with no reflections, no sky and nothing behind them. Honey-wood frame with a vertical and a horizontal mullion crossing at the centre, a deeper wooden sill along the bottom with a small terracotta flower box of pink and yellow flowers, a dark wood curtain rod across the top. Soft pink curtains (#F2A7B6, folds in #D9788F) hang on both sides, tied back with honey ribbons two thirds of the way down. The curtains cover only the outer frame, never the glass. No wall, no light rays.</p>
+</blockquote>
+<h3>9–10 · Floor lamp · <code>home_lamp_on.png</code>, <code>home_lamp_off.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 42 × 126 at (38, 72). <strong>Source:</strong> 126 × 378. <strong>Aspect:</strong> 1:3.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 4. <strong>Tap area:</strong> (38, 72, 44, 126).</li>
+<li><strong>Anchor:</strong> the base's bottom edge sits on y 196; the shade centre is at about (59, 96). The app draws the warm night glow at that point.</li>
+<li><strong>Variants:</strong> generate "on" first, then edit it to "off". Only the shade and bulb colours change.</li>
+<li><strong>Prompts:</strong></li>
+</ul>
+<blockquote>
+<p><strong>9:</strong> [shared style] A slim standing floor lamp, front view, aspect 1:3, on a flat magenta (#FF00FF) background. Warm yellow fabric shade (#FFD879) at the top, a thin honey-wood pole, a small round wooden base. The shade looks switched on: lighter inner rim, warm pale-yellow bulb glow pixels under it, no glow outside the lamp.</p>
+<p><strong>10 (edit of 9):</strong> Keep exactly the same lamp and pixel positions. Switch it off: the shade becomes a pale beige (#E9D9B0) with a slightly darker inner rim and no bulb glow.</p>
+</blockquote>
+<h3>11 · Cozy bedroom · <code>home_bedroom.png</code> (unlock 2)</h3>
+<ul>
+<li><strong>Display:</strong> 108 × 90 at (288, 166). <strong>Source:</strong> 324 × 270. <strong>Aspect:</strong> 6:5.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 5. <strong>Tap area:</strong> the whole box. When unlocked, a tap logs a rest.</li>
+<li><strong>Anchor:</strong> the bed legs stand on y 252–256. The moon lamp's centre, at about (302, 178), gets a soft glow at night from the app.</li>
+<li><strong>Fit:</strong> the left edge sits at x 288, which is 29 px right of BOBO's tap area. The headboard is on the left, so the bed faces into the room.</li>
+<li><strong>Description:</strong> a small single bed with a rounded honey-wood headboard on the left. On top of the headboard, a tiny shelf with a crescent-moon night lamp. A cream pillow, a lilac quilt with a few tiny star dots, and a folded cream blanket at the foot. Short wooden legs; a small round bedside rug under the front.</li>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] A small cozy single bed seen from the front and slightly above, aspect 6:5, on a flat magenta (#FF00FF) background. Rounded honey-wood headboard on the left side with a tiny shelf on top holding a small crescent-moon night lamp in pale yellow. Cream pillow, lilac quilt (#C9B6EE) with a few tiny star dots, a folded cream blanket at the foot end on the right, short wooden legs, a small round pink rug just under the front edge. Compact, fits a small corner.</p>
+</blockquote>
+<h3>12 · Default rug · <code>home_rug.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 156 × 42 at (126, 246). <strong>Source:</strong> 468 × 126. <strong>Aspect:</strong> 26:7.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 6. <strong>No tap area:</strong> BOBO stands on it.</li>
+<li><strong>Anchor:</strong> BOBO's feet line (y 274) crosses the rug at its centre (x 204).</li>
+<li><strong>Description:</strong> a flat oval rug in soft pink with a cream inner border and a pink centre, seen in perspective (wide and short).</li>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] A flat oval floor rug seen from slightly above, so it looks wide and short, aspect 26:7, on a flat magenta (#FF00FF) background. Soft pink (#F2A7B6) with a cream inner border ring and a pink centre, darker pink edge. Lying flat on the floor, nothing on it.</p>
+</blockquote>
+<h3>13 · Picnic blanket · <code>home_picnic.png</code> (unlock 1)</h3>
+<ul>
+<li><strong>Display:</strong> 168 × 54 at (120, 240). <strong>Source:</strong> 504 × 162. <strong>Aspect:</strong> 28:9.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 6. Replaces the rug when unlocked. <strong>No tap area.</strong></li>
+<li><strong>Anchor:</strong> BOBO stands at the centre (x 204, feet at y 274).</li>
+<li><strong>Keep clear:</strong> the middle 60 % of the blanket is flat, with nothing on it. Put the basket in the right-most 15 %, past x 260, so BOBO never covers it.</li>
+<li><strong>Description:</strong> a red-and-cream checked picnic blanket lying flat in perspective, with a tiny fringe and a small wicker basket at the right end.</li>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] A flat red and cream checked picnic blanket (#E86B5F and #FFF8EF) lying on the floor, seen from slightly above so it looks wide and short, aspect 28:9, on a flat magenta (#FF00FF) background. Small fringe on the front edge. A small wicker picnic basket with a lid sits on the far right end. The rest of the blanket is empty and flat.</p>
+</blockquote>
+<h3>14–15 · Food bowl · <code>home_bowl.png</code>, <code>home_bowl_empty.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 42 × 24 at (40, 272), on the feeding mat. <strong>Source:</strong> 126 × 72. <strong>Aspect:</strong> 7:4.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 7. <strong>Tap area:</strong> (38, 262, 44, 44).</li>
+<li><strong>Interaction:</strong> tap, or drag the bowl onto BOBO, to log a meal (same reward as Done). Effect anchors: steam at (55, 252), sparkle at (76, 262).</li>
+<li><strong>State:</strong> full when a meal is due or not yet logged; empty for 3 hours after a meal is logged. The app decides.</li>
+<li><strong>Prompts:</strong></li>
+</ul>
+<blockquote>
+<p><strong>14:</strong> [shared style] A small round pet food bowl, front view slightly from above, aspect 7:4, on a flat magenta (#FF00FF) background. Coral ceramic bowl (#F08E7E) with a lighter rim, heaped with golden seeds and a few sunflower seeds.</p>
+<p><strong>15 (edit of 14):</strong> Keep exactly the same bowl and pixel positions. Make it empty: a few crumbs inside, the inside of the bowl visible.</p>
+</blockquote>
+<h3>16 · Water cup · <code>home_cup.png</code></h3>
+<ul>
+<li><strong>Display:</strong> 27 × 33 at (92, 260), on the feeding mat. <strong>Source:</strong> 81 × 99. <strong>Aspect:</strong> 9:11.</li>
+<li><strong>Background:</strong> key <code>#FF00FF</code>. <strong>Layer:</strong> 7. <strong>Tap area:</strong> (83, 254, 44, 44). It touches the bowl's tap area but doesn't overlap it.</li>
+<li><strong>Interaction:</strong> tap or drag to log water. Sparkle anchor at (114, 250).</li>
+<li><strong>Prompt:</strong></li>
+</ul>
+<blockquote>
+<p>[shared style] A small clear glass cup of water with a little handle on the right, front view, aspect 9:11, on a flat magenta (#FF00FF) background. Pale blue water (#8CC8EE) two thirds full, a white highlight on the glass.</p>
+</blockquote>
+<h3>17–20 · Effects (recommended: I build these in code)</h3>
+<p>Effects need identical frame boxes and one pixel size. Friends V8's AI-made waterfall, butterfly and petal frames failed both, so I recommend I draw these 4 from the final art's palette, at 1 art pixel = 2 display px.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>File</th>
+<th>Frame (display)</th>
+<th>Frames</th>
+<th>Timing</th>
+<th>Anchor</th>
+<th>Used when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>17</td>
+<td><code>fx/fx_steam.png</code></td>
+<td>12 × 16</td>
+<td>4 in a row</td>
+<td>0.45 s each, loop</td>
+<td>(55, 252) above the bowl</td>
+<td>Meal reminder is active</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>fx/fx_sparkle.png</code></td>
+<td>14 × 14</td>
+<td>4 in a row</td>
+<td>0.35 s each, loop with a 1 s pause</td>
+<td>Bowl (76, 262), cup (114, 250), bed (372, 172)</td>
+<td>That object's reminder is active, or it was just unlocked</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>fx/fx_zzz.png</code></td>
+<td>20 × 20</td>
+<td>4 in a row</td>
+<td>0.6 s each, loop</td>
+<td>(258, 142) by BOBO's head</td>
+<td>Quiet hours only, never just because it's night</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>fx/fx_rain.png</code></td>
+<td>24 × 24 tile</td>
+<td>1</td>
+<td>Slides down 24 px in 0.6 s, 6 steps</td>
+<td>Tiled, clipped to the glass (114, 18, 156, 102)</td>
+<td>Watch score High</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reduced motion:</strong> all four stop. Rain shows as a still tile; steam, sparkle and the z's are hidden.</p>
+<p><strong>Prompts, if you prefer AI:</strong></p>
+<blockquote>
+<p><strong>17:</strong> [shared style] Sprite sheet, 4 equal frames in a single row, on a flat magenta (#FF00FF) background. A tiny wisp of white steam rising and curling, one step higher in each frame, seamless loop. Every frame the same size, the wisp centred.</p>
+<p><strong>18:</strong> [shared style] Sprite sheet, 4 equal frames in a single row, on a flat magenta (#FF00FF) background. A tiny four-point pale yellow sparkle: small, medium, large, medium. Centred in every frame.</p>
+<p><strong>19:</strong> [shared style] Sprite sheet, 4 equal frames in a single row, on a flat magenta (#FF00FF) background. Two small lilac pixel "z" shapes floating up and fading. Shapes only, drawn as zigzag strokes. Centred.</p>
+<p><strong>20:</strong> [shared style] A seamless tileable square of light rain streaks: short pale blue-white diagonal dashes evenly spaced, on a flat magenta (#FF00FF) background.</p>
+</blockquote>
+<h2>Lighting (code, no images)</h2>
+<p>One overlay over the room only. The header, dialogue, quests and nav never change colour, so they stay readable.</p>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Overlay</th>
+<th>Extras</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day</td>
+<td>A soft warm diagonal light shaft from the window across the floor, about 25 % opacity</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Evening</td>
+<td>Peach tint, about 18 %, plus a warmer, longer light shaft</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Night</td>
+<td>Blue multiply, about 46 % (lamp off) or 40 % (lamp on), plus a faint moonlight shaft</td>
+<td>Lamp on: warm radial glow at (59, 96), 300 px wide. Bedroom unlocked: small glow at the moon lamp (302, 178)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>BOBO is lit with the room, but its sprite is never recoloured.</li>
+<li>Night doesn't mean sleep: BOBO only sleeps in quiet hours (context system v2.2).</li>
+</ul>
+<h2>Locked items (code, no images)</h2>
+<ul>
+<li>When an unlock is locked, the app draws a faint dotted outline traced from that item's image at 35 % opacity, plus a small round lock badge.</li>
+<li><strong>Picnic blanket badge:</strong> at (270, 272), tap area (262, 262, 44, 44).</li>
+<li><strong>Bedroom badge:</strong> at (328, 198), tap area = the bedroom box.</li>
+<li>Tapping a badge says how to unlock the item ("Log a meal" / "Take a rest"). Unlock rules and rewards are unchanged (PRD F10).</li>
+</ul>
+<h2>Tap areas (all at least 44 × 44, none overlapping)</h2>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Box</th>
+<th>Action (existing function)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window</td>
+<td>114, 18, 156, 102</td>
+<td>Opens the weather report (Body)</td>
+</tr>
+<tr>
+<td>Lamp</td>
+<td>38, 72, 44, 126</td>
+<td>Lights on / off</td>
+</tr>
+<tr>
+<td>Food bowl</td>
+<td>38, 262, 44, 44</td>
+<td>Log a meal; drag to BOBO also works</td>
+</tr>
+<tr>
+<td>Water cup</td>
+<td>83, 254, 44, 44</td>
+<td>Log water; drag to BOBO also works</td>
+</tr>
+<tr>
+<td>Bed / bedroom lock</td>
+<td>288, 166, 108, 90</td>
+<td>Log a rest when unlocked; how to unlock when locked</td>
+</tr>
+<tr>
+<td>Picnic lock</td>
+<td>262, 262, 44, 44</td>
+<td>How to unlock (only while locked)</td>
+</tr>
+<tr>
+<td>BOBO</td>
+<td>149, 150, 110, 124</td>
+<td>Tap reaction (01 / 05 / 21)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Keyboard:</strong> every tap area is a button with a label, so dragging is never required.</li>
+<li><strong>Under BOBO:</strong> the rug and picnic blanket have no tap area, so the floor under BOBO never competes with BOBO's own tap.</li>
+</ul>
+<h2>BOBO (original sprites, code)</h2>
+<ul>
+<li><strong>Size and position:</strong> 150 × 150 box at (129, 124), feet on y 274, centred at x 204.</li>
+<li><strong>Never changes:</strong> the same box for every expression, unlock state and time of day.</li>
+<li><strong>Sprites:</strong> the 36 original emotes, padded to one 400 × 400 frame with the feet at the same line. Never redrawn, never recoloured.</li>
+<li><strong>Dialogue box:</strong> sits directly under the room, with its notch at BOBO's centre (see the phone-width table).</li>
+</ul>
+<h2>Integration checklist (what I check before showing you)</h2>
+<ol>
+<li>Key colour removed with a clean 1-px edge and no magenta or cyan fringe.</li>
+<li>Each image snapped to the 6-px source grid; the same pixel size across every layer.</li>
+<li>Day, evening and night scenery differ in colour only; the outlines match pixel for pixel. Same for lamp on/off and bowl full/empty.</li>
+<li>The window glass is fully transparent; no scenery edge shows at any width.</li>
+<li>Nothing in the base sits in the clear zones (window, lamp, BOBO floor, bedroom corner) or outside x 36–396.</li>
+<li>No text, BOBO or UI in any image.</li>
+<li>The Concept F preview, rebuilt with your art, works at 360, 390 and 430 px in day, evening and night, in all three unlock states, and with reduced motion on.</li>
+</ol>
+<h2>Replacing art later</h2>
+<p>Keep the file names, boxes and anchors above. If a new image puts an object in a slightly different place, change only the numbers in <code>home_layout.json</code>. Don't move BOBO.</p></div></details></article><article class="blk s-ok"><header><span class="b b-ok">Approved · frozen</span><h3>Friends V8 island, gardens and map</h3><p class="src">05_assets/env_friends_v8/</p></header><p class='note'>Shown in the Friends section.</p></article></section><section id="s-tokens" data-sec="tokens" hidden><h2>Colour and type tokens</h2><p class="lead">Copied verbatim from the previews' own CSS. Not an approved app-wide token file.</p><article class="blk s-ph"><header><span class="b b-ph">Not approved</span><h3>Home Concept F tokens</h3><p class="src">04_design_system/tokens_from_previews.css</p></header><div class="sws"><div class="sw"><i style="background:#3B2F2A"></i><b>--ink</b><span>#3B2F2A</span></div><div class="sw"><i style="background:#5B3A29"></i><b>--brown</b><span>#5B3A29</span></div><div class="sw"><i style="background:#6B5A51"></i><b>--muted</b><span>#6B5A51</span></div><div class="sw"><i style="background:#FFF8EF"></i><b>--paper</b><span>#FFF8EF</span></div><div class="sw"><i style="background:#F8E9D6"></i><b>--wall</b><span>#F8E9D6</span></div><div class="sw"><i style="background:#EED6BC"></i><b>--dot</b><span>#EED6BC</span></div><div class="sw"><i style="background:#A8502C"></i><b>--apricot</b><span>#A8502C</span></div><div class="sw"><i style="background:#FCE6D6"></i><b>--apricot-soft</b><span>#FCE6D6</span></div><div class="sw"><i style="background:#A8475E"></i><b>--rose</b><span>#A8475E</span></div><div class="sw"><i style="background:#F8E2E7"></i><b>--rose-soft</b><span>#F8E2E7</span></div><div class="sw"><i style="background:#3F7158"></i><b>--sage</b><span>#3F7158</span></div><div class="sw"><i style="background:#E2EFE6"></i><b>--sage-soft</b><span>#E2EFE6</span></div><div class="sw"><i style="background:#3D6E96"></i><b>--demo</b><span>#3D6E96</span></div><div class="sw"><i style="background:#FFF1CF"></i><b>--honey</b><span>#FFF1CF</span></div><div class="sw"><i style="background:#EADCCB"></i><b>--line</b><span>#EADCCB</span></div></div><div class="fonts"><p style="font-family:Fredoka;font-size:28px;font-weight:600">Fredoka 600 · Meet Your BOBO</p><p style="font-family:Nunito;font-size:17px">Nunito 400 · Your life grows a little life.</p><p style="font-family:'Pixelify Sans';font-size:16px">Pixelify Sans 500 · Demo week</p></div></article><article class="blk s-ph"><header><span class="b b-ph">Not approved</span><h3>Full token file</h3><p class="src">04_design_system/tokens_from_previews.css</p></header><pre>/* Design tokens copied verbatim from the approved previews&#x27; :root blocks.
+   Extracted 2 Dec 2026 for reference. Not a new or approved app-wide token file. */
+/* Fonts: @import url(&quot;https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap&quot;); */
+
+/* Source: 01_approved/home_concept_F/index.html · Home Concept F (approved) */
+:root{
+  --ink:#3B2F2A;
+  --brown:#5B3A29;
+  --muted:#6B5A51;
+  --paper:#FFF8EF;
+  --wall:#F8E9D6;
+  --dot:#EED6BC;
+  --apricot:#A8502C;
+  --apricot-soft:#FCE6D6;
+  --rose:#A8475E;
+  --rose-soft:#F8E2E7;
+  --sage:#3F7158;
+  --sage-soft:#E2EFE6;
+  --demo:#3D6E96;
+  --honey:#FFF1CF;
+  --line:#EADCCB;
+  --sans:Nunito,system-ui,sans-serif;
+  --round:Fredoka,Nunito,system-ui,sans-serif}
+
+/* Source: 01_approved/emotion_context_v2.2/index.html · Emotion &amp; context v2.2 (approved) */
+:root{
+  --ink:#3B2F2A;
+  --muted:#6B5A51;
+  --paper:#FFF8EF;
+  --wall:#F8E9D6;
+  --dot:#EED6BC;
+  --apricot:#A8502C;
+  --apricot-soft:#FCE6D6;
+  --rose:#A8475E;
+  --rose-soft:#F8E2E7;
+  --sage:#3F7158;
+  --sage-soft:#E2EFE6;
+  --demo:#3D6E96;
+  --demo-bg:#E3EEF7;
+  --honey:#FFF1CF;
+  --lilac:#EEE8FA;
+  --line:#EADCCB}
+
+/* Source: 02_pending_confirmation/first_run_preview_v5/interactive/index.html · First-run preview v5 (pending) */
+:root{
+  --ink:#3B2F2A;
+  --brown:#5B3A29;
+  --muted:#6B5A51;
+  --paper:#FFF8EF;
+  --wall:#F8E9D6;
+  --dot:#EED6BC;
+  --apricot:#A8502C;
+  --apricot-soft:#FCE6D6;
+  --rose:#A8475E;
+  --rose-soft:#F8E2E7;
+  --sage:#3F7158;
+  --sage-soft:#E2EFE6;
+  --demo:#3D6E96;
+  --demo-bg:#E3EEF7;
+  --honey:#FFF1CF;
+  --line:#EADCCB;
+  --sans:Nunito,system-ui,sans-serif;
+  --round:Fredoka,Nunito,system-ui,sans-serif}
+</pre></article></section><section id="s-flows" data-sec="flows" hidden><h2>Wireframes and interaction flows</h2><p class="lead">The newest written flows are in the v6 proposal. The newest wireframes are the 27–28 Nov boards, now archived; no later wireframe set exists.</p><article class="blk s-prop"><header><span class="b b-prop">Proposal · not built</span><h3>v6 interaction flows: Chat → Save → Memories → Replay → Share</h3><p class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/02 Interaction flows.md</p></header><details class="doc" open><summary>02 Interaction flows.md <span class="src">03_proposals_in_review/preview_v6_memories_replay_proposal/02 Interaction flows.md</span></summary><div class="md"><h1>02 · Interaction flows</h1>
+<p>All flows start from the approved v5. "Memory list" means the one temporary list in the browser tab that v5 Chat already fills (<code>SAVED</code>), extended to hold the demo week too.</p>
+<h2>F1. The main chain: Chat → Save → Our Memories → Life Replay → Share</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>User does</th>
+<th>Preview does</th>
+<th>Screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chats with BOBO and mentions a win ("I finished my assignment a day early")</td>
+<td>BOBO replies and offers "Save this little win?" with <strong>Save / Edit / Not now</strong> (v5, unchanged)</td>
+<td>Chat</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Taps <strong>Save</strong></td>
+<td>Adds the memory to the memory list with source "chat", today's date and no mood. Shows "Saved to your Memories ♡" + <strong>📔 See Memories</strong> (v5)</td>
+<td>Chat</td>
+</tr>
+<tr>
+<td>2a</td>
+<td>Taps <strong>Not now</strong></td>
+<td>Nothing is added (as official)</td>
+<td>Chat</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Taps <strong>See Memories</strong> (or the Memories tab)</td>
+<td>Opens Our Memories with the new note on top, "Just saved" ribbon, scrolled into view</td>
+<td>Memories timeline</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Taps the note</td>
+<td>Opens memory detail</td>
+<td>Detail</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Taps ‹ Our Memories, then the Replay banner</td>
+<td>Opens Life Replay at slide 1</td>
+<td>Replay</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Taps › through slides 2–6</td>
+<td>Each slide shows only real data; hidden lines stay hidden</td>
+<td>Replay</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Turns an eye toggle off (e.g. Meals)</td>
+<td>The line disappears from this slide and the summary</td>
+<td>Replay</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Picks 9:16 or 1:1, taps <strong>Share</strong></td>
+<td>Share sheet with the PNG, or Download fallback; toast</td>
+<td>Replay</td>
+</tr>
+</tbody>
+</table>
+<h2>F2. Browse, search and filter</h2>
+<ol>
+<li>Open Memories → timeline, newest date first.</li>
+<li>Type in Search → after 300 ms the list filters by title and text; the count line updates and is announced (<code>role="status"</code>).</li>
+<li>Tap a mood chip → only memories whose mood is that mood (user or, if approved, AI guess). Tap again to turn it off. One mood at a time, as official.</li>
+<li>Tap "This week" → week navigation appears (◀ This week · 30 Nov – 6 Dec ▶). ◀ goes back a week; ▶ is disabled on the current week.</li>
+<li>No results → "No memories match. Try another word or mood." + Clear search, which resets all three filters.</li>
+</ol>
+<h2>F3. Edit a memory</h2>
+<ol>
+<li>Detail → <strong>Edit</strong>.</li>
+<li>Change title (1–80), text (0–1,000) or mood (one of 6, or No mood).</li>
+<li><strong>Save</strong> → back to detail with the changes and toast "Saved". Empty title disables Save with "Add a title".</li>
+<li><strong>Cancel</strong> or ‹ → back with no change. If something changed, ask "Discard changes?" (Keep editing first).</li>
+</ol>
+<h2>F4. Delete a memory</h2>
+<ol>
+<li>Detail → <strong>Delete</strong> → sheet "Delete this memory? BOBO won't remember it any more."</li>
+<li>Focus is on <strong>Keep it</strong>. Esc or Keep it closes the sheet with no change.</li>
+<li><strong>Delete</strong> → the memory is removed from the memory list → back to timeline → toast "Memory deleted".</li>
+<li>It is no longer found by search, Ask BOBO or Life Replay ("Best memory" falls back to the next memory, or the line hides).</li>
+<li>Need help stays tappable while the sheet is open.</li>
+</ol>
+<h2>F5. Add a memory (if D1 is approved)</h2>
+<ol>
+<li>Timeline or empty state → <strong>＋ Add a memory</strong>.</li>
+<li>Enter title, optional text and optional mood → <strong>Save</strong> (disabled until there is a title).</li>
+<li>Back to timeline with the note on top, source "Added by you", toast "Saved to your Memories."</li>
+<li>Cancel → nothing is saved.</li>
+</ol>
+<h2>F6. Ask BOBO</h2>
+<ol>
+<li>Timeline → <strong>💬 Ask BOBO about your memories…</strong> → Chat opens in Ask mode with the banner and the official greeting. The Chat tab is highlighted.</li>
+<li>User asks a question → simulated reply built only from the memory list:</li>
+<li>matches found → a short answer plus "From your saved memories" chips;</li>
+<li>no match → "I don't remember that one. Want to tell me about it?";</li>
+<li>no memories at all → the same reply, plus a link to Add a memory (if D1).</li>
+<li>A chip opens that memory's detail.</li>
+<li>"Back to chat" leaves Ask mode. Nothing about Ask turns is saved, and Ask turns never offer "Save this little win?".</li>
+<li>The v5 safety stand-in still applies: a matching message switches to the safety mode with Need help, not an Ask reply.</li>
+</ol>
+<h2>F7. Life Replay states</h2>
+<ul>
+<li><strong>Enough data</strong> (logs + check-ins ≥ 3, official rule) → slides.</li>
+<li><strong>Not enough</strong> → "Not enough this week yet. Log a few things and come back." + Log something / Check in. After logging enough in the session, the Replay banner changes to "ready".</li>
+<li><strong>Drawing</strong> → "Drawing your week…" while the PNG is made.</li>
+<li><strong>Failure</strong> → "Couldn't make the card." + Retry.</li>
+</ul>
+<h2>F8. Demo week vs fresh session</h2>
+<ul>
+<li>v5 has no demo-week loader today, so v6 adds one, read-only, from the official seed (decision D6). With the demo week on, Memories holds Aina's two demo memories (labelled "Demo week") plus anything saved in Chat, and the Replay uses the demo week's counts.</li>
+<li>If the user chose "Start fresh", Memories shows the empty state and the Replay shows "Not enough" until the session has 3 logs or check-ins. (Whether these entry points stay is register U10.)</li>
+<li>A reload clears everything, as the label says.</li>
+</ul>
+<h2>F9. Navigation rules (unchanged from v5)</h2>
+<ul>
+<li>Bottom nav Home · Body · Chat · Memories · More is always there; Memories is highlighted on Memories, detail, edit, add and Replay; Chat is highlighted in Ask mode.</li>
+<li>Back from Replay or detail returns to the timeline with the same filters and scroll position.</li>
+<li>Tabs stay locked during onboarding.</li>
+</ul></div></details></article><article class="blk s-arc"><header><span class="b b-arc">Archive · superseded</span><h3>Prototype · user journeys and low-fi wireframes S1–S23 (28 Nov)</h3><p class="src">09_archive/canvas_uiux_prototype_28nov/renders/</p></header><div class="gal "><figure><button class="zoom" data-img="img/proto/05_User_journeys_interactions_and_outcomes.png" aria-label="Open User journeys, interactions and outcomes"><img src="img/proto/05_User_journeys_interactions_and_outcomes.png" alt="User journeys, interactions and outcomes" loading="lazy"></button><figcaption>User journeys, interactions and outcomes</figcaption></figure><figure><button class="zoom" data-img="img/proto/06_Low_fi_wireframes_S1_S23.png" aria-label="Open Low-fi wireframes S1–S23"><img src="img/proto/06_Low_fi_wireframes_S1_S23.png" alt="Low-fi wireframes S1–S23" loading="lazy"></button><figcaption>Low-fi wireframes S1–S23</figcaption></figure></div></article><article class="blk s-arc"><header><span class="b b-arc">Archive · superseded</span><h3>Wireframes canvas (27 Nov)</h3><p class="src">09_archive/canvas_wireframes_27nov/renders/</p></header><p class="note">Uses the older Mochi character and pre-D27 navigation.</p><div class="gal "><figure><button class="zoom" data-img="img/wire/00_canvas_overview.png" aria-label="Open canvas overview"><img src="img/wire/00_canvas_overview.png" alt="canvas overview" loading="lazy"></button><figcaption>canvas overview</figcaption></figure><figure><button class="zoom" data-img="img/wire/01_1_Onboarding_Home.png" aria-label="Open 1 Onboarding Home"><img src="img/wire/01_1_Onboarding_Home.png" alt="1 Onboarding Home" loading="lazy"></button><figcaption>1 Onboarding Home</figcaption></figure><figure><button class="zoom" data-img="img/wire/02_2_Mochi_feels_your_day.png" aria-label="Open 2 Mochi feels your day"><img src="img/wire/02_2_Mochi_feels_your_day.png" alt="2 Mochi feels your day" loading="lazy"></button><figcaption>2 Mochi feels your day</figcaption></figure><figure><button class="zoom" data-img="img/wire/03_3_Chat_and_memories.png" aria-label="Open 3 Chat and memories"><img src="img/wire/03_3_Chat_and_memories.png" alt="3 Chat and memories" loading="lazy"></button><figcaption>3 Chat and memories</figcaption></figure><figure><button class="zoom" data-img="img/wire/04_4_Hearts_revives_and_Memorial.png" aria-label="Open 4 Hearts revives and Memorial"><img src="img/wire/04_4_Hearts_revives_and_Memorial.png" alt="4 Hearts revives and Memorial" loading="lazy"></button><figcaption>4 Hearts revives and Memorial</figcaption></figure><figure><button class="zoom" data-img="img/wire/05_5_Life_Replay_and_Care_Circle.png" aria-label="Open 5 Life Replay and Care Circle"><img src="img/wire/05_5_Life_Replay_and_Care_Circle.png" alt="5 Life Replay and Care Circle" loading="lazy"></button><figcaption>5 Life Replay and Care Circle</figcaption></figure><figure><button class="zoom" data-img="img/wire/06_6_Check_in_safety_and_settings.png" aria-label="Open 6 Check in safety and settings"><img src="img/wire/06_6_Check_in_safety_and_settings.png" alt="6 Check in safety and settings" loading="lazy"></button><figcaption>6 Check in safety and settings</figcaption></figure><figure><button class="zoom" data-img="img/wire/07_7_Watch_simulator.png" aria-label="Open 7 Watch simulator"><img src="img/wire/07_7_Watch_simulator.png" alt="7 Watch simulator" loading="lazy"></button><figcaption>7 Watch simulator</figcaption></figure></div></article></section></main>
+</div>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer"><div class="bar"><button class="btn" id="lbFull">Actual size</button><button class="btn" id="lbX">Close</button></div><div class="vw"><img id="lbImg" alt=""></div></div>
+<script>
+{
+const secs=[...document.querySelectorAll('[data-sec]')],links=[...document.querySelectorAll('#nav a')];
+function show(){
+  let id=(location.hash||'#overview').slice(1);
+  if(!secs.some(s=>s.dataset.sec===id))id='overview';
+  for(const s of secs){
+    const on=s.dataset.sec===id;s.hidden=!on;
+    for(const f of s.querySelectorAll('iframe[data-src]')){
+      if(on&&!f.getAttribute('src'))f.setAttribute('src',f.dataset.src);
+      if(!on&&f.getAttribute('src'))f.removeAttribute('src');
+    }
+  }
+  for(const a of links){if(a.dataset.s===id){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')}
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',show);show();
+const lb=document.getElementById('lb'),li=document.getElementById('lbImg');
+document.addEventListener('click',e=>{
+  const z=e.target.closest('.zoom');
+  if(z){li.src=z.dataset.img;li.alt=z.getAttribute('aria-label')||'';lb.classList.remove('full');lb.hidden=false;document.getElementById('lbX').focus();return}
+  const x=e.target.closest('[data-x]');
+  if(x){const w=x.closest('.fw');const big=w.classList.toggle('big');x.textContent=big?'Close full view':'Expand';document.body.style.overflow=big?'hidden':''}
+});
+document.getElementById('lbX').onclick=()=>{lb.hidden=true;li.removeAttribute('src')};
+document.getElementById('lbFull').onclick=()=>lb.classList.toggle('full');
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!lb.hidden){lb.hidden=true}else{const b=document.querySelector('.fw.big');if(b)b.querySelector('[data-x]').click()}}});
+}
+</script>
+</body>
+</html>

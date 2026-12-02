@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo: BOBO interaction lab (not approved)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+.chip{height:38px;border-radius:10px;border:2.5px solid #3B2F2A;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:#3B2F2A;padding:0 8px;box-shadow:0 3px 0 #3B2F2A;cursor:pointer}
+.idle{animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.eatA,.eatB{animation:eat .5s ease-in-out 2;transform-origin:50% 100%}
+.jiggle{animation:jiggle .18s linear infinite;transform-origin:50% 100%}
+.booped{animation:boop .35s ease-out 1;transform-origin:50% 100%}
+.breath{animation:breath 10s ease-in-out infinite;transform-origin:50% 100%}
+.paused{animation-play-state:paused}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes eat{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.92)}}
+@keyframes jiggle{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}100%{transform:rotate(-4deg)}}
+@keyframes boop{0%{transform:scale(1,1)}30%{transform:scale(.9,1.1) translateY(-8px)}100%{transform:scale(1,1)}}
+@keyframes breath{0%{transform:scale(1,1)}40%{transform:scale(1.14,1.14)}100%{transform:scale(1,1)}}
+.fly{position:absolute;font-family:'Pixelify Sans',sans-serif;color:#E05A6E;animation:fly 1.4s ease-in 1 forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(150px,-330px) scale(1.2);opacity:0}}
+.flash{animation:flash .5s ease-out 1 forwards}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.idle,.eatA,.eatB,.jiggle,.booped,.breath,.fly,.flash{animation:none}}
+</style>
+</helmet>
+<div data-root="1" onPointerMove="{{ rootMove }}" onPointerUp="{{ rootUp }}" style="width:390px;height:844px;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;background-color:{{ wall }};background-image:radial-gradient({{ dot }} 1.6px,transparent 1.7px);background-size:18px 18px">
+
+<div style="position:absolute;left:0;top:498px;width:390px;height:10px;background:#D9B48E"></div>
+<div style="position:absolute;left:0;top:508px;width:390px;height:336px;background-color:{{ floor }};background-image:repeating-linear-gradient(90deg,transparent 0 76px,#00000014 76px 79px)"></div>
+
+<div style="position:absolute;left:12px;right:12px;top:10px;background:#FFE08A;border:2.5px solid #3B2F2A;border-radius:8px;padding:4px 10px;font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:13px">DEMO ONLY · NOT APPROVED · interaction lab</div>
+
+<div role="tablist" aria-label="Interactions" style="position:absolute;left:12px;right:12px;top:46px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+<button role="tab" aria-selected="{{ t.on }}" class="chip" onClick="{{ t.pick }}" style="background:{{ t.bg }}">{{ t.label }}</button>
+</sc-for>
+</div>
+
+<div style="position:absolute;left:14px;right:14px;top:142px;font-size:13px;font-weight:700;color:{{ hintColor }};text-align:center;line-height:1.3">{{ hint }}</div>
+
+<!-- speech bubble -->
+<div style="position:absolute;left:40px;right:40px;top:186px;background:#FFFFFF;border:3px solid #3B2F2A;border-radius:6px;box-shadow:0 4px 0 #3B2F2A;padding:8px 10px;text-align:center">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:17px">{{ line }}</span>
+<sc-if value="{{ hasSub }}" hint-placeholder-val="{{ false }}">
+<span style="display:block;font-size:12px;font-weight:800;color:{{ subColor }}">{{ sub }}</span>
+</sc-if>
+<div aria-hidden="true" style="position:absolute;left:50%;bottom:-15px;width:12px;height:12px;background:#FFFFFF;border-left:3px solid #3B2F2A;border-bottom:3px solid #3B2F2A;transform:translateX(-50%) skewY(-35deg)"></div>
+</div>
+
+<!-- lamp (tuck-in mode) -->
+<sc-if value="{{ isTuck }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;right:46px;top:250px;width:2px;height:40px;background:#8A6648"></div>
+<button onClick="{{ toggleLamp }}" aria-label="Lamp: tap to turn {{ lampNext }}" style="position:absolute;right:22px;top:286px;width:50px;height:44px;border:none;background:transparent;padding:0;cursor:pointer">
+<svg width="50" height="30" viewBox="0 0 10 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="6" height="2" fill="{{ lampColor }}"></rect><rect x="0" y="2" width="10" height="4" fill="{{ lampColor }}"></rect></svg>
+</button>
+<sc-if value="{{ lampOn }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position:absolute;right:-40px;top:250px;width:170px;height:150px;border-radius:50%;background:#FFE7A8;opacity:.4"></div>
+</sc-if>
+</sc-if>
+
+<!-- BOBO -->
+<button aria-label="{{ faceAlt }}" onPointerDown="{{ boboDown }}" onPointerMove="{{ boboMove }}" onPointerUp="{{ boboUp }}" onPointerLeave="{{ boboLeave }}" style="position:absolute;left:100px;top:300px;width:190px;height:190px;border:none;background:transparent;padding:0;cursor:pointer;touch-action:none">
+<img class="px {{ anim }}" src="{{ face }}" alt="" draggable="false" style="width:190px;height:190px;display:block;pointer-events:none">
+</button>
+<sc-if value="{{ flyHearts }}" hint-placeholder-val="{{ false }}">
+<span class="fly" aria-hidden="true" style="left:170px;top:330px;font-size:28px">♥</span>
+<span class="fly" aria-hidden="true" style="left:200px;top:360px;font-size:22px;animation-delay:.2s">♥</span>
+<span class="fly" aria-hidden="true" style="left:150px;top:370px;font-size:20px;animation-delay:.4s">♥</span>
+</sc-if>
+
+<!-- night overlay -->
+<sc-if value="{{ dark }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position:absolute;left:0;top:240px;width:390px;height:604px;background:#1E1B3A;opacity:.35;pointer-events:none"></div>
+</sc-if>
+
+<!-- tray -->
+<sc-if value="{{ hasTray }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;left:14px;right:14px;top:560px;height:112px;background:#FFF8EF;border:2.5px solid #3B2F2A;border-radius:14px;box-shadow:0 3px 0 #3B2F2A"></div>
+<span style="position:absolute;left:28px;top:568px;font-family:'Pixelify Sans',sans-serif;font-size:12px;color:#6B5A51">DRAG ONTO BOBO</span>
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="3">
+<div onPointerDown="{{ it.grab }}" aria-label="{{ it.label }}, drag onto BOBO" role="button" style="position:absolute;left:{{ it.x }};top:{{ it.y }};width:64px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;z-index:{{ it.z }}">
+<div aria-hidden="true" style="position:relative;width:44px;height:44px">
+<sc-for list="{{ it.px }}" as="r" hint-placeholder-count="4"><span style="position:absolute;left:{{ r.x }};top:{{ r.y }};width:{{ r.w }};height:{{ r.h }};background:{{ r.c }}"></span></sc-for>
+</div>
+<span style="font-size:12px;font-weight:800">{{ it.label }}</span>
+</div>
+</sc-for>
+</sc-if>
+
+<!-- breathe meter -->
+<sc-if value="{{ isBreathe }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:14px;right:14px;top:560px;background:#E2EFE6;border:2.5px solid #3B2F2A;border-radius:14px;padding:12px;text-align:center">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:28px;color:#3F7158">{{ breathWord }}</span>
+<span style="display:block;font-size:13px;font-weight:700;color:#3B2F2A">Breaths together: {{ breaths }} · in 4 s, out 6 s</span>
+</div>
+</sc-if>
+
+<!-- photo mode -->
+<sc-if value="{{ isPhoto }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:14px;right:14px;top:560px;display:flex;flex-direction:column;gap:8px">
+<button class="chip" onClick="{{ snap }}" style="height:48px;background:#A8502C;color:#FFFFFF">📷 Take a photo of BOBO</button>
+<div style="background:#FFF8EF;border:2px dashed #A9805C;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;text-align:center">Life Replay stat (no reward): <span style="color:#A8475E">"You patted BOBO 126 times this week ♡"</span></div>
+</div>
+<sc-if value="{{ showPhoto }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(40,30,25,.55);display:flex;align-items:center;justify-content:center;z-index:20">
+<div style="width:250px;background:#FFFFFF;padding:12px 12px 14px;transform:rotate(-2deg);box-shadow:0 10px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px">
+<div style="height:220px;background-color:#F8E9D6;background-image:radial-gradient(#EED6BC 1.6px,transparent 1.7px);background-size:14px 14px;display:flex;align-items:flex-end;justify-content:center"><img class="px" src="{{ face }}" alt="Photo of BOBO" style="width:190px;height:190px"></div>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;text-align:center">1 Dec · a cozy little moment</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button class="chip" onClick="{{ closePhoto }}" style="background:#A8502C;color:#FFFFFF">Save to Memories</button><button class="chip" onClick="{{ closePhoto }}" style="background:#FFFFFF">Share</button></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ flashOn }}" hint-placeholder-val="{{ false }}">
+<div class="flash" aria-hidden="true" style="position:absolute;inset:0;background:#FFFFFF;z-index:30;pointer-events:none"></div>
+</sc-if>
+</sc-if>
+
+<div style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:12px;padding:8px 12px">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:15px">HP {{ hp }}% <span style="font-size:12px;color:#3D6E96">demo</span></span>
+<span style="font-size:12px;font-weight:700;color:#6B5A51">Touching never gives HP. Only real logs do.</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = this.fresh('feed'); this.t = {}; }
+fresh(mode){ return { mode, face: mode === 'tuck' ? 'idle' : (mode === 'breathe' ? 'calm' : 'idle'), anim: 'idle', line: { feed: "I'm a little hungry…", tuck: 'Is it bedtime already?', breathe: 'Breathe with me?', hug: 'You got a hug letter!', tickle: 'Hehe… what are you doing?', photo: 'Say cheese!' }[mode], sub: '', subColor: '#3F7158', drag: null, dx: 0, dy: 0, used: {}, hp: 72, mealAt: null, asleep: false, lampOn: true, breathing: false, breaths: 0, breathWord: 'Hold BOBO', flyHearts: false, showPhoto: false, flashOn: false, turns: [], hop: 0 }; }
+componentWillUnmount(){ Object.values(this.t).forEach(clearTimeout); clearInterval(this.iv); }
+later(k, ms, fn){ clearTimeout(this.t[k]); this.t[k] = setTimeout(fn, ms); }
+pos(e){ const r = e.currentTarget.closest('[data-root]').getBoundingClientRect(); const k = 390 / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }
+onBobo(p){ return p.x > 100 && p.x < 290 && p.y > 300 && p.y < 490; }
+drop(id){
+const s = this.state;
+if (id === 'meal' || id === 'snack') {
+const first = !s.mealAt;
+this.setState({ face: id === 'snack' ? 'snack' : 'eat', anim: s.hop % 2 ? 'eatA' : 'eatB', hop: s.hop + 1, line: id === 'snack' ? 'Crunch crunch… yum!' : 'Yum! Thank you ♡', sub: first ? 'Meal logged · +20 HP' : 'Meal logged · no extra HP (once per 3 h)', subColor: first ? '#3F7158' : '#6B5A51', hp: first ? Math.min(100, s.hp + 20) : s.hp, mealAt: s.mealAt || Date.now() });
+} else if (id === 'water') {
+const first = !s.used.water;
+this.setState({ face: 'drink', anim: 'eatA', line: 'Gulp gulp… refreshing!', sub: first ? 'Water logged · +10 HP' : 'Water logged · no extra HP (once per 3 h)', subColor: first ? '#3F7158' : '#6B5A51', hp: first ? Math.min(100, s.hp + 10) : s.hp, used: Object.assign({}, s.used, { water: true }) });
+} else if (id === 'blanket') {
+this.setState({ face: 'sleep', anim: 'idle', asleep: true, lampOn: false, line: 'Zzz… good night', sub: 'Bedtime noted at 11:42 PM · sleep log', subColor: '#6A55A8' });
+return;
+} else if (id === 'letter') {
+this.setState({ face: 'heart', anim: 'booped', flyHearts: true, line: 'Hug sent back to Jason ♡', sub: 'Jason sees a heart land on his BOBO', subColor: '#A8475E', used: Object.assign({}, s.used, { letter: true }) });
+this.later('hearts', 1600, () => this.setState({ flyHearts: false }));
+}
+this.later('settle', 2200, () => this.setState({ face: this.state.mode === 'hug' ? 'heart' : 'idle', anim: 'idle' }));
+}
+startBreath(){
+if (this.state.breathing) return;
+this.setState({ breathing: true, anim: 'breath', breathWord: 'Breathe in…', line: 'In through your nose…' });
+const phase = (inhale) => {
+this.later('breath', inhale ? 4000 : 6000, () => {
+if (!this.state.breathing) return;
+if (inhale) this.setState({ breathWord: 'Breathe out…', line: '…and slowly out' });
+else this.setState({ breathWord: 'Breathe in…', line: 'In through your nose…', breaths: this.state.breaths + 1 });
+phase(!inhale);
+});
+};
+phase(true);
+}
+stopBreath(){ if (!this.state.breathing) return; clearTimeout(this.t.breath); this.setState({ breathing: false, breathWord: 'Paused · hold BOBO again', line: this.state.breaths ? 'That was nice. Thank you for breathing with me.' : 'Breathe with me?', anim: 'idle' }); }
+renderVals() {
+const s = this.state, m = s.mode;
+const F = {
+idle: ['/_blob/3d07720c86237acd52f067acc4e22641', 'BOBO cheerful'], calm: ['/_blob/433130cb8ca3f8259fd0ab473a7b501c', 'BOBO calm, eyes closed'],
+eat: ['/_blob/851599a20cf063f763c94e939aa786c1', 'BOBO eating'], snack: ['/_blob/851599a20cf063f763c94e939aa786c1', 'BOBO snacking'], drink: ['/_blob/8f9c6d56612a7228eae93f05ea64e4f1', 'BOBO drinking'],
+sleep: ['/_blob/55a36c51720127fda985d3cbec28eb34', 'BOBO asleep under a blanket'], drowsy: ['/_blob/5db038f74cd7981e03bf910a90800884', 'BOBO drowsy'], greet: ['/_blob/2c85d944599918bfcc0716a688a871fa', 'BOBO waving good morning'],
+heart: ['/_blob/3dcba21a8767a6d43fabbffa1133558c', 'BOBO with heart eyes'], tickle: ['/_blob/5ae4b36765058fc8418741eab189b1ac', 'BOBO giggling'], boop: ['/_blob/5b668a7a035b71bc50b6219ceb4149f7', 'BOBO surprised by a boop']
+};
+const night = m === 'tuck' && (!s.lampOn || s.asleep);
+const P = {
+meal: [[1,5,9,1,'#3B2F2A'],[1,6,9,3,'#C9694F'],[2,9,7,1,'#3B2F2A'],[2,3,7,2,'#FFFFFF'],[3,2,5,1,'#FFFFFF'],[4,4,1,1,'#6FA88A']],
+snack: [[2,7,6,2,'#F2C66D'],[1,5,2,3,'#F2C66D'],[7,4,2,3,'#F2C66D'],[8,3,1,1,'#8A6648'],[2,8,6,1,'#D9A441']],
+water: [[3,1,5,9,'#3B2F2A'],[4,1,3,8,'#E3EEF7'],[4,4,3,5,'#8FC1E8'],[4,9,3,1,'#3B2F2A']],
+blanket: [[0,2,11,7,'#8888C8'],[0,2,11,1,'#AAAADE'],[2,5,1,1,'#F2C66D'],[6,4,1,1,'#F2C66D'],[8,7,1,1,'#F2C66D']],
+letter: [[0,2,11,7,'#3B2F2A'],[1,3,9,5,'#FFF8EF'],[2,3,2,1,'#3B2F2A'],[7,3,2,1,'#3B2F2A'],[4,4,3,1,'#3B2F2A'],[5,5,1,1,'#E05A6E']]
+};
+const trayIds = { feed: [['meal', 'Meal'], ['snack', 'Snack'], ['water', 'Water']], tuck: [['blanket', 'Blanket']], hug: [['letter', 'From Jason']] }[m] || [];
+const homeX = [40, 163, 286];
+const items = trayIds.filter(([id]) => !(id === 'letter' && s.used.letter)).map(([id, label], i) => {
+const dragging = s.drag === id;
+return { label, z: dragging ? 50 : 5, x: (dragging ? s.dx - 32 : (trayIds.length === 1 ? 163 : homeX[i])) + 'px', y: (dragging ? s.dy - 38 : 584) + 'px',
+px: P[id].map(r => ({ x: r[0]*4 + 'px', y: r[1]*4 + 'px', w: r[2]*4 + 'px', h: r[3]*4 + 'px', c: r[4] })),
+grab: (e) => { const p = this.pos(e); this.setState({ drag: id, dx: p.x, dy: p.y }); } };
+});
+const tabDefs = [['feed', 'Feed'], ['tuck', 'Tuck in'], ['breathe', 'Breathe'], ['hug', 'Hug back'], ['tickle', 'Tickle & boop'], ['photo', 'Photo']];
+const hints = { feed: 'Drag food or water onto BOBO. A second meal within 3 h still logs, with no extra HP.', tuck: 'Drag the blanket onto BOBO, or tap the lamp. Then tap sleeping BOBO to wake it gently.', breathe: 'Press and hold BOBO. It grows as you breathe in (4 s) and shrinks as you breathe out (6 s).', hug: "Drag Jason's hug letter onto BOBO to hug him back.", tickle: 'Scribble fast across BOBO to tickle. A single tap is a boop on the nose.', photo: 'Take a photo of BOBO. It saves like a polaroid in Memories.' };
+return {
+wall: night ? '#CFC3D6' : '#F8E9D6', dot: night ? '#BDB0C6' : '#EED6BC', floor: night ? '#B9A48E' : '#E8C9A4', dark: night,
+tabs: tabDefs.map(([id, label]) => ({ label, on: m === id, bg: m === id ? '#F7C9A8' : '#FFFFFF', pick: () => { Object.values(this.t).forEach(clearTimeout); this.setState(this.fresh(id)); } })),
+hint: hints[m], hintColor: '#6B5A51',
+line: s.line, sub: s.sub, hasSub: !!s.sub, subColor: s.subColor,
+face: F[s.face][0], faceAlt: F[s.face][1], anim: s.anim + (m === 'breathe' && !s.breathing ? ' paused' : ''),
+flyHearts: s.flyHearts, hp: s.hp,
+isTuck: m === 'tuck', lampOn: s.lampOn && !s.asleep, lampColor: s.lampOn && !s.asleep ? '#F2C66D' : '#8A7A6A', lampNext: s.lampOn ? 'off' : 'on',
+toggleLamp: () => { if (s.asleep) return; this.setState({ lampOn: !s.lampOn, line: s.lampOn ? 'Lights off… getting sleepy' : 'Lights on!' }); },
+hasTray: trayIds.length > 0 && !(m === 'hug' && s.used.letter), items,
+isBreathe: m === 'breathe', breathWord: s.breathWord, breaths: s.breaths,
+isPhoto: m === 'photo', showPhoto: s.showPhoto, flashOn: s.flashOn,
+snap: () => { this.setState({ flashOn: true, face: 'heart', line: 'Cheese!' }); this.later('flash', 450, () => this.setState({ flashOn: false, showPhoto: true })); },
+closePhoto: () => this.setState({ showPhoto: false, face: 'idle', line: 'Saved! That one is going on our wall.' }),
+rootMove: (e) => { if (!this.state.drag) return; const p = this.pos(e); this.setState({ dx: p.x, dy: p.y }); },
+rootUp: (e) => { const id = this.state.drag; if (!id) return; const p = this.pos(e); this.setState({ drag: null }); if (this.onBobo(p)) this.drop(id); else this.setState({ line: 'Bring it a little closer to me!' }); },
+boboDown: (e) => {
+if (this.state.drag) return;
+this.down = this.pos(e); this.lastX = this.down.x; this.dir = 0; this.turns = []; this.scribbled = false;
+if (m === 'breathe') this.startBreath();
+},
+boboMove: (e) => {
+if (!this.down || m !== 'tickle') return;
+const p = this.pos(e); const dx = p.x - this.lastX; this.lastX = p.x;
+const d = Math.sign(dx);
+if (d && d !== this.dir && Math.abs(dx) > 2) { this.dir = d; const now = Date.now(); this.turns = this.turns.filter(t => now - t < 900).concat(now);
+if (this.turns.length >= 5) { this.scribbled = true; this.setState({ face: 'tickle', anim: 'jiggle', line: 'Hehe! Stop, that tickles!', sub: '' }); } }
+},
+boboUp: (e) => {
+const wasDown = this.down; this.down = null;
+if (this.state.drag) return;
+if (m === 'breathe') { this.stopBreath(); return; }
+if (m === 'tickle') {
+if (this.scribbled) { this.later('settle', 1400, () => this.setState({ face: 'idle', anim: 'idle', line: 'Phew… that was fun' })); return; }
+this.setState({ face: 'boop', anim: 'booped', line: 'Boop! You got my nose.', sub: '' });
+this.later('settle', 1300, () => this.setState({ face: 'idle', anim: 'idle' }));
+return;
+}
+if (m === 'tuck' && this.state.asleep) {
+this.setState({ face: 'drowsy', line: '5 more minutes…', sub: '' });
+this.later('wake', 1600, () => this.setState({ face: 'greet', asleep: false, lampOn: true, line: 'Good morning! Did you sleep well?', sub: 'Wake-up noted · sleep log saved', subColor: '#6A55A8' }));
+}
+},
+boboLeave: () => { if (m === 'breathe') this.stopBreath(); if (m === 'tickle' && this.scribbled) { this.scribbled = false; this.later('settle', 1000, () => this.setState({ face: 'idle', anim: 'idle' })); } this.down = null; }
+};
+}
+}
+</script>
+</body>
+</html>

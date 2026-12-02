@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BOBO Home v2 · cozy room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+.chip{height:34px;border-radius:10px;border:2.5px solid #3B2F2A;background:#FFFFFF;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:#3B2F2A;padding:0 8px;box-shadow:0 3px 0 #3B2F2A;cursor:pointer}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 #3B2F2A}
+.idle{animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.hopA{animation:hopA .45s ease-out 1;transform-origin:50% 100%}.hopB{animation:hopB .45s ease-out 1;transform-origin:50% 100%}
+.patA{animation:patA .35s ease-out 1;transform-origin:50% 100%}.patB{animation:patB .35s ease-out 1;transform-origin:50% 100%}
+.eatA{animation:eatA .5s ease-in-out 2;transform-origin:50% 100%}.eatB{animation:eatB .5s ease-in-out 2;transform-origin:50% 100%}
+.breath{animation:breath 10s ease-in-out infinite;transform-origin:50% 100%}.paused{animation-play-state:paused}
+@keyframes hopA{0%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-24px) scale(.95,1.06)}100%{transform:none}}@keyframes hopB{0%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-24px) scale(.95,1.06)}100%{transform:none}}
+@keyframes patA{0%{transform:none}35%{transform:scale(1.07,.88)}100%{transform:none}}@keyframes patB{0%{transform:none}35%{transform:scale(1.07,.88)}100%{transform:none}}
+@keyframes eatA{0%,100%{transform:none}50%{transform:scale(1.06,.92)}}@keyframes eatB{0%,100%{transform:none}50%{transform:scale(1.06,.92)}}
+@keyframes breath{0%{transform:none}40%{transform:scale(1.14,1.14)}100%{transform:none}}
+.patword{position:absolute;font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:18px;color:#A8502C;animation:floatup 1s ease-out 1 forwards;z-index:6}
+@keyframes floatup{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@media (prefers-reduced-motion:reduce){.idle,.hopA,.hopB,.patA,.patB,.eatA,.eatB,.breath,.patword{animation:none}}
+</style>
+</helmet>
+<div data-root="1" onPointerMove="{{ rootMove }}" onPointerUp="{{ rootUp }}" style="width:390px;height:844px;position:relative;overflow:hidden;background:#FFF8EF;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;touch-action:none;-webkit-user-select:none;user-select:none">
+
+<!-- ROOM: wall + floor -->
+<div style="position:absolute;left:0;top:0;width:390px;height:560px;background-color:{{ wall }};background-image:radial-gradient({{ dot }} 1.6px,transparent 1.7px);background-size:18px 18px"></div>
+<div style="position:absolute;left:0;top:408px;width:390px;height:10px;background:{{ plank }}"></div>
+<div style="position:absolute;left:0;top:418px;width:390px;height:150px;background-color:{{ floor }};background-image:repeating-linear-gradient(90deg,transparent 0 76px,{{ plank }} 76px 79px)"></div>
+
+<!-- WINDOW: weather = watch stress -->
+<div aria-label="Window weather shows your watch stress score: {{ levelWord }}" role="img" style="position:absolute;left:22px;top:112px;width:132px;height:112px;background:#3B2F2A;padding:6px;box-sizing:border-box;box-shadow:0 4px 0 #A9805C">
+<div style="width:100%;height:100%;background:{{ sky }};position:relative;overflow:hidden">
+<sc-if value="{{ isNight }}" hint-placeholder-val="{{ false }}">
+<svg width="120" height="100" viewBox="0 0 30 25" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:0;top:0"><rect x="5" y="3" width="5" height="5" fill="#FFE7A8"></rect><rect x="7" y="2" width="3" height="1" fill="#FFE7A8"></rect><rect x="8" y="4" width="2" height="3" fill="#3A3F66"></rect><rect x="20" y="5" width="1" height="1" fill="#FFFFFF"></rect><rect x="24" y="12" width="1" height="1" fill="#FFFFFF"></rect><rect x="14" y="16" width="1" height="1" fill="#FFFFFF"></rect><rect x="4" y="19" width="1" height="1" fill="#FFFFFF"></rect></svg>
+</sc-if>
+<sc-if value="{{ isEvening }}" hint-placeholder-val="{{ false }}">
+<svg width="44" height="24" viewBox="0 0 11 6" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:14px;bottom:0"><rect x="3" y="0" width="5" height="1" fill="#FFD98A"></rect><rect x="1" y="1" width="9" height="2" fill="#FFD98A"></rect><rect x="0" y="3" width="11" height="3" fill="#FFC56B"></rect></svg>
+</sc-if>
+<sc-if value="{{ showSun }}" hint-placeholder-val="{{ true }}">
+<svg width="40" height="40" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:12px;top:10px"><rect x="3" y="1" width="4" height="8" fill="#F2C66D"></rect><rect x="1" y="3" width="8" height="4" fill="#F2C66D"></rect><rect x="2" y="2" width="6" height="6" fill="#F7D888"></rect></svg>
+</sc-if>
+<sc-if value="{{ showCloud }}" hint-placeholder-val="{{ true }}">
+<svg width="72" height="36" viewBox="0 0 18 9" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:{{ cloudX }};top:{{ cloudY }}"><rect x="4" y="2" width="8" height="5" fill="{{ cloudFill }}"></rect><rect x="2" y="4" width="14" height="4" fill="{{ cloudFill }}"></rect><rect x="7" y="0" width="5" height="3" fill="{{ cloudFill }}"></rect><rect x="12" y="3" width="4" height="2" fill="{{ cloudFill }}"></rect></svg>
+</sc-if>
+<sc-if value="{{ showRain }}" hint-placeholder-val="{{ false }}">
+<svg width="80" height="40" viewBox="0 0 20 10" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:24px;top:56px"><rect x="2" y="1" width="1" height="3" fill="#7FA3C8"></rect><rect x="7" y="4" width="1" height="3" fill="#7FA3C8"></rect><rect x="12" y="0" width="1" height="3" fill="#7FA3C8"></rect><rect x="16" y="5" width="1" height="3" fill="#7FA3C8"></rect></svg>
+</sc-if>
+<div style="position:absolute;left:50%;top:0;width:5px;height:100%;background:#3B2F2A;transform:translateX(-50%)"></div>
+<div style="position:absolute;top:50%;left:0;height:5px;width:100%;background:#3B2F2A;transform:translateY(-50%)"></div>
+</div>
+</div>
+<!-- weather tag hanging from window -->
+<div style="position:absolute;left:150px;top:198px;width:8px;height:8px;border-radius:4px;background:#C9694F;z-index:2"></div>
+<div style="position:absolute;left:146px;top:204px;background:#FFFFFF;border:2px solid #3B2F2A;border-radius:8px;padding:3px 8px;display:flex;flex-direction:column;line-height:1.15;transform:rotate(-3deg)">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:14px">{{ levelWord }} · {{ score }}</span>
+<span style="font-size:11px;font-weight:700;color:#3D6E96">watch score · demo</span>
+</div>
+
+<!-- SHELF + TABLE LAMP + PLANT (pixel) -->
+<svg width="96" height="72" viewBox="0 0 28 21" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;right:16px;top:140px">
+<rect x="0" y="17" width="28" height="2" fill="#A9805C"></rect><rect x="2" y="19" width="2" height="2" fill="#8A6648"></rect><rect x="24" y="19" width="2" height="2" fill="#8A6648"></rect>
+<rect x="1" y="4" width="9" height="1" fill="#3B2F2A"></rect><rect x="2" y="3" width="7" height="1" fill="#F2C66D"></rect><rect x="1" y="5" width="9" height="3" fill="#F2C66D"></rect><rect x="0" y="8" width="11" height="1" fill="#3B2F2A"></rect><rect x="4" y="9" width="3" height="1" fill="#FFF1CF"></rect><rect x="5" y="9" width="1" height="6" fill="#8A6648"></rect><rect x="3" y="15" width="5" height="2" fill="#8A6648"></rect><rect x="12" y="12" width="2" height="5" fill="#8E7BC8"></rect>
+<rect x="17" y="12" width="7" height="5" fill="#C9694F"></rect><rect x="16" y="11" width="9" height="2" fill="#B5583A"></rect>
+<rect x="19" y="5" width="2" height="6" fill="#4F8A6B"></rect><rect x="16" y="3" width="3" height="3" fill="#6FA88A"></rect><rect x="21" y="2" width="3" height="3" fill="#6FA88A"></rect><rect x="18" y="0" width="3" height="3" fill="#4F8A6B"></rect>
+</svg>
+
+<!-- LAMP light: warm wash around the shelf lamp (PRD D29) -->
+
+<div aria-hidden="true" style="position:absolute;left:0;top:0;width:390px;height:560px;pointer-events:none;background:radial-gradient(circle at 298px 168px,rgba(255,226,160,.8),rgba(255,226,160,.28) 110px,rgba(255,226,160,0) 220px);opacity:{{ lampGlow }}"></div>
+
+<!-- room time of day (PRD D29, P1): colours only -->
+
+<!-- locked bed (unlock 2) -->
+<div aria-label="Cozy bed, locked: take a rest to unlock" role="img" style="position:absolute;right:10px;top:436px;width:84px;height:54px;border:2.5px dashed #A9805C;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,248,239,.5)">
+<svg width="20" height="22" viewBox="0 0 10 11" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="6" height="2" fill="#8A6648"></rect><rect x="1" y="2" width="2" height="3" fill="#8A6648"></rect><rect x="7" y="2" width="2" height="3" fill="#8A6648"></rect><rect x="0" y="5" width="10" height="6" fill="#A9805C"></rect><rect x="4" y="7" width="2" height="2" fill="#FFF8EF"></rect></svg>
+<span style="font-size:10px;font-weight:800;color:#6B5A51;text-align:center;line-height:1.1">Rest to unlock</span>
+</div>
+<!-- food basket: drag onto BOBO to feed (PRD D28) -->
+<svg width="84" height="36" viewBox="0 0 21 9" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:8px;top:486px"><rect x="0" y="0" width="21" height="2" fill="#8A6648"></rect><rect x="1" y="2" width="19" height="6" fill="#C99A6E"></rect><rect x="2" y="3" width="17" height="1" fill="#A9805C"></rect><rect x="2" y="5" width="17" height="1" fill="#A9805C"></rect><rect x="2" y="8" width="17" height="1" fill="#8A6648"></rect></svg>
+<sc-for list="{{ foods }}" as="f" hint-placeholder-count="2">
+<div onPointerDown="{{ f.grab }}" role="button" aria-label="{{ f.label }}: drag onto BOBO to feed" style="position:absolute;left:{{ f.x }};top:{{ f.y }};width:40px;height:44px;display:flex;flex-direction:column;align-items:center;cursor:grab;touch-action:none;z-index:{{ f.z }}">
+<div aria-hidden="true" style="position:relative;width:33px;height:33px"><sc-for list="{{ f.px }}" as="r" hint-placeholder-count="4"><span style="position:absolute;left:{{ r.x }};top:{{ r.y }};width:{{ r.w }};height:{{ r.h }};background:{{ r.c }}"></span></sc-for></div>
+</div>
+</sc-for>
+<span style="position:absolute;left:12px;top:522px;font-family:'Pixelify Sans',sans-serif;font-size:11px;color:#3B2F2A;background:#FFF8EF;border-radius:4px;padding:0 4px">drag to feed</span>
+<!-- TOP HUD -->
+<div style="position:absolute;left:14px;top:14px;right:14px;display:flex;align-items:center;justify-content:space-between">
+<div style="background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:14px;box-shadow:0 3px 0 #3B2F2A;padding:6px 10px;display:flex;align-items:center;gap:8px">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:16px">BOBO</span>
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:13px;background:#EEE8FA;color:#6A55A8;border-radius:6px;padding:1px 6px">LV 1</span>
+<div role="progressbar" aria-valuenow="{{ growth }}" aria-valuemin="0" aria-valuemax="80" aria-label="Growth to level 2: {{ growth }} of 80" style="width:44px;height:8px;border:2px solid #3B2F2A;border-radius:3px;background:#EFE4D6;overflow:hidden"><div style="width:{{ growthPct }};height:100%;background:#8E7BC8"></div></div>
+</div>
+<div style="display:flex;gap:8px">
+<button aria-label="Music on" class="chip" style="width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg></button>
+<button class="chip" style="height:44px;background:#F8E2E7;color:#A8475E;display:flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#A8475E" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"></path></svg>Need help</button>
+</div>
+</div>
+<!-- HP sticker -->
+<div style="position:absolute;left:14px;top:66px;background:#FFFFFF;border:2.5px solid #3B2F2A;border-radius:14px;box-shadow:0 3px 0 #3B2F2A;padding:5px 10px;display:flex;align-items:center;gap:8px">
+<svg width="18" height="16" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="3" height="1" fill="#D9573B"></rect><rect x="5" y="0" width="3" height="1" fill="#D9573B"></rect><rect x="0" y="1" width="9" height="3" fill="#D9573B"></rect><rect x="1" y="4" width="7" height="1" fill="#D9573B"></rect><rect x="2" y="5" width="5" height="1" fill="#D9573B"></rect><rect x="3" y="6" width="3" height="1" fill="#D9573B"></rect><rect x="4" y="7" width="1" height="1" fill="#D9573B"></rect><rect x="1" y="1" width="2" height="1" fill="#F2A08C"></rect></svg>
+<div role="progressbar" aria-valuenow="{{ hp }}" aria-valuemin="0" aria-valuemax="100" aria-label="HP" style="width:86px;height:10px;border:2px solid #3B2F2A;border-radius:3px;background:#EFE4D6;overflow:hidden"><div style="width:{{ hpPct }};height:100%;background:#4F8A6B"></div></div>
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:15px">{{ hp }}%</span>
+<span aria-label="3 revives left" style="font-family:'Pixelify Sans',sans-serif;font-size:14px;color:#B7791F">★★★</span>
+</div>
+
+<!-- waiting reminders + watch (PRD D26) -->
+<div style="position:absolute;right:14px;top:66px;display:flex;gap:8px;z-index:3">
+<button aria-label="2 waiting reminders" class="chip" style="width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span aria-hidden="true" style="position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#D9573B;color:#FFFFFF;border:2px solid #3B2F2A;font-family:'Pixelify Sans',sans-serif;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-sizing:border-box">2</span></button>
+<button aria-label="Show watch (simulated)" class="chip" style="width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"></rect><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2.5l1.5 1"></path></svg></button>
+</div>
+
+<!-- BOBO's speech bubble = reminder (two-way) -->
+<div style="position:absolute;left:92px;right:16px;top:256px;z-index:8;background:#FFFFFF;border:3px solid #3B2F2A;border-radius:6px;box-shadow:0 4px 0 #3B2F2A;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;line-height:1.25">{{ line }}</span>
+<sc-if value="{{ hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:800;color:{{ subColor }}">{{ sub }}</span></sc-if>
+<sc-if value="{{ offerBreathe }}" hint-placeholder-val="{{ false }}"><button class="chip" onClick="{{ startBreathe }}" style="align-self:flex-start;background:#E2EFE6">Breathe with me</button></sc-if>
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<button class="chip" onClick="{{ onDone }}" style="background:#A8502C;color:#FFFFFF;border-color:#3B2F2A">Done</button>
+<button class="chip" onClick="{{ onNotYet }}">Not yet</button>
+<button class="chip" onClick="{{ onLater }}">Later</button>
+<button class="chip" onClick="{{ onChat }}" style="background:#EEE8FA;color:#6A55A8">Chat</button>
+</div>
+</sc-if>
+<div aria-hidden="true" style="position:absolute;left:90px;bottom:-15px;width:12px;height:12px;background:#FFFFFF;border-left:3px solid #3B2F2A;border-bottom:3px solid #3B2F2A;transform:skewY(-35deg)"></div>
+</div>
+
+<!-- picnic blanket + BOBO -->
+<svg width="230" height="46" viewBox="0 0 23 5" shape-rendering="crispEdges" aria-hidden="true" style="position:absolute;left:80px;top:500px">
+<rect x="1" y="0" width="21" height="5" fill="#FFF8EF"></rect>
+<rect x="1" y="0" width="3" height="2" fill="#E8A7A0"></rect><rect x="7" y="0" width="3" height="2" fill="#E8A7A0"></rect><rect x="13" y="0" width="3" height="2" fill="#E8A7A0"></rect><rect x="19" y="0" width="3" height="2" fill="#E8A7A0"></rect>
+<rect x="4" y="2" width="3" height="2" fill="#E8A7A0"></rect><rect x="10" y="2" width="3" height="2" fill="#E8A7A0"></rect><rect x="16" y="2" width="3" height="2" fill="#E8A7A0"></rect>
+<rect x="1" y="4" width="3" height="1" fill="#E8A7A0"></rect><rect x="7" y="4" width="3" height="1" fill="#E8A7A0"></rect><rect x="13" y="4" width="3" height="1" fill="#E8A7A0"></rect><rect x="19" y="4" width="3" height="1" fill="#E8A7A0"></rect>
+</svg>
+<sc-if value="{{ patting }}" hint-placeholder-val="{{ false }}"><span class="patword" aria-hidden="true" style="left:{{ patX }};top:330px">pat pat</span></sc-if>
+<img class="px {{ anim }}" src="{{ petSrc }}" alt="" draggable="false" style="position:absolute;left:105px;top:326px;width:180px;height:180px;display:block;pointer-events:none;z-index:4">
+<button aria-label="{{ petAlt }}. Tap to say hi, stroke to pat" onPointerDown="{{ boboDown }}" onPointerMove="{{ boboMove }}" onPointerUp="{{ boboUp }}" onPointerLeave="{{ boboLeave }}" style="position:absolute;left:105px;top:326px;width:180px;height:180px;border:none;background:transparent;padding:0;cursor:pointer;touch-action:none;z-index:5;clip-path:ellipse(34% 36% at 50% 63%);-webkit-clip-path:ellipse(34% 36% at 50% 63%)">
+</button>
+<sc-if value="{{ isDraft }}" hint-placeholder-val="{{ true }}">
+<span style="position:absolute;left:158px;top:512px;font-size:10px;pointer-events:none;font-weight:800;background:#FFE08A;color:#5A4300;border-radius:4px;padding:1px 5px">draft emote</span>
+</sc-if>
+
+<!-- TODAY sheet -->
+<section aria-label="Today" style="position:absolute;left:0;right:0;top:540px;bottom:0;background:#FFF8EF;border-radius:26px 26px 0 0;border-top:3px solid #3B2F2A;padding:16px 16px 0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:19px">Today's tiny things</span>
+<span style="display:flex;align-items:center;gap:8px"><a href="FriendsV2.dc.html" aria-label="Jason sent you a hug" style="display:flex;align-items:center;gap:4px;text-decoration:none;font-size:12px;font-weight:800;color:#A8475E;background:#F8E2E7;border-radius:10px;padding:3px 8px">✉ 1 hug</a><span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:14px;color:#6B5A51">{{ questCount }} / 3</span></span>
+</div>
+<sc-if value="{{ breatheMode }}" hint-placeholder-val="{{ false }}">
+<div style="background:#E2EFE6;border:2.5px solid #3B2F2A;border-radius:14px;box-shadow:0 3px 0 #3B2F2A;padding:12px;text-align:center;display:flex;flex-direction:column;gap:6px">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:26px;color:#3F7158">{{ breathWord }}</span>
+<span style="font-size:13px;font-weight:700">Hold BOBO to breathe together · {{ breaths }} breaths</span>
+<button class="chip" onClick="{{ endBreathe }}" style="align-self:center">I'm done</button>
+</div>
+</sc-if>
+<sc-if value="{{ normalSheet }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:10px;align-items:stretch">
+<div style="flex:1;position:relative;background:#FFF1CF;border-radius:4px;padding:12px 12px 10px;transform:rotate(-1.2deg);box-shadow:0 3px 8px rgba(120,80,50,.12)">
+<div aria-hidden="true" style="position:absolute;left:50%;top:-8px;width:54px;height:16px;background:#E8A7A0;opacity:.75;transform:translateX(-50%) rotate(3deg)"></div>
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;display:block">{{ questTitle }}</span>
+<span style="font-size:13px;color:#8A5A12;font-weight:700">{{ questSub }}</span>
+</div>
+<button style="width:74px;border-radius:18px;border:2.5px solid #3B2F2A;box-shadow:0 3px 0 #3B2F2A;background:#FFFFFF;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:#3B2F2A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A8475E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 10h.01M15 10h.01"></path></svg>Check in</button>
+<button style="width:74px;border-radius:18px;border:2.5px solid #3B2F2A;box-shadow:0 3px 0 #3B2F2A;background:#FFFFFF;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;color:#3B2F2A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F7158" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Log</button>
+</div>
+<a href="#" style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1.5px solid #EADCCB;border-radius:16px;padding:9px 12px;text-decoration:none;color:#3B2F2A">
+<span aria-hidden="true" style="display:flex;align-items:flex-end;gap:2px;height:26px"><span style="width:5px;height:9px;background:#6FA88A"></span><span style="width:5px;height:13px;background:#6E9CC4"></span><span style="width:5px;height:20px;background:#E0A04A"></span><span style="width:5px;height:26px;background:#D77F9C"></span><span style="width:5px;height:16px;background:#E0A04A"></span><span style="width:5px;height:10px;background:#6FA88A"></span></span>
+<span style="flex:1;display:flex;flex-direction:column;line-height:1.25"><span style="font-weight:800;font-size:14px">BOBO's weather report</span><span style="font-size:12px;color:#6B5A51">Busy after lunch, clearing up now · demo</span></span>
+<span style="font-size:18px;color:#6B5A51" aria-hidden="true">›</span>
+</a>
+</sc-if>
+</section>
+
+<!-- floating dock -->
+<nav aria-label="Main" style="position:absolute;left:14px;right:14px;bottom:12px;height:64px;background:#3B2F2A;border-radius:22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:0 6px;z-index:20">
+<a href="#" aria-current="page" style="display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#3B2F2A;font-size:11px;font-weight:800"><span style="background:#F7C9A8;border-radius:12px;padding:5px 10px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2F2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span><span style="color:#F7C9A8">Home</span></a>
+<a href="ChatV2.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>Chat</a>
+<a href="MemoriesV2.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>Memories</a>
+<a href="FriendsV2.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6 6 0 0 0-4-5.6"></path></svg><span aria-label="new nudge" style="position:absolute;top:-2px;right:16px;width:9px;height:9px;border-radius:5px;background:#F28BA3"></span>Friends</a>
+<a href="MeV2.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#E9DCCF;font-size:11px;font-weight:700;position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E9DCCF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Me</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stress":{"editor":"enum","options":["relaxed","steady","busy","high"],"default":"busy","section":"Demo"},"time":{"editor":"enum","options":["day","evening","night"],"default":"day","section":"Demo"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { phase: 'ask', petLine: '', face: null, anim: 'idle', sub: '', subColor: '#3F7158', hp: 72, meal: false, water: false, hop: 0, pats: 0, patting: false, drag: null, dx: 0, dy: 0, breathe: false, breathing: false, breaths: 0, breathWord: 'Hold BOBO' }; this.t = {}; }
+componentWillUnmount(){ Object.values(this.t).forEach(clearTimeout); }
+later(k, ms, fn){ clearTimeout(this.t[k]); this.t[k] = setTimeout(fn, ms); }
+pos(e){ const r = e.currentTarget.closest('[data-root]').getBoundingClientRect(); const k = 390 / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }
+relax(ms){ this.later('relax', ms, () => this.setState({ face: this.state.breathe ? 'calm' : null, anim: 'idle', petLine: '', sub: '' })); }
+feed(id){
+const s = this.state;
+if (id === 'water') { this.setState({ face: 'drink', anim: 'eatA', petLine: 'Gulp gulp… refreshing!', sub: s.water ? 'Water logged · no extra HP (once per 3 h)' : 'Water logged · +10 HP', subColor: s.water ? '#6B5A51' : '#3F7158', hp: s.water ? s.hp : Math.min(100, s.hp + 10), water: true }); }
+else { const first = !s.meal && s.phase !== 'done'; this.setState({ face: 'eat', anim: s.hop % 2 ? 'eatA' : 'eatB', hop: s.hop + 1, phase: 'done', petLine: 'Yum! Thank you ♡', sub: first ? 'Meal logged · +20 HP · quest done' : 'Meal logged · no extra HP (once per 3 h)', subColor: first ? '#3F7158' : '#6B5A51', hp: first ? Math.min(100, s.hp + 20) : s.hp, meal: true }); }
+this.relax(2600);
+}
+startBreath(){ if (this.state.breathing) return; clearTimeout(this.t.relax); this.setState({ breathing: true, anim: 'breath', face: 'calm', breathWord: 'Breathe in…', petLine: 'In through your nose…', sub: '' });
+const phase = (inh) => this.later('breath', inh ? 4000 : 6000, () => { if (!this.state.breathing) return; if (inh) this.setState({ breathWord: 'Breathe out…', petLine: '…and slowly out' }); else this.setState({ breathWord: 'Breathe in…', petLine: 'In through your nose…', breaths: this.state.breaths + 1 }); phase(!inh); });
+phase(true); }
+stopBreath(){ if (!this.state.breathing) return; clearTimeout(this.t.breath); this.setState({ breathing: false, anim: 'idle', breathWord: 'Paused', petLine: this.state.breaths ? 'That was nice. Thank you ♡' : 'Hold me when you are ready' }); }
+renderVals() {
+const st = this.state;
+const s = this.props.stress ?? 'busy';
+const W = {
+relaxed: { word: 'Relaxed', score: 18, sky: '#CFE6FA', sun: true, cloud: false, rain: false, cfill: '#FFFFFF', cx: '60px', cy: '30px', src: '/_blob/70454ec0b051b7e980420aa97b86177a', alt: 'BOBO sparkling with energy', draft: false },
+steady: { word: 'Steady', score: 38, sky: '#DCE8F4', sun: true, cloud: true, rain: false, cfill: '#FFFFFF', cx: '52px', cy: '40px', src: '/_blob/3d07720c86237acd52f067acc4e22641', alt: 'BOBO cheerful', draft: false },
+busy: { word: 'Busy', score: 62, sky: '#E6E2DA', sun: true, cloud: true, rain: false, cfill: '#FFFFFF', cx: '30px', cy: '22px', src: '/_blob/7bcec3a4bbff1ba6c73c4b02bfa05868', alt: 'BOBO fanning itself', draft: true },
+high: { word: 'High', score: 84, sky: '#C9CED9', sun: false, cloud: true, rain: true, cfill: '#EEF0F5', cx: '22px', cy: '14px', src: '/_blob/15a009dfb6ebc27d87becddb227f890f', alt: 'BOBO under a blanket', draft: true }
+}[s] || {};
+const FACES = { shy: ['/_blob/b73371b7cc7b59d2d30f6a417d692c26', 'BOBO blushing'], wink: ['/_blob/2e932c07b270b1de22e9d062b7e4bbbb', 'BOBO winking'], surprised: ['/_blob/5b668a7a035b71bc50b6219ceb4149f7', 'BOBO surprised'], calm: ['/_blob/433130cb8ca3f8259fd0ab473a7b501c', 'BOBO calm, eyes closed'], eat: ['/_blob/851599a20cf063f763c94e939aa786c1', 'BOBO eating'], drink: ['/_blob/8f9c6d56612a7228eae93f05ea64e4f1', 'BOBO drinking'] };
+const tm = this.props.time ?? 'day'; const night = tm === 'night', evening = tm === 'evening';
+const R = { day: ['#F8E9D6', '#EED6BC', '#E8C9A4', '#D9B48E', 0], evening: ['#F6D9C2', '#EEC3A4', '#DDB08C', '#C99A74', 0.6], night: ['#CFC3D6', '#BDB0C6', '#B9A48E', '#A08B76', 1] }[tm] || [];
+const ph = st.phase; const done = ph === 'done';
+const lines = { ask: 'Have you eaten yet? Even a small snack counts.', notyet: 'Busy or not hungry? A glass of water is a good start.', later: "Okay! I'll ask again in 30 minutes.", chat: 'Opening our chat…', done: 'Thank you for feeding us both ♡' };
+const idleLine = s === 'high' ? "It's okay to pause. Breathe with me?" : lines[ph];
+const P = { meal: [[1,5,9,1,'#3B2F2A'],[1,6,9,3,'#C9694F'],[2,9,7,1,'#3B2F2A'],[2,3,7,2,'#FFFFFF'],[3,2,5,1,'#FFFFFF'],[4,4,1,1,'#6FA88A']], water: [[3,1,5,9,'#3B2F2A'],[4,1,3,8,'#E3EEF7'],[4,4,3,5,'#8FC1E8'],[4,9,3,1,'#3B2F2A']] };
+const home = { meal: [14, 452], water: [50, 452] };
+const taps = [['shy', 'Hehe, hi!'], ['wink', 'Hi hi! I see you.'], ['surprised', 'Oh! You found me.']];
+const face = st.face && FACES[st.face];
+const reacting = !!(st.face || st.petLine || st.patting || st.drag);
+return {
+wall: R[0], dot: R[1], floor: R[2], plank: R[3], lampGlow: R[4], isEvening: evening, growth: 70 + (st.meal ? 10 : 0), growthPct: Math.min(100, Math.round((70 + (st.meal ? 10 : 0)) / 80 * 100)) + '%',
+levelWord: W.word, score: W.score, sky: night ? '#3A3F66' : evening ? 'linear-gradient(#F4A76B,#E47A7E)' : W.sky, isNight: night, showSun: W.sun && !night && !evening, showCloud: W.cloud, showRain: W.rain, cloudFill: W.cfill, cloudX: W.cx, cloudY: W.cy,
+petSrc: face ? face[0] : W.src, petAlt: face ? face[1] : W.alt, isDraft: !face && W.draft,
+anim: st.anim + (st.breathe && !st.breathing ? ' paused' : ''),
+line: st.petLine || idleLine, sub: st.sub, hasSub: !!st.sub, subColor: st.subColor,
+asking: (ph === 'ask' || ph === 'notyet') && !st.breathe && !reacting, offerBreathe: s === 'high' && !st.breathe && !reacting,
+patting: st.patting, patX: st.pats % 2 ? '115px' : '225px',
+hp: st.hp, hpPct: st.hp + '%',
+questCount: done ? 1 : 0, questTitle: done ? 'Drink some water' : 'Eat a meal', questSub: done ? '+10 HP · next tiny thing' : '+20 HP · skip for today',
+breatheMode: st.breathe, normalSheet: !st.breathe, breathWord: st.breathWord, breaths: st.breaths,
+startBreathe: () => this.setState({ breathe: true, face: 'calm', anim: 'idle', petLine: 'Hold me when you are ready', sub: '', breaths: 0, breathWord: 'Hold BOBO' }),
+endBreathe: () => { clearTimeout(this.t.breath); this.setState({ breathe: false, breathing: false, face: null, anim: 'idle', petLine: st.breaths ? 'I feel calmer too. Thank you ♡' : '' }); this.relax(2200); },
+foods: ['meal', 'water'].map(id => { const d = st.drag === id; return { label: id === 'meal' ? 'Meal' : 'Water', z: d ? 50 : 5, x: (d ? st.dx - 20 : home[id][0]) + 'px', y: (d ? st.dy - 22 : home[id][1]) + 'px', px: P[id].map(r => ({ x: r[0]*3 + 'px', y: r[1]*3 + 'px', w: r[2]*3 + 'px', h: r[3]*3 + 'px', c: r[4] })), grab: (e) => { const p = this.pos(e); this.setState({ drag: id, dx: p.x, dy: p.y }); } }; }),
+rootMove: (e) => { if (!this.state.drag) return; const p = this.pos(e); this.setState({ dx: p.x, dy: p.y }); },
+rootUp: (e) => { const id = this.state.drag; if (!id) return; const p = this.pos(e); this.setState({ drag: null }); const ex = (p.x - 195) / 61, ey = (p.y - 439) / 65; if (ex * ex + ey * ey <= 1.6) this.feed(id); else { this.setState({ petLine: 'Bring it a little closer to me!' }); this.relax(1600); } },
+onDone: () => this.setState({ phase: 'done', petLine: '', hp: st.meal ? st.hp : Math.min(100, st.hp + 20), meal: true, sub: st.meal ? '' : 'Meal logged · +20 HP', subColor: '#3F7158' }),
+onNotYet: () => this.setState({ phase: 'notyet', petLine: '', sub: '' }),
+onLater: () => this.setState({ phase: 'later', petLine: '', sub: '' }),
+onChat: () => this.setState({ phase: 'chat', petLine: '', sub: '' }),
+boboDown: (e) => { if (this.state.drag) return; if (this.state.breathe) { this.startBreath(); return; } const p = this.pos(e); this.pr = true; this.lx = p.x; this.ly = p.y; this.moved = 0; this.since = 0; this.dir = 0; this.isPat = false; },
+boboMove: (e) => { if (!this.pr || this.state.breathe) return; const p = this.pos(e); const dx = p.x - this.lx, dy = p.y - this.ly; this.lx = p.x; this.ly = p.y; const d = Math.abs(dx) + Math.abs(dy); this.moved += d; this.since += d; const dir = Math.sign(Math.abs(dx) >= Math.abs(dy) ? dx : dy);
+if (dir && dir !== this.dir && this.since > 24) { this.dir = dir; this.since = 0; if (this.moved > 40) { this.isPat = true; clearTimeout(this.t.relax); const n = this.state.pats + 1; this.setState({ face: 'calm', anim: n % 2 ? 'patA' : 'patB', patting: true, pats: n, petLine: n > 3 ? 'Mmm… more pats please' : 'Pat pat… that’s nice', sub: '' }); } } },
+boboUp: () => { if (this.state.drag) return; if (this.state.breathe) { this.stopBreath(); return; } if (!this.pr) return; this.pr = false;
+if (this.isPat) { this.setState({ patting: false, petLine: 'Thank you for the pats ♡' }); this.later('pats', 1600, () => this.setState({ pats: 0 })); this.relax(1600); return; }
+if (this.moved > 20) return; const pick = taps[Math.floor(Math.random() * taps.length)]; this.setState({ face: pick[0], anim: this.state.hop % 2 ? 'hopA' : 'hopB', hop: this.state.hop + 1, petLine: pick[1], sub: '' }); this.relax(1400); },
+boboLeave: () => { if (this.state.breathe) { this.stopBreath(); return; } if (this.pr && this.isPat) { this.setState({ patting: false }); this.relax(1200); } this.pr = false; }
+};
+}
+}
+</script>
+</body>
+</html>

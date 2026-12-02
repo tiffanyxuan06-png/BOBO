@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo: petting BOBO (not approved)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700;800&amp;family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.px{image-rendering:pixelated}
+.idle{animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.hopA{animation:hopA .45s ease-out 1;transform-origin:50% 100%}
+.hopB{animation:hopB .45s ease-out 1;transform-origin:50% 100%}
+.snug{animation:snug 1.2s ease-in-out infinite;transform-origin:50% 100%}
+.patA{animation:patA .35s ease-out 1;transform-origin:50% 100%}
+.patB{animation:patB .35s ease-out 1;transform-origin:50% 100%}
+@keyframes patA{0%{transform:scale(1,1)}35%{transform:scale(1.07,.88)}100%{transform:scale(1,1)}}
+@keyframes patB{0%{transform:scale(1,1)}35%{transform:scale(1.07,.88)}100%{transform:scale(1,1)}}
+.patword{position:absolute;font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:18px;color:#A8502C;animation:float 1s ease-out 1}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes hopA{0%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-26px) scale(.95,1.06)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes hopB{0%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-26px) scale(.95,1.06)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes snug{0%,100%{transform:rotate(-3deg) scale(1.02,.98)}50%{transform:rotate(3deg) scale(1.02,.98)}}
+.heart{position:absolute;font-family:'Pixelify Sans',sans-serif;color:#E05A6E;animation:float 1.6s ease-out infinite;opacity:0}
+@keyframes float{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-90px) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.idle,.hopA,.hopB,.snug,.patA,.patB,.heart,.patword{animation:none}.heart{opacity:1}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:#3B2F2A;background-color:#F8E9D6;background-image:radial-gradient(#EED6BC 1.6px,transparent 1.7px);background-size:18px 18px">
+
+<div style="position:absolute;left:0;top:478px;width:390px;height:10px;background:#D9B48E"></div>
+<div style="position:absolute;left:0;top:488px;width:390px;height:356px;background-color:#E8C9A4;background-image:repeating-linear-gradient(90deg,transparent 0 76px,#D9B48E 76px 79px)"></div>
+
+<div style="position:absolute;left:16px;right:16px;top:12px;background:#FFE08A;border:2.5px solid #3B2F2A;border-radius:10px;padding:8px 12px;box-shadow:0 3px 0 #3B2F2A">
+<span style="font-family:'Pixelify Sans',sans-serif;font-weight:700;font-size:14px">DEMO ONLY · NOT APPROVED</span>
+<span style="display:block;font-size:13px;font-weight:700">Not in the PRD or the Home design. Try the three touches below.</span>
+</div>
+
+<div style="position:absolute;left:16px;right:16px;top:88px;display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:#6B5A51">
+<span><b style="color:#3B2F2A">Tap</b> → hop + shy / wink / surprised (PRD today)</span>
+<span><b style="color:#3B2F2A">Press and hold</b> (about 0.6 s) → snuggles, hearts float up</span>
+<span><b style="color:#3B2F2A">Tap 5 times quickly</b> → heart eyes + heart burst</span>
+<span><b style="color:#3B2F2A">Pat</b> (press and stroke back and forth) → eyes close, squish, "pat pat"</span>
+</div>
+
+<!-- speech bubble -->
+<div style="position:absolute;left:50px;right:50px;top:190px;background:#FFFFFF;border:3px solid #3B2F2A;border-radius:6px;box-shadow:0 4px 0 #3B2F2A;padding:10px 12px;text-align:center">
+<span style="font-family:Fredoka,sans-serif;font-weight:600;font-size:18px">{{ line }}</span>
+<div aria-hidden="true" style="position:absolute;left:50%;bottom:-15px;width:12px;height:12px;background:#FFFFFF;border-left:3px solid #3B2F2A;border-bottom:3px solid #3B2F2A;transform:translateX(-50%) skewY(-35deg)"></div>
+</div>
+
+<!-- hearts -->
+<sc-if value="{{ showHearts }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ hearts }}" as="h" hint-placeholder-count="4">
+<span class="heart" aria-hidden="true" style="left:{{ h.x }};top:{{ h.y }};font-size:{{ h.s }};animation-delay:{{ h.d }}">♥</span>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{ showPatWord }}" hint-placeholder-val="{{ false }}">
+<span class="patword" aria-hidden="true" style="left:{{ patX }};top:262px">pat pat</span>
+</sc-if>
+<!-- BOBO -->
+<button aria-label="BOBO. Tap, or press and hold to pet" onPointerDown="{{ down }}" onPointerUp="{{ up }}" onPointerMove="{{ move }}" onPointerLeave="{{ cancel }}" onContextMenu="{{ noMenu }}" style="position:absolute;left:85px;top:278px;width:220px;height:220px;border:none;background:transparent;padding:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none">
+<img class="px {{ anim }}" src="{{ face }}" alt="{{ faceAlt }}" draggable="false" style="width:220px;height:220px;display:block;pointer-events:none">
+</button>
+
+<!-- tap counter -->
+<div style="position:absolute;left:16px;right:16px;top:540px;display:flex;justify-content:center;gap:8px" aria-label="Tap streak {{ streak }} of 5">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="5">
+<span style="width:14px;height:14px;border:2px solid #3B2F2A;background:{{ d.fill }}"></span>
+</sc-for>
+</div>
+<span style="position:absolute;left:0;right:0;top:564px;text-align:center;font-family:'Pixelify Sans',sans-serif;font-size:13px;color:#6B5A51">TAP STREAK (DEMO VIEW ONLY)</span>
+
+<div style="position:absolute;left:16px;right:16px;top:610px;background:#FFF8EF;border:2px solid #A9805C;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45">
+<b>Rules in this demo</b><br>
+No HP or rewards from petting, so nobody can farm it.<br>
+Reduced motion: no hopping or floating, faces still change.<br>
+Faces used: 18 idle, 01 / 21 / 05 tap, 15 loving hold, 20 heart eyes burst, 09 calm (eyes closed) pat.
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p){ super(p); this.state = { mode: 'idle', face: 'idle', line: 'Hi! Want to say hello?', streak: 0, hop: 0, pats: 0 }; this.t = {}; }
+componentWillUnmount(){ Object.values(this.t).forEach(clearTimeout); }
+later(k, ms, fn){ clearTimeout(this.t[k]); this.t[k] = setTimeout(fn, ms); }
+settle(ms){ this.later('reset', ms, () => this.setState({ mode: 'idle', face: 'idle', line: 'Hi! Want to say hello?' })); }
+renderVals() {
+const F = {
+idle: ['/_blob/3d07720c86237acd52f067acc4e22641', 'BOBO cheerful'],
+shy: ['/_blob/b73371b7cc7b59d2d30f6a417d692c26', 'BOBO blushing'],
+wink: ['/_blob/2e932c07b270b1de22e9d062b7e4bbbb', 'BOBO winking'],
+surprised: ['/_blob/5b668a7a035b71bc50b6219ceb4149f7', 'BOBO surprised'],
+loving: ['/_blob/15689f0fa1f27809e66f21d54d4b7ccb', 'BOBO snuggling with hearts'],
+calm: ['/_blob/433130cb8ca3f8259fd0ab473a7b501c', 'BOBO with eyes closed, enjoying pats'],
+heart: ['/_blob/3dcba21a8767a6d43fabbffa1133558c', 'BOBO with heart eyes']
+};
+const m = this.state.mode;
+const tapFaces = [['shy', 'Hehe, that tickles!'], ['wink', 'Hi hi! I see you.'], ['surprised', 'Oh! You found me.']];
+const hearts = m === 'burst'
+? [{x:'110px',y:'300px',s:'26px',d:'0s'},{x:'150px',y:'280px',s:'34px',d:'.15s'},{x:'200px',y:'270px',s:'30px',d:'.3s'},{x:'250px',y:'290px',s:'26px',d:'.1s'},{x:'130px',y:'330px',s:'22px',d:'.45s'},{x:'235px',y:'320px',s:'24px',d:'.6s'},{x:'180px',y:'300px',s:'20px',d:'.75s'}]
+: [{x:'140px',y:'300px',s:'22px',d:'0s'},{x:'205px',y:'290px',s:'26px',d:'.5s'},{x:'240px',y:'320px',s:'20px',d:'1s'},{x:'165px',y:'320px',s:'18px',d:'1.2s'}];
+const anim = m === 'tap' ? (this.state.hop % 2 ? 'hopA' : 'hopB') : m === 'pat' ? (this.state.pats % 2 ? 'patA' : 'patB') : (m === 'loved' || m === 'burst') ? 'snug' : 'idle';
+return {
+face: F[this.state.face][0], faceAlt: F[this.state.face][1], line: this.state.line, anim: anim,
+showHearts: m === 'loved' || m === 'burst', hearts: hearts,
+showPatWord: m === 'pat', patX: (this.state.pats % 2 ? '120px' : '220px'),
+streak: this.state.streak,
+dots: [1,2,3,4,5].map(i => ({ fill: i <= this.state.streak ? '#E05A6E' : '#FFFFFF' })),
+noMenu: (e) => e.preventDefault(),
+down: (e) => {
+this.held = false; this.pressed = true; this.moved = 0; this.patting = false; this.lx = e.clientX; this.ly = e.clientY; this.lastDir = 0; this.sinceTurn = 0;
+this.later('hold', 600, () => { this.held = true; clearTimeout(this.t.reset); this.setState({ mode: 'loved', face: 'loving', line: 'That feels nice ♡', streak: 0 }); });
+},
+move: (e) => {
+if (!this.pressed) return;
+const dx = e.clientX - this.lx; const dy = e.clientY - this.ly; this.lx = e.clientX; this.ly = e.clientY;
+const d = Math.abs(dx) + Math.abs(dy); this.moved += d; this.sinceTurn += d;
+if (this.moved > 20) clearTimeout(this.t.hold);
+const dir = Math.sign(Math.abs(dx) >= Math.abs(dy) ? dx : dy);
+if (dir && dir !== this.lastDir && this.sinceTurn > 24) {
+this.lastDir = dir; this.sinceTurn = 0;
+if (this.moved > 40) {
+this.patting = true; clearTimeout(this.t.reset);
+const n = (this.state.pats || 0) + 1;
+this.setState({ mode: 'pat', face: 'calm', line: n > 3 ? 'Mmm… more pats please' : 'Pat pat… that’s nice', pats: n, streak: 0 });
+}
+}
+},
+up: () => {
+this.pressed = false;
+clearTimeout(this.t.hold);
+if (this.patting) { this.patting = false; this.setState({ line: 'Thank you for the pats ♡' }); this.later('patsreset', 1600, () => this.setState({ pats: 0 })); this.settle(1600); return; }
+if (this.moved > 20) { return; }
+if (this.held) { this.held = false; this.settle(1800); return; }
+const s = this.state.streak + 1;
+if (s >= 5) {
+this.setState({ mode: 'burst', face: 'heart', line: 'You make me so happy!', streak: 5, hop: this.state.hop + 1 });
+this.later('streak', 2200, () => this.setState({ streak: 0 }));
+this.settle(2200);
+return;
+}
+const pick = tapFaces[Math.floor(Math.random() * tapFaces.length)];
+this.setState({ mode: 'tap', face: pick[0], line: pick[1], streak: s, hop: this.state.hop + 1 });
+this.later('streak', 1500, () => this.setState({ streak: 0 }));
+this.settle(1400);
+},
+cancel: () => { this.pressed = false; clearTimeout(this.t.hold); if (this.patting) { this.patting = false; this.settle(1200); } if (this.held) { this.held = false; this.settle(1200); } }
+};
+}
+}
+</script>
+</body>
+</html>

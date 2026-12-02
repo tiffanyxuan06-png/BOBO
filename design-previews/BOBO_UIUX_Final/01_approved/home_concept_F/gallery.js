@@ -1,0 +1,5 @@
+(function () {
+  const G = [['F_full_390.png', 'Full-size Home · 390 × 844 · meal reminder (2×)'], ['F_compare_ACDF.png', 'F next to A, C and D (same moment, 360 px)'], ['F_sheet_rooms.png', 'Default, picnic blanket and cozy bedroom · day, evening, night'], ['F_sheet_scenarios.png', 'Meal, water, stress check, supportive conversation, sad, low HP, hug, quiet hours'], ['F_sheet_interactions.png', 'Furniture interactions and 44 px hotspots'], ['F_sheet_widths.png', '360, 390 and 430 px'], ['F_sheet_layers.png', 'Separate layers, each shown alone']];
+  document.getElementById('gallery').innerHTML = '<h2 style="font-size:22px;margin-bottom:4px">Screenshots for review</h2><p class="small">Taken from the live phone above with motion paused. Placeholder room art; your AI art will replace it layer by layer.</p>' +
+    G.map((g, i) => '<details' + (i < 2 ? ' open' : '') + '><summary>' + g[1] + '</summary><img loading="lazy" src="shots/' + g[0] + '" alt="' + g[1] + '"' + (i === 0 ? ' style="width:390px"' : '') + '></details>').join('');
+})();

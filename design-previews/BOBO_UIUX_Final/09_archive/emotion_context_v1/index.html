@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOBO emotion & context · experimental preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3B2F2A;--muted:#6B5A51;--paper:#FFF8EF;--wall:#F8E9D6;--dot:#EED6BC;--apricot:#A8502C;--apricot-soft:#FCE6D6;--rose:#A8475E;--rose-soft:#F8E2E7;--sage:#3F7158;--sage-soft:#E2EFE6;--demo:#3D6E96;--demo-bg:#E3EEF7;--honey:#FFF1CF;--lilac:#EEE8FA;--line:#EADCCB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background-color:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0}
+.px{image-rendering:pixelated}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 60px}
+.banner{background:var(--honey);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:14px;margin:10px 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{min-height:44px;border-radius:10px;border:2.5px solid var(--ink);background:#fff;font:800 14px Nunito,sans-serif;color:var(--ink);padding:0 12px;box-shadow:0 3px 0 var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.chip[aria-pressed=true],.chip.on{background:var(--apricot-soft)}
+.chip.p{background:var(--apricot);color:#fff}
+.chip.c{background:var(--rose);color:#fff}
+.chip.sm{min-height:36px;font-size:13px;padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:14px}
+.grid2{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.ctl h3{font-size:16px;margin:12px 0 6px}
+.ctl .row{display:flex;flex-wrap:wrap;gap:6px}
+.ctl label{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;min-height:32px}
+.ctl select{font:700 14px Nunito,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:6px;background:#fff;min-height:40px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin:1px 2px 1px 0;white-space:nowrap}
+.t-bug{background:#F6D3CF;color:#8E2A20}.t-opt{background:var(--lilac);color:#4B3F7A}.t-fe{background:var(--apricot-soft);color:#9E4A28}.t-be{background:var(--demo-bg);color:var(--demo)}.t-ai{background:var(--sage-soft);color:var(--sage)}.t-sim{background:var(--honey);color:#6B4E00}.t-prd{background:#FBE2EE;color:#8A2F5A}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.scr{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column}
+.scr .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px dashed var(--line);font-weight:800;font-size:13px}
+.room{position:relative;height:370px;background:var(--rw,#F8E9D6);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:repeating-linear-gradient(90deg,#E8C9A4 0 74px,#D9B48E 74px 77px)}
+.win{position:absolute;left:12px;top:12px;width:84px;height:70px;border:3px solid var(--ink);border-radius:4px;background:var(--sky,#CFE6FA);display:flex;align-items:center;justify-content:center;font-size:26px}
+.wtag{position:absolute;left:58px;top:78px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 6px;font-size:10px;font-weight:800;line-height:1.35}
+.wtag small{display:block;color:var(--demo);font-weight:700;font-size:9px}
+.bubble{position:absolute;left:10px;right:10px;top:112px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px;line-height:1.3;z-index:2;min-height:44px}
+.bubble:after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+.bubble .acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.bubble .sub{font-size:11px;color:var(--sage);font-weight:800;margin-top:3px}
+.pet{position:absolute;left:50%;bottom:18px;width:128px;height:128px;margin-left:-64px;z-index:1}
+.pet img{width:100%;height:100%;display:block;transition:opacity .15s}
+.badge{position:absolute;right:10px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.bell{background:#fff;border:2px solid var(--ink);border-radius:9px;min-width:40px;height:32px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;padding:0 6px}
+.hp{position:absolute;left:104px;top:14px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font:700 12px 'Pixelify Sans',monospace}
+.watch{margin:14px auto;width:184px;height:224px;border-radius:44px;background:#2A2320;padding:14px;box-shadow:0 0 0 4px #5A4A42}
+.watch .face{width:100%;height:100%;border-radius:32px;background:#16110F;color:#FFF8EF;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;text-align:center}
+.watch .face img{width:70px;height:70px}
+.watch .l{font-size:12px;font-weight:800;line-height:1.25}
+.watch .acts{display:flex;gap:4px}
+.watch .acts button{min-height:30px;font-size:11px;border-radius:15px;border:0;background:var(--apricot);color:#fff;font-weight:800;padding:0 9px}
+.watch .acts button.s{background:#4A3F3A}
+.chathd{display:flex;align-items:center;gap:10px;padding:12px}
+.chathd img{width:72px;height:72px}
+.chathd .nm{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font:600 16px Fredoka,sans-serif}
+.chathd .sb{font-size:12px;color:var(--muted);font-weight:700}
+.msg{margin:0 12px 10px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.35}
+.bodyc{padding:12px}
+.bodyc .sk{height:76px;border:2.5px solid var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800}
+.mehd{display:flex;gap:12px;align-items:center;padding:12px}
+.mehd img{width:84px;height:84px}
+.trace{font-size:13px;line-height:1.45}
+.trace ol{margin:6px 0 0 18px;padding:0}
+.trace li{margin:2px 0}
+.win1{background:var(--sage-soft);border-radius:6px;padding:1px 4px;font-weight:800}
+.why{font-size:12px;color:var(--muted);font-weight:700}
+/* animations */
+.a-idle{animation:idle 2.6s ease-in-out infinite}
+.a-hop{animation:hop .8s ease-out 2}
+.a-squish{animation:squish .5s ease-in-out 3}
+.a-breathe{animation:breathe 10s ease-in-out infinite}
+.a-still{animation:none}
+@keyframes idle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.01,.99)}}
+@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-18px)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}}
+@keyframes squish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.92)}}
+@keyframes breathe{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}
+body.rm .a-idle,body.rm .a-hop,body.rm .a-squish,body.rm .a-breathe{animation:none!important}
+body.rm .pet img{transition:none}
+@media (prefers-reduced-motion: reduce){.a-idle,.a-hop,.a-squish,.a-breathe{animation:none!important}}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th,td{border:1.5px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
+th{background:var(--apricot-soft);font-weight:800;position:sticky;top:0}
+td img{width:56px;height:56px}
+.ba{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}
+.ba .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ba figure{margin:0}
+.ba figure img{width:100%;border:2px solid var(--ink);border-radius:12px;display:block;background:#fff}
+.ba figcaption{font-size:12px;font-weight:800;margin:4px 0}
+.ba ul{margin:8px 0 0 18px;padding:0;font-size:13px;line-height:1.45}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.board .sp{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px;text-align:center;font-size:12px;font-weight:700}
+.board .sp img{width:96px;height:96px}
+.board .sp b{display:block;font-size:13px}
+.board .sp.warn{background:#FDF0EE}
+.board .sp.draft{background:var(--honey)}
+.seq{display:flex;gap:16px;flex-wrap:wrap}
+.seqc{width:280px}
+.stage{position:relative;height:190px;background:#fff;border:2px solid var(--ink);border-radius:12px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.stage img{width:130px;height:130px;margin-bottom:8px}
+.stage .cap{position:absolute;left:8px;right:8px;top:8px;font-size:12.5px;font-weight:800;background:var(--paper);border:2px solid var(--ink);border-radius:9px;padding:4px 8px;min-height:30px}
+.small{font-size:12.5px;color:var(--muted);font-weight:700}
+.hide{display:none!important}
+.score td{text-align:center}
+.score td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 style="font-size:30px">BOBO emotion &amp; context · experimental preview</h1>
+<div class="banner">Experimental preview for review only. It doesn't change the official canvas, the docs or the team repo. Every BOBO image here is an original sprite (01–36), unchanged except for padding to one 400 × 400 frame. Data on this page is simulated.</div>
+<nav class="tabs" role="tablist">
+<button class="chip on" data-tab="sys" role="tab">1 · Context system (interactive)</button>
+<button class="chip" data-tab="ba" role="tab">2 · Screens: before / after</button>
+<button class="chip" data-tab="anim" role="tab">3 · Animations</button>
+<button class="chip" data-tab="map" role="tab">4 · Sprite map</button>
+<button class="chip" data-tab="fix" role="tab">5 · Fixes, PRD conflicts, judging</button>
+</nav>
+
+<!-- ============ 1. SYSTEM ============ -->
+<section id="sys">
+<div class="grid2">
+<div class="card ctl">
+<h2 style="font-size:20px">Scenario</h2>
+<div class="row" id="presets"></div>
+<h3>Or set the context yourself</h3>
+<label>Reminders due <span class="small">(tick several)</span></label>
+<div class="row" id="rem"></div>
+<label for="mood">User's own check-in</label>
+<div class="row"><select id="mood"><option value="">None today</option><option>happy</option><option>calm</option><option>tired</option><option>sad</option><option>stressed</option><option>angry</option></select>
+<select id="inten" aria-label="Intensity"><option value="3">Intensity 3</option><option value="5">Intensity 5</option></select></div>
+<label for="stress">Watch stress score (demo)</label>
+<select id="stress"><option value="none">No watch data</option><option value="relaxed">Relaxed · 18</option><option value="steady">Steady · 38</option><option value="busy">Busy · 62</option><option value="high">High · 84 (30 min)</option></select>
+<label for="hp">HP</label>
+<select id="hp"><option value="72">72%</option><option value="40">40%</option><option value="20">20%</option><option value="0">0% · fainted</option></select>
+<div class="row" style="margin-top:6px">
+<label><input type="checkbox" id="hug"> Hug just arrived</label>
+<label><input type="checkbox" id="done"> Task just done</label>
+<label><input type="checkbox" id="safety"> Safety mode</label>
+<label><input type="checkbox" id="rest"> Rest mode</label>
+<label><input type="checkbox" id="quiet"> Quiet hours (night)</label>
+<label><input type="checkbox" id="rm"> Reduced motion</label>
+</div>
+<h3>What decided BOBO's state</h3>
+<div class="trace" id="trace"></div>
+</div>
+<div>
+<div class="screens" id="screens">
+<div class="scr"><div class="hd">Home · BOBO's bubble <span class="tag t-fe">frontend</span></div>
+<div class="room" id="room"><div class="win" id="win"></div><div class="wtag" id="wtag"></div><div class="hp" id="hpTag"></div><div class="badge"><div class="bell" id="bell">🔔 0</div></div>
+<div class="bubble" id="bubble"><div id="bLine"></div><div class="sub" id="bSub"></div><div class="acts" id="bActs"></div></div>
+<div class="pet"><img class="px a-idle" id="petHome" alt=""></div><div class="floor"></div></div></div>
+<div class="scr"><div class="hd">Watch simulator <span class="tag t-sim">simulated</span></div>
+<div class="watch"><div class="face"><img class="px" id="petWatch" alt=""><div class="l" id="wLine"></div><div class="acts" id="wActs"></div></div></div>
+<p class="small" style="margin:0 10px 10px">Same state as Home, shorter line, at most 2 buttons.</p></div>
+<div class="scr"><div class="hd">Chat header</div>
+<div class="chathd"><img class="px a-idle" id="petChat" alt=""><div><span class="nm">BOBO</span> <span class="tag t-ai">AI</span><div class="sb">A pet, not a therapist</div></div></div>
+<div class="msg" id="cLine"></div><p class="small" style="margin:0 12px 10px" id="cNote"></p></div>
+<div class="scr"><div class="hd">Body card (from Home)</div>
+<div class="bodyc"><div class="sk" id="bodySky"></div><div class="msg" style="margin:10px 0 0" id="bodyLine"></div><div class="row" id="bodyActs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div></div></div>
+<div class="scr"><div class="hd">Me header</div>
+<div class="mehd"><img class="px" id="petMe" alt=""><div><b style="font-family:Fredoka;font-size:18px">BOBO</b><div class="small" id="meLine"></div></div></div>
+<p class="small" style="margin:0 12px 10px">Settings stay still: no hops or reactions here, so toggles are easy to use.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ 2. BEFORE / AFTER ============ -->
+<section id="ba" class="hide">
+<p class="small" style="font-size:14px">Left: the official canvas today. Right: the proposal, rendered from preview-only copies of the same screens (only the sprite or the line changed). Tags show what each change is.</p>
+<div class="ba" id="baList"></div>
+</section>
+
+<!-- ============ 3. ANIMATIONS ============ -->
+<section id="anim" class="hide">
+<p class="small" style="font-size:14px">Each sequence keeps BOBO in the same spot and frame. Only the sprite and one small movement change. Turn on <b>Reduced motion</b> in tab 1: the sprites still change, but nothing moves.</p>
+<div class="seq" id="seqs"></div>
+</section>
+
+<!-- ============ 4. MAP ============ -->
+<section id="map" class="hide">
+<div class="card" style="margin-bottom:14px"><h2 style="font-size:20px">Visual sprite reference board</h2><p class="small">Yellow = draft emote (D24). Pink = never use in normal states. Tap one to jump to its table row.</p><div class="board" id="board"></div></div>
+<div class="card"><h2 style="font-size:20px;margin-bottom:8px">Sprite mapping table</h2>
+<div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="mapFilter"></div>
+<div style="max-height:640px;overflow:auto"><table id="mapTable"></table></div></div>
+</section>
+
+<!-- ============ 5. FIXES ============ -->
+<section id="fix" class="hide"></section>
+</div>
+
+<script>
+const SP = n => 'sprites/' + String(n).padStart(2, '0') + '.png';
+const NAME = {1:'shy',2:'sparkling happy',3:'curious',4:'dizzy',5:'surprised',6:'sleepy',7:'sleeping blanket',8:'sick',9:'relieved',10:'hungry',11:'eating',12:'drinking',13:'studying',14:'waving',15:'loving',16:'party',17:'snacking',18:'cheerful',19:'excited',20:'heart eyes',21:'winking',22:'shocked',23:'drowsy',24:'sleeping',25:'sad',26:'crying',27:'angry',28:'anxious',29:'fever',30:'confused',31:'celebrating',32:'greeting',33:'busy fanning',34:'high blanket',35:'exercise',36:'box peek'};
+
+/* ---------- the central resolver: one context in, one BOBO state out ---------- */
+const REM = {
+  meal:   { e: 10, line: 'Have you eaten yet? Even a small snack counts.', w: 'Eaten yet?', acts: ['Done', 'Not yet', 'Later', 'Chat'], rank: 1 },
+  water:  { e: 12, line: 'Water break with me? A few sips is enough.', w: 'Water break?', acts: ['Done', 'Later'], rank: 3, note: 'No "thirsty" sprite: 12 drinking invites you to sip together.' },
+  sleep:  { e: 23, line: 'Getting late. Shall we start winding down?', w: 'Wind down?', acts: ['Wind down', 'Later'], rank: 2 },
+  stretch:{ e: 35, line: 'Been sitting a while. Stretch with me for a minute?', w: 'Stretch?', acts: ['Done', 'Later'], rank: 4, note: '35 is a draft emote.' },
+  checkin:{ e: 3,  line: 'How are you today?', w: 'How are you?', acts: ['Check in', 'Later'], rank: 5 },
+};
+const STRESS = { none: { e: 3, w: 'No data', sky: '#EEE6DC', icon: '·' }, relaxed: { e: 2, w: 'Relaxed · 18', sky: '#CFE6FA', icon: '☀' }, steady: { e: 18, w: 'Steady · 38', sky: '#DCE8F4', icon: '⛅' }, busy: { e: 33, w: 'Busy · 62', sky: '#E6E2DA', icon: '🌬' }, high: { e: 34, w: 'High · 84', sky: '#C9CED9', icon: '🌧' } };
+const MOOD = { happy: { e: 18, line: 'Yay, a happy day! Tell me about it?' }, calm: { e: 9, line: 'Nice and calm. I like this.' }, tired: { e: 23, line: 'Tired days happen. A short rest counts.' },
+  sad: { feel: 25, feel5: 26, e: 15, line: "I'm here with you. It's okay to rest." }, stressed: { feel: 28, e: 9, line: "That sounds like a lot. Want to breathe with me for a minute?" }, angry: { feel: 27, e: 9, line: "That's really frustrating. I'm listening." } };
+
+function resolve(c) {
+  const cand = [];   // every active state, best first; the first one wins the bubble
+  const where = [];  // where the others go
+  if (c.safety) cand.push({ k: 'Safety mode', why: 'Rule 1: safety always wins', e: 9, anim: 'still', line: "I'm really glad you told me. Are you safe right now?", w: 'Are you safe?', acts: ['Yes', 'No', 'Not sure'], watchActs: ['Need help'] });
+  if (c.hp === 0) cand.push({ k: 'Fainted (HP 0)', why: 'PRD D30 bubble order #1', e: 4, anim: 'still', line: 'BOBO fainted. One small care action will help.', w: 'BOBO fainted', acts: ['Revive (2 left)'] });
+  const hard = c.mood && ['sad', 'stressed', 'angry'].includes(c.mood);
+  if (hard) { const m = MOOD[c.mood]; cand.push({ k: 'Your check-in: ' + c.mood, why: 'Rule 2: what you said beats the watch and routine reminders', e: m.e, feel: (c.mood === 'sad' && c.inten == 5) ? m.feel5 : m.feel, anim: 'squish', line: m.line, w: "I'm here with you", acts: c.mood === 'stressed' ? ['Breathe with me', 'Talk to BOBO', 'Not now'] : ['Talk to BOBO', 'Not now'], sub: c.inten == 5 ? 'Hard-time shield on for 72 h · you can tell your Care Circle if you want' : '' }); }
+  if (c.hug) cand.push({ k: 'Hug received', why: 'Rule 3: a moment from a friend shows right away (2.5 s), then BOBO goes back', e: 20, anim: 'hop', line: 'Jason sent you a hug ♡', w: 'A hug from Jason ♡', acts: [], sub: '+10 HP · hug 1 of 3 today', transient: true });
+  if (c.done) cand.push({ k: 'Task done', why: 'Rule 3: feedback for what you just did (2.5 s)', e: 31, anim: 'hop', line: 'Yay! You did it ♡', w: 'You did it!', acts: [], sub: 'Quest done · +10 growth', transient: true });
+  if (c.hp === 20) cand.push({ k: 'HP 20%', why: 'PRD D30 bubble order #2', e: 6, anim: 'idle', line: 'BOBO is tired. A snack would help 🌻', w: 'BOBO is tired', acts: ['Log a snack', 'Later'] });
+  if (c.hp === 40) cand.push({ k: 'HP 40%', why: 'PRD D30 bubble order #3', e: 23, anim: 'idle', line: 'BOBO is getting hungry and lonely. Rest mode is here if you need it.', w: 'Getting hungry', acts: ['Log a meal', 'Rest mode'] });
+  const stressAsk = c.stress === 'high' && !c.mood;
+  if (stressAsk) cand.push({ k: 'Watch stress high, not answered', why: 'Proposed: asks how you feel before routine reminders (needs PRD approval)', e: 34, anim: 'idle', line: "Your watch's stress score is high. How do you feel?", w: 'How do you feel?', acts: ['Calm', 'Busy', 'Stressed'] });
+  const rems = Object.keys(REM).filter(k => c.rem.includes(k));
+  if (c.quiet) { rems.forEach(k => where.push(REM[k].w.replace('?', '') + ' → held until quiet hours end')); }
+  else rems.sort((a, b) => REM[a].rank - REM[b].rank).forEach(k => { const r = REM[k]; cand.push({ k: 'Reminder: ' + k, why: 'Rule 4: reminder face, line and buttons all match', e: r.e, anim: 'idle', line: r.line, w: r.w, acts: r.acts, note: r.note, rem: k }); });
+  // idle: what the user said > watch score > neutral
+  let idle;
+  if (c.quiet) idle = { k: 'Quiet hours', why: 'Night: BOBO sleeps, no reminders', e: 24, anim: 'breathe', line: 'Zzz… see you in the morning.', w: 'Zzz', acts: [] };
+  else if (c.rest) idle = { k: 'Rest mode', why: 'Rest mode: relaxed, no pressure', e: 9, anim: 'breathe', line: 'Take your time. I\'ll be right here.', w: 'Take your time', acts: [] };
+  else if (c.mood && MOOD[c.mood] && !hard) idle = { k: 'Your check-in: ' + c.mood, why: 'Rule 2 + 5: idle face follows what you said', e: MOOD[c.mood].e, anim: 'idle', line: MOOD[c.mood].line, w: MOOD[c.mood].line.split('.')[0], acts: [] };
+  else if (c.stress !== 'none') idle = { k: 'Watch score: ' + c.stress, why: 'Rule 5: idle face follows the watch score, worded as the watch', e: STRESS[c.stress].e, anim: 'idle', line: { relaxed: 'Full of energy today!', steady: 'Nice and steady.', busy: 'Busy day? A 1-minute stretch could help.', high: "It's okay to pause. Want to breathe with me?" }[c.stress], w: { relaxed: 'Full of energy!', steady: 'Nice and steady', busy: 'Busy day?', high: 'Pause with me?' }[c.stress], acts: c.stress === 'high' ? ['Breathe with me'] : [] };
+  else idle = { k: 'Not enough context', why: 'Rule 6: no data, so BOBO asks instead of guessing', e: 3, anim: 'idle', line: "Hi! How's your day going?", w: "How's your day?", acts: ['Check in'] };
+  cand.push(idle);
+  const win = cand[0];
+  cand.slice(1).forEach(x => {
+    if (x === idle) where.push(idle.k + ' → BOBO\'s resting face once the bubble is answered');
+    else if (x.rem) where.push(x.k + ' → waits in 🔔');
+    else if (x.transient) where.push(x.k + ' → shown after, as a 2.5 s reaction');
+    else where.push(x.k + ' → waits until the higher one is answered');
+  });
+  if (c.stress !== 'none') where.push('Watch score ' + STRESS[c.stress].w + ' → always shown as window weather, never as your mood');
+  // Chat header never shows reminder faces: it follows the conversation layer
+  const chatBase = c.safety ? cand[0] : hard ? cand.find(x => x.k.startsWith('Your check-in')) : (c.hug || c.done) ? win : (c.mood && !hard) ? idle : { e: 18, line: "I'm listening. What's on your mind?" };
+  return { win, cand, where, idle, chat: chatBase, bell: c.quiet ? 0 : cand.filter(x => x.rem && x !== win).length };
+}
+
+/* ---------- state ---------- */
+const C = { rem: ['meal'], mood: '', inten: 3, stress: 'busy', hp: 72, hug: false, done: false, safety: false, rest: false, quiet: false, rm: false };
+const PRESETS = {
+  'Hungry · meal reminder': { rem: ['meal'], stress: 'steady' },
+  'Water reminder': { rem: ['water'], stress: 'steady' },
+  'Sleep reminder': { rem: ['sleep'], stress: 'steady' },
+  'Stretch (inactive)': { rem: ['stretch'], stress: 'steady' },
+  'High watch stress': { stress: 'high' },
+  'You feel sad': { mood: 'sad', inten: 5, stress: 'steady' },
+  'Task done': { done: true, stress: 'steady' },
+  'Hug received': { hug: true, stress: 'steady' },
+  'Normal idle': { stress: 'steady' },
+  'Several at once': { rem: ['meal', 'water'], mood: 'stressed', stress: 'high', hug: true },
+  'No data': { stress: 'none' },
+  'Safety mode': { safety: true, rem: ['meal'], stress: 'high' },
+  'Rest mode': { rest: true, stress: 'steady' },
+  'Fainted': { hp: 0, rem: ['meal'], stress: 'busy' },
+  'Same context as the bug': { rem: ['meal'], stress: 'busy' },
+};
+let live = null, liveT = 0; // short-lived reaction after a button tap
+const $ = id => document.getElementById(id);
+function setImg(el, n, anim) { el.src = SP(n); el.alt = 'BOBO, ' + NAME[n]; el.className = 'px ' + (anim ? 'a-' + anim : ''); void el.offsetWidth; }
+function btn(label, kind, fn) { const b = document.createElement('button'); b.className = 'chip sm' + (kind ? ' ' + kind : ''); b.textContent = label; if (fn) b.onclick = fn; return b; }
+function react(e, anim, line, sub, next) { live = { e, anim, line, sub }; clearTimeout(liveT); render(); liveT = setTimeout(() => { live = null; if (next) next(); render(); }, 1800); }
+function act(label, st) {
+  const r = st.rem;
+  if (label === 'Done' && r === 'meal') return react(11, 'squish', 'Yum! You ate? Me too ♡', 'Meal logged · +20 HP', () => { C.rem = C.rem.filter(x => x !== 'meal'); react(31, 'hop', 'Yay! You did it ♡', 'Quest done'); });
+  if (label === 'Not yet' && r === 'meal') return (live = { e: 10, anim: 'squish', line: 'Busy or not hungry? Even a small snack later counts.', acts: ['Busy', 'Not hungry'], keep: true }, render());
+  if (label === 'Busy') return react(21, 'hop', "Okay! I'll ask again in 30 minutes.", '', () => { C.rem = C.rem.filter(x => x !== 'meal'); });
+  if (label === 'Not hungry') return (live = { e: 12, anim: 'idle', line: 'Then a few sips of water with me?', acts: ['Done', 'Later'], keep: true, swap: 'water' }, render());
+  if (label === 'Done' && (r === 'water' || live && live.swap === 'water')) return react(12, 'squish', 'Gulp gulp… refreshing!', 'Water logged · +10 HP', () => { C.rem = C.rem.filter(x => x !== 'water' && x !== 'meal'); react(31, 'hop', 'Yay! You did it ♡', ''); });
+  if (label === 'Done' && r === 'stretch') return react(35, 'hop', 'Stretch… and relax!', 'Rest logged · +10 HP', () => { C.rem = C.rem.filter(x => x !== 'stretch'); });
+  if (label === 'Wind down') return react(24, 'breathe', 'Zzz… sleep well.', 'Sleep reminder done', () => { C.rem = C.rem.filter(x => x !== 'sleep'); });
+  if (label === 'Later') return react(21, 'hop', "Okay! I'll ask again later.", '', () => { C.rem = C.rem.filter(x => x !== r); });
+  if (label === 'Calm') return (C.mood = 'calm', sync(), react(9, 'idle', 'Calm it is. Your answer counts more than the watch.', 'Saved as your mood · intensity 3'));
+  if (label === 'Busy' ) return;
+  if (label === 'Stressed') return (C.mood = 'stressed', C.inten = 3, sync(), render());
+  if (label === 'Breathe with me') return react(9, 'breathe', 'In… and out. I\'m breathing with you.', '');
+  if (label === 'Check in') return react(3, 'idle', 'How are you today? (opens the check-in)', '');
+  if (label === 'Talk to BOBO' || label === 'Chat') return react(15, 'idle', 'Opening our chat…', '');
+  if (label === 'Not now') return (C.mood = '', sync(), react(9, 'idle', "Okay. I'm here whenever you want ♡", ''));
+  react(st.e, 'idle', label + ' (demo)', '');
+}
+function render() {
+  document.body.classList.toggle('rm', C.rm);
+  const R = resolve(C); let s = R.win;
+  const L = live;
+  const shown = L ? { ...s, e: L.e, anim: L.anim, line: L.line, sub: L.sub || '', acts: L.acts || [], w: L.line } : s;
+  // Home
+  $('room').style.setProperty('--rw', C.quiet ? '#CFC3D6' : '#F8E9D6');
+  const W = STRESS[C.stress]; $('win').style.background = C.quiet ? '#3A3F66' : W.sky; $('win').textContent = C.quiet ? '☾' : W.icon;
+  $('wtag').innerHTML = C.stress === 'none' ? 'No watch data<small>add or load demo</small>' : W.w + '<small>watch score · demo</small>';
+  $('hpTag').textContent = 'HP ' + C.hp + '%';
+  $('bell').textContent = '🔔 ' + R.bell;
+  const showFeel = !L && s.feel && !shown._fed;
+  setImg($('petHome'), shown.e, shown.anim);
+  if (s.feel && !L && !render.fed) { setImg($('petHome'), s.feel, 'squish'); render.fed = true; setTimeout(() => { if (!live) setImg($('petHome'), s.e, s.anim); }, 1500); }
+  if (!s.feel) render.fed = false;
+  $('bLine').textContent = shown.line; $('bSub').textContent = shown.sub || ''; $('bSub').style.display = shown.sub ? 'block' : 'none';
+  const ba = $('bActs'); ba.innerHTML = ''; (shown.acts || []).forEach((a, i) => ba.append(btn(a, i === 0 ? 'p' : '', () => act(a, s))));
+  // Watch
+  setImg($('petWatch'), shown.e, ''); $('wLine').textContent = L ? L.line.split(/[.!?]/)[0] : s.w;
+  const wa = $('wActs'); wa.innerHTML = ''; ((s.watchActs || shown.acts || []).slice(0, 2)).forEach((a, i) => { const b = document.createElement('button'); b.textContent = a; if (i) b.className = 's'; b.onclick = () => act(a, s); wa.append(b); });
+  // Chat header
+  const ch = L && !L.keep ? L : R.chat; setImg($('petChat'), ch.e, C.safety ? 'still' : 'idle');
+  $('cLine').textContent = C.safety ? "I'm really glad you told me. Are you safe right now?" : (R.chat.line || '');
+  $('cNote').textContent = C.safety ? 'Safety mode: full screen, music off, no animation, crisis card.' : s.rem ? 'Reminders don\'t change BOBO\'s face in Chat. 1 reminder waits on Home.' : 'Follows the conversation (emote tag from the AI, 1.5 s, then comfort).';
+  // Body card
+  $('bodySky').style.background = W.sky; $('bodySky').innerHTML = '<span style="font-size:26px">' + W.icon + '</span>' + (C.stress === 'none' ? 'No watch data' : W.w + ' · <span style="color:#3D6E96">demo</span>');
+  const userSaid = C.mood ? ('You said: ' + C.mood + '. That counts more than the watch.') : C.stress === 'none' ? 'No watch data yet. Load the demo week, or just tell BOBO how you feel.' : C.stress === 'high' ? "Your watch's stress score is high. How do you feel?" : 'This is your watch\'s score, not your mood. How do you feel?';
+  $('bodyLine').textContent = userSaid; const bo = $('bodyActs'); bo.innerHTML = ''; if (!C.mood) ['Calm', 'Busy', 'Stressed'].forEach(a => bo.append(btn(a, '', () => act(a, s))));
+  // Me header: calm, no reminder faces
+  const meE = C.safety ? 9 : C.hp === 0 ? 4 : C.rest ? 9 : C.quiet ? 24 : (C.mood && MOOD[C.mood] ? (['sad', 'stressed', 'angry'].includes(C.mood) ? 15 : MOOD[C.mood].e) : 18);
+  setImg($('petMe'), meE, ''); $('meLine').textContent = C.rest ? 'Rest mode on · HP paused' : 'Day 6 · LV 1';
+  // trace
+  $('trace').innerHTML = '<div><span class="win1">Shown: ' + s.k + '</span> <span class="why">' + s.why + '</span></div>' + '<div style="margin-top:4px">Sprite <b>' + String(shown.e).padStart(2, '0') + ' ' + NAME[shown.e] + '</b>' + (s.feel ? ' (after ' + String(s.feel).padStart(2, '0') + ' ' + NAME[s.feel] + ' for 1.5 s)' : '') + ' · animation <b>' + (C.rm ? 'none (reduced motion)' : shown.anim) + '</b></div>' + (s.note ? '<div class="why">' + s.note + '</div>' : '') + (R.where.length ? '<div style="margin-top:6px"><b>Everything else:</b><ol>' + R.where.map(x => '<li>' + x + '</li>').join('') + '</ol></div>' : '');
+}
+function sync() { $('mood').value = C.mood; $('inten').value = C.inten; $('stress').value = C.stress; $('hp').value = C.hp; ['hug', 'done', 'safety', 'rest', 'quiet', 'rm'].forEach(k => $(k).checked = C[k]); document.querySelectorAll('#rem button').forEach(b => b.setAttribute('aria-pressed', C.rem.includes(b.dataset.k))); }
+Object.entries(PRESETS).forEach(([n, p]) => { const b = btn(n, '', () => { const rm = C.rm; Object.assign(C, { rem: [], mood: '', inten: 3, stress: 'steady', hp: 72, hug: false, done: false, safety: false, rest: false, quiet: false }, p, { rm }); live = null; render.fed = false; sync(); render(); }); $('presets').append(b); });
+Object.keys(REM).forEach(k => { const b = btn(k, '', () => { C.rem = C.rem.includes(k) ? C.rem.filter(x => x !== k) : [...C.rem, k]; live = null; sync(); render(); }); b.dataset.k = k; $('rem').append(b); });
+$('mood').onchange = e => { C.mood = e.target.value; live = null; render.fed = false; render(); };
+$('inten').onchange = e => { C.inten = +e.target.value; render.fed = false; render(); };
+$('stress').onchange = e => { C.stress = e.target.value; live = null; render(); };
+$('hp').onchange = e => { C.hp = +e.target.value; live = null; render(); };
+['hug', 'done', 'safety', 'rest', 'quiet', 'rm'].forEach(k => $(k).onchange = e => { C[k] = e.target.checked; live = null; render(); });
+document.querySelectorAll('.tabs .chip').forEach(t => t.onclick = () => { document.querySelectorAll('.tabs .chip').forEach(x => x.classList.toggle('on', x === t)); ['sys', 'ba', 'anim', 'map', 'fix'].forEach(id => $(id).classList.toggle('hide', id !== t.dataset.tab)); });
+sync(); render();
+
+/* ---------- 2. before / after ---------- */
+const BA = [
+  ['Home · meal reminder face', 'before_home_idle', 'after_home_meal', ['bug', 'fe'], ['Today: BOBO shows 33 busy fanning (the watch score) while asking "Have you eaten yet?".', 'Proposed: while the meal reminder is in the bubble, BOBO shows 10 hungry. The watch score stays visible as window weather.', 'The "draft emote" label is hidden in the proposal (33–36 are still drafts).']],
+  ['Home · "Not yet" mismatch (known)', 'before_home_notyet', 'after_home_notyet', ['bug', 'fe'], ['Today: 10 hungry (fork, spoon, food thought) + "a glass of water is a good start".', 'Proposed: hungry face keeps a meal line: "Busy or not hungry? Even a small snack later counts." with Busy / Not hungry.', 'Water is only suggested after "Not hungry", and then BOBO switches to 12 drinking (next card).']],
+  ['Home · water follow-up', 'after_home_notyet', 'after_home_water', ['opt', 'fe'], ['New step after "Not hungry": 12 drinking + "Then a few sips of water with me?".', 'Face, line and suggested action now all say water.']],
+  ['Home · high stress + meal in one bubble', 'before_home_high', 'after_home_high', ['bug', 'fe', 'prd'], ['Today: the bubble says "Breathe with me?" but also shows the meal buttons Done / Not yet / Later / Chat.', 'Proposed: one context per bubble. The stress check asks "How do you feel?" with Breathe; the meal reminder waits in 🔔.', 'Wording stays "your watch\'s stress score", never "you are stressed". Placing the stress check above routine reminders needs PRD approval.']],
+  ['Watch simulator vs Home', 'before_home_watch', 'after_home_watch', ['bug', 'fe', 'sim'], ['Today: Home shows 33 fanning, the watch shows 18 cheerful, both asking about a meal.', 'Proposed: the watch uses the same state as Home (10 hungry here), with a shorter line and 2 buttons.']],
+  ['Chat header resting face', 'before_chat', 'after_chat', ['bug', 'fe'], ['Today: the header BOBO rests on 31 celebrating (confetti) all the time, even while you say you are too stressed to eat.', 'Proposed: rests on 18 cheerful; reactions still play (snack → 11, save → 20, sending → 03), then return to 18. 31 only right after a win.']],
+  ['Memories · "The walk helped"', 'before_memories', 'after_memories', ['bug', 'fe'], ['Today: the polaroid for a memory you saved as Relieved shows 23 drowsy.', 'Proposed: 09 relieved, matching the mood you confirmed. Memory text and mood are never changed.']],
+  ['Friends · hug faces (V8 layout unchanged)', 'before_friends_hug', 'after_friends_hug', ['opt', 'prd', 'fe'], ['Today: your BOBO sending the hug is 32 greeting (waving); Jason\'s BOBO turns 15 loving.', 'Proposed: your BOBO 15 loving (arms open), Jason\'s BOBO 20 heart eyes, matching PRD F02 "Hug received → 20".', 'Only the two sprites change. Layout, art, animation and theme stay V8.']],
+  ['Home · new states (all from one resolver)', 'after_home_sad', 'after_home_hug', ['opt', 'fe'], ['Left: you checked in sad → 25 sad (1.5 s) then 15 loving, "I\'m here with you. It\'s okay to rest."', 'Right: a hug arrives → 20 heart eyes, "+10 HP · hug 1 of 3 today", for 2.5 s, then back.']],
+  ['Home · more states', 'after_home_done', 'after_home_nodata', ['opt', 'fe'], ['Left: task done → 31 celebrating + hop, "Yay! You did it ♡".', 'Right: no watch data and no check-in → 03 curious, "Hi! How\'s your day going?" (asks, never guesses).']],
+  ['Home · sleep and stretch reminders', 'after_home_sleep', 'after_home_stretch', ['opt', 'fe'], ['Left: sleep reminder at night → 23 drowsy, "Shall we get some rest soon?".', 'Right: inactivity → 35 exercise (draft), "Want to stretch a little with me?".']],
+  ['Me · no change needed', 'before_me', 'before_me_delete', ['opt'], ['Me stays calm and still, so settings are easy to use. The delete dialog uses 23 drowsy: fine, no guilt words.', 'Optional: show 09 relieved + "Take your time" while rest mode is on (see tab 1, Rest mode).']],
+];
+const TAG = { bug: ['t-bug', 'Confirmed bug'], opt: ['t-opt', 'Optional improvement'], fe: ['t-fe', 'Frontend'], be: ['t-be', 'Backend'], ai: ['t-ai', 'AI behaviour'], sim: ['t-sim', 'Simulated in canvas'], prd: ['t-prd', 'PRD conflict / needs approval'] };
+$('baList').innerHTML = BA.map(([t, b, a, tags, pts]) => '<div class="card"><h3 style="font-size:17px">' + t + '</h3><div>' + tags.map(k => '<span class="tag ' + TAG[k][0] + '">' + TAG[k][1] + '</span>').join('') + '</div><div class="pair"><figure><figcaption>' + (b.startsWith('before') ? 'Current' : 'Proposed') + '</figcaption><img loading="lazy" src="shots/' + b + '.png" alt=""></figure><figure><figcaption>Proposed</figcaption><img loading="lazy" src="shots/' + a + '.png" alt=""></figure></div><ul>' + pts.map(p => '<li>' + p + '</li>').join('') + '</ul></div>').join('');
+
+/* ---------- 3. animations ---------- */
+const SEQ = [
+  ['Meal reminder → Done', [[10, 'idle', 'Have you eaten yet?'], [11, 'squish', 'Yum! You ate? Me too ♡'], [31, 'hop', 'Yay! You did it ♡'], [18, 'idle', 'Thank you ♡']]],
+  ['Meal → Not yet → Not hungry → water', [[10, 'idle', 'Have you eaten yet?'], [10, 'squish', 'Busy or not hungry?'], [12, 'idle', 'Then a few sips of water with me?'], [12, 'squish', 'Gulp gulp… refreshing!'], [31, 'hop', 'Yay!']]],
+  ['You check in sad (feel with, then comfort)', [[25, 'squish', '(BOBO feels it with you)'], [15, 'idle', "I'm here with you. It's okay to rest."]]],
+  ['High watch stress → you answer', [[34, 'idle', "Your watch's stress score is high. How do you feel?"], [28, 'squish', 'You: stressed'], [9, 'breathe', 'Want to breathe with me for a minute?']]],
+  ['Hug arrives', [[18, 'idle', '…'], [20, 'hop', 'Jason sent you a hug ♡ (+10 HP)'], [18, 'idle', 'Back to resting']]],
+  ['Safety mode (no animation)', [[9, 'still', "I'm really glad you told me. Are you safe right now?"]]],
+  ['Rest mode', [[9, 'breathe', "Take your time. I'll be right here."]]],
+  ['Tap BOBO (random but gentle)', [[1, 'hop', 'Hehe, hi!'], [21, 'hop', 'Hi hi! I see you.'], [5, 'hop', 'Oh! You found me.']]],
+];
+$('seqs').innerHTML = SEQ.map((s, i) => '<div class="card seqc"><h3 style="font-size:15px;margin-bottom:6px">' + s[0] + '</h3><div class="stage"><div class="cap" id="cap' + i + '"></div><img class="px a-idle" id="si' + i + '" src="' + SP(s[1][0][0]) + '" alt=""></div><div class="small" style="margin:6px 0">' + s[1].map(x => String(x[0]).padStart(2, '0') + ' ' + NAME[x[0]]).join(' → ') + '</div><button class="chip sm p" id="sp' + i + '">▶ Play</button></div>').join('');
+SEQ.forEach((s, i) => { $('cap' + i).textContent = s[1][0][2]; $('sp' + i).onclick = () => { let k = 0; const step = () => { const [e, a, l] = s[1][k]; const im = $('si' + i); im.src = SP(e); im.className = 'px a-' + a; void im.offsetWidth; $('cap' + i).textContent = l; k++; if (k < s[1].length) setTimeout(step, 1600); }; step(); }; });
+
+/* ---------- 4. sprite map ---------- */
+const M = [
+ [1,'Blushing, hands to cheeks','Shy, small, happy','Tap BOBO; a compliment','Hehe, hi!','hop once','Home, Chat','Sad or worried moments','18'],
+ [2,'Big smile, sparkles','Bouncy, full of energy','Watch score relaxed (0–25)','Full of energy today!','idle','Home, Body','User said tired or sad','18'],
+ [3,'Small smile, "?" bubble','Head tilt, listening','No data; check-in; thinking while AI replies','Hi! How\'s your day going?','idle; typing dots','Home, Chat, Watch','Answers or reminders with a clear subject','18'],
+ [4,'Spiral eyes','Wobbly, dizzy','Fainted (HP 0) only','BOBO fainted. One small care action will help.','still','Home, Watch','Jokes, stress, any other state','none'],
+ [5,'Open mouth, alert','Surprised','Tap BOBO (random)','Oh! You found me.','hop once','Home, Chat','Warnings or bad news','01'],
+ [6,'Eyes half shut, drop by mouth','Tired','HP 20% (PRD)','BOBO is tired. A snack would help 🌻','idle','Home, Watch','Anything sad: the drop can read as a tear (check)','23'],
+ [7,'Asleep under starry blanket','Cosy, asleep','Sleep / rest log; quiet hours','Zzz… sleep well.','breathe','Home','Daytime idle, rest-mode awake','24'],
+ [8,'Ice pack, thermometer','Sick','Not used (P2)','—','—','—','Never: illness reads as punishment','—'],
+ [9,'Eyes closed, soft sigh','Calm, relieved','Calm mood; pats; breathing; safety mode; rest mode','I\'m breathing with you.','breathe / still','Home, Chat, Body, Me','Hunger or sleep reminders','18'],
+ [10,'Drooling, fork and spoon, food thought','Hungry','Meal reminder; "no meal logged"','Have you eaten yet?','idle, squish on Not yet','Home, Watch','Water, sleep or mood lines (the known bug)','03'],
+ [11,'Eating a seed, crumbs','Eating','Right after Done on a meal / feed a meal','Yum! You ate? Me too ♡','squish','Home, Chat','Before the user has eaten','18'],
+ [12,'Sipping from a cup','Drinking','Water reminder (no thirsty sprite) and water log','Water break with me?','idle, squish on log','Home, Watch','Meal reminders','03'],
+ [13,'Glasses, book','Studying','Study break log','Study break! Stretch your eyes.','idle','Home','Watch stress "busy" (D24 changed this)','18'],
+ [14,'Big wave','Hello','Welcome screen','Hi! I\'m BOBO.','hop once','Onboarding','Goodbyes in sad moments','32'],
+ [15,'Hearts, arms open','Comforting','Comfort after a hard feeling; your BOBO sending a hug','I\'m here with you.','idle','Home, Chat, Friends','Celebrations','09'],
+ [16,'Party hat, horn','Party','Colour or room unlock','A new colour for us!','hop','Home','Quest done (use 31)','31'],
+ [17,'Nibbling a seed','Snacking','Snack log / feed snack','Crunch crunch!','squish','Home, Chat','Meal reminder','11'],
+ [18,'Smile, eyes closed','Cheerful','Default resting face; happy mood; watch steady','Nice and steady.','idle','All','Sad or stressed moments','09'],
+ [19,'Sparkly eyes, rays','Excited','Replay "Hello" slide','Your week with BOBO!','hop','Memories','Everyday idle','18'],
+ [20,'Heart eyes','Loved','Hug received; memory saved','Jason sent you a hug ♡','hop once','Home, Chat, Friends','Romantic framing','15'],
+ [21,'Wink, sparkle','Playful','Later; tap BOBO','Okay! I\'ll ask again later.','hop once','Home, Chat','Serious moments','18'],
+ [22,'Wide eyes, open mouth','Shocked','Not mapped','—','—','—','Warnings or alerts (too alarming)','05'],
+ [23,'Eyes closed, sleepy sigh','Drowsy','Sleep reminder; tired mood; HP 40%','Shall we get some rest soon?','idle','Home, Watch','Calm or relieved memories (use 09)','09'],
+ [24,'Asleep, "zzz"','Sleeping','Quiet hours; sleep log','Zzz… see you in the morning.','breathe','Home, Watch','Daytime reminders','07'],
+ [25,'Teary eyes, frown','Sad','Feel-with: user says sad (1.5 s, then 15)','(no line, then comfort)','squish','Home, Chat','About missed logs or BOBO\'s HP (D23)','15'],
+ [26,'Crying','Crying','Feel-with: sad at intensity 4–5 (1.5 s)','(no line, then comfort)','squish','Home, Chat','Ever about BOBO itself','25'],
+ [27,'Angry mark, puffs','Angry','Feel-with: user says angry (1.5 s, then 09)','That\'s really frustrating.','squish','Home, Chat','At the user','09'],
+ [28,'Worried lines, sweat','Anxious','Feel-with: user says stressed (then 09)','That sounds like a lot.','squish','Home, Chat, Body','Watch score (use 33 / 34)','09'],
+ [29,'Fever, ice pack','Fever','Not used (P2)','—','—','—','Never','—'],
+ [30,'"?" head scratch','Confused','Backup reply (AI off)','Hmm, my thoughts got tangled. Here\'s a backup reply.','idle','Chat','Normal replies','03'],
+ [31,'Party hat, confetti','Celebrating','Quest done; win shared in chat (2.5 s)','Yay! You did it ♡','hop','Home, Chat, Memories','Resting face (the Chat bug)','18'],
+ [32,'Little wave','Greeting','Evening greeting; stork box opens','Good evening!','hop once','Home, Onboarding','Sending a hug (use 15)','14'],
+ [33,'Fanning, sweat drop','Busy (draft)','Watch score busy 51–75','Busy day? A 1-minute stretch could help.','idle','Home, Body','When a reminder is in the bubble','18'],
+ [34,'Under a blanket, cloud','Wants a pause (draft)','Watch score high 76–100; stress check S17','Your watch\'s stress score is high. How do you feel?','idle','Home, Body, Watch','Telling the user they are stressed','09'],
+ [35,'Headband, sweat','Exercising (draft)','Walk / exercise log; stretch reminder','Stretch with me for a minute?','hop on done','Home, Watch','Rest mode','18'],
+ [36,'Peeking from the box','Arriving (draft)','Stork delivery','Hi! Nice to meet you.','still → 32','Onboarding','Anything after arrival','32'],
+];
+const DRAFT = [33, 34, 35, 36], NEVER = [8, 29, 22];
+$('board').innerHTML = M.map(r => '<button class="sp' + (DRAFT.includes(r[0]) ? ' draft' : NEVER.includes(r[0]) ? ' warn' : '') + '" onclick="document.getElementById(\'row' + r[0] + '\').scrollIntoView({block:\'center\'})" style="cursor:pointer;font:inherit"><img class="px" src="' + SP(r[0]) + '" alt=""><b>' + String(r[0]).padStart(2, '0') + ' ' + NAME[r[0]] + '</b>' + r[3] + '</button>').join('');
+const SCR = ['All', 'Home', 'Chat', 'Watch', 'Body', 'Memories', 'Friends', 'Me', 'Onboarding'];
+function mapTable(f) { $('mapTable').innerHTML = '<tr><th>Sprite</th><th>File · ID</th><th>Face</th><th>Body language</th><th>Use for</th><th>Line example</th><th>Animation</th><th>Screens</th><th>Never use for</th><th>Fallback</th></tr>' + M.filter(r => f === 'All' || r[6].includes(f)).map(r => '<tr id="row' + r[0] + '"><td><img class="px" src="' + SP(r[0]) + '" alt=""></td><td>' + String(r[0]).padStart(2, '0') + '_bobo_' + NAME[r[0]].replace(/ /g, '_') + '.png</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + r[7] + '</td><td>' + r[8] + '</td></tr>').join(''); }
+SCR.forEach(s => $('mapFilter').append(btn(s, '', () => { document.querySelectorAll('#mapFilter .chip').forEach(x => x.classList.toggle('on', x.textContent === s)); mapTable(s); })));
+mapTable('All');
+</script>
+<script src="fix.js"></script>
+</body>
+</html>
