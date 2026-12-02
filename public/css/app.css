@@ -19,7 +19,7 @@
   --danger-bg: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
   --shadow: color-mix(in srgb, var(--color-ink) 35%, transparent);
   --topbar-h: 56px;
-  --tabbar-h: 62px;
+  --tabbar-h: 76px; /* 64 px bar + 12 px gap below it (official canvas) */
 
   font-family: var(--font-body);
   font-size: 16px;
@@ -2237,4 +2237,127 @@ body.watch-open .watch:not([hidden]) {
 #music-btn {
   min-width: 44px;
   min-height: 44px;
+}
+
+/* =====================================================================================================
+   Strict Cindy UI/UX pass (branch design/strict-cindy-uiux-prd33). Each block names its design file.
+   These rules only restyle: every id, class, data-* attribute and handler in the views is unchanged.
+   ===================================================================================================== */
+
+/* ---------- Phase 2: Home sheets (S5 mood, S6 log, S7 reminders), dialogs, toasts ----------
+   Design: 01_approved/home_concept_F (chips: 2.5 px ink outline, 3 px ink drop shadow, white fill;
+   dialogue box: paper, ink outline, radius 16) and emotion_context_v2.2 (check-in "Tap a face"). */
+
+/* S5 mood tiles = face chips. The chosen one is filled apricot-soft AND gets a tick and bold words. */
+.mood-tile label {
+  position: relative;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  border: var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+  font-weight: 800;
+}
+.tile-input:checked + label {
+  border-width: var(--border-w);
+  border-color: var(--text);
+  background: var(--color-primary-soft);
+  color: var(--primary);
+}
+.tile-input:checked + label::after {
+  content: "✓";
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  color: var(--primary);
+  font-weight: 800;
+}
+.tile-input:active + label {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-pressed);
+}
+.tile-input:focus-visible + label {
+  outline: 3px solid var(--primary);
+}
+
+/* Intensity 1–5: square chips (44 px) instead of browser radios; the chosen one is filled. */
+.intensity {
+  gap: var(--space-2);
+}
+.intensity-option {
+  position: relative;
+}
+.intensity-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.intensity-option label {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: var(--outline);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  box-shadow: var(--shadow-pop);
+  font-weight: 800;
+}
+.intensity-option input:checked + label {
+  background: var(--primary);
+  color: var(--on-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.intensity-option input:focus-visible + label {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Text fields on Home sheets look like the sign-up fields (2 px ink, radius 10). */
+.mood-form textarea,
+.mood-form #mood-tags,
+.memory-form select,
+.chat-composer textarea,
+.friend-message textarea {
+  border: 2px solid var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+}
+
+/* S7 reminder cards = the Concept F dialogue box (paper, ink outline, radius 16, drop shadow). */
+.reminder-card {
+  border: var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+/* Sheets (<dialog>) and notices: same paper card with the ink outline. */
+.sheet {
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+.sheet::backdrop {
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+.notice {
+  border: 2px solid var(--text);
+  border-radius: var(--radius-md);
+  background: var(--color-honey);
+}
+
+/* Toasts: dark pill with a cream outline, like the tab bar. */
+.toast {
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--shadow);
 }
