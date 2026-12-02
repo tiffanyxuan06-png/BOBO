@@ -2,7 +2,9 @@
 // cards (prompt 4-E) reuse drawFooter() and shareCard(). Colours and fonts come from the shared tokens file.
 // Cards carry no user ids. The footer has the short link and QR from APP_PUBLIC_URL (prompt 4-E), with a
 // clearly marked placeholder until the final Santai publish link exists.
-import { CARD_FOOTER } from "../memorial_rules.js";
+import { assets } from "../assets.js";
+import { config } from "../config.js";
+import { copy } from "../copy.js";
 import { footerUrl } from "../replay_rules.js";
 import { TINTS as TINT_IDS } from "../pet.js";
 
@@ -37,7 +39,7 @@ export function loadFooterAssets() {
           const img = new Image();
           img.onload = () => resolve(img);
           img.onerror = () => resolve(null);
-          img.src = "/img/qr.png";
+          img.src = assets.qr.src;
         })
       : null;
     return { url, qr };
@@ -60,9 +62,9 @@ function drawQr(ctx, assets, x, y, size) {
   ctx.fillStyle = token("--color-muted");
   ctx.font = `700 30px ${token("--font-body")}`;
   ctx.textAlign = "center";
-  ctx.fillText("QR", x + size / 2, y + size / 2 - 6);
+  ctx.fillText(copy.card.qr, x + size / 2, y + size / 2 - 6);
   ctx.font = `400 22px ${token("--font-body")}`;
-  ctx.fillText("placeholder", x + size / 2, y + size / 2 + 26);
+  ctx.fillText(copy.card.qrPlaceholder, x + size / 2, y + size / 2 + 26);
   ctx.restore();
 }
 
@@ -71,17 +73,16 @@ function drawQr(ctx, assets, x, y, size) {
  * No user ids. `assets` comes from loadFooterAssets().
  */
 export function drawFooter(ctx, w, h, assets = null) {
-  const pad = 72;
-  const qrSize = 180;
+  const { pad, qr: qrSize, footer } = config.card;
   ctx.fillStyle = token("--color-primary-soft");
-  ctx.fillRect(0, h - 260, w, 260);
+  ctx.fillRect(0, h - footer, w, footer);
   drawQr(ctx, assets, w - pad - qrSize, h - 220, qrSize);
   const textWidth = w - 3 * pad - qrSize;
   ctx.fillStyle = token("--color-ink");
   ctx.font = `700 44px ${token("--font-heading")}`;
-  ctx.fillText(CARD_FOOTER.meet, pad, h - 180);
+  ctx.fillText(copy.card.meet, pad, h - 180);
   ctx.font = `400 26px ${token("--font-body")}`;
-  wrap(ctx, CARD_FOOTER.intro, textWidth).slice(0, 3).forEach((line, i) => ctx.fillText(line, pad, h - 132 + i * 34));
+  wrap(ctx, copy.card.intro, textWidth).slice(0, 3).forEach((line, i) => ctx.fillText(line, pad, h - 132 + i * 34));
   ctx.fillStyle = token("--color-muted");
   ctx.font = `400 24px ${token("--font-body")}`;
   ctx.fillText(footerUrl(assets?.url ?? null), pad, h - 26);
@@ -89,8 +90,7 @@ export function drawFooter(ctx, w, h, assets = null) {
 
 /** The memorial card (1080 × 1080): name, life span, room items, flowers. Never the cause (PRD F14). */
 export function drawMemorialCard(lines, assets = null) {
-  const w = 1080;
-  const h = 1080;
+  const { w, h } = config.card.memorial;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -100,7 +100,7 @@ export function drawMemorialCard(lines, assets = null) {
   ctx.fillStyle = token("--color-ink");
   ctx.textBaseline = "alphabetic";
   ctx.font = `400 120px ${token("--font-body")}`;
-  ctx.fillText("🪦", 72, 220);
+  ctx.fillText(copy.card.tomb, 72, 220);
   const [name, span, ...rest] = lines;
   ctx.font = `700 72px ${token("--font-heading")}`;
   ctx.fillText(name, 72, 340);
@@ -116,7 +116,7 @@ export function drawMemorialCard(lines, assets = null) {
 
 // ---------- Life Replay cards (prompt 4-E; PRD F11): 9:16 1080 × 1920 or 1:1 1080 × 1080 ----------
 
-export const FORMATS = { story: { w: 1080, h: 1920, label: "9:16" }, square: { w: 1080, h: 1080, label: "1:1" } };
+export const FORMATS = config.card.formats;
 
 /** BOBO's emote PNG for the card hero (loaded once). */
 const emoteCache = new Map();
@@ -146,7 +146,7 @@ export function drawReplayCard({ lines, format, hero, colour, assets }) {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = token("--color-surface");
   ctx.fillRect(0, 0, w, h);
-  const pad = 72;
+  const { pad, footer } = config.card;
   const heroSize = format === "square" ? 300 : 560;
   let y = format === "square" ? 60 : 140;
   if (hero) {
@@ -158,7 +158,7 @@ export function drawReplayCard({ lines, format, hero, colour, assets }) {
     ctx.restore();
     y += heroSize + (format === "square" ? 40 : 80);
   }
-  const bottom = h - 260 - 40; // keep clear of the footer
+  const bottom = h - footer - 40; // keep clear of the footer
   ctx.fillStyle = token("--color-ink");
   ctx.textAlign = "center";
   for (const line of lines) {
@@ -186,7 +186,7 @@ export async function shareCard(canvas, filename) {
   const file = new File([blob], filename, { type: "image/png" });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: CARD_FOOTER.meet });
+      await navigator.share({ files: [file], title: copy.card.meet });
       return "shared";
     } catch (err) {
       if (err?.name === "AbortError") throw err; // they closed the share sheet: nothing else to do
@@ -203,7 +203,7 @@ function saveBlob(blob, filename) {
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  setTimeout(() => URL.revokeObjectURL(a.href), config.blobUrlMs);
 }
 
 /** Download PNG (App Flow S13 "Download"): always a file, never the share sheet. */

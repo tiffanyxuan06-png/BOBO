@@ -1,24 +1,28 @@
 // Background music (prompt 5-A; PRD F15 "Background music", D21; TRD §11 "Audio").
 // One soft loop at about 30% volume. It starts only after the first tap, pauses when the tab is hidden, and
 // stops in safety mode (S10). The 🔊 toggle in the top bar turns it on / off and saves music_on for signed-in
-// users. The design teammate chooses the track (public/audio/bobo-loop.mp3) and the control's look; until the
-// file exists, play() fails quietly and nothing else changes.
+// users. The design teammate chooses the track (assets.music) and the control's look; until then nothing is requested.
+import { assets } from "./assets.js";
+import { config } from "./config.js";
+import { copy } from "./copy.js";
 import { musicShouldPlay } from "./safety_rules.js";
 
 export function mountMusic({ api, store, state, button }) {
-  const audio = new Audio("/audio/bobo-loop.mp3");
+  const audio = new Audio();
   audio.id = "bobo-music";
   audio.loop = true;
-  audio.volume = 0.3;
+  audio.volume = config.musicVolume;
   audio.preload = "none";
+  const ready = !assets.music.placeholder; // no track chosen yet: request nothing
+  if (ready) audio.src = assets.music.src;
   const s = { tapped: false, on: true, hidden: document.hidden, safety: false };
 
   function apply() {
-    if (musicShouldPlay(s)) audio.play().catch(() => {}); // blocked or no file yet: stay quiet
+    if (ready && musicShouldPlay(s)) audio.play().catch(() => {}); // blocked: stay quiet
     else audio.pause();
     button.setAttribute("aria-pressed", String(s.on));
-    button.setAttribute("aria-label", s.on ? "Music on" : "Music off");
-    button.textContent = s.on ? "🔊" : "🔈";
+    button.setAttribute("aria-label", s.on ? copy.app.musicOn : copy.app.musicOff);
+    button.textContent = s.on ? copy.app.musicOnIcon : copy.app.musicOffIcon;
   }
 
   // "starts after the first tap" (browsers block sound before a user gesture anyway).

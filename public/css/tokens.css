@@ -21,6 +21,14 @@
   font-display: swap;
   src: url("/fonts/fredoka-latin.woff2") format("woff2");
 }
+/* Pixel labels ("2 / 8 FRIENDS", "RECENT CARE") in the official canvas and Care Circle V8 boards. */
+@font-face {
+  font-family: "Pixelify Sans";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/pixelify-sans-latin.woff2") format("woff2");
+}
 
 :root {
   /* Colours (preview name in brackets). Text pairs checked ≥ 4.5:1. */
@@ -73,6 +81,13 @@
   --color-rain: rgba(230, 240, 250, 0.7);
   --color-sticky-shadow: rgba(59, 47, 42, 0.35);
 
+  /* Official canvas + Care Circle V8 extras (values copied from
+     01_approved/official_canvas_cozy_room_latest/source/project/Friends.dc.html). */
+  --color-peach: #f7c9a8;         /* selected tab: pill behind the icon and its label (on ink) */
+  --color-brick: #9e4a28;         /* pixel sub-line "2 / 8 FRIENDS" (6.0:1 on wall) */
+  --color-heart-pink: #e98aa2;    /* pixel hearts (decorative only) */
+  --color-line-dash: #e3d3c0;     /* dashed rows inside Recent care */
+  --color-tab-text: #e9dccb;      /* tab labels on the dark bar (Home F .nav span) */
   /* Stress ring behind BOBO (PRD F13; prompt 2-C). Each level also has a word, never colour alone. */
   --color-ring-none: #9a9aa3;     /* no data: grey */
   --color-ring-relaxed: #2e7d32;  /* 0–25: green */
@@ -92,10 +107,15 @@
   /* Fonts: Fredoka for headings and labels, Nunito for text; system fonts if a file fails to load. */
   --font-heading: "Fredoka", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-pixel: "Pixelify Sans", "Fredoka", system-ui, sans-serif;
 
   /* Shape: chunky ink outline + a solid drop shadow that "presses" on tap (previews' .chip / .card). */
   --radius: 16px;
   --radius-sm: 10px;
+  --radius-md: 12px;    /* letter card, tab pill (official canvas) */
+  --radius-card: 14px;  /* Recent care card (official canvas) */
+  --radius-lg: 18px;    /* garden / island cards (Care Circle V8) */
+  --radius-bar: 22px;   /* bottom tab bar (official canvas) */
   --border-w: 2.5px;
   --shadow-pop: 0 3px 0 var(--color-ink);
   --shadow-pressed: 0 1px 0 var(--color-ink);
@@ -107,4 +127,101 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+
+  /* ---------- Values moved from app.css in the debug pass, unchanged (name = the value in px or ms) ---------- */
+  /* Type sizes */
+  --text-11: 11px;
+  --text-11_5: 11.5px;
+  --text-12: 12px;
+  --text-12_5: 12.5px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-30: 30px;
+  --text-40: 40px;
+  --text-64: 64px;
+  /* Border and outline widths */
+  --line-1: 1px;
+  --line-1_5: 1.5px;
+  --line-2: 2px;
+  --line-3: 3px;
+  --line-6: 6px;
+  --line-10: 10px;
+  /* Spacing between the --space steps */
+  --gap-1: 1px;
+  --gap-2: 2px;
+  --gap-3: 3px;
+  --gap-5: 5px;
+  --gap-6: 6px;
+  --gap-7: 7px;
+  --gap-9: 9px;
+  --gap-10: 10px;
+  --gap-14: 14px;
+  --gap-20: 20px;
+  --gap-23: 23px;
+  --gap-64: 64px;
+  /* More corner radii */
+  --radius-4: 4px;
+  --radius-5: 5px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-9: 9px;
+  --radius-28: 28px;
+  --radius-46: 46px;
+  --radius-pill: 999px;
+  /* Shadows */
+  --shadow-phone: 0 30px 60px -24px var(--shadow);
+  --shadow-sticky: 0 2px 0 var(--color-sticky-shadow);
+  --shadow-float: 0 8px 24px var(--shadow);
+  --shadow-drop: 0 3px 0 var(--shadow);
+  --shadow-brown: 0 3px 0 var(--color-brown);
+  /* Sizes used more than once (--tap = smallest tap target) */
+  --size-1: 1px;
+  --size-6: 6px;
+  --size-8: 8px;
+  --size-11: 11px;
+  --size-14: 14px;
+  --size-15: 15px;
+  --size-19: 19px;
+  --size-20: 20px;
+  --size-24: 24px;
+  --size-28: 28px;
+  --size-32: 32px;
+  --tap: 44px;
+  --size-48: 48px;
+  --size-52: 52px;
+  --size-56: 56px;
+  --size-96: 96px;
+  --size-170: 170px;
+  --size-176: 176px;
+  --size-220: 220px;
+  --size-300: 300px;
+  --size-320: 320px;
+  /* Letter spacing */
+  --track-minus-1px: -1px;
+  --track-0_08em: 0.08em;
+  --track-0_5px: 0.5px;
+  --track-2px: 2px;
+  /* Line heights used more than once */
+  --leading-1_1: 1.1;
+  --leading-1_25: 1.25;
+  --leading-1_4: 1.4;
+  /* Durations */
+  --dur-500: 0.5s;
+  --dur-600: 0.6s;
+  --dur-800: 0.8s;
+  --dur-1400: 1.4s;
+  --dur-1800: 1.8s;
+  --dur-2400: 2.4s;
+  --dur-3000: 3s;
+  --dur-4000: 4s;
+  --dur-6000: 6s;
+  /* Images used by CSS (same path as assets.memorialGarden in js/assets.js) */
+  --image-memorial-garden: url("/assets/friends_v8/garden/memorial_garden.png");
 }
