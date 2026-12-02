@@ -1,23 +1,77 @@
 /*
  * BOBO shared design tokens (prompt 1-C). Loaded before app.css.
  *
- * PLACEHOLDER VALUES: the design teammate replaces these with the UIUX Brief v1 palette and fonts.
+ * Cozy-room palette and fonts from Cindy's approved previews (design-previews/BOBO_UIUX_Final:
+ * 01_approved/home_concept_F and emotion_context_v2.2, same :root values in both).
  * Every screen uses only these variables (CLAUDE.md rule 11): no colour or font is written anywhere else.
  */
+
+/* Self-hosted fonts (SIL OFL 1.1, licences in /fonts/): no request leaves the app at runtime. */
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/nunito-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url("/fonts/fredoka-latin.woff2") format("woff2");
+}
+
 :root {
-  /* Colours */
-  --color-primary: #2b2b33;       /* main buttons, selected states */
-  --color-primary-soft: #ececf1;  /* soft fills behind primary elements */
-  --color-bg: #e9e9ee;            /* page background around the phone (desktop) */
-  --color-surface: #ffffff;       /* cards, sheets, the phone screen */
-  --color-ink: #1d1d22;           /* body text and icons */
-  --color-muted: #5f5f68;         /* secondary text, hints (≥ 4.5:1 on surface) */
-  --color-secondary: #3d5a80;     /* secondary actions and links */
-  --color-success: #2e7d32;
+  /* Colours (preview name in brackets). Text pairs checked ≥ 4.5:1. */
+  --color-primary: #a8502c;       /* [apricot] main buttons, selected states */
+  --color-primary-soft: #fce6d6;  /* [apricot-soft] soft fills behind primary elements */
+  --color-bg: #f8e9d6;            /* [wall] room wall, page background */
+  --color-dot: #eed6bc;           /* [dot] wallpaper dots on the wall */
+  --color-surface: #fff8ef;       /* [paper] cards, sheets, bubbles */
+  --color-ink: #3b2f2a;           /* [ink] body text, icons, outlines, the tab bar */
+  --color-muted: #6b5a51;         /* [muted] secondary text, hints (5.5:1 on wall) */
+  --color-line: #eadccb;          /* [line] dashed dividers inside cards */
+  --color-secondary: #3d6e96;     /* [demo] secondary actions and links */
+  --color-rose: #a8475e;          /* [rose] Need help, hugs, Care Circle (4.6:1 on rose-soft) */
+  --color-rose-soft: #f8e2e7;     /* [rose-soft] */
+  --color-success: #3f7158;       /* [sage] HP bar, "+20 HP" (4.8:1 on sage-soft) */
+  --color-success-soft: #e2efe6;  /* [sage-soft] */
+  --color-honey: #fff1cf;         /* [honey] sticky notes, notices */
+  --color-lilac: #eee8fa;         /* [lilac] growth / level pill */
   --color-warning: #8a5a00;
-  --color-error: #b42318;         /* error text and borders (≥ 4.5:1 on surface) */
-  --color-demo-bg: #fff4d6;       /* background of "demo" labels */
-  --color-demo: #6b4e00;          /* text of "demo" labels */
+  --color-error: #b42318;         /* error text and borders (6.2:1 on paper) */
+  --color-demo-bg: #e3eef7;       /* [demo-bg] background of "demo" labels */
+  --color-demo: #3d6e96;          /* [demo] text of "demo" labels (4.6:1 on demo-bg) */
+
+  /* Home Concept F extras (values copied from 01_approved/home_concept_F/index.html) */
+  --color-brown: #5b3a29;         /* [brown] dashed lock labels */
+  --color-white: #ffffff;         /* chips, pills, dialogue box */
+  --color-heart: #d9534f;         /* ♥ and the low-HP bar */
+  --color-hp: #5fae54;            /* HP bar fill */
+  --color-hp-track: #f3e6d8;
+  --color-star: #e8b54a;          /* revive stars (decorative; the words are in the label) */
+  --color-badge: #c9483b;         /* count badge on 🔔 (white text 4.9:1) */
+  --color-level-bg: #eee8fa;      /* "LV 1" pill */
+  --color-level: #4b3f7a;
+  --color-growth: #9c86d1;        /* growth bar fill */
+  --color-floor-a: #efe6da;       /* room checker behind the art */
+  --color-floor-b: #faf5ee;
+  --color-note-1: #fff1b8;        /* sticky notes */
+  --color-note-2: #ddf0fb;
+  --color-note-3: #eee8fa;
+  --color-light-day: rgba(255, 240, 190, 0.28);
+  --color-light-day-2: rgba(255, 240, 190, 0.18);
+  --color-light-eve: rgba(255, 170, 110, 0.3);
+  --color-light-eve-2: rgba(255, 170, 110, 0.18);
+  --color-light-eve-wash: rgba(240, 140, 90, 0.18);
+  --color-light-night: rgba(44, 54, 128, 0.5);
+  --color-light-night-lamp: rgba(44, 54, 128, 0.42);
+  --color-moonlight: rgba(190, 205, 255, 0.14);
+  --color-lamp-glow: rgba(255, 190, 90, 1);
+  --color-lamp-glow-2: rgba(255, 190, 90, 0.45);
+  --color-rain: rgba(230, 240, 250, 0.7);
+  --color-sticky-shadow: rgba(59, 47, 42, 0.35);
 
   /* Stress ring behind BOBO (PRD F13; prompt 2-C). Each level also has a word, never colour alone. */
   --color-ring-none: #9a9aa3;     /* no data: grey */
@@ -35,12 +89,18 @@
   --tint-6: 290deg;
   --tint-7: 330deg;
 
-  /* Fonts */
-  --font-heading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Fonts: Fredoka for headings and labels, Nunito for text; system fonts if a file fails to load. */
+  --font-heading: "Fredoka", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Shape and spacing */
-  --radius: 12px;
+  /* Shape: chunky ink outline + a solid drop shadow that "presses" on tap (previews' .chip / .card). */
+  --radius: 16px;
+  --radius-sm: 10px;
+  --border-w: 2.5px;
+  --shadow-pop: 0 3px 0 var(--color-ink);
+  --shadow-pressed: 0 1px 0 var(--color-ink);
+
+  /* Spacing */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

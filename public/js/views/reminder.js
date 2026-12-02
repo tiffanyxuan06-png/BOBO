@@ -1,12 +1,14 @@
 // S7 Reminder card (prompt 4-A; PRD F03; App Flow S7, Journey 3). Opened from the Home banner or the 🔔.
 // Shows every waiting reminder; each has the 4 replies: Done / Not yet / Remind me later ▾ / Chat with BOBO.
-// Unstyled on purpose: the design teammate owns the look.
+// The same card also sits in Home's dialogue box under BOBO (Concept F), with the design's shorter labels.
 import { el } from "../dom.js";
 import { doneLabel, LATER_CHOICES, REMINDER_COPY } from "../reminder_rules.js";
 
-export function renderReminder({ store, navigate, toast, state }) {
-  const root = el("div", { class: "reminders" });
-
+/**
+ * One reminder with its 4 replies. Shared by S7 and the Home dialogue box, so both make exactly the
+ * same store calls. `labels` only changes the words on the buttons ({ done, later }), never what they do.
+ */
+export function reminderCard(reminder, { store, navigate, toast }, labels = {}) {
   function busy(card, on) {
     for (const b of card.querySelectorAll("button")) b.disabled = on;
     card.toggleAttribute("aria-busy", on);
@@ -17,7 +19,7 @@ export function renderReminder({ store, navigate, toast, state }) {
     box.hidden = false;
   }
 
-  async function reply(card, reminder, kind, minutes) {
+  async function reply(card, kind, minutes) {
     busy(card, true);
     const r = await store.respondReminder(reminder.type, kind, minutes);
     busy(card, false);
@@ -32,17 +34,17 @@ export function renderReminder({ store, navigate, toast, state }) {
       toast?.("Saved");
       return navigate("/home", { replace: true });
     }
-    if (kind === "not_yet" && r.follow_up) showFollowUp(card, reminder, r.follow_up);
+    if (kind === "not_yet" && r.follow_up) showFollowUp(card, r.follow_up);
   }
 
   // "Not yet" → one follow-up question and a smaller step (PRD F03; App Flow Journey 3).
-  function showFollowUp(card, reminder, followUp) {
+  function showFollowUp(card, followUp) {
     const answer = el("p", { class: "follow-up-answer", "aria-live": "polite" });
     const nextStep = el("div", { class: "actions" });
     const options = el("div", { class: "actions", role: "group", "aria-label": followUp.question }, followUp.options.map((o) =>
       el("button", { class: "btn", type: "button", onclick: () => {
         answer.textContent = o.text;
-        nextStep.replaceChildren(...stepButtons(card, reminder, o.action));
+        nextStep.replaceChildren(...stepButtons(card, o.action));
       } }, o.label)));
     card.replaceChildren(
       el("p", { class: "reminder-text" }, followUp.question),
@@ -54,11 +56,11 @@ export function renderReminder({ store, navigate, toast, state }) {
     options.querySelector("button")?.focus();
   }
 
-  function stepButtons(card, reminder, action) {
+  function stepButtons(card, action) {
     const close = el("a", { class: "btn", href: "/home" }, "Close");
     if (!action) return [close];
     if (action.kind === "later") {
-      return [el("button", { class: "btn primary", type: "button", onclick: () => reply(card, reminder, "later", action.minutes) }, action.label), close];
+      return [el("button", { class: "btn primary", type: "button", onclick: () => reply(card, "later", action.minutes) }, action.label), close];
     }
     // A smaller step, e.g. "Log a glass of water" (the quick log rules apply: HP once per 3 h).
     return [el("button", { class: "btn primary", type: "button", onclick: async () => {
@@ -71,31 +73,33 @@ export function renderReminder({ store, navigate, toast, state }) {
     } }, action.label), close];
   }
 
-  function card(reminder) {
-    const laterMenu = el("div", { class: "actions later-choices", role: "group", "aria-label": "Remind me in", hidden: true });
-    const laterBtn = el("button", { class: "btn", type: "button", "aria-expanded": "false" }, `${REMINDER_COPY.later} ▾`);
-    const c = el("section", { class: "reminder-card", "aria-label": reminder.text });
-    laterMenu.replaceChildren(...LATER_CHOICES.map((m) =>
-      el("button", { class: "btn chip", type: "button", onclick: () => reply(c, reminder, "later", m) }, `${m} min`)));
-    laterBtn.addEventListener("click", () => {
-      const open = laterMenu.hidden;
-      laterMenu.hidden = !open;
-      laterBtn.setAttribute("aria-expanded", String(open));
-      if (open) laterMenu.querySelector("button")?.focus();
-    });
-    c.append(
-      el("p", { class: "reminder-text" }, reminder.text),
-      el("div", { class: "actions" }, [
-        el("button", { class: "btn primary", type: "button", onclick: () => reply(c, reminder, "done") }, doneLabel(reminder.type)),
-        el("button", { class: "btn", type: "button", onclick: () => reply(c, reminder, "not_yet") }, REMINDER_COPY.notYet),
-        laterBtn,
-        laterMenu,
-        el("button", { class: "btn", type: "button", onclick: () => reply(c, reminder, "chat") }, REMINDER_COPY.chat),
-      ]),
-      el("p", { class: "form-error", role: "alert", hidden: true }),
-    );
-    return c;
-  }
+  const laterMenu = el("div", { class: "actions later-choices", role: "group", "aria-label": "Remind me in", hidden: true });
+  const laterBtn = el("button", { class: "btn", type: "button", "aria-expanded": "false" }, `${labels.later ?? REMINDER_COPY.later} ▾`);
+  const c = el("section", { class: "reminder-card", "aria-label": reminder.text });
+  laterMenu.replaceChildren(...LATER_CHOICES.map((m) =>
+    el("button", { class: "btn chip", type: "button", onclick: () => reply(c, "later", m) }, `${m} min`)));
+  laterBtn.addEventListener("click", () => {
+    const open = laterMenu.hidden;
+    laterMenu.hidden = !open;
+    laterBtn.setAttribute("aria-expanded", String(open));
+    if (open) laterMenu.querySelector("button")?.focus();
+  });
+  c.append(
+    el("p", { class: "reminder-text" }, reminder.text),
+    el("div", { class: "actions" }, [
+      el("button", { class: "btn primary", type: "button", onclick: () => reply(c, "done") }, labels.done ?? doneLabel(reminder.type)),
+      el("button", { class: "btn", type: "button", onclick: () => reply(c, "not_yet") }, REMINDER_COPY.notYet),
+      laterBtn,
+      laterMenu,
+      el("button", { class: "btn", type: "button", onclick: () => reply(c, "chat") }, REMINDER_COPY.chat),
+    ]),
+    el("p", { class: "form-error", role: "alert", hidden: true }),
+  );
+  return c;
+}
+
+export function renderReminder({ store, navigate, toast, state }) {
+  const root = el("div", { class: "reminders" });
 
   function draw() {
     const s = store.state;
@@ -107,7 +111,9 @@ export function renderReminder({ store, navigate, toast, state }) {
       ]));
     }
     const due = s.model.reminders_due;
-    root.replaceChildren(...(due.length ? due.map(card) : [el("p", { class: "empty" }, REMINDER_COPY.none), el("a", { class: "btn", href: "/home" }, "Back to Home")]));
+    root.replaceChildren(...(due.length
+      ? due.map((r) => reminderCard(r, { store, navigate, toast }))
+      : [el("p", { class: "empty" }, REMINDER_COPY.none), el("a", { class: "btn", href: "/home" }, "Back to Home")]));
   }
 
   // Draw once from the store; a reply re-renders by navigating, so an open follow-up isn't redrawn away.
