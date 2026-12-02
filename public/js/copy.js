@@ -302,7 +302,6 @@ export const copy = {
     close: "Close",
     saved: SAVED,
     savedOffline: SAVED_OFFLINE,
-    loadError: "Couldn't load reminders.",
     backHome: "Back to Home",
   },
   // S15

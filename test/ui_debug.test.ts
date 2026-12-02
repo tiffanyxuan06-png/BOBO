@@ -9,10 +9,12 @@ import { mountDemoPanel } from "../public/js/views/demo_panel.js";
 import { FakeElement } from "./fake_dom";
 import { renderPreferences } from "../public/js/views/preferences.js";
 import { renderChat, resetChat } from "../public/js/views/chat.js";
-import { renderCareCircle } from "../public/js/views/care_circle.js";
+import { renderCareCircle, renderNudgeInbox } from "../public/js/views/care_circle.js";
+import { renderFaint } from "../public/js/views/faint.js";
+import { renderReminder } from "../public/js/views/reminder.js";
 import { renderColours } from "../public/js/views/colours.js";
 import { renderMemories } from "../public/js/views/memories.js";
-import { renderMemorial } from "../public/js/views/memorial.js";
+import { renderDeath, renderMemorial } from "../public/js/views/memorial.js";
 import { renderStork } from "../public/js/views/stork.js";
 import { openCrisisCard } from "../public/js/views/crisis.js";
 import { installDom, settle } from "./fake_dom";
@@ -38,6 +40,31 @@ function context(api: Record<string, any> = {}, me: any = ME): any {
 let undo = () => {};
 afterEach(() => undo());
 const at = (path: string) => { undo = installDom(path); };
+
+describe("screens that need the account: loading, then error + Retry, then content", () => {
+  const screens: [string, (ctx: any) => any, string][] = [
+    ["/home/reminder", renderReminder, ".empty"],
+    ["/body/faint", renderFaint, ".status"],
+    ["/death", renderDeath, ".btn"],
+    ["/me/rest-mode", renderRestMode, "form"],
+    ["/me/care-circle/nudge", renderNudgeInbox, ".friend-card"],
+  ];
+  for (const [path, render, ready] of screens) {
+    test(path, async () => {
+      at(path);
+      let down = true;
+      const root: any = render(context({ me: async () => { if (down) throw Object.assign(new Error("down"), { status: 500 }); return ME; } }));
+      expect(root.querySelector("[role=status]")).not.toBeNull();
+      await settle();
+      expect(root.querySelector("[role=alert]")).not.toBeNull();
+      down = false;
+      await root.querySelector("[role=alert]").querySelector("button").fire("click");
+      await settle();
+      expect(root.textContent).not.toContain("Retry");
+      expect(root.querySelector(ready)).not.toBeNull();
+    });
+  }
+});
 
 describe("screens opened directly (empty store) show the account's own data", () => {
   test("B1: Preferences shows the saved settings, never the built-in defaults", async () => {

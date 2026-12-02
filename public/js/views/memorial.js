@@ -1,6 +1,7 @@
 // S21b Death screen, S22 Memorial, S23 Tomb detail and the memorial card (prompt 4-C; PRD F14, F11;
 // App Flow S21b, S22, S23, Journey 6 steps 5–6, Journey 8). Unstyled: the design teammate owns the look.
 // The cause of death: owner only, never on a card, never for friends (the server leaves it out for friends).
+import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { cardLines, deathText, lifeSpan, tombText } from "../memorial_rules.js";
@@ -16,7 +17,7 @@ export function renderDeath({ store, state }) {
   const root = el("div", { class: "death" });
   function draw() {
     const m = store.state.model;
-    if (!m) return root.replaceChildren(el("p", { class: "status", role: "status" }, copy.errors.loading));
+    if (!m) return root.replaceChildren(loadStatus({ store, state }, draw));
     if (m.quiet) return root.replaceChildren(el("p", { class: "status" }, copy.memorial.quietNote));
     const last = m.last_pet;
     if (m.pet || !last) return root.replaceChildren(el("a", { class: "btn primary", href: "/home" }, copy.memorial.home));

@@ -1,6 +1,7 @@
 // S21 Faint & revive (prompt 4-C; PRD F14; App Flow S21, Journey 6 step 4). Never shown in quiet hours.
 // Revive (uses 1 of N stars) → "Now pick one care action" (Snack / Water / Rest) → BOBO wakes at 60%.
 // Turn on rest mode → pauses HP and the 24 h revive window; it resumes from the time that was left.
+import { loadStatus } from "./load_status.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
@@ -16,7 +17,7 @@ export function renderFaint({ api, store, navigate, toast, state, onLeave }) {
 
   function draw() {
     const m = store.state.model;
-    if (!m) return root.replaceChildren(el("p", { class: "status", role: "status" }, copy.errors.loading));
+    if (!m) return root.replaceChildren(loadStatus({ store, state }, draw));
     if (m.quiet) return root.replaceChildren(el("p", { class: "status" }, copy.memorial.quietNote), el("a", { class: "btn", href: "/home" }, copy.faint.home));
     const pet = m.pet;
     if (!pet || pet.status !== "fainted") {

@@ -1,5 +1,6 @@
 // Me > Rest mode (prompt 5-A; App Flow S14 "Pick 1–3 days; shows days left this month"; TRD §5.2; uses the
 // 2-A route POST /api/rest-mode). HP doesn't drop while it's on, and a fainted BOBO's revive window pauses.
+import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 
@@ -25,7 +26,7 @@ export function renderRestMode(ctx) {
 
   function draw() {
     const m = store.state.model;
-    if (!m) return root.replaceChildren(el("p", { role: "status" }, copy.errors.loading));
+    if (!m) return root.replaceChildren(loadStatus({ store, state }, draw));
     const intro = el("p", {}, copy.restMode.intro);
     if (m.rest.active_until) {
       root.replaceChildren(intro,

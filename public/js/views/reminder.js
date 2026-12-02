@@ -1,6 +1,7 @@
 // S7 Reminder card (prompt 4-A; PRD F03; App Flow S7, Journey 3). Opened from the Home banner or the 🔔.
 // Shows every waiting reminder; each has the 4 replies: Done / Not yet / Remind me later ▾ / Chat with BOBO.
 // The same card also sits in Home's dialogue box under BOBO (Concept F), with the design's shorter labels.
+import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { doneLabel, LATER_CHOICES } from "../reminder_rules.js";
@@ -105,15 +106,9 @@ export function renderReminder({ store, navigate, toast, state }) {
   const root = el("div", { class: "reminders" });
 
   function draw() {
-    const s = store.state;
-    if (!s.model && s.loading) return root.replaceChildren(el("p", { class: "status", role: "status" }, copy.errors.loading));
-    if (!s.model) {
-      return root.replaceChildren(el("div", { class: "status", role: "alert" }, [
-        el("p", {}, s.error ?? copy.reminder.loadError),
-        el("button", { class: "btn", type: "button", onclick: () => store.load({ userId: state.user?.id }) }, copy.errors.retry),
-      ]));
-    }
-    const due = s.model.reminders_due;
+    const m = store.state.model;
+    if (!m) return root.replaceChildren(loadStatus({ store, state }, draw));
+    const due = m.reminders_due;
     root.replaceChildren(...(due.length
       ? due.map((r) => reminderCard(r, { store, navigate, toast }))
       : [el("p", { class: "empty" }, copy.reminder.none), el("a", { class: "btn", href: "/home" }, copy.reminder.backHome)]));

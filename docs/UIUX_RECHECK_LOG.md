@@ -1485,3 +1485,17 @@ Checked and already real: username and email (S14), pet name, HP, stars, growth,
 | 4 | – | TEST ADDED | Every `copy` / `assets` / `config` value a screen uses exists | `test/check_hardcode.test.ts` | – |
 
 Checked: `bun test` 614 pass, 0 fail; click-through at 390 px 46/46 with 0 console or network errors; sweep of 33 screens with 0 errors, 0 broken images and no horizontal scroll.
+
+
+### Phase 5: PRD criteria and states
+
+| Phase | Screen (S#) | Type | What | File:line | Fix / reason |
+| --- | --- | --- | --- | --- | --- |
+| 5 | S4, S21 | FIXED | PRD CRITERION NOT MET: revive stars 1.89:1 | `css/app.css` `.stars` | Concept F's star colour kept; each star gets a 1 px outline in `--color-warning` (5.9:1 on white), so the count can be read. Cindy can confirm the look |
+| 5 | S21, S21b, S14 rest mode | NEW BUG FOUND, FIXED | "Loading…" forever when the account could not be loaded | `views/faint.js`, `memorial.js`, `rest_mode.js` | Shared `views/load_status.js`: loading, then the error with Retry |
+| 5 | S20 | NEW BUG FOUND, FIXED | "No messages from friends right now." while loading or after an error (a false empty state) | `views/care_circle.js` | Same `load_status.js`; the empty line shows only once the account is loaded |
+| 5 | S7 | NEW BUG FOUND, FIXED | Retry loaded the account but never redrew the screen | `views/reminder.js` | Same `load_status.js` |
+| 5 | – | TEST ADDED | 5 tests: loading, error, Retry, content on S7, S20, S21, S21b, rest mode | `test/ui_debug.test.ts` | – |
+| 5 | all | FIXED | Empty / loading / error states checked on real screens | – | 17 screens opened with the network failing, hanging and answering 500: Home, Body, Memories, Memory, Memorial, Tomb, Replay and the rest show loading and an error with Retry. Chat keeps its AI disclosure, greeting and input (its messages are in memory only), and shows the send error with the text kept. Empty states: new account (Home quests, Body, Memories, Memorial, Replay) in the click-through |
+| 5 | all | FIXED | Accessibility audit at 360 / 390 / 430 px, 26 screens | – | 0 controls under 44 px, 0 unnamed controls, 0 images without `alt`, 0 text pairs under 4.5:1 (3:1 large) on solid backgrounds, no sideways scroll, focus ring visible on every Tab stop of Home. The audit was checked against a planted bad button and pale text. Text over pictures (window label, lock tags) sits on its own solid label |
+| 5 | S8, S11, S14, S18, S22 and others | STILL OPEN | Remaining PARTIAL MATCH rows | – | Each needs a design (Cindy), pending art, or behaviour that isn't approved (U#); see the status table in Phase 7 |

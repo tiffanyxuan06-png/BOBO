@@ -897,6 +897,7 @@ body.home-screen .topbar h1 {
 }
 .stars {
   color: var(--color-star);
+  -webkit-text-stroke: var(--line-1) var(--color-warning); /* the count must be readable: 5.9:1 on white */
   letter-spacing: var(--track-minus-1px);
 }
 .ib {

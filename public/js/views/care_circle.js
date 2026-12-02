@@ -1,6 +1,7 @@
 // S18 Care Circle, S19 hard-day share sheet, S20 friend nudges (prompt 4-D; PRD F07; App Flow S18–S20,
 // Journeys 5 and 8). Friends are added only by exact username (no invite links or QR). A friend's card shows only
 // friend_cards_full: pet name, colour, look, vibe weather and last check-in. Unstyled: the design teammate owns it.
+import { loadStatus } from "./load_status.js";
 import { assets } from "../assets.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
@@ -122,7 +123,8 @@ export function renderCareCircle({ api, store, toast, state }) {
           el("button", { class: "btn", type: "button", onclick: (e) => act(e.currentTarget, () => api.friendDecline(r.id)) }, copy.careCircle.decline),
         ]),
       ]));
-      const nudges = store.state.model?.nudges ?? [];
+      if (!store.state.model) return root.replaceChildren(loadStatus({ store, state }, draw));
+    const nudges = store.state.model.nudges;
       list.replaceChildren(...[
         // V8 pixel sub-line under the "Care Circle" title (count only, from the existing friends list).
         el("p", { class: "cc-subline" }, copy.careCircle.count(v.friends.length, v.max)),
@@ -165,7 +167,8 @@ export function renderCareCircle({ api, store, toast, state }) {
 export function renderNudgeInbox({ api, store, toast, state }) {
   const root = el("div", { class: "nudge-inbox" });
   function draw() {
-    const nudges = store.state.model?.nudges ?? [];
+    if (!store.state.model) return root.replaceChildren(loadStatus({ store, state }, draw));
+    const nudges = store.state.model.nudges;
     if (!nudges.length) return root.replaceChildren(el("p", { class: "empty" }, copy.careCircle.noNudges), el("a", { class: "btn", href: "/me/care-circle" }, copy.careCircle.back));
     root.replaceChildren(el("ul", { class: "list-plain" }, nudges.map((n) => {
       const done = async (button, hug) => {
