@@ -1621,6 +1621,20 @@ legend {
 .chat-composer .field-error {
   grid-column: 1 / -1;
 }
+/* Care mode: help lines under the chat while BOBO keeps comforting (behaviour only; the design teammate restyles). */
+.care-card {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-rose);
+  border-radius: var(--radius);
+  background: var(--color-rose-soft);
+  max-height: 40dvh; /* BOBO's reply stays in view above the open card */
+  overflow-y: auto;
+}
+.care-card summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
 /* Safety fallback / safety mode: "Need help highlighted" (PRD §10, App Flow Journey 4). */
 .help-btn[data-highlight] {
   outline: 3px solid var(--danger);
