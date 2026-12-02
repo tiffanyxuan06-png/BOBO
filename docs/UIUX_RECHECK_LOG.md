@@ -1521,3 +1521,155 @@ Data swap test: Aina, Jason and a new account, each given its own pet name and H
 | new account | yes | yes | yes | none |
 
 Values that were the same for all three: "0/3 done" (true for all three at that moment), the quest notes' HP and goal words (NOT DONE – missing API, Phase 3), the note counter "0 / 500" and tag limit (limits), and "2 days" (a rest-mode choice).
+
+
+### Phase 7: full regression and hand over
+
+#### Results
+
+| Check | Phase 0 baseline | Now |
+| --- | --- | --- |
+| `bun test` | 598 pass, 0 fail | 621 pass, 0 fail (23 added; no existing test changed or removed) |
+| `bun scripts/check_hardcode.ts` | 389 values (before Phase 4) | "No hard-coded values found." |
+| Click-through 360 / 390 / 430 px | – | 46/46 steps pass at each width (one of them, the S19 sheet, was not offered, so it only checks that the step does not break); 0 steps with a console or network error. Run before the two hover fixes below (colours only) |
+| Sweep of 33 screens at 390 px (+ desktop) | `/favicon.ico` and music 404, 401 on Need help | 0 errors, 0 broken images, no sideways scroll |
+| `server/**`, database, rules, `api.js`, `store.js`, `pet.js` | – | Unchanged, except one line in `home_rules.js` (`normalizeMe` keeps `settings.timezone`, Phase 1 B10) |
+| Wording | – | Every old string compared with the new files: all word for word (11 differ only in form: template functions, HTML templates, or text no screen showed) |
+
+Click-through covers: sign up (18+, PDPA), sign in, sign out, first run with Skip and reduced motion, Home actions, mood check-in, quick log, reminder replies and follow-up, faint / revive / death / new BOBO (demo clock), Care Circle (hug, search, add, accept, decline, inbox), Chat send / backup label / Retry, safety mode, Body (empty, load demo week), Memories (filter, search, edit, delete, Ask), Replay, Memorial and flowers, Me (music, rest mode, colours, delete chats + memories, delete everything on a throwaway account), Watch, About.
+
+The stress check, faint and death pages in the screenshots (`S17`, `S21`, `S21b`) are the direct-link pages with a healthy BOBO, not the active states; the active faint and death states were clicked with the demo clock.
+
+Not covered: live AI replies (no working AI locally; backup replies only), the S9 memory card (the AI proposes it), the S19 hard-day sheet (not offered in the run), the S17 stress check when the server says one is due (its Not now button was used), share sheet of a real phone, real devices and screen readers.
+
+Screenshots: `docs/uiux_screens/debugged/` (one per screen at 390 px, plus `desktop_home.png`).
+
+Review (`/ecc:code-review`, local mode, whole branch): 0 critical, 0 high. `innerHTML` in `views/auth.js` is filled from `copy.js` only (no user data). `home.js` and `app.js` hold long functions, as before this branch.
+
+#### New in this phase
+
+| Phase | Screen (S#) | Type | What | File:line | Fix / reason |
+| --- | --- | --- | --- | --- | --- |
+| 7 | all | NEW BUG FOUND, FIXED | Need help on hover: 3.91:1 (the Phase 5 audit did not test hover) | `css/app.css` `.help-btn:hover` | Background is now `--surface`: 5.34:1 |
+| 7 | all | NEW BUG FOUND, FIXED | Main buttons on hover: 3.91:1 | `css/app.css` `.btn.primary:hover` | Mixed with `--text` instead of `--surface`: 5.91:1 |
+| 7 | S17, S21 | STILL OPEN | Long page titles are cut off at 390 px ("Stress c…", "Faint an…") beside the demo badge, music and Need help | `css/app.css` `.topbar h1` | Top bar layout is Cindy's decision (log line 82) |
+| 7 | S17 | STILL OPEN | B13: `/body/stress` by direct link shows only a title and one sentence | `app.js` `placeholderView` | S17 is a sheet (App Flow); the page serves Demo Controls' screen list |
+
+B11 (music 404, "STILL OPEN → Phase 4" in the Phase 1 table) was fixed in Phase 4.
+
+#### Status of every original item (log line = line in this file)
+
+| Log line | Screen | Item | Status | Reason |
+| --- | --- | --- | --- | --- |
+| 70 | all | PRD v3.1 vs v3.3 | STILL OPEN | Team decision |
+| 71 | nav | Three tab bars | STILL OPEN | Cindy / team decision (C8) |
+| 72 | S1 | "Take the quick tour" vs "Start" | STILL OPEN | `test/tutorial.test.ts` locks "Start"; Cindy decision |
+| 73 | S1, S1b | Demo accounts inside Sign in (C6) | STILL OPEN | Behaviour change, not approved here |
+| 74 | S27 | Demo Controls removed (C7) but shipped | STILL OPEN | Team decision; now for demo accounts only (B14) |
+| 75 | S4 | Emotion v2.2 states without code | STILL OPEN | Needs behaviour and draft art |
+| 76 | S4, S16 | Busy / high faces 33 / 34 | STILL OPEN | Locked (C14); Cindy decision |
+| 77 | all | 404 on three screens | FIXED | Music path (B11) and favicon (B12) |
+| 78 | all | Tab bar V8 vs Concept F | STILL OPEN | Two approved designs disagree; Cindy decision |
+| 79 | all | Need help chip 14 px | STILL OPEN | Kept for legibility; Cindy can confirm |
+| 80 | all | Self-hosted fonts | NOT IN SCOPE | Earlier team decision, no defect |
+| 81 | all | Emotes not copied twice | NOT IN SCOPE | Same files; paths now in `assets.js` |
+| 82 | all | Shared top bar | STILL OPEN | Cindy decision; keeps Need help on every screen |
+| 83 | S4 | ♡ hugs pill | STILL OPEN | Nav C8; the pill shows only for real unread hugs |
+| 84 | S4 | Differences from Concept F | STILL OPEN | Cindy decision |
+| 85 | S4 | Final room art | STILL OPEN | Art missing (M8); `assets.room.placeholder` |
+| 86 | S4, S16 | Window opens Body | FIXED | Already met (C9); re-tested |
+| 87 | S5 | Check-in as its own screen | STILL OPEN | Pending design |
+| 88 | S6 | No quick-log design | STILL OPEN | Cindy decision |
+| 89 | S7 | Reminder list layout | STILL OPEN | Cindy decision; Retry fixed in Phase 5 |
+| 90 | all | `--tabbar-h`, toast position | FIXED | Toast no longer blocks taps (B5) |
+| 91 | all | Favicon 404 | FIXED | B12 |
+| 92 | S18 | V8 island, partly | STILL OPEN | See 93, 95, 96 |
+| 93 | S18 | Garden page, ⋯, effects | STILL OPEN | Needs behaviour |
+| 94 | S18 | "Invite a friend" | NOT IN SCOPE | Forbidden (CLAUDE.md rule 1) |
+| 95 | S18 | Island map, Together / Me-time | NOT IN SCOPE | P1 |
+| 96 | S18 | Recent care | NOT DONE – missing API | `GET /api/nudges/history` |
+| 97 | S18 | "Cheer up" | NOT IN SCOPE | Not in PRD P0 or the API |
+| 98 | S18 | Mood-weather emoji | STILL OPEN | Two of five icons drawn; Cindy |
+| 99 | S18 | Hug / Memorial labels | FIXED | Checked: buttons work, names readable |
+| 100 | S19, S20 | Sheet and inbox layouts | STILL OPEN | No design; S20 false empty state fixed (Phase 5) |
+| 101 | S1 | Welcome v5 layout | STILL OPEN | Pending Cindy |
+| 102 | S1 | Button labels | STILL OPEN | Same as 72 |
+| 103 | S2 | Q7 lines | FIXED | Word for word in `copy.stork`; layout is 104 |
+| 104 | S2 | 9 s storyboard | STILL OPEN | Needs behaviour and art |
+| 105 | S2 | Stork art, box, sounds | STILL OPEN | Art missing (M8) |
+| 106 | S2 | Colour hint vs C4 | STILL OPEN | U17; team decision |
+| 107 | S25 | Tour on live Home | STILL OPEN | Behaviour |
+| 108 | S25, S1 | Tabs hidden | FIXED | Already met |
+| 109 | S26 | Headings of v5 | STILL OPEN | Pending design |
+| 110 | S3 | No layout | STILL OPEN | Cindy; saved values fixed (B1) |
+| 111 | S1–S2 | Silent colour unlock | NOT IN SCOPE | Intended (D21) |
+| 112 | S8 | Chat v5 | STILL OPEN | Pending design |
+| 113 | S8 | Name tag, date chip, ⋯ menu | STILL OPEN | Cindy; the pet's own name is now known (B6) |
+| 114 | S8 | States not clicked | FIXED in part | Backup label, Retry, typing and offline re-tested; live AI not |
+| 115 | S9 | Memory card | STILL OPEN | Pending design; needs a live AI proposal to test |
+| 116 | S10 | Not restyled | NOT IN SCOPE | Safety wording and layout kept |
+| 117 | S16 | Cards | STILL OPEN | Pending design |
+| 118 | S16 | v4 layout, 7-day dates | STILL OPEN | Needs behaviour (C10) |
+| 119 | S16 | Workout not shown | NOT IN SCOPE | U12 |
+| 120 | S11 | Polaroid layout | STILL OPEN | Reference board only; Cindy |
+| 121 | S12, S13 | Layouts | STILL OPEN | No approved design |
+| 122 | S22, S23 | V8 memorial, partly | STILL OPEN | Art and behaviour |
+| 123 | S21, S21b | No screen design | STILL OPEN | Cindy; stuck "Loading…" fixed (Phase 5) |
+| 124 | S14 | Me board, More sheet | STILL OPEN | Reference / C8 |
+| 125 | S15 | No watch design | STILL OPEN | Cindy |
+| 126 | S24 | No About design | STILL OPEN | Cindy |
+| 127 | S27 | Same as 74 | STILL OPEN | Team decision |
+| 128 | S3, S14 | No layouts | STILL OPEN | Cindy; "null" on Colours fixed (B9) |
+| 129 | all | Token from unapproved file | NOT IN SCOPE | None was used |
+| 130 | S4 | Star contrast 1.89:1 | FIXED | 5.9:1 outline (Phase 5) |
+| 131 | S8, S10 | "hello BOBO" → safety reply | NOT IN SCOPE (backend) | The guard fails closed; server / RunPod |
+| 132 | all | Flows not clicked | FIXED in part | All done except live AI, hard-day sheet and a phone's share sheet |
+
+#### PRD acceptance checklist, re-marked
+
+| Area | Before | Now | Reason |
+| --- | --- | --- | --- |
+| Welcome and onboarding | Partial | Partial | All flows pass; storyboard, art and sounds missing |
+| Home (S4–S7) | Partial | Partial | Star contrast, toast, room label and clock fixed; room art is a placeholder, hugs pill undecided |
+| Chat (S8–S10) | Partial | Partial | Name and states fixed; live AI not verifiable here |
+| Memories (S11–S13) | Partial | Partial | All flows and states pass; layout not approved |
+| Life Replay (S13) | Partial | Partial | 9:16 / 1:1 and hidden-by-default stats pass; phone share sheet not tested |
+| Me (S14) | Met | Met | Re-tested, saved settings fixed |
+| Watch (S15) | Partial | Partial | Opens, shared state; no design |
+| Body (S16–S17) | Partial | Partial | Empty, demo week, gaps pass; v4 layout and dates need behaviour |
+| Care Circle (S18–S20) | Met | Met | Re-tested incl. decline and privacy |
+| Faint and Memorial (S21–S23) | Partial | Partial | Faint, revive, death and new BOBO now clicked and pass; V8 memorial partly built |
+| About (S24) | Met | Met | Wording unchanged |
+| Every screen | Partial | Met, except items above | Loading, empty and error states forced and seen; 44 px, 4.5:1, focus, names, no sideways scroll |
+
+#### Counts in the Debug pass
+
+Phases 1–7 log entries, and the 63 original items above. An item can be in both columns.
+
+| Type | Log entries | Original items |
+| --- | --- | --- |
+| FIXED | 11 | 8 |
+| FIXED in part | 0 | 2 |
+| HARDCODE KEPT (reason) | 13 | 0 |
+| HARDCODE REMOVED | 13 | 0 |
+| NEW BUG FOUND (all fixed) | 12 | 0 |
+| NOT DONE – missing API | 5 | 1 |
+| NOT IN SCOPE | 0 | 9 |
+| NOT IN SCOPE (backend) | 2 | 1 |
+| STILL OPEN | 3 | 42 |
+| TEST ADDED | 5 | 0 |
+
+#### Top 10 still open
+
+| # | Item | Owner |
+| --- | --- | --- |
+| 1 | Live AI: the guard endpoint fails, so Chat gives the safety reply ("hello BOBO") | backend / RunPod |
+| 2 | Tab bar and ♡ hugs pill (C8 / D27 / v3.1) and which PRD version rules | Cindy + team decision |
+| 3 | S1 labels "Start" vs "Take the quick tour", demo entry place (C6) | Cindy decision, then frontend + the test's owner |
+| 4 | `quests[].hp` and goal, `stress.source`, demo-account list in the API | backend |
+| 5 | Recent care: `GET /api/nudges/history` | backend |
+| 6 | Banner texts that say "BOBO" instead of the pet's name | Cindy decision |
+| 7 | Final art and sounds: room, stork, box, music (`assets.music`), QR, favicon | Cindy |
+| 8 | Stork 9 s storyboard; tutorial on live Home | frontend, after approval |
+| 9 | Body v4 layout with 7-day dates (C10) | frontend, after approval |
+| 10 | Demo Controls (C7) kept or removed; colour unlock rule (C4 / U17) | team decision |

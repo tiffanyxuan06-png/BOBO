@@ -189,7 +189,7 @@ h3 {
 }
 
 .help-btn:hover {
-  background: color-mix(in srgb, var(--color-rose) 12%, var(--color-rose-soft));
+  background: var(--surface);
 }
 
 /* Chunky buttons press down on tap (previews' .chip:active). */
@@ -405,7 +405,7 @@ code {
 }
 
 .btn.primary:hover {
-  background: color-mix(in srgb, var(--primary) 85%, var(--surface));
+  background: color-mix(in srgb, var(--primary) 85%, var(--text));
 }
 
 .btn.danger {
