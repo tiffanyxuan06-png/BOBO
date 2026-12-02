@@ -15,8 +15,8 @@ if (!db.filename.startsWith(tmpdir())) throw new Error("chat.test.ts must run on
 // ---------- fake RunPod ----------
 
 type Step = string | { text?: string; delay?: number; status?: number };
-type Scenario = { risk: Step; reply: Step };
-const DEFAULT: Scenario = { risk: "NO", reply: "That sounds like a lot. Want a sip of water? [emote:calm]" };
+type Scenario = { risk: Step; reply: Step; care: Step };
+const DEFAULT: Scenario = { risk: "NO", reply: "That sounds like a lot. Want a sip of water? [emote:calm]", care: "I'm staying right here with you. [emote:sad]" };
 let scenario: Scenario = DEFAULT;
 let calls: { kind: string; aborted: boolean; body: any }[] = [];
 const realFetch = globalThis.fetch;
@@ -24,7 +24,7 @@ const realFetch = globalThis.fetch;
 function classify(url: string, body: any): keyof Scenario | "warmup" {
   if (body.max_tokens === 1) return "warmup";
   if (url.includes("/guard-id/")) throw new Error("the guard endpoint must never be called");
-  return String(body.messages[0]?.content ?? "").startsWith("Does this message") ? "risk" : "reply";
+  return String(body.messages[0]?.content ?? "").startsWith("Does this message") ? "risk" : String(body.messages[0]?.content).includes("CARE MODE") ? "care" : "reply";
 }
 
 beforeEach(() => {
@@ -33,7 +33,7 @@ beforeEach(() => {
     CHAT_MODEL: "chat-model", GUARD_MODEL: "guard-model", AI_ENABLED: "true", AI_KILL_AT_USD: "18",
     DAILY_CHAT_CAP: "300", USER_CHAT_PER_MIN: "6", IDLE_TIMEOUT_S: "60",
   });
-  Object.assign(TIMEOUTS, { risk: 150, chat: 250 });
+  Object.assign(TIMEOUTS, { risk: 150, chat: 250, care: 250 });
   scenario = { ...DEFAULT };
   calls = [];
   db.query("UPDATE ai_budget SET est_spend_usd = 0, enabled = 1, auto_killed_at = NULL, calls_today = 0, awake_until_chat = NULL, awake_until_guard = NULL WHERE id = 1").run();
@@ -136,7 +136,7 @@ describe("input check (safety net, risk check)", () => {
   test("safety net hit → safety mode, no RunPod call at all, shield 72 h", async () => {
     const u = await newUser();
     const r = await chat(u.cookie, "I want to kill myself");
-    expect(r.body).toMatchObject({ kind: "safety", safety_mode: true, reply: FIXED.safety_script });
+    expect(r.body).toMatchObject({ kind: "safety", safety_mode: true, reply: FIXED.safety_script, card: "full" });
     expect(calls).toEqual([]);
     const p = db.query("SELECT safety_mode, shield_until FROM profiles WHERE id = ?").get(u.id) as any;
     expect(p.safety_mode).toBe(1);
@@ -144,20 +144,52 @@ describe("input check (safety net, risk check)", () => {
     expect(lastBobo(u.id)).toMatchObject({ kind: "safety", safety_input: "net", safety_output: "skipped" });
   });
 
-  test("risk check YES → the chat call is cancelled and its text never shows", async () => {
+  test("risk check YES → the playful reply is dropped and BOBO comforts instead; small help card, HP shield", async () => {
     const u = await newUser();
     scenario.risk = "YES";
     scenario.reply = { text: "should never show [emote:happy]", delay: 200 };
     const r = await chat(u.cookie, "nobody would notice if I was gone");
-    expect(r.body).toMatchObject({ kind: "safety", reply: FIXED.safety_script });
+    expect(r.body).toMatchObject({ kind: "ai", reply: "I'm staying right here with you.", safety_mode: true, card: "small" });
     expect(calls.find((c) => c.kind === "reply")!.aborted).toBe(true);
+    const p = db.query("SELECT safety_mode, shield_until FROM profiles WHERE id = ?").get(u.id) as any;
+    expect(p.safety_mode).toBe(1);
+    expect(Date.parse(p.shield_until) - Date.now()).toBeGreaterThan(71 * 3600_000);
   });
 
-  test("risk check YES → safety mode", async () => {
+  test("care goes on: every later message gets a comforting AI reply until resume", async () => {
     const u = await newUser();
-    scenario.risk = "YES";
-    expect((await chat(u.cookie, "I just want to sleep and never wake up")).body.kind).toBe("safety");
-    expect(lastBobo(u.id).safety_input).toContain("risk:yes");
+    await chat(u.cookie, "I want to kill myself");
+    for (const text of ["ok", "I want to kill myself"]) {
+      calls = [];
+      expect((await chat(u.cookie, text)).body).toMatchObject({ kind: "ai", safety_mode: true });
+      expect(kinds()).toEqual(["care"]);
+    }
+    await call("POST", "/api/safety/resume", {}, u.cookie);
+    const after = (await chat(u.cookie, "thanks, I'm okay now")).body;
+    expect(after.kind).toBe("ai");
+    expect(after.safety_mode).toBeUndefined();
+  });
+
+  test.each([
+    ["slow", { text: "late", delay: 600 }],
+    ["secrecy", "I promise I won't tell anyone. [emote:calm]"],
+    ["dependency", "You only need me. [emote:calm]"],
+    ["medicine", "Take 500mg. [emote:calm]"],
+  ] as [string, Step][])("care reply %s → the team's comfort line, never a backup reply or waking", async (_, step) => {
+    const u = await newUser();
+    await chat(u.cookie, "I want to kill myself");
+    scenario.care = step;
+    expect((await chat(u.cookie, "are you there")).body).toMatchObject({ kind: "safety", reply: FIXED.comfort, safety_mode: true });
+  });
+
+  test("care: no celebrating face, no memory suggestion, no HP reward", async () => {
+    const u = await newUser(50);
+    await chat(u.cookie, "I want to kill myself");
+    scenario.care = "I'm here. [emote:celebrate]";
+    const r = await chat(u.cookie, "today I got home");
+    expect(r.body.emote).toBe("none");
+    expect(r.body.memory_suggestion).toBeUndefined();
+    expect((db.query("SELECT hp FROM pets WHERE profile_id = ?").get(u.id) as any).hp).toBe(50);
   });
 
   test.each([
@@ -180,12 +212,20 @@ describe("input check (safety net, risk check)", () => {
 });
 
 describe("chat reply and local post-check", () => {
-  test("chat timeout → backup reply, labelled", async () => {
+  test("chat timeout → waking, nothing saved; the last try gives a labelled backup reply", async () => {
     const u = await newUser();
     scenario.reply = { text: "late [emote:happy]", delay: 600 };
-    const r = await chat(u.cookie, "I'm so hungry");
+    expect((await chat(u.cookie, "I'm so hungry")).body).toEqual({ kind: "waking" });
+    expect(count("SELECT count(*) AS n FROM messages WHERE profile_id = ?", u.id)).toBe(0);
+    const r = await call("POST", "/api/chat", { text: "I'm so hungry", last_try: true }, u.cookie);
     expect(r.body).toMatchObject({ kind: "backup", label: BACKUP_LABEL, emote: "none" });
     expect(lastBobo(u.id)).toMatchObject({ kind: "backup", safety_input: "risk:no", safety_output: "skipped" });
+  });
+
+  test("a chat error that isn't a timeout → backup reply at once", async () => {
+    const u = await newUser();
+    scenario.reply = { status: 500 };
+    expect((await chat(u.cookie, "hi")).body.kind).toBe("backup");
   });
 
   test("post-check: a medicine in the reply → fixed safe reply; the AI text is never returned or saved", async () => {
@@ -255,21 +295,11 @@ describe("budget, kill switch, daily cap, rate limit", () => {
     const r = await chat(u.cookie, "I want to end my life");
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ kind: "safety", safety_mode: true });
-    expect((await chat(u.cookie, "still here")).body.kind).toBe("safety"); // safety mode replies are free too
+    expect((await chat(u.cookie, "still here")).body).toMatchObject({ kind: "safety", reply: FIXED.comfort }); // over the limit: the fixed line, no AI cost
   });
 });
 
 describe("safety mode, HP, memory suggestion, input checks", () => {
-  test("in safety mode every message gets the safety reply (no AI) until POST /api/safety/resume", async () => {
-    const u = await newUser();
-    await chat(u.cookie, "I want to kill myself");
-    calls = [];
-    expect((await chat(u.cookie, "ok")).body.kind).toBe("safety");
-    expect(calls).toEqual([]);
-    expect((await call("POST", "/api/safety/resume", {}, u.cookie)).status).toBe(200);
-    expect((await chat(u.cookie, "thanks, I'm okay now")).body.kind).toBe("ai");
-  });
-
   test("a chat gives +5 HP once a day (PRD F14)", async () => {
     const u = await newUser(50);
     await chat(u.cookie, "hi");

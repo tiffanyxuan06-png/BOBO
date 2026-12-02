@@ -35,7 +35,7 @@ beforeEach(() => {
     CHAT_MODEL: "chat-model", GUARD_MODEL: "guard-model", AI_ENABLED: "true", AI_KILL_AT_USD: "18",
     DAILY_CHAT_CAP: "300", USER_CHAT_PER_MIN: "100", IDLE_TIMEOUT_S: "60",
   });
-  Object.assign(TIMEOUTS, { risk: 150, chat: 250 });
+  Object.assign(TIMEOUTS, { risk: 150, chat: 250, care: 250 });
   scenario = { ...DEFAULT };
   calls = [];
   db.query("UPDATE ai_budget SET est_spend_usd = 0, enabled = 1, auto_killed_at = NULL, calls_today = 0 WHERE id = 1").run();

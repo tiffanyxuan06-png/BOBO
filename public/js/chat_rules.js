@@ -11,6 +11,11 @@ export const QUICK_REPLIES = ["I had a good day", "I'm feeling tired", "Can we j
 // After 30 minutes of continuous chat (PRD §12 "Suggest a break"; App Flow Journey 4 step 6). The chat stays open.
 export const BREAK_TEXT = "We've been chatting for a while. How about a little break to stretch or get some water? I'll be right here.";
 
+// The AI server sleeps when nobody chats; waking it can take about 3 minutes. Up to 8 tries of 20 s, 5 s apart.
+export const WAKING_TEXT = "BOBO is waking up… this can take a few minutes the first time.";
+export const WAKE_TRIES = 8;
+export const WAKE_WAIT_MS = 5000;
+
 export const BACKUP_LABEL = "backup reply";
 export const TEXT_LIMIT = 1000; // TRD §12: chat ≤ 1,000 characters (the server checks it too)
 
@@ -41,10 +46,10 @@ export function uiFor(r) {
   return {
     text: r.reply,
     kind,
-    // Safety mode takes over: the crisis card (2-C) opens. Phase 5 completes S10.
-    crisis: kind === "safety" || r.safety_mode === true,
+    // Care mode: the chat stays open and a help card shows ("small" = folded, "full" = open).
+    card: r.safety_mode ? (r.card ?? "small") : null,
     // Safety fallback (and safety mode): "Need help highlighted".
-    highlightHelp: kind === "safety" || kind === "safety_fallback",
+    highlightHelp: r.safety_mode === true || kind === "safety_fallback",
     // AI slow, failed, off or out of credit: labelled "backup reply" + Retry.
     label: kind === "backup" ? (r.label ?? BACKUP_LABEL) : null,
     retry: kind === "backup",

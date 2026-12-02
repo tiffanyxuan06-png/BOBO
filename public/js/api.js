@@ -51,7 +51,7 @@ export const api = {
   loadDemoWeek: () => request("POST", "/api/demo/load-week", {}),
 
   // Prompt 3-B. Chat (TRD §6.2): one checked reply per message, no streaming.
-  chat: (text) => request("POST", "/api/chat", { text }),
+  chat: (text, last_try = false) => request("POST", "/api/chat", { text, last_try }),
   chatWarmup: () => request("POST", "/api/chat/warmup", {}),
 
   // Prompt 3-C. Memories (own only) and Ask BOBO (answers only from saved memories).

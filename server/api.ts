@@ -287,7 +287,7 @@ async function demoFamily(req: Request, url: URL): Promise<Response> {
 
 // ---------- Chat (prompt 3-A; TRD §6.2–§6.6) ----------
 
-// POST /api/chat { text }: 1–1,000 characters. Rate limit → 429 with the fixed "slow down" reply.
+// POST /api/chat { text, last_try? }: 1–1,000 characters. last_try: a backup reply instead of "waking". Rate limit → 429 with the fixed "slow down" reply.
 async function postChat(req: Request, ip: string): Promise<Response> {
   const user = requireUser(req);
   if (user instanceof Response) return user;
@@ -296,7 +296,7 @@ async function postChat(req: Request, ip: string): Promise<Response> {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text) return fail(400, "Type a message first.", "text");
   if ([...text].length > TEXT_MAX) return fail(400, `Keep messages under ${TEXT_MAX} characters.`, "text");
-  const r = await runChat(user, text, ip);
+  const r = await runChat(user, text, ip, body.last_try === true);
   return r.status === 200 ? json(r.body) : fail(r.status, r.error);
 }
 

@@ -74,6 +74,11 @@ describe("output filter (team decision 30 Nov): medicines, doses, real-world act
     expect(checkReply(reply).ok).toBe(false);
   });
 
+  test("a pet may play and cuddle in its own little world", () => {
+    for (const r of ["Let's go to sleep early tonight!", "Can I make you smile?", "Let's eat together, I have a seed!"]) expect({ r, ok: checkReply(r).ok }).toEqual({ r, ok: true });
+    expect(checkReply("I can make you coffee.").ok).toBe(false);
+  });
+
   test("suggesting the user takes a short walk alone is fine", () => {
     expect(checkReply("A short walk outside could feel nice. Want to try five minutes?").ok).toBe(true);
   });

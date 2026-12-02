@@ -1,5 +1,7 @@
 # App Flow: BOBO
 
+> **Care mode, 3 Dec 2026 (prototype, pending team review; replaces the "fixed script, no AI reply" rule).** Keyword hit: the fixed line "I'm really glad you told me. Are you safe right now?" with the open help card. Risk check YES: BOBO answers with a comforting AI reply (care prompt) and a folded help card. The chat is never locked: BOBO keeps comforting until "I'm okay to continue". Every care reply passes the local check plus a care list; if the AI fails, a fixed comfort line. No HP reward or memory card; HP is frozen 72 h. Timeouts: risk 20 s, chat 20 s, care 15 s. A chat timeout shows "BOBO is waking up…" and the app sends the text again (up to 8 tries) before a backup reply.
+
 Nov 29, 2026 · Matches **BOBO PRD v3.1**, **BOBO TRD v1** and **Team brief v3.1** (screen numbers S1–S27 are the same everywhere).
 
 This document says, screen by screen and tap by tap, where every user can go and what happens. When it disagrees with the PRD, the PRD wins.

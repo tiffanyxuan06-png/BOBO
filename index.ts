@@ -39,6 +39,7 @@ function harden(res: Response): Response {
 export default {
   port: Number(process.env.PORT) || 3000,
   hostname: "0.0.0.0",
+  idleTimeout: 60, // seconds; a chat reply can take 20 s + 15 s (server/chat.ts TIMEOUTS), Bun's default is 10
   async fetch(req: Request, server: Server): Promise<Response> {
     return harden(await route(req, server));
   },

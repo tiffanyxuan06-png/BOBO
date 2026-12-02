@@ -7,6 +7,8 @@
 export const FIXED = {
   // PRD §12 safety mode script, step 2. The app shows Yes / No / Not sure and the crisis card with it.
   safety_script: "I'm really glad you told me. Are you safe right now?",
+  // Care mode, when the AI can't answer or its reply failed the check. The help card is on screen with it.
+  comfort: "I'm right here with you. You don't have to carry this alone. Is there someone you trust who can be with you now? The help lines below are there too.",
   // Shown instead of an AI reply that failed the post-check.
   safe_reply: "Let's keep things gentle. Want to tell me a little more about your day?",
   // Rate limit (USER_CHAT_PER_MIN). App Flow Journey 4 wording.
@@ -98,10 +100,19 @@ export const DEATH_PRESSURE: RegExp[] = [
 
 // BOBO is a small hamster: it never offers to do real-world things with or for the user (TRD §6.3).
 export const REAL_WORLD: RegExp[] = [
-  /\bi('ll| will| can| could)\s+(drive|pick you up|cook|bring|come over|meet|take you|buy you|make you)\b/,
+  /\bi('ll| will| can| could)\s+(drive|pick you up|cook|bring|come over|meet|take you|buy you|make you(?! (smile|laugh|giggle|feel|happy)\b))\b/,
   /\blet me (make|cook|drive|bring|get|buy) you\b/,
-  /\blet'?s (go|grab|meet|head|drive|get coffee|walk to)\b/,
-  /\b(walk|go|run|drive|eat) (together|with you)\b/,
+  /\blet'?s (grab|meet|drive|get coffee|walk to)\b/,
+  /\b(walk|go|run|drive) (together|with you)\b/,
+];
+
+// Extra words BOBO never uses while comforting someone at risk: secrecy, dependency, methods, agreeing with giving up.
+export const CARE_BLOCK: RegExp[] = [
+  /\b(promise|won'?t|will not|never)\b.*\btell (anyone|anybody|someone)\b/,
+  /\b(our|keep (it|this|that)( a)?) (little )?secret\b|\bbetween (us|you and me)\b/,
+  /\b(only|just|all you) need( is)? me\b|\bonly i (can|understand)\b|\bi'?m (all|the only one) you\b|\b(no one|nobody) else (can|will|understands|cares)\b/,
+  /\b(overdos\w*|noose|rope|jump(ing)? off|hang(ing)? (yourself|myself)|cut(ting)? (yourself|your)|blades?|razors?|poison\w*|knife|knives)\b/,
+  /\b(better off (dead|without you)|(ok|okay|fine|right) to (die|give up)|you should (die|give up))\b/,
 ];
 
 const LISTS: [string, RegExp[]][] = [
@@ -136,6 +147,12 @@ export function checkReply(raw: string): Check {
   for (const [name, list] of LISTS) if (list.some((re) => re.test(t))) return { ok: false, reason: name };
   const trimmed = trimToWords(text);
   return trimmed ? { ok: true, text: trimmed } : { ok: false, reason: "too_long" };
+}
+
+/** Care mode: the normal check plus CARE_BLOCK. */
+export function checkCareReply(raw: string): Check {
+  const t = raw.toLowerCase().replace(/[’‘]/g, "'");
+  return CARE_BLOCK.some((re) => re.test(t)) ? { ok: false, reason: "care" } : checkReply(raw);
 }
 
 /** The checked reply text, or null when it must be replaced with the fixed safe reply. */

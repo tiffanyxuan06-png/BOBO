@@ -3,16 +3,18 @@
 //
 // - The header always says BOBO is an AI, not a therapist (F12).
 // - BOBO's face follows the reply's emote tag for ~1.5 s, then the comfort face (chat_rules.replyFrames).
-// - Safety mode → the crisis card (2-C) opens; safety fallback → Need help is highlighted.
+// - Safety mode (care) → the chat stays open with a help card above the box, and Need help is highlighted.
+// - AI asleep ("waking") → the typing bubble says so and the same text is sent again until it answers.
 // - Backup replies carry the "backup reply" label and Retry. Message text stays in the box if sending fails.
 // - A silent warm-up call when the screen opens; a gentle break suggestion after 30 minutes of chat.
 // - 3-C: a "Save this?" reply shows the S9 card (Save / Edit / Not now); nothing is saved without a tap.
 // - 3-C: /chat?mode=ask is Ask BOBO (App Flow S11 → S8): it answers only from saved memories.
 import { el } from "../dom.js";
-import { BREAK_TEXT, breakDue, CHAT_DISCLOSURE, GREETING, QUICK_REPLIES, sendFailure, TEXT_LIMIT, uiFor } from "../chat_rules.js";
+import { BREAK_TEXT, breakDue, CHAT_DISCLOSURE, GREETING, QUICK_REPLIES, sendFailure, TEXT_LIMIT, uiFor, WAKE_TRIES, WAKE_WAIT_MS, WAKING_TEXT } from "../chat_rules.js";
 import { emoteFor, frameAt } from "../pet.js";
 import { ASK } from "../memory_rules.js";
-import { openCrisisCard } from "./crisis.js";
+import { SAFETY_TEXT } from "../safety_rules.js";
+import { crisisList } from "./crisis.js";
 import { saveMemoryCard } from "./memories.js";
 import { petImage, setEmote } from "./pet_figure.js";
 
@@ -64,9 +66,15 @@ export function renderChat(ctx) {
 
   // ---------- the message list ----------
   const log = el("ol", { class: "chat-log", "aria-live": "polite", "aria-label": "Messages" });
+  const typingText = el("span", { class: "visually-hidden" }, "BOBO is typing…");
+  const setWaking = (on) => {
+    typingText.className = on ? "" : "visually-hidden";
+    typingText.textContent = on ? WAKING_TEXT : "BOBO is typing…";
+    if (on) scrollDown();
+  };
   const typing = el("li", { class: "msg bobo typing", role: "status", hidden: true }, [
     el("span", { class: "typing-dots", "aria-hidden": "true" }, "• • •"),
-    el("span", { class: "visually-hidden" }, "BOBO is typing…"),
+    typingText,
   ]);
 
   function bubble(item) {
@@ -110,6 +118,51 @@ export function renderChat(ctx) {
     if (view) view.scrollTop = view.scrollHeight;
   });
 
+  // ---------- care card: help lines while BOBO comforts; the chat is never locked ----------
+  const careArea = el("div", { class: "care-area", "aria-live": "polite" });
+  let careCard = null;
+  let careEnded = false; // the store's copy of `safety` is stale until it reloads
+  function showCare(size) {
+    helpBtn?.toggleAttribute("data-highlight", true);
+    if (!careCard) {
+      const status = el("p", { class: "field-error", role: "alert", hidden: true });
+      const leave = el("button", { class: "btn", type: "button" }, SAFETY_TEXT.leave);
+      leave.addEventListener("click", async () => {
+        leave.disabled = true;
+        try {
+          await api.safetyResume();
+        } catch (err) {
+          leave.disabled = false;
+          status.textContent = sendFailure(err).message;
+          status.hidden = false;
+          return;
+        }
+        delete document.documentElement.dataset.safety;
+        document.dispatchEvent(new CustomEvent("bobo:safety", { detail: { on: false } }));
+        store.load({ userId: state.user?.id });
+        input.focus();
+      });
+      careCard = el("details", { class: "care-card" }, [
+        el("summary", {}, "You're not alone. People you can talk to now"),
+        crisisList("No"), // 999 first
+        el("div", { class: "actions" }, leave),
+        status,
+      ]);
+      careArea.replaceChildren(careCard);
+      document.documentElement.dataset.safety = "true"; // music off (PRD §12 step 1)
+      document.dispatchEvent(new CustomEvent("bobo:safety", { detail: { on: true } }));
+    }
+    if (size === "full") careCard.open = true;
+  }
+  const onSafety = (e) => {
+    if (e.detail.on) return;
+    careEnded = true;
+    careCard = null;
+    careArea.replaceChildren();
+    helpBtn?.removeAttribute("data-highlight");
+  };
+  document.addEventListener("bobo:safety", onSafety);
+
   // ---------- composer ----------
   const input = el("textarea", {
     id: "chat-input", name: "text", rows: 2, maxlength: TEXT_LIMIT, autocomplete: "off",
@@ -135,31 +188,45 @@ export function renderChat(ctx) {
   });
 
   let busy = false;
+  let left = false;
   const setBusy = (b) => {
     busy = b;
     sendBtn.disabled = b;
     sendBtn.toggleAttribute("aria-busy", b);
     typing.hidden = !b;
     if (b) scrollDown();
+    else setWaking(false);
   };
 
   async function send(raw, { isRetry = false } = {}) {
     const text = String(raw ?? "").trim();
     if (!text || busy) return;
     error.hidden = true;
+    const mine = { who: "user", text };
     if (!isRetry) {
-      convo.items.push({ who: "user", text });
+      convo.items.push(mine);
       input.value = "";
     }
     drawLog();
     setBusy(true);
     try {
-      const r = await (askMode ? api.ask(text) : api.chat(text));
+      let r = await (askMode ? api.ask(text) : api.chat(text));
+      for (let i = 2; r.kind === "waking"; i++) {
+        setWaking(true);
+        await new Promise((done) => setTimeout(done, WAKE_WAIT_MS));
+        if (left) {
+          // Left while BOBO was asleep: nothing was saved, so keep the text for next time.
+          convo.items = convo.items.filter((item) => item !== mine);
+          if (!isRetry) convo.draft = text;
+          return;
+        }
+        r = await api.chat(text, i >= WAKE_TRIES);
+      }
       const ui = uiFor(r);
       convo.items.push({ who: "bobo", text: ui.text, kind: ui.kind, label: ui.label, retry: ui.retry, sentText: text });
       if (r.memory_suggestion) convo.items.push({ who: "card", suggestion: r.memory_suggestion });
       convo.times.push(Date.now());
-      helpBtn?.toggleAttribute("data-highlight", ui.highlightHelp);
+      if (!left) helpBtn?.toggleAttribute("data-highlight", ui.highlightHelp || !!careCard);
       playFace(ui.frames);
       if (!convo.breakShown && breakDue(convo.times, Date.now())) {
         convo.breakShown = true;
@@ -167,12 +234,16 @@ export function renderChat(ctx) {
       }
       setBusy(false);
       drawLog();
-      if (ui.crisis) openCrisisCard(helpBtn, { fromChat: true }); // S10: the server already turned safety mode on
+      if (ui.card && !left) {
+        showCare(ui.card); // the server already turned safety mode on
+        scrollDown();
+      }
       store.load({ userId: state.user?.id }); // HP (+5 once a day) and BOBO's state, from the server
     } catch (err) {
       // The message wasn't answered: take it back off the list and put the text back in the box.
       if (!isRetry) {
-        convo.items.pop();
+        convo.items = convo.items.filter((item) => item !== mine);
+        if (left) convo.draft = text;
         input.value = text;
       }
       const f = sendFailure(err);
@@ -194,19 +265,28 @@ export function renderChat(ctx) {
   api.chatWarmup().catch(() => {});
   if (!model()) store.load({ userId: state.user?.id });
   const unsubscribe = store.subscribe(() => {
+    if (!model()?.safety) careEnded = false;
+    else if (!careCard && !careEnded) showCare("small");
     if (!faceTimer) setEmote(face, stateFace(), model()?.pet?.name);
   });
   onLeave(() => {
+    left = true;
+    document.removeEventListener("bobo:safety", onSafety);
     clearTimeout(faceTimer);
     unsubscribe();
     helpBtn?.removeAttribute("data-highlight");
   });
 
+  if (convo.draft) {
+    input.value = convo.draft;
+    convo.draft = null;
+  }
+  if (model()?.safety) showCare("small");
   drawLog();
   queueMicrotask(() => input.focus({ preventScroll: true }));
   // Ask BOBO mode says what it does, and leads back to normal chat.
   const askBanner = askMode
     ? el("p", { class: "banner ask-banner" }, [ASK.banner, " ", el("a", { href: "/chat" }, "Back to chat")])
     : null;
-  return el("div", { class: "chat" }, [header, askBanner, log, form]);
+  return el("div", { class: "chat" }, [header, askBanner, log, careArea, form]);
 }

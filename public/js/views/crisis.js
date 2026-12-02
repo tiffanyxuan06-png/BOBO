@@ -13,7 +13,7 @@ import { petImage } from "./pet_figure.js";
 
 let dialog = null;
 
-function crisisList(answer) {
+export function crisisList(answer) {
   return el("ul", { class: "plain-list crisis-lines", "aria-label": "Help lines in Malaysia" },
     crisisOrder(answer).map((line) =>
       el("li", {}, [

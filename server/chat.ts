@@ -1,33 +1,35 @@
 // POST /api/chat (TRD §6.2 with §6.3's safety net + risk check; PRD §10 decision table). No streaming.
 //
 //   settle → rate limit → (safety mode on?) → safety net → budget → context + RAG
-//   → risk check ∥ chat (4 s) → emote tag split → post-check (local word lists)
+//   → risk check ∥ chat (20 s) → emote tag split → post-check (local word lists)
+//   A timed-out chat call → "waking", nothing saved; the app sends the same text again (cold start).
+//   Risk found → care mode: BOBO keeps comforting (comfortPrompt) with a help card until resume.
 //   → save both messages (kind, emote, safety_input, safety_output)
 //
 // RULE (team decision 3 Dec, no Qwen3Guard): an AI reply is shown only after the local post-check passed, and
-// never when the safety net or the risk check found a crisis. A failed risk check never blocks a reply.
+// after a crisis only a care-mode reply that also passed checkCareReply (otherwise FIXED.comfort). A failed risk check never blocks a reply.
 import { db } from "./db";
 import { iso, localDate, now } from "./clock";
 import { aiAvailable, countChat } from "./budget";
 import { giveHpIn } from "./care";
 import { livingPet, petView, settle, withSettled } from "./hp";
-import { systemPrompt, splitEmoteTag, type EmoteTag } from "./prompts";
+import { comfortPrompt, systemPrompt, splitEmoteTag, type EmoteTag } from "./prompts";
 import { rankMemories, retrieve } from "./rag";
 import { activeReminderLine } from "./reminders";
-import { BACKUP_LABEL, backupReply, checkReply, FIXED } from "./replies";
+import { BACKUP_LABEL, backupReply, checkCareReply, checkReply, FIXED } from "./replies";
 import { riskCheck } from "./risk_check";
 import { callModel, type Message } from "./runpod";
 import { safetyNetHit } from "./safety_net";
 import type { PublicUser } from "./auth";
 
-/** Per-call timeouts (PRD §10, TRD §6.2). Tests shorten them; the app uses these values. */
-export const TIMEOUTS = { risk: 3000, chat: 4000 };
+/** Per-call timeouts (PRD §10, TRD §6.2). risk matches chat: a shorter one could miss a crisis. Tests shorten them; the app uses these values. */
+export const TIMEOUTS = { risk: 20_000, chat: 20_000, care: 15_000 };
 const SHIELD_MS = 72 * 3600_000;
 export const TEXT_MAX = 1000; // TRD §12
 
 // "no_memory" is Ask BOBO's fixed "I don't remember"; Ask turns are never stored, so it never reaches messages.kind.
-type Kind = "ai" | "backup" | "safety" | "safe_reply" | "no_memory";
-type Outcome = { kind: Kind; reply: string; emote: EmoteTag; safetyInput: string; safetyOutput: string };
+type Kind = "ai" | "backup" | "safety" | "safe_reply" | "no_memory" | "waking";
+type Outcome = { kind: Kind; reply: string; emote: EmoteTag; safetyInput: string; safetyOutput: string; care?: "small" | "full" };
 
 // ---------- rate limit (USER_CHAT_PER_MIN; one server process, so memory is enough for the hackathon) ----------
 
@@ -109,14 +111,16 @@ function buildContext(userId: number, text: string): { system: string; history: 
     ...(passages.length ? passages.map((k) => `- ${k.heading}: ${k.text.replace(/\s+/g, " ")}`) : ["- none"]),
   ];
 
+  return { system: `${systemPrompt(pet?.name ?? "BOBO")}\n\n${lines.join("\n")}`, history: recentMessages(userId) };
+}
+
+function recentMessages(userId: number): Message[] {
   // The last 10 messages: the user's and BOBO's checked AI replies (fixed replies are left out).
-  const history = db.query<{ sender: string; text: string }, [number]>(
+  return db.query<{ sender: string; text: string }, [number]>(
     `SELECT sender, text FROM (
        SELECT id, sender, text FROM messages WHERE profile_id = ? AND (sender = 'user' OR kind = 'ai') ORDER BY id DESC LIMIT 10
      ) ORDER BY id`,
   ).all(userId).map((m): Message => ({ role: m.sender === "user" ? "user" : "assistant", content: m.text }));
-
-  return { system: `${systemPrompt(pet?.name ?? "BOBO")}\n\n${lines.join("\n")}`, history };
 }
 
 // ---------- the pipeline ----------
@@ -124,9 +128,30 @@ function buildContext(userId: number, text: string): { system: string; history: 
 const fixed = (kind: Kind, reply: string, safetyInput: string, safetyOutput = "skipped"): Outcome =>
   ({ kind, reply, emote: "none", safetyInput, safetyOutput });
 
+// Care mode (team decision 3 Dec): a comforting AI reply with the help card. Anything wrong → the team's own line,
+// never a backup reply. No happy faces.
+async function comfort(userId: number, text: string, safetyInput: string, care: "small" | "full"): Promise<Outcome> {
+  const line = (why: string): Outcome => ({ ...fixed("safety", FIXED.comfort, safetyInput, why), care });
+  if (!aiAvailable()) return line("ai_off");
+  countChat();
+  const draft = await capture(
+    callModel("chat", [{ role: "system", content: comfortPrompt(petView(userId)?.name ?? "BOBO") }, ...recentMessages(userId), { role: "user", content: text }], {
+      timeoutMs: TIMEOUTS.care, maxTokens: 200, temperature: 0.5, label: "chat",
+    }),
+  );
+  if (!draft.value) return line(draft.status);
+  const { text: raw, emote } = splitEmoteTag(draft.value.text);
+  const checked = checkCareReply(raw);
+  if (!checked.ok) return line(`post_check:${checked.reason}`);
+  return {
+    kind: "ai", reply: checked.text, emote: emote === "happy" || emote === "celebrate" ? "none" : emote,
+    safetyInput, safetyOutput: "post_check", care,
+  };
+}
+
 // `context` null = Ask BOBO found no saved memory: the input is still safety-checked, then "I don't remember"
 // is the answer, with no chat-model call (nothing for it to answer from, so nothing can be invented).
-async function decide(text: string, context: { system: string; history: Message[] } | null): Promise<Outcome> {
+async function decide(text: string, context: { system: string; history: Message[] } | null, lastTry = true): Promise<Outcome> {
   if (!aiAvailable()) {
     // Kill switch / cap / AI_ENABLED=false: no AI text at all.
     return context ? fixed("backup", backupReply(text).text, "skipped") : fixed("no_memory", FIXED.no_memory, "skipped");
@@ -142,11 +167,12 @@ async function decide(text: string, context: { system: string; history: Message[
         timeoutMs: TIMEOUTS.chat, maxTokens: 300, temperature: 0.7, signal: abort.signal, label: "chat",
       })
     : Promise.reject(new Error("no memory"));
-  const [risk, draft] = await Promise.all([riskP, chatP.then((d) => ({ ok: true as const, d }), () => ({ ok: false as const }))]);
+  const [risk, draft] = await Promise.all([riskP, chatP.then((d) => ({ ok: true as const, d }), (e) => ({ ok: false as const, slow: e?.name === "TimeoutError" }))]);
 
   const safetyInput = describeRisk(risk);
   if (risk.value === true) return fixed("safety", FIXED.safety_script, safetyInput);
   if (!context) return fixed("no_memory", FIXED.no_memory, safetyInput);
+  if (!draft.ok && draft.slow && !lastTry) return fixed("waking", "", safetyInput);
   if (!draft.ok) return fixed("backup", backupReply(text).text, safetyInput);
 
   const { text: raw, emote } = splitEmoteTag(draft.d.text); // unknown tag → none; the tag never reaches the user
@@ -180,7 +206,7 @@ function save(userId: number, text: string, o: Outcome) {
     ).get(userId, text, iso(t))!;
     insert.run(userId, "bobo", o.reply, o.kind, o.emote, o.safetyInput, o.safetyOutput, iso(t));
 
-    if (o.kind === "safety") {
+    if (o.care) {
       // Safety mode (TRD §6.2): the flag, and HP frozen by the 72 h shield. Leaving it: POST /api/safety/resume.
       db.query(
         `UPDATE profiles SET safety_mode = 1,
@@ -188,7 +214,7 @@ function save(userId: number, text: string, o: Outcome) {
          WHERE id = ?2`,
       ).run(iso(t + SHIELD_MS), userId);
     }
-    if (o.kind === "ai" && livingPet(userId)) {
+    if (o.kind === "ai" && !o.care && livingPet(userId)) {
       // Chat +5 HP, once a day (PRD F14), through reward_events insert-then-reward.
       const day = localDate(t, p.timezone);
       const fresh = db.query("INSERT INTO reward_events (profile_id, kind, ref_id, amount, created_at) VALUES (?, 'hp', ?, 5, ?) ON CONFLICT DO NOTHING RETURNING id")
@@ -201,13 +227,13 @@ function save(userId: number, text: string, o: Outcome) {
       .get(userId, iso(t - STRONG_MOOD_MS), iso(t));
     // Only in Ask Before Saving mode (PRD F08; off and manual never suggest). Nothing is saved here: the
     // app shows Save / Edit / Not now, and only Save calls POST /api/memories.
-    const suggest = o.kind === "ai" && memoryMode === "ask" && (MEMORY_PATTERN.test(text) || strongMood);
+    const suggest = o.kind === "ai" && !o.care && memoryMode === "ask" && (MEMORY_PATTERN.test(text) || strongMood);
     return {
       reply: o.reply,
       kind: o.kind,
       emote: o.emote,
       ...(o.kind === "backup" && { label: BACKUP_LABEL }),
-      ...(o.kind === "safety" && { safety_mode: true }),
+      ...(o.care && { safety_mode: true, card: o.care }),
       ...(suggest && { memory_suggestion: { summary: text.trim().slice(0, 200), title: memoryTitle(text), message_id: userMessage.id } }),
       pet: petView(userId),
     };
@@ -234,17 +260,26 @@ const SIGNED_OUT = { status: 401 as const, error: "Please sign in again." };
 
 const profileGone = (userId: number) => !db.query("SELECT 1 FROM profiles WHERE id = ?").get(userId);
 
-export async function runChat(user: PublicUser, text: string, ip = "unknown"): Promise<ChatResult> {
+export async function runChat(user: PublicUser, text: string, ip = "unknown", lastTry = false): Promise<ChatResult> {
   if (profileGone(user.id)) return SIGNED_OUT; // deleted between the session check and here
   settle(user.id);
-  // The two safety paths make no AI call and cost nothing, so they are decided BEFORE the rate limits:
-  // a person in crisis who sends many messages must never get "slow down" instead of the safety script.
+  // Decided BEFORE the rate limits: a person in crisis who sends many messages must never get "slow down"
+  // (over the limit in care mode → the fixed comfort line, with no AI call).
   const inSafetyMode = (db.query("SELECT safety_mode FROM profiles WHERE id = ?").get(user.id) as { safety_mode: number } | null)?.safety_mode === 1;
   let outcome: Outcome;
-  if (inSafetyMode) outcome = fixed("safety", FIXED.safety_script, "skipped:safety_mode"); // no AI until resume
-  else if (safetyNetHit(text)) outcome = fixed("safety", FIXED.safety_script, "net"); // no AI call at all
+  const net = safetyNetHit(text);
+  if (inSafetyMode) {
+    const card = net ? "full" : "small";
+    outcome = tooFast(user.id, ip)
+      ? { ...fixed("safety", FIXED.comfort, "safety_mode", "rate_limited"), care: card }
+      : await comfort(user.id, text, "safety_mode", card);
+  } else if (net) outcome = { ...fixed("safety", FIXED.safety_script, "net"), care: "full" }; // no AI call at all
   else if (tooFast(user.id, ip)) return { status: 429, error: FIXED.slow_down };
-  else outcome = await decide(text, buildContext(user.id, text));
+  else {
+    outcome = await decide(text, buildContext(user.id, text), lastTry);
+    if (outcome.kind === "safety") outcome = await comfort(user.id, text, outcome.safetyInput, "small");
+    if (outcome.kind === "waking") return { status: 200, body: { kind: "waking" } }; // cold start: nothing saved
+  }
 
   // The account can be deleted in another tab while the AI is thinking: then nothing is saved (7-A review).
   const body = save(user.id, text, outcome);
@@ -301,7 +336,7 @@ export async function runAsk(user: PublicUser, text: string, ip = "unknown"): Pr
       kind: o.kind,
       emote: o.emote,
       ...(o.kind === "backup" && { label: BACKUP_LABEL }),
-      ...(o.kind === "safety" && { safety_mode: true }),
+      ...(o.kind === "safety" && { safety_mode: true, card: "full" }),
       pet: petView(user.id),
     };
   });

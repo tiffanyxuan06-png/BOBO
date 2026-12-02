@@ -77,6 +77,6 @@ describe("Ask BOBO mode (S8 from S11)", () => {
 
   test("an \"I don't remember\" answer is a plain reply: no backup label, no retry, no crisis card", () => {
     const ui = uiFor({ kind: "no_memory", reply: "I don't remember that one. Want to tell me about it?", emote: "none" });
-    expect(ui).toMatchObject({ label: null, retry: false, crisis: false, highlightHelp: false, frames: [] });
+    expect(ui).toMatchObject({ label: null, retry: false, card: null, highlightHelp: false, frames: [] });
   });
 });

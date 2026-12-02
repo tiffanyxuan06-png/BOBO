@@ -39,24 +39,24 @@ describe("BOBO's face follows the reply's emote tag (TRD §6.5, App Flow Journey
 });
 
 describe("what the screen does for each reply kind (PRD §10, App Flow Journey 4)", () => {
-  test("safety mode → the crisis card opens", () => {
-    expect(uiFor({ kind: "safety", reply: "I'm really glad you told me. Are you safe right now?", emote: "none", safety_mode: true }))
-      .toMatchObject({ crisis: true, highlightHelp: true, label: null, retry: false });
+  test("safety mode → the chat stays open with a help card", () => {
+    expect(uiFor({ kind: "safety", reply: "I'm really glad you told me. Are you safe right now?", emote: "none", safety_mode: true, card: "full" }))
+      .toMatchObject({ card: "full", highlightHelp: true, label: null, retry: false });
   });
 
   test("backup reply → the 'backup reply' label and Retry", () => {
     expect(uiFor({ kind: "backup", reply: "…", emote: "none", label: "backup reply" }))
-      .toMatchObject({ crisis: false, label: "backup reply", retry: true });
+      .toMatchObject({ card: null, label: "backup reply", retry: true });
   });
 
   test("safety fallback → gentle reply and Need help highlighted, no crisis card", () => {
     expect(uiFor({ kind: "safety_fallback", reply: "I'm here with you. Want to tell me more?", emote: "none" }))
-      .toMatchObject({ crisis: false, highlightHelp: true, retry: false });
+      .toMatchObject({ card: null, highlightHelp: true, retry: false });
   });
 
   test("AI reply, decline and safe reply: plain bubbles", () => {
     for (const kind of ["ai", "decline", "safe_reply"]) {
-      expect(uiFor({ kind, reply: "x", emote: "calm" })).toMatchObject({ crisis: false, highlightHelp: false, label: null, retry: false });
+      expect(uiFor({ kind, reply: "x", emote: "calm" })).toMatchObject({ card: null, highlightHelp: false, label: null, retry: false });
     }
   });
 });
