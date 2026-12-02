@@ -1,4 +1,4 @@
-/* BOBO skeleton styles — deliberately neutral. The real visual design comes later. */
+/* BOBO styles: Cindy's cozy-room look (design-previews/BOBO_UIUX_Final/01_approved). */
 
 /* Every colour and font comes from tokens.css (CLAUDE.md rule 11). The aliases below only
    rename or mix those tokens, so the design teammate changes everything from one file. */
@@ -8,7 +8,10 @@
   --surface-2: color-mix(in srgb, var(--color-ink) 4%, var(--color-surface));
   --text: var(--color-ink);
   --muted: var(--color-muted);
-  --line: color-mix(in srgb, var(--color-ink) 12%, var(--color-surface));
+  --line: var(--color-line);
+  --outline: var(--border-w) solid var(--color-ink);
+  /* Wallpaper dots of the room wall (previews: radial dots on an 18 px grid). */
+  --wallpaper: radial-gradient(var(--color-dot) 1.6px, transparent 1.7px) 0 0 / 18px 18px;
   --line-strong: color-mix(in srgb, var(--color-ink) 25%, var(--color-surface));
   --primary: var(--color-primary);
   --on-primary: var(--color-surface);
@@ -43,12 +46,24 @@ body {
 }
 
 body {
-  background: var(--surface);
+  background: var(--wallpaper), var(--bg);
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+/* Previews: 3 px apricot ring; ink keeps it visible on apricot buttons too. */
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
+}
+
+.btn.primary:focus-visible {
+  outline-color: var(--text);
 }
 
 /* ---------- Layout: full screen on phones, phone frame on desktop ---------- */
@@ -64,12 +79,12 @@ body {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--wallpaper), var(--bg);
 }
 
 @media (min-width: 600px) {
   body {
-    background: var(--bg);
+    background: var(--color-dot);
   }
   .stage {
     display: grid;
@@ -94,16 +109,15 @@ body {
   gap: 6px;
   min-height: calc(var(--topbar-h) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) 12px 0 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  background: transparent;
 }
 
 .topbar h1 {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 17px;
-  font-weight: 650;
+  font-size: 20px;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -128,6 +142,15 @@ body {
   background: var(--surface-2);
 }
 
+/* The music button is a square "chip" in the designs (Home F top row). */
+#music-btn {
+  margin-left: 0;
+  border: var(--outline);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
 .icon-btn svg,
 .tab svg {
   width: 24px;
@@ -143,18 +166,27 @@ body {
   flex: none;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
+  border: var(--outline);
+  border-radius: var(--radius-sm);
+  background: var(--color-rose-soft);
+  color: var(--color-rose);
+  box-shadow: var(--shadow-pop);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 800;
   cursor: pointer;
 }
 
 .help-btn:hover {
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--color-rose) 12%, var(--color-rose-soft));
+}
+
+/* Chunky buttons press down on tap (previews' .chip:active). */
+#music-btn:active,
+.help-btn:active,
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: var(--shadow-pressed);
 }
 
 /* ---------- Scrollable screen area ---------- */
@@ -172,13 +204,16 @@ body {
 
 /* ---------- Bottom tab bar ---------- */
 
+/* Dark rounded bar with a soft apricot pill on the current tab (Home F, official canvas). */
 .tabbar {
   flex: none;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  gap: 2px;
+  margin: 0 10px calc(10px + env(safe-area-inset-bottom));
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--text);
 }
 
 .tab {
@@ -188,14 +223,16 @@ body {
   justify-content: center;
   gap: 2px;
   min-height: var(--tabbar-h);
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 600;
+  border-radius: 16px;
+  color: var(--surface);
+  font-size: 12.5px;
+  font-weight: 700;
   text-decoration: none;
 }
 
 .tab[aria-current="page"] {
-  color: var(--text);
+  background: var(--color-primary-soft);
+  color: var(--primary);
 }
 
 .tab[aria-current="page"] svg {
@@ -203,8 +240,8 @@ body {
 }
 
 .tab:focus-visible {
-  outline-offset: -4px;
-  border-radius: 12px;
+  outline-color: var(--surface);
+  outline-offset: -3px;
 }
 
 /* ---------- Placeholder screen ---------- */
@@ -267,13 +304,15 @@ code {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--line);
+  border: var(--outline);
   border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
   overflow: hidden;
 }
 
 .list li + li {
-  border-top: 1px solid var(--line);
+  border-top: 2px dashed var(--line);
 }
 
 .list a {
@@ -321,22 +360,22 @@ code {
   width: 100%;
   min-height: 48px;
   padding: 0 20px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border: var(--outline);
+  border-radius: var(--radius-sm);
   background: var(--surface);
+  box-shadow: var(--shadow-pop);
   color: var(--text);
   font: inherit;
-  font-weight: 650;
+  font-weight: 800;
   text-decoration: none;
   cursor: pointer;
 }
 
 .btn:hover {
-  background: var(--surface-2);
+  background: var(--color-primary-soft);
 }
 
 .btn.primary {
-  border-color: var(--primary);
   background: var(--primary);
   color: var(--on-primary);
 }
@@ -352,6 +391,8 @@ code {
 .btn:disabled {
   opacity: 0.6;
   cursor: progress;
+  transform: none;
+  box-shadow: var(--shadow-pressed);
 }
 
 /* ---------- Me: account card ---------- */
@@ -362,8 +403,10 @@ code {
   gap: 12px;
   margin-bottom: 16px;
   padding: 16px;
-  border: 1px solid var(--line);
+  border: var(--outline);
   border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
 }
 
 .avatar {
@@ -398,9 +441,10 @@ code {
   gap: 4px;
   margin-bottom: 20px;
   padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-2);
+  border: var(--outline);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
 }
 
 .segmented button {
@@ -414,10 +458,10 @@ code {
   cursor: pointer;
 }
 
+/* Selected segment: filled pill, as Care Circle V8 "Together / Me-time". */
 .segmented button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 0 0 1px var(--line);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .form {
@@ -436,8 +480,8 @@ code {
   width: 100%;
   min-height: 48px;
   padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border: 2px solid var(--text);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -445,9 +489,8 @@ code {
 }
 
 .field input:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 0;
-  border-color: transparent;
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .field input[aria-invalid="true"] {
@@ -465,8 +508,9 @@ code {
   align-items: flex-start;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 2px solid var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   font-size: 15px;
   line-height: 1.4;
   cursor: pointer;
