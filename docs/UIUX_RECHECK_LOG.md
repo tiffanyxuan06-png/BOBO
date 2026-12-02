@@ -256,3 +256,40 @@ Top 10 to recheck first:
 8. Toast position above the new 64 px tab bar (`--tabbar-h` 62 → 76).
 9. Delete controls and Sign out on a throwaway account.
 10. Desktop phone + watch side-by-side and the demo panel at ≥ 900 px.
+
+## Debug pass
+
+Branch `debug/uiux-fix-and-dehardcode`, from `design/strict-cindy-uiux-prd33` (`b9ae622`). Nothing pushed. Tested on an isolated local server (temp database, seeded demo accounts, AI off, no RunPod key) with a headless Edge driver that uses real mouse clicks, so anything covering a control is caught.
+
+### Phase 0: baseline
+
+- `bun test` → **598 pass, 0 fail** (4864 expect() calls, 35 files; temp database).
+- Branch note: this branch has no `docs/BOBO PRD v3.3.md` and its `CLAUDE.md` still names PRD v3.1. The task's own source (`design-previews/prd_reference/BOBO_PRD_v3.3.md`) was used for the front-end scope.
+
+Console errors and failed requests per screen at 390 px (33 screens loaded: S1, S1b, S26 ×2, S25, S2, S3, S4, S5, S6, S7, S8, S10 ×2, S11, S12, S13, S14, S14 colours, S14 rest mode, S15, S16, S17 route, S18, S20, S21, S21b, S22, S23, S24, S27 page, not found, desktop Home):
+
+| Screen | Console errors / failed requests |
+|---|---|
+| The first page opened in a session (any screen) | `GET /favicon.ico` 404 |
+| Every screen, at the first tap (the music starts) | `GET /audio/bobo-loop.mp3` 404 |
+| S10, signed out | `POST /api/safety/start` 401 (the call is made although nobody is signed in) |
+| All others | none; no exception, no sideways scroll, no broken image, no image without alt |
+
+Bug list, ordered by severity:
+
+| # | Severity | Screen (S#) | Bug | Reproduced |
+|---|---|---|---|---|
+| B1 | safety / consent | S3 | Opened directly or reloaded, Preferences shows the built-in defaults, not the saved settings: memory mode "Off" shows as "Ask before saving", music off shows as on. Same on `main`. | Yes |
+| B2 | safety | S10 | Signed out, Need help posts to `/api/safety/start` and gets a 401 console error. | Yes |
+| B3 | safety | S8, S10 | Original log row: "hello BOBO" gave the safety reply with AI on and no key. With AI off the labelled backup reply shows. The guard fails closed on the server. | Yes (server) |
+| B4 | data loss / wrong state | S2 → S4 | After "Welcome a new BOBO" and Next, the stale model sends the user back to the death screen although the new BOBO exists. | Yes |
+| B5 | core loop: Home | S4 | The toast covers Check in / Log / Weather report for 3 s and blocks taps (original `--tabbar-h` row). | Yes |
+| B6 | core loop: Chat | S8 | Opened directly, the header says "BOBO" and the default colour instead of the pet's own name and colour; "BOBO is typing…" and the safety face are fixed too. | Yes |
+| B7 | core loop: Care Circle | S18 | Opened directly, the waiting-nudge letter is missing and "Checked in … ago" ignores the account's clock, because the store isn't loaded. | Yes |
+| B8 | core loop: Memories | S11 | The banner always says "Your Week with BOBO is ready", also for an account with nothing logged. | Yes |
+| B9 | rest | S14 colours | The word "null" is printed under the colours when more than one colour is unlocked. | Yes |
+| B10 | rest | S22 | Opened directly, "Welcome a new BOBO" depends on a race between two requests; dates use the browser's time zone, never the account's (`settings.timezone` is dropped by `normalizeMe`). | By reading (passed in one run) |
+| B11 | rest | all | `GET /audio/bobo-loop.mp3` 404 after the first tap (track not made). | Yes |
+| B12 | rest | all | `GET /favicon.ico` 404 on the first load (original rows ×2). | Yes |
+| B13 | rest | S17 | `/body/stress` shows a developer "Placeholder" card. | Yes |
+| B14 | rest | S27 | `/me/demo` opens for a real account by its address (a list of links only; the server refuses the demo routes). | Yes |
