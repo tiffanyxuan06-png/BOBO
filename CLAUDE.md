@@ -10,7 +10,7 @@ A mobile-first web app (built and published on **Santai**) where a pixel-art ham
 
 | Need | Read |
 | --- | --- |
-| What and why, every feature and rule | `docs/BOBO PRD v3.1.md` |
+| What and why, every feature and rule | `docs/BOBO PRD v3.3.md` (v3.1 kept for history) |
 | How: engines, AI pipeline, API routes, tests (§14) | `docs/BOBO TRD v1.md` |
 | Every screen, button, journey, empty / error state | `docs/BOBO App Flow v1.md` |
 | Tables, keys, access rules, starter SQL, transaction rules | `docs/BOBO Backend Schema v1.1.md` (SQLite) |
@@ -33,7 +33,7 @@ Follow the existing codebase's framework, folders and conventions. **Do not add 
 
 ## Rules that must never break
 
-1. **Scope is fixed.** Build only what the prompt and the docs say. P1 items only after the Phase 4 gate. Never add Google login, password reset, friend invite links / QR, streaks, push notifications, payments.
+1. **Scope is fixed.** Build only what the prompt and the docs say. P1 items only after the Phase 4 gate. Never add Google login, password reset, friend invite links / QR, streak pressure (visible streak counters, penalties, guilt), push notifications, payments. The only login-based reward allowed is the silent 14-day colour unlock (PRD v3.3 C4 / C16).
 2. **Never show unchecked AI text.** Every AI reply passes the Qwen3Guard input and output checks, or a fixed reply is shown. No token streaming (TRD §6).
 3. **US$20 AI budget.** RunPod only; the app's kill switch turns AI off at US$18; no other paid APIs.
 4. **Secrets stay on the server.** Never put keys in code, the browser bundle, logs or docs. Use `.env` (git-ignored); `.env.example` has names only.
