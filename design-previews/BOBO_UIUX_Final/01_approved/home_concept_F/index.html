@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOBO Home · Concept F · Cozy Home (preview)</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3B2F2A;--brown:#5B3A29;--muted:#6B5A51;--paper:#FFF8EF;--wall:#F8E9D6;--dot:#EED6BC;--apricot:#A8502C;--apricot-soft:#FCE6D6;--rose:#A8475E;--rose-soft:#F8E2E7;--sage:#3F7158;--sage-soft:#E2EFE6;--demo:#3D6E96;--honey:#FFF1CF;--line:#EADCCB;--sans:Nunito,system-ui,sans-serif;--round:Fredoka,Nunito,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background-color:var(--wall);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.7px);background-size:18px 18px}
+h1,h2,h3{font-family:var(--round);font-weight:600;margin:0}
+button{font-family:inherit;color:inherit}
+.px{image-rendering:pixelated}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 16px 60px}
+.banner{background:var(--honey);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;font-weight:700;font-size:14px;margin:10px 0 14px}
+.chip{min-height:44px;border-radius:10px;border:2.5px solid var(--ink);background:#fff;font:800 14px var(--sans);padding:0 12px;box-shadow:0 3px 0 var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.chip.on{background:var(--apricot-soft)}.chip.p{background:var(--apricot);color:#fff}
+.chip.sm{min-height:38px;font-size:13px;padding:0 10px}
+button:focus-visible{outline:3px solid var(--apricot);outline-offset:2px}
+.lay{display:grid;grid-template-columns:330px auto 1fr;gap:18px;align-items:start}
+@media (max-width:1100px){.lay{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:12px}
+.panel h3{font-size:15px;margin:10px 0 6px}.panel .g{display:flex;flex-wrap:wrap;gap:6px}
+.panel label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;min-height:30px}
+#trace{font-size:12.5px;font-weight:800;color:var(--sage);margin-top:8px}
+#layers{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.small{font-size:12.5px;color:var(--muted);font-weight:700}
+/* phone */
+.phone{position:relative;border:3px solid var(--ink);border-radius:30px;overflow:hidden;background:var(--wall);box-shadow:0 4px 0 var(--ink)}
+.top{display:flex;align-items:center;gap:6px;padding:10px 10px 6px}
+.row2{display:flex;gap:6px;padding:0 10px 8px;align-items:center}
+.nm{display:flex;align-items:center;gap:5px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:0 8px;height:44px;flex:1;min-width:0;white-space:nowrap}
+.nm b{font:600 16px var(--round)}.lv{font:700 10px 'Pixelify Sans',monospace;background:#EEE8FA;color:#4B3F7A;border-radius:5px;padding:1px 4px}
+.gro{flex:1;height:7px;border:1.5px solid var(--ink);border-radius:4px;max-width:70px;background:#fff;overflow:hidden}.gro i{display:block;height:100%;background:#9C86D1}
+.ib{width:44px;height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:17px;position:relative;cursor:pointer;flex:none}
+.ib .dot{position:absolute;top:-6px;right:-6px;background:#C9483B;color:#fff;font:800 11px var(--sans);border-radius:9px;min-width:18px;height:18px;line-height:18px;border:2px solid var(--ink)}
+.help{height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--rose-soft);color:var(--rose);font:800 13px var(--sans);padding:0 10px;cursor:pointer;flex:none}
+.hp{display:flex;align-items:center;gap:6px;height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:0 9px;flex:1;cursor:pointer;font:800 13px var(--sans)}
+.hp .hrt{color:#D9534F;font-size:16px}.hp .bar{flex:1;height:10px;border:2px solid var(--ink);border-radius:5px;overflow:hidden;background:#F3E6D8}.hp .bar i{display:block;height:100%;background:#5FAE54}
+.hp.low .bar i{background:#D9534F}.hp.low b{color:#B33A31}.stars{color:#E8B54A;letter-spacing:-1px}
+.scroll{position:absolute;left:0;right:0;top:112px;bottom:62px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.room{position:relative;overflow:hidden;background:repeating-conic-gradient(#EFE6DA 0 25%,#FAF5EE 0 50%) 0 0/12px 12px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.L{position:absolute}
+.base{z-index:0}.Lscene{z-index:1}.Lwx{z-index:2}.Lfurn{z-index:3}.Lbed{z-index:4}.Lpicnic{z-index:5}img[data-feed]{z-index:6}
+.ghost{opacity:.9}
+.lock{z-index:10;background:rgba(255,248,239,.92);border:1.5px dashed var(--brown);border-radius:6px;font:800 10px var(--sans);padding:1px 5px;white-space:nowrap;pointer-events:none}
+.wtag{z-index:10;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:0 6px;font:800 10px var(--sans);line-height:1.35;white-space:nowrap;pointer-events:none}
+.wtag small{display:block;color:var(--demo);font-weight:700;font-size:9px}
+.rain{background:repeating-linear-gradient(105deg,transparent 0 7px,rgba(230,240,250,.7) 7px 8px);animation:rain .6s linear infinite}
+@keyframes rain{to{background-position:0 16px}}
+.petb{z-index:8;background:none;border:0;padding:0;cursor:pointer}.petb img{width:100%;height:100%;display:block}
+.light{inset:0;z-index:9;pointer-events:none}
+.light.day{background:linear-gradient(118deg,transparent 0 28%,rgba(255,240,190,.28) 36%,rgba(255,240,190,.18) 52%,transparent 64%)}
+.light.eve{background:linear-gradient(118deg,transparent 0 26%,rgba(255,170,110,.30) 36%,rgba(255,170,110,.18) 56%,transparent 68%),rgba(240,140,90,.18)}
+.light.night{background:rgba(44,54,128,.50);mix-blend-mode:multiply}
+.light.night.lampon{background:rgba(44,54,128,.42)}
+.glow{z-index:9;pointer-events:none;width:300px;height:300px;border-radius:50%;background:radial-gradient(rgba(255,190,90,1),rgba(255,190,90,.45) 40%,transparent 68%);mix-blend-mode:screen}
+.moon{z-index:9;pointer-events:none;background:linear-gradient(118deg,transparent 0 30%,rgba(190,205,255,.14) 38%,transparent 60%)}
+.fx{z-index:10;pointer-events:none}
+.spk{animation:twinkle 1.4s ease-in-out infinite}.steam{animation:steam 1.8s ease-in-out infinite}.zzz{animation:zz 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
+@keyframes zz{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-8px);opacity:1}}
+.a-idle{animation:idle 2.6s ease-in-out infinite}.a-hop{animation:hop .8s ease-out 2}.a-squish{animation:squish .5s ease-in-out 3}.a-breathe{animation:breathe 10s ease-in-out infinite}
+@keyframes idle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.01,.99)}}
+@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-18px)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}}
+@keyframes squish{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.92)}}
+@keyframes breathe{0%,100%{transform:scale(1)}40%{transform:scale(1.08)}}
+body.rm .a-idle,body.rm .a-hop,body.rm .a-squish,body.rm .a-breathe,body.rm .spk,body.rm .steam,body.rm .zzz,body.rm .rain{animation:none!important}
+.hot{z-index:11;background:transparent;border:0;cursor:pointer;padding:0}
+.hot span{display:none}
+body.showhot .hot{outline:2px dashed #3D6E96;outline-offset:-2px;background:rgba(61,110,150,.10)}
+body.showhot .hot span{display:block;position:absolute;left:0;top:0;font:800 9px var(--sans);background:#3D6E96;color:#fff;padding:0 3px;border-radius:0 0 4px 0;white-space:nowrap}
+body.hide-Lbase .Lbase,body.hide-Lscene .Lscene,body.hide-Lwx .Lwx,body.hide-Lfurn .Lfurn,body.hide-Lpicnic .Lpicnic,body.hide-Lbed .Lbed,body.hide-Llight .Llight,body.hide-Lbobo .Lbobo,body.hide-Lfx .Lfx,body.hide-Lhot .Lhot{display:none}
+/* dialogue under the room, pointing up at BOBO */
+.dlg{position:relative;z-index:12;margin:8px 8px 0;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:13px 12px 9px;box-shadow:0 3px 0 var(--ink)}
+.dlg:before{content:'';position:absolute;top:-11px;left:calc(var(--tail) - 8px - 8px);width:15px;height:15px;background:#fff;border-left:3px solid var(--ink);border-top:3px solid var(--ink);transform:rotate(45deg)}
+.dlg .dn{position:absolute;top:-13px;left:12px;background:var(--apricot);color:#fff;font:700 12px 'Pixelify Sans',monospace;border:2px solid var(--ink);border-radius:6px;padding:0 8px}
+.dlg .bl{font-weight:800;font-size:14.5px;line-height:1.3}
+.dlg.compact{padding:12px 12px 8px}
+.bs{font-size:11.5px;color:var(--sage);font-weight:800;margin-top:3px}
+.ba{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ba.many .chip{flex:1 1 auto;min-height:44px}
+.dlg .tip{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:5px}
+/* quests (concept A) */
+.today{margin:10px 8px 12px;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:9px}
+.th{display:flex;align-items:center;gap:6px;margin-bottom:7px}.th b{font:600 16px var(--round);flex:1}
+.pill{background:var(--rose-soft);color:var(--rose);font:800 11.5px var(--sans);border-radius:8px;padding:0 8px;border:1.5px solid var(--rose);min-height:32px;cursor:pointer}.cnt{font-weight:800;font-size:12px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.note{min-height:74px;background:#FFF1B8;border:2px solid var(--ink);border-radius:4px;transform:rotate(-1.2deg);display:flex;flex-direction:column;align-items:flex-start;padding:5px 7px;text-align:left;cursor:pointer;font-size:12px;box-shadow:0 2px 0 rgba(59,47,42,.35)}
+.note:nth-child(2){background:#DDF0FB;transform:rotate(1deg)}.note:nth-child(3){background:#EEE8FA;transform:rotate(-.6deg)}
+.note b{font-size:13px;line-height:1.15}.note small{font-size:10.5px;font-weight:800;color:var(--sage)}.note.done{opacity:.6}.note.done b{text-decoration:line-through}
+.row3{display:flex;gap:6px;margin-top:9px}.row3 .wx{flex:1}
+.wx{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:800 12.5px var(--sans);padding:3px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.wx small{font-weight:700;color:var(--demo);font-size:10.5px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:62px;background:#3B2F2A;display:flex;justify-content:space-around;align-items:center;z-index:30}
+.nav span{color:#E9DCCB;font-size:18px;display:flex;flex-direction:column;align-items:center;min-width:44px}.nav small{font-size:9.5px;font-weight:700}.nav .on{color:#fff;background:#A8502C;border-radius:10px;padding:2px 8px}
+.toast{position:absolute;left:12px;right:12px;bottom:72px;z-index:40;background:var(--ink);color:#fff;font-weight:800;font-size:12.5px;border-radius:10px;padding:8px 10px}
+.notes-col{font-size:13.5px;line-height:1.5}.notes-col ul{margin:4px 0 10px;padding-left:18px}
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:14px;margin-top:16px}
+details summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.gal img{max-width:100%;border:2px solid var(--ink);border-radius:12px;margin:4px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 style="font-size:28px">BOBO Home · Concept F · "BOBO's Cozy Home"</h1>
+<div class="banner">Experimental composition preview: A's layout and sticky-note quests, C's living furniture and dialogue box, and D's cottage-and-garden world. Not final. Nothing here changes the official canvas, Friends V8, the repo, the docs or the handoff zip. BOBO uses the original sprites. The room is placeholder pixel art I drew to test the layout; it will be replaced by your AI art, in the same layers. All data is simulated, and the approved emotion and context system v2.1 drives every line.</div>
+<div class="lay">
+<div class="panel">
+<h3>Scenario</h3><div class="g" id="scen"></div>
+<h3>Event</h3><div class="g" id="evts"></div>
+<h3>Room</h3><div class="g" id="unl"></div>
+<h3>Time</h3><div class="g" id="tod"></div>
+<h3>Phone width</h3><div class="g" id="wid"></div>
+<h3>Show</h3>
+<label><input type="checkbox" id="hotc"> Interaction hotspots</label>
+<label><input type="checkbox" id="rmc"> Reduced motion</label>
+<h3>Layers <span class="small">(untick to see each one alone)</span></h3><div id="layers"></div>
+<div id="trace"></div>
+</div>
+<div class="phone" id="phone"></div>
+<div class="panel notes-col">
+<h3 style="margin-top:0">Try the furniture</h3>
+<ul><li><b>Food bowl</b>: tap, or drag onto BOBO → logs a meal (same as Done and the quest).</li><li><b>Water cup</b>: tap or drag → logs water.</li><li><b>Bed</b> (after unlock): tap → logs a rest. Locked: tells you how to unlock.</li><li><b>Window</b>: opens the weather report (Body).</li><li><b>Lamp</b>: lights on / off. Best seen at night.</li><li><b>BOBO</b>: tap for a shy, surprised or wink reaction.</li><li><b>Picnic blanket</b> (after unlock): BOBO hops. No reward.</li></ul>
+<h3>How it is put together</h3>
+<ul><li>Room art is drawn at 3× on a 144-px-wide base. Wider phones show more wall and floor at the sides, so pixels stay crisp and BOBO stays 150 px at 360, 390 and 430.</li><li>The dialogue box sits under the room with a notch pointing at BOBO. It never covers the window, the furniture or BOBO, and it grows only when it has buttons.</li><li>Quests, hugs, Check in, Log and Weather report are always on the page, never in a drawer. On a 360 × 780 phone the last row can need a short scroll when the dialogue has 4 buttons.</li><li>Every object has a hit area of at least 44 × 44 px and works with Tab and Enter, so dragging is never required.</li><li>Lighting is one layer on top of the room. UI outside the room never changes colour, so it stays readable at night.</li><li>Night doesn't mean sleep. BOBO sleeps only in quiet hours (approved v2.1).</li></ul>
+<h3>Small change to note</h3>
+<ul><li>The meal reminder here has all four replies: <b>Done, Not yet, Later, Chat with BOBO</b>. The v2.1 preview had dropped "Chat with BOBO" from the meal buttons; this restores it to match the current app.</li></ul>
+</div>
+</div>
+<div class="card gal" id="gallery"></div>
+</div>
+<script src="sizes.js"></script>
+<script src="resolver.js"></script>
+<script src="f.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>
