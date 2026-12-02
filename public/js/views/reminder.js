@@ -1,8 +1,10 @@
 // S7 Reminder card (prompt 4-A; PRD F03; App Flow S7, Journey 3). Opened from the Home banner or the 🔔.
 // Shows every waiting reminder; each has the 4 replies: Done / Not yet / Remind me later ▾ / Chat with BOBO.
 // The same card also sits in Home's dialogue box under BOBO (Concept F), with the design's shorter labels.
+import { loadStatus } from "./load_status.js";
+import { copy } from "../copy.js";
 import { el } from "../dom.js";
-import { doneLabel, LATER_CHOICES, REMINDER_COPY } from "../reminder_rules.js";
+import { doneLabel, LATER_CHOICES } from "../reminder_rules.js";
 
 /**
  * One reminder with its 4 replies. Shared by S7 and the Home dialogue box, so both make exactly the
@@ -25,13 +27,13 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
     busy(card, false);
     if (r?.error) return showError(card, r.error);
     if (kind === "later") {
-      toast?.(REMINDER_COPY.snoozed(minutes));
+      toast?.(copy.reminder.snoozed(minutes));
       return navigate("/home", { replace: true });
     }
     if (kind === "chat") return navigate("/chat"); // the server puts this reminder into BOBO's context
     if (kind === "done") {
       if (r.open) return navigate(r.open); // the check-in reminder opens S5
-      toast?.("Saved");
+      toast?.(copy.reminder.saved);
       return navigate("/home", { replace: true });
     }
     if (kind === "not_yet" && r.follow_up) showFollowUp(card, r.follow_up);
@@ -39,6 +41,7 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
 
   // "Not yet" → one follow-up question and a smaller step (PRD F03; App Flow Journey 3).
   function showFollowUp(card, followUp) {
+    card.setAttribute("data-follow-up", ""); // Home keeps this card on screen while it is open
     const answer = el("p", { class: "follow-up-answer", "aria-live": "polite" });
     const nextStep = el("div", { class: "actions" });
     const options = el("div", { class: "actions", role: "group", "aria-label": followUp.question }, followUp.options.map((o) =>
@@ -57,7 +60,8 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
   }
 
   function stepButtons(card, action) {
-    const close = el("a", { class: "btn", href: "/home" }, "Close");
+    // On Home the link is already the current address, so Close redraws Home itself.
+    const close = el("a", { class: "btn", href: "/home", onclick: (e) => { e.preventDefault(); navigate("/home", { replace: true }); } }, copy.reminder.close);
     if (!action) return [close];
     if (action.kind === "later") {
       return [el("button", { class: "btn primary", type: "button", onclick: () => reply(card, "later", action.minutes) }, action.label), close];
@@ -68,16 +72,16 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
       const r = await store.log(action.type);
       busy(card, false);
       if (r?.error) return showError(card, r.error);
-      toast?.(r?.queued ? "Saved. It will sync when you're back online." : "Saved");
+      toast?.(r?.queued ? copy.reminder.savedOffline : copy.reminder.saved);
       navigate("/home", { replace: true });
     } }, action.label), close];
   }
 
-  const laterMenu = el("div", { class: "actions later-choices", role: "group", "aria-label": "Remind me in", hidden: true });
-  const laterBtn = el("button", { class: "btn", type: "button", "aria-expanded": "false" }, `${labels.later ?? REMINDER_COPY.later} ▾`);
+  const laterMenu = el("div", { class: "actions later-choices", role: "group", "aria-label": copy.reminder.laterGroup, hidden: true });
+  const laterBtn = el("button", { class: "btn", type: "button", "aria-expanded": "false" }, copy.reminder.laterMenu(labels.later ?? copy.reminder.later));
   const c = el("section", { class: "reminder-card", "aria-label": reminder.text });
   laterMenu.replaceChildren(...LATER_CHOICES.map((m) =>
-    el("button", { class: "btn chip", type: "button", onclick: () => reply(c, "later", m) }, `${m} min`)));
+    el("button", { class: "btn chip", type: "button", onclick: () => reply(c, "later", m) }, copy.reminder.minutes(m))));
   laterBtn.addEventListener("click", () => {
     const open = laterMenu.hidden;
     laterMenu.hidden = !open;
@@ -88,10 +92,10 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
     el("p", { class: "reminder-text" }, reminder.text),
     el("div", { class: "actions" }, [
       el("button", { class: "btn primary", type: "button", onclick: () => reply(c, "done") }, labels.done ?? doneLabel(reminder.type)),
-      el("button", { class: "btn", type: "button", onclick: () => reply(c, "not_yet") }, REMINDER_COPY.notYet),
+      el("button", { class: "btn", type: "button", onclick: () => reply(c, "not_yet") }, copy.reminder.notYet),
       laterBtn,
       laterMenu,
-      el("button", { class: "btn", type: "button", onclick: () => reply(c, "chat") }, REMINDER_COPY.chat),
+      el("button", { class: "btn", type: "button", onclick: () => reply(c, "chat") }, copy.reminder.chat),
     ]),
     el("p", { class: "form-error", role: "alert", hidden: true }),
   );
@@ -102,18 +106,12 @@ export function renderReminder({ store, navigate, toast, state }) {
   const root = el("div", { class: "reminders" });
 
   function draw() {
-    const s = store.state;
-    if (!s.model && s.loading) return root.replaceChildren(el("p", { class: "status", role: "status" }, "Loading…"));
-    if (!s.model) {
-      return root.replaceChildren(el("div", { class: "status", role: "alert" }, [
-        el("p", {}, s.error ?? "Couldn't load reminders."),
-        el("button", { class: "btn", type: "button", onclick: () => store.load({ userId: state.user?.id }) }, "Retry"),
-      ]));
-    }
-    const due = s.model.reminders_due;
+    const m = store.state.model;
+    if (!m) return root.replaceChildren(loadStatus({ store, state }, draw));
+    const due = m.reminders_due;
     root.replaceChildren(...(due.length
       ? due.map((r) => reminderCard(r, { store, navigate, toast }))
-      : [el("p", { class: "empty" }, REMINDER_COPY.none), el("a", { class: "btn", href: "/home" }, "Back to Home")]));
+      : [el("p", { class: "empty" }, copy.reminder.none), el("a", { class: "btn", href: "/home" }, copy.reminder.backHome)]));
   }
 
   // Draw once from the store; a reply re-renders by navigating, so an open follow-up isn't redrawn away.

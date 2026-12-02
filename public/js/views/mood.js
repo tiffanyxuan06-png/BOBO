@@ -2,35 +2,35 @@
 // 6 BOBO-face tiles, intensity 1–5, optional note and tags. Save → Home, where BOBO first feels it
 // with the user (~1.5 s) and then comforts (pet.js feelWith).
 // A low check-in OFFERS the hard-day nudge (S19, prompt 4-D); nothing is sent until the user ticks friends.
+import { config } from "../config.js";
+import { copy } from "../copy.js";
 import { openHardDaySheet } from "./care_circle.js";
 import { el } from "../dom.js";
 import { moodTileEmote, MOODS } from "../pet.js";
 import { petImage, setEmote } from "./pet_figure.js";
 
 const NOTE_MAX = 500; // TRD §12
-const TAG_MAX = 5;
-const TAG_LEN = 30;
 
 export function parseTags(text) {
-  return [...new Set(String(text ?? "").split(",").map((t) => t.trim().slice(0, TAG_LEN)).filter(Boolean))].slice(0, TAG_MAX);
+  return [...new Set(String(text ?? "").split(",").map((t) => t.trim().slice(0, config.tags.length)).filter(Boolean))].slice(0, config.tags.max);
 }
 
 /** Mood tiles: radio buttons, each labelled with a BOBO face and a word. */
-function moodTiles(onPick) {
+function moodTiles(name, onPick) {
   return MOODS.map((m) => {
     const id = `mood-${m.id}`;
     const radio = el("input", { type: "radio", id, name: "mood", value: m.id, class: "tile-input" });
     radio.addEventListener("change", () => onPick(m.id));
     return el("div", { class: "mood-tile", "data-mood": m.id }, [
       radio,
-      el("label", { for: id }, [petImage({ emote: m.emote, size: "small", still: true }), el("span", {}, m.label)]),
+      el("label", { for: id }, [petImage({ emote: m.emote, name, size: "small", still: true }), el("span", {}, m.label)]),
     ]);
   });
 }
 
 /** Intensity 1–5 (default 3). */
 function intensityPicker(initial, onChange) {
-  return [1, 2, 3, 4, 5].map((n) => {
+  return config.intensity.levels.map((n) => {
     const id = `intensity-${n}`;
     const radio = el("input", { type: "radio", id, name: "intensity", value: String(n), checked: n === initial });
     radio.addEventListener("change", () => onChange(n));
@@ -40,19 +40,20 @@ function intensityPicker(initial, onChange) {
 
 function noteField() {
   const note = el("textarea", { id: "mood-note", name: "note", maxlength: NOTE_MAX, rows: 3, "aria-describedby": "mood-note-count" });
-  const count = el("p", { class: "hint", id: "mood-note-count" }, `0 / ${NOTE_MAX}`);
-  note.addEventListener("input", () => (count.textContent = `${note.value.length} / ${NOTE_MAX}`));
-  return { note, node: el("div", { class: "field" }, [el("label", { for: "mood-note" }, "Note (optional)"), note, count]) };
+  const count = el("p", { class: "hint", id: "mood-note-count" }, copy.mood.noteCount(0, NOTE_MAX));
+  note.addEventListener("input", () => (count.textContent = copy.mood.noteCount(note.value.length, NOTE_MAX)));
+  return { note, node: el("div", { class: "field" }, [el("label", { for: "mood-note" }, copy.mood.note), note, count]) };
 }
 
 export function renderMood(ctx) {
   const { store, navigate, toast } = ctx;
   let mood = null;
-  let intensity = 3;
+  let intensity = config.intensity.start;
 
-  const save = el("button", { class: "btn primary", type: "submit", disabled: true, "aria-describedby": "mood-save-hint" }, "Save");
-  const saveHint = el("p", { class: "hint", id: "mood-save-hint" }, "Pick how you feel to save.");
-  const tiles = moodTiles((id) => {
+  const save = el("button", { class: "btn primary", type: "submit", disabled: true, "aria-describedby": "mood-save-hint" }, copy.mood.save);
+  const saveHint = el("p", { class: "hint", id: "mood-save-hint" }, copy.mood.pickFirst);
+  const petName = store.state.model?.pet?.name;
+  const tiles = moodTiles(petName, (id) => {
     mood = id;
     save.disabled = false;
     saveHint.hidden = true;
@@ -60,23 +61,23 @@ export function renderMood(ctx) {
   const sadTile = tiles.find((t) => t.dataset.mood === "sad");
   const levels = intensityPicker(intensity, (n) => {
     intensity = n;
-    setEmote(sadTile, moodTileEmote("sad", n), "BOBO"); // Sad shows 26 crying at 4–5
+    setEmote(sadTile, moodTileEmote("sad", n), petName); // Sad shows 26 crying at 4–5
   });
   const { note, node: noteNode } = noteField();
   const tags = el("input", { id: "mood-tags", name: "tags", autocomplete: "off", "aria-describedby": "mood-tags-hint" });
 
   const form = el("form", { class: "form mood-form", novalidate: true }, [
-    el("fieldset", { class: "field" }, [el("legend", {}, "How are you feeling?"), el("div", { class: "mood-grid" }, tiles)]),
+    el("fieldset", { class: "field" }, [el("legend", {}, copy.mood.question), el("div", { class: "mood-grid" }, tiles)]),
     el("fieldset", { class: "field" }, [
-      el("legend", {}, "How strong is it?"),
-      el("p", { class: "hint" }, "1 = a little, 5 = a lot"),
+      el("legend", {}, copy.mood.strength),
+      el("p", { class: "hint" }, copy.mood.strengthHint),
       el("div", { class: "intensity" }, levels),
     ]),
     noteNode,
     el("div", { class: "field" }, [
-      el("label", { for: "mood-tags" }, "Tags (optional)"),
+      el("label", { for: "mood-tags" }, copy.mood.tags),
       tags,
-      el("p", { class: "hint", id: "mood-tags-hint" }, `Separate with commas, up to ${TAG_MAX}.`),
+      el("p", { class: "hint", id: "mood-tags-hint" }, copy.mood.tagsHint(config.tags.max)),
     ]),
     saveHint,
     save,
@@ -88,7 +89,7 @@ export function renderMood(ctx) {
     const pending = store.checkIn({ mood, intensity, note: note.value.trim().slice(0, NOTE_MAX), tags: parseTags(tags.value) });
     navigate("/home"); // BOBO's feel-with sequence plays on Home straight away
     pending.then((r) => {
-      toast(r?.error ?? "Saved");
+      toast(r?.error ?? copy.mood.saved);
       if (r?.offerHardDayNudge) openHardDaySheet(ctx);
     });
   });

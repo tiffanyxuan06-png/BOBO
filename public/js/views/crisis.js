@@ -6,19 +6,20 @@
 //   3. "Message a friend I trust": a short message the user copies or shares and sends themselves.
 //   4. HP frozen: the server sets the 72 h shield (POST /api/safety/start; failures are ignored, e.g. offline).
 //   5. It closes only through "I'm okay to continue" (POST /api/safety/resume).
+import { copy } from "../copy.js";
 import { api } from "../api.js";
 import { el } from "../dom.js";
-import { crisisOrder, FRIEND_MESSAGE, SAFETY_TEXT } from "../safety_rules.js";
+import { crisisOrder } from "../safety_rules.js";
 import { petImage } from "./pet_figure.js";
 
 let dialog = null;
 
 function crisisList(answer) {
-  return el("ul", { class: "plain-list crisis-lines", "aria-label": "Help lines in Malaysia" },
+  return el("ul", { class: "plain-list crisis-lines", "aria-label": copy.safety.lines },
     crisisOrder(answer).map((line) =>
       el("li", {}, [
-        el("a", { class: "btn crisis-call", href: `tel:${line.tel}` }, [`${line.name}: `, el("strong", {}, line.display)]),
-        el("span", { class: "hint" }, ` ${line.hours}`),
+        el("a", { class: "btn crisis-call", href: `tel:${line.tel}` }, [copy.safety.line(line.name), el("strong", {}, line.display)]),
+        el("span", { class: "hint" }, copy.safety.hours(line.hours)),
       ]),
     ),
   );
@@ -26,62 +27,62 @@ function crisisList(answer) {
 
 function friendMessage() {
   const box = el("textarea", { id: "friend-message", rows: 3, "aria-describedby": "friend-hint" });
-  box.value = FRIEND_MESSAGE;
+  box.value = copy.safety.friendMessage;
   const status = el("p", { class: "hint", role: "status" });
-  const copy = el("button", { class: "btn", type: "button" }, "Copy message");
-  copy.addEventListener("click", async () => {
+  const copyBtn = el("button", { class: "btn", type: "button" }, copy.safety.copyMessage);
+  copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(box.value);
-      status.textContent = "Copied. Paste it into your messaging app.";
+      status.textContent = copy.safety.copied;
     } catch {
       box.select();
-      status.textContent = "Select the text and copy it.";
+      status.textContent = copy.safety.copyFailed;
     }
   });
   const parts = [
-    el("label", { for: "friend-message" }, "Your message"),
+    el("label", { for: "friend-message" }, copy.safety.yourMessage),
     box,
-    el("p", { class: "hint", id: "friend-hint" }, SAFETY_TEXT.friendHint),
-    el("div", { class: "actions" }, [copy]),
+    el("p", { class: "hint", id: "friend-hint" }, copy.safety.friendHint),
+    el("div", { class: "actions" }, [copyBtn]),
     status,
   ];
   if (navigator.share) {
-    const share = el("button", { class: "btn", type: "button" }, "Send with…");
+    const share = el("button", { class: "btn", type: "button" }, copy.safety.sendWith);
     share.addEventListener("click", () => navigator.share({ text: box.value }).catch(() => {}));
     parts[3].append(share);
   }
-  return el("section", { class: "friend-message", "aria-label": SAFETY_TEXT.friend }, parts);
+  return el("section", { class: "friend-message", "aria-label": copy.safety.friend }, parts);
 }
 
 function build({ fromChat, onClose }) {
   const answerArea = el("div", { class: "safety-answer", "aria-live": "polite" });
   const showAnswer = (answer) => {
     answerArea.replaceChildren(
-      answer === "No" ? el("p", { class: "safety-danger" }, el("strong", {}, SAFETY_TEXT.danger)) : el("p", {}, SAFETY_TEXT.trusted),
+      answer === "No" ? el("p", { class: "safety-danger" }, el("strong", {}, copy.safety.danger)) : el("p", {}, copy.safety.trusted),
       crisisList(answer),
     );
     answerArea.querySelector(".crisis-call")?.focus();
   };
   const friendArea = el("div");
-  const friendBtn = el("button", { class: "btn", type: "button", "aria-expanded": "false" }, SAFETY_TEXT.friend);
+  const friendBtn = el("button", { class: "btn", type: "button", "aria-expanded": "false" }, copy.safety.friend);
   friendBtn.addEventListener("click", () => {
     friendArea.replaceChildren(friendMessage());
     friendBtn.setAttribute("aria-expanded", "true");
     friendArea.querySelector("textarea")?.focus();
   });
-  const leave = el("button", { class: "btn primary", type: "button" }, SAFETY_TEXT.leave);
+  const leave = el("button", { class: "btn primary", type: "button" }, copy.safety.leave);
   leave.addEventListener("click", onClose);
 
   const d = el("dialog", { class: "safety-screen", "aria-labelledby": "safety-title", "aria-describedby": "safety-intro" }, [
     petImage({ emote: 9, still: true }), // 09 relieved, no animation (PRD §12 step 1)
-    el("p", { id: "safety-intro" }, fromChat ? SAFETY_TEXT.fromChat : SAFETY_TEXT.fromHelp),
-    el("h2", { id: "safety-title" }, SAFETY_TEXT.question),
-    el("div", { class: "safety-answers", role: "group", "aria-label": SAFETY_TEXT.question },
-      SAFETY_TEXT.answers.map((a) => el("button", { class: "btn", type: "button", onclick: () => showAnswer(a) }, a))),
+    el("p", { id: "safety-intro" }, fromChat ? copy.safety.fromChat : copy.safety.fromHelp),
+    el("h2", { id: "safety-title" }, copy.safety.question),
+    el("div", { class: "safety-answers", role: "group", "aria-label": copy.safety.question },
+      copy.safety.answers.map((a) => el("button", { class: "btn", type: "button", onclick: () => showAnswer(a) }, a))),
     answerArea,
     friendBtn,
     friendArea,
-    el("p", { class: "hint" }, "BOBO is an AI, not a therapist or an emergency service."),
+    el("p", { class: "hint" }, copy.safety.notice),
     el("div", { class: "actions" }, leave),
   ]);
   // Leaving is only by choice (PRD §12 step 5): Escape doesn't close it.
@@ -91,9 +92,10 @@ function build({ fromChat, onClose }) {
 
 /**
  * Open S10 over whatever is on screen. `fromChat`: the chat server already turned safety mode on.
+ * `signedOut`: nobody is signed in, so there is no shield to set and no call is made.
  * Focus returns to `opener` (Need help) when the user chooses "I'm okay to continue".
  */
-export function openCrisisCard(opener, { fromChat = false } = {}) {
+export function openCrisisCard(opener, { fromChat = false, signedOut = false } = {}) {
   if (dialog?.open) return;
   document.documentElement.dataset.safety = "true"; // music.js stops the music (PRD §12 step 1)
   document.dispatchEvent(new CustomEvent("bobo:safety", { detail: { on: true } }));
@@ -103,7 +105,7 @@ export function openCrisisCard(opener, { fromChat = false } = {}) {
     dialog = null;
     delete document.documentElement.dataset.safety;
     document.dispatchEvent(new CustomEvent("bobo:safety", { detail: { on: false } }));
-    api.safetyResume().catch(() => {}); // signed out or offline: nothing to resume
+    if (!signedOut) api.safetyResume().catch(() => {}); // offline: nothing to resume
     opener?.focus();
   };
   dialog = build({ fromChat, onClose: close });
@@ -111,5 +113,5 @@ export function openCrisisCard(opener, { fromChat = false } = {}) {
   dialog.showModal();
   dialog.querySelector(".safety-answers button")?.focus();
   // HP frozen for 72 h on the server. Never waited for: the screen already works offline.
-  if (!fromChat) api.safetyStart().catch(() => {});
+  if (!fromChat && !signedOut) api.safetyStart().catch(() => {});
 }

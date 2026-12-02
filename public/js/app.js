@@ -1,3 +1,5 @@
+import { copy } from "./copy.js";
+import { config } from "./config.js";
 import { api } from "./api.js";
 import { el } from "./dom.js";
 import { findRoute, groups, redirectFor, routes } from "./routes.js";
@@ -36,6 +38,7 @@ const state = {
   user: null,
   has_pet: false, // no pet yet → S2 Stork (App Flow §4)
   is_demo: false, // shows the "demo" label (F15)
+  loaded: false, // true once the server has said who is signed in
 };
 
 // Pet, HP, growth, quests: optimistic UI, then reconciled with GET /api/me (store.js).
@@ -54,7 +57,9 @@ const els = {
 };
 
 // ---------- Need help: the crisis card on every screen, signed in or not, with no server call ----------
-els.help.addEventListener("click", () => openCrisisCard(els.help));
+// Only when the server said nobody is signed in is the shield call left out; if unsure, it is still made.
+const openHelp = () => openCrisisCard(els.help, { signedOut: state.loaded && !state.user });
+els.help.addEventListener("click", openHelp);
 
 // ---------- Music: after the first tap, paused when hidden, stopped in safety mode (5-A) ----------
 mountMusic({ api, store, state, button: document.getElementById("music-btn") });
@@ -67,13 +72,13 @@ function toast(text) {
   toastEl.textContent = text;
   toastEl.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toastEl.hidden = true), 3000);
+  toastTimer = setTimeout(() => (toastEl.hidden = true), config.toastMs);
 }
 
 // ---------- Things the store changes outside the current view ----------
 const meTab = els.tabbar.querySelector('[data-tab="me"]');
 const meDot = el("span", { class: "dot", "aria-hidden": "true", hidden: true });
-const meDotLabel = el("span", { class: "visually-hidden", hidden: true }, ", new colour");
+const meDotLabel = el("span", { class: "visually-hidden", hidden: true }, copy.app.newColour);
 meTab.querySelector("span").append(meDotLabel);
 meTab.append(meDot);
 let demoRefreshShown = false;
@@ -81,7 +86,7 @@ let faintShownThisVisit = false;
 // The session ended on the server (expired, or deleted in another tab): back to S1, never a stuck screen (7-A review).
 store.subscribe((s) => {
   if (state.user && s.model && !s.model.user) {
-    toast("Please sign in again");
+    toast(copy.errors.signInAgain);
     signedOut();
   }
 });
@@ -104,7 +109,7 @@ store.subscribe((s) => {
   if (!s.model?.demo_refreshed) demoRefreshShown = false;
   else if (!demoRefreshShown) {
     demoRefreshShown = true;
-    toast("Demo data was refreshed");
+    toast(copy.app.demoRefreshed);
   }
 });
 
@@ -148,6 +153,7 @@ async function loadMe() {
   state.user = me.user;
   state.has_pet = !!me.has_pet;
   state.is_demo = !!me.is_demo;
+  state.loaded = true;
 }
 
 // After sign-up, sign-in or Demo Login: always Home (decision 6); the guard sends a user with no pet to S2.
@@ -198,7 +204,7 @@ function syncPoller() {
           toast(hugToast(n.from)); // App Flow Journey 5 step 5: a heart lands on BOBO; HP +10 (3 a day)
           const room = document.querySelector(".room");
           room?.classList.add("hugged");
-          setTimeout(() => room?.classList.remove("hugged"), 1600);
+          setTimeout(() => room?.classList.remove("hugged"), config.hugMs);
         }
         store.load({ userId: state.user?.id }); // HP, the banner and the watch update from the server
       },
@@ -218,7 +224,7 @@ function render({ focus = false } = {}) {
   if (pathname === "/") return navigate(state.user ? "/home" : "/welcome", { replace: true });
 
   const match = findRoute(pathname);
-  if (!match) return paint({ title: "Page not found", tabbar: !!state.user }, notFoundView(), focus);
+  if (!match) return paint({ title: copy.errors.notFoundTitle, tabbar: !!state.user }, notFoundView(), focus);
 
   const { route } = match;
   const redirect = redirectFor(route, state);
@@ -230,7 +236,7 @@ function render({ focus = false } = {}) {
 
 function paint(screen, content, focus) {
   els.title.textContent = screen.title;
-  document.title = screen.title === "BOBO" ? "BOBO" : `${screen.title} · BOBO`;
+  document.title = screen.title === copy.app.name ? copy.app.name : copy.app.pageTitle(screen.title);
 
   els.back.hidden = !screen.back;
   if (screen.back) els.back.dataset.to = screen.back;
@@ -303,15 +309,14 @@ function buildView(route, params = {}) {
       return renderAbout();
     case "safety": {
       // The S10 page in Demo Controls' screen list: S10 itself opens over any screen.
-      const open = () => openCrisisCard(els.help);
-      queueMicrotask(open);
+      queueMicrotask(openHelp);
       return el("div", { class: "status" }, [
-        el("p", {}, "Safety mode opens over any screen from Need help."),
-        el("button", { class: "btn primary", type: "button", onclick: open }, "Open safety mode"),
+        el("p", {}, copy.safety.page),
+        el("button", { class: "btn primary", type: "button", onclick: openHelp }, copy.safety.open),
       ]);
     }
     case "demo":
-      return demoView(route);
+      return state.is_demo ? demoView(route) : notFoundView(); // demo accounts only
     default:
       return placeholderView(route);
   }
@@ -324,21 +329,10 @@ function titleFor(path) {
 }
 
 function placeholderCard(route) {
-  return el("section", { class: "placeholder", "aria-label": "Placeholder" }, [
-    el("p", { class: "eyebrow" }, "Placeholder"),
+  return el("section", { class: "placeholder" }, [
     el("h2", {}, route.title),
     el("p", { class: "blurb" }, route.blurb),
-    el("p", { class: "route" }, el("code", {}, location.pathname)),
   ]);
-}
-
-function actionsBlock(actions = []) {
-  if (!actions.length) return null;
-  return el(
-    "div",
-    { class: "actions" },
-    actions.map((a) => el("a", { class: a.primary ? "btn primary" : "btn", href: a.to }, a.label)),
-  );
 }
 
 function linkList(heading, paths = []) {
@@ -356,31 +350,28 @@ function linkList(heading, paths = []) {
 function placeholderView(route) {
   const frag = document.createDocumentFragment();
   frag.append(placeholderCard(route));
-  for (const block of [actionsBlock(route.actions), linkList("Screens from here", route.links)]) {
-    if (block) frag.append(block);
-  }
   return frag;
 }
 
 // Sign out button + its error line, used on Me (S14) and on S2.
 function signOutBlock() {
   const error = el("p", { class: "form-error inline", role: "alert", hidden: true });
-  const signOutBtn = el("button", { class: "btn danger", type: "button" }, "Sign out");
+  const signOutBtn = el("button", { class: "btn danger", type: "button" }, copy.auth.signOut);
 
   signOutBtn.addEventListener("click", async () => {
     signOutBtn.disabled = true;
     signOutBtn.setAttribute("aria-busy", "true");
-    signOutBtn.textContent = "Signing out…";
+    signOutBtn.textContent = copy.auth.signingOut;
     error.hidden = true;
     try {
       await api.signOut();
       signedOut();
     } catch (err) {
-      error.textContent = err.status ? err.message : "Couldn't connect. Try again.";
+      error.textContent = err.status ? err.message : copy.errors.connect;
       error.hidden = false;
       signOutBtn.disabled = false;
       signOutBtn.removeAttribute("aria-busy");
-      signOutBtn.textContent = "Sign out";
+      signOutBtn.textContent = copy.auth.signOut;
     }
   });
   return [el("div", { class: "actions" }, signOutBtn), error];
@@ -392,7 +383,7 @@ function demoView(route) {
   frag.append(placeholderCard(route));
   for (const group of groups) {
     const paths = routes.filter((r) => r.group === group).map((r) => r.sample ?? r.path);
-    const list = linkList(group, paths);
+    const list = linkList(copy.groups[group], paths);
     if (list) frag.append(list);
   }
   return frag;
@@ -400,19 +391,19 @@ function demoView(route) {
 
 function notFoundView() {
   return el("div", { class: "status" }, [
-    el("p", {}, "There's no screen at this address."),
-    el("a", { class: "btn primary", href: state.user ? "/home" : "/welcome" }, state.user ? "Go to Home" : "Go to Welcome"),
+    el("p", {}, copy.errors.notFound),
+    el("a", { class: "btn primary", href: state.user ? "/home" : "/welcome" }, state.user ? copy.errors.goHome : copy.errors.goWelcome),
   ]);
 }
 
 function loadingView() {
-  return el("div", { class: "status", role: "status" }, [el("div", { class: "spinner", "aria-hidden": "true" }), el("p", {}, "Loading BOBO…")]);
+  return el("div", { class: "status", role: "status" }, [el("div", { class: "spinner", "aria-hidden": "true" }), el("p", {}, copy.app.loading)]);
 }
 
 function errorView(message, retry) {
   return el("div", { class: "status", role: "alert" }, [
     el("p", {}, message),
-    el("button", { class: "btn primary", type: "button", onclick: retry }, "Try again"),
+    el("button", { class: "btn primary", type: "button", onclick: retry }, copy.app.tryAgain),
   ]);
 }
 
@@ -420,12 +411,12 @@ function errorView(message, retry) {
 
 async function boot() {
   history.replaceState({ idx: history.state?.idx ?? 0 }, "", location.href);
-  paint({ title: "BOBO", tabbar: false }, loadingView(), false);
+  paint({ title: copy.app.name, tabbar: false }, loadingView(), false);
   try {
     await loadMe();
     render();
   } catch (err) {
-    paint({ title: "BOBO", tabbar: false }, errorView(err.message, boot), false);
+    paint({ title: copy.app.name, tabbar: false }, errorView(err.message, boot), false);
   }
 }
 

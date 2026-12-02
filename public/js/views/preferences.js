@@ -1,13 +1,35 @@
 // S3 Preferences (App Flow §3: "Toggles / quiet hours / memory mode / music — saved at once").
 // First time after S2 (?first=1, ends with "Enter BOBO's world"); later opened from Me.
 // Every change goes through settingsPatch (allow-list) → PATCH /api/settings.
+import { copy } from "../copy.js";
 import { el } from "../dom.js";
-import { MEMORY_MODE_LABELS, REMINDER_LABELS, settingsPatch, SETTINGS_DEFAULTS } from "../home_rules.js";
+import { settingsPatch } from "../home_rules.js";
 
 export function renderPreferences(ctx) {
+  const { store } = ctx;
+  const root = el("div", { class: "preferences" });
+  // Never draw the form from the built-in defaults: opened directly, the saved settings aren't here yet, and a
+  // default memory mode on screen would misstate what the user chose.
+  async function open() {
+    if (!store.state.model) {
+      root.replaceChildren(el("p", { class: "status", role: "status" }, copy.errors.loading));
+      await store.load({ userId: ctx.state.user?.id });
+    }
+    const { model } = store.state;
+    root.replaceChildren(...(model
+      ? form(ctx, model.settings)
+      : [el("div", { class: "status", role: "alert" }, [
+          el("p", {}, store.state.error),
+          el("button", { class: "btn primary", type: "button", onclick: open }, copy.app.tryAgain),
+        ])]));
+  }
+  open();
+  return root;
+}
+
+function form(ctx, settings) {
   const { api, store } = ctx;
   const first = new URLSearchParams(location.search).get("first") === "1";
-  const settings = store.state.model?.settings ?? SETTINGS_DEFAULTS;
   const status = el("p", { class: "save-status", role: "status", "aria-live": "polite" });
 
   // Save one change at once; on failure put the old value back and say why.
@@ -15,20 +37,20 @@ export function renderPreferences(ctx) {
     const patch = settingsPatch(field, value);
     errorEl.hidden = true;
     if (!patch) {
-      errorEl.textContent = "That value can't be saved. Please check it.";
+      errorEl.textContent = copy.preferences.invalid;
       errorEl.hidden = false;
       revert();
       return;
     }
-    status.textContent = "Saving…";
+    status.textContent = copy.errors.saving;
     try {
       await api.settings(patch);
-      status.textContent = "Saved";
+      status.textContent = copy.preferences.saved;
       store.load({ userId: ctx.state.user?.id });
     } catch (err) {
       revert();
       status.textContent = "";
-      errorEl.textContent = err.status ? err.message : "Couldn't connect. Try again.";
+      errorEl.textContent = err.status ? err.message : copy.errors.connect;
       errorEl.hidden = false;
     }
   }
@@ -38,8 +60,8 @@ export function renderPreferences(ctx) {
   // Reminders: one switch per type.
   const remindersError = errorLine("reminders-error");
   const reminders = el("fieldset", { class: "field" }, [
-    el("legend", {}, "Reminders"),
-    ...Object.entries(REMINDER_LABELS).map(([type, label]) => {
+    el("legend", {}, copy.preferences.reminders),
+    ...Object.entries(copy.preferences.reminderLabels).map(([type, label]) => {
       const box = el("input", { type: "checkbox", name: `reminder-${type}`, checked: settings.reminders[type] !== false, "aria-describedby": "reminders-error" });
       box.addEventListener("change", () => save(`reminder:${type}`, box.checked, () => (box.checked = !box.checked), remindersError));
       return el("label", { class: "check" }, [box, el("span", {}, label)]);
@@ -61,10 +83,10 @@ export function renderPreferences(ctx) {
     return el("div", { class: "field" }, [el("label", { for: id }, label), input]);
   };
   const quiet = el("fieldset", { class: "field" }, [
-    el("legend", {}, "Quiet hours"),
-    el("p", { class: "hint", id: "quiet-hint" }, "No reminders, checks or warnings during these hours."),
-    timeInput("quiet_start", "From"),
-    timeInput("quiet_end", "To"),
+    el("legend", {}, copy.preferences.quiet),
+    el("p", { class: "hint", id: "quiet-hint" }, copy.preferences.quietHint),
+    timeInput("quiet_start", copy.preferences.from),
+    timeInput("quiet_end", copy.preferences.to),
     quietError,
   ]);
 
@@ -72,8 +94,8 @@ export function renderPreferences(ctx) {
   const memoryError = errorLine("memory-error");
   let memoryLast = settings.memory_mode;
   const memory = el("fieldset", { class: "field" }, [
-    el("legend", {}, "Memory mode"),
-    ...Object.entries(MEMORY_MODE_LABELS).map(([mode, label]) => {
+    el("legend", {}, copy.preferences.memoryMode),
+    ...Object.entries(copy.preferences.memoryModeLabels).map(([mode, label]) => {
       const radio = el("input", { type: "radio", name: "memory_mode", value: mode, checked: settings.memory_mode === mode, "aria-describedby": "memory-error" });
       radio.addEventListener("change", async () => {
         if (!radio.checked) return;
@@ -92,7 +114,7 @@ export function renderPreferences(ctx) {
   const musicError = errorLine("music-error");
   const musicBox = el("input", { type: "checkbox", name: "music_on", checked: settings.music_on, "aria-describedby": "music-error" });
   musicBox.addEventListener("change", () => save("music_on", musicBox.checked, () => (musicBox.checked = !musicBox.checked), musicError));
-  const music = el("div", { class: "field" }, [el("label", { class: "check" }, [musicBox, el("span", {}, "Soft background music")]), musicError]);
+  const music = el("div", { class: "field" }, [el("label", { class: "check" }, [musicBox, el("span", {}, copy.preferences.music)]), musicError]);
 
   // Me settings rows only (prompt 5-A): sound effects and reduced motion, through the same allow-list.
   const toggle = (field, label) => {
@@ -101,16 +123,16 @@ export function renderPreferences(ctx) {
     box.addEventListener("change", () => save(field, box.checked, () => (box.checked = !box.checked), err));
     return el("div", { class: "field" }, [el("label", { class: "check" }, [box, el("span", {}, label)]), err]);
   };
-  const meOnly = first ? [] : [toggle("sfx_on", "Sound effects (stork sounds)"), toggle("reduced_motion", "Reduced motion (BOBO and the stork stay still)")];
+  const meOnly = first ? [] : [toggle("sfx_on", copy.preferences.sfx), toggle("reduced_motion", copy.preferences.reducedMotion)];
 
-  return el("div", { class: "preferences" }, [
-    el("p", {}, first ? "Set things up the way you like. You can change these any time in Me." : "Changes save as soon as you make them."),
+  return [
+    el("p", {}, first ? copy.preferences.intro : copy.preferences.introLater),
     reminders,
     quiet,
     memory,
     music,
     ...meOnly,
     status,
-    el("div", { class: "actions" }, el("a", { class: "btn primary", href: first ? "/home" : "/me" }, first ? "Enter BOBO's world" : "Done")),
-  ]);
+    el("div", { class: "actions" }, el("a", { class: "btn primary", href: first ? "/home" : "/me" }, first ? copy.preferences.enter : copy.preferences.done)),
+  ];
 }
