@@ -26,7 +26,7 @@ function colourRow() {
 }
 
 /** The name form. Next saves the name (empty → "BOBO"), then S3 the first time, otherwise Home. */
-function nameForm({ api, state, navigate }) {
+function nameForm({ api, state, store, navigate }) {
   const input = el("input", { id: "pet-name-input", name: "name", value: "BOBO", autocomplete: "off", "aria-describedby": "pet-name-hint pet-name-error" });
   const fieldError = el("p", { class: "field-error", id: "pet-name-error", hidden: true });
   const formError = el("p", { class: "form-error", role: "alert", hidden: true });
@@ -60,6 +60,7 @@ function nameForm({ api, state, navigate }) {
       if (new URLSearchParams(location.search).get("new") === "1") await api.newPet(petNameFrom(input.value));
       else await api.petName(petNameFrom(input.value));
       state.has_pet = true;
+      await store.load({ userId: state.user?.id }); // Home must not act on the old (dead) BOBO still in the store
       navigate(firstTime ? "/preferences?first=1" : "/home", { replace: true });
     } catch (err) {
       if (err.field === "name") showFieldError(err.message);
