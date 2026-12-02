@@ -1,0 +1,162 @@
+// Debug pass (docs/UIUX_RECHECK_LOG.md "Debug pass"): one small test for each front-end fix.
+import { afterEach, describe, expect, test } from "bun:test";
+import { createStore } from "../public/js/store.js";
+import { normalizeMe } from "../public/js/home_rules.js";
+import { renderHome } from "../public/js/views/home.js";
+import { renderPreferences } from "../public/js/views/preferences.js";
+import { renderChat, resetChat } from "../public/js/views/chat.js";
+import { renderCareCircle } from "../public/js/views/care_circle.js";
+import { renderColours } from "../public/js/views/colours.js";
+import { renderMemories } from "../public/js/views/memories.js";
+import { renderMemorial } from "../public/js/views/memorial.js";
+import { renderStork } from "../public/js/views/stork.js";
+import { openCrisisCard } from "../public/js/views/crisis.js";
+import { installDom, settle } from "./fake_dom";
+
+const ME = {
+  user: { id: 7, username: "tester" }, has_pet: true, is_demo: false,
+  settings: { timezone: "Asia/Kuala_Lumpur", quiet_start: "21:00", quiet_end: "06:30", memory_mode: "off", music_on: false, reminders: { water: false } },
+  pet: { name: "Mochi", colour: "blue", hp: 64, revives_left: 2, status: "alive", items: [] },
+  growth: { points: 200, colours: ["red", "blue"], accessories: [] },
+  stress: { level: "none", value: null }, quests: [], nudges: [{ id: 1, type: "talk", from: "kai" }],
+};
+
+/** A view context whose store starts empty, as after opening the address directly. */
+function context(api: Record<string, any> = {}, me: any = ME): any {
+  const full: any = { me: async () => me, chatWarmup: async () => {}, ...api };
+  const went: string[] = [];
+  const store = createStore({ api: full, storage: null as any, online: () => true });
+  return {
+    api: full, store, went, state: { user: { id: 7, username: "tester" }, has_pet: true, is_demo: false },
+    navigate: (to: string) => went.push(to), onLeave() {}, toast() {}, signOutBlock: () => [], signedOut() {},
+  };
+}
+let undo = () => {};
+afterEach(() => undo());
+const at = (path: string) => { undo = installDom(path); };
+
+describe("screens opened directly (empty store) show the account's own data", () => {
+  test("B1: Preferences shows the saved settings, never the built-in defaults", async () => {
+    at("/preferences");
+    const root: any = renderPreferences(context());
+    expect(root.querySelector("[name=music_on]")).toBeNull(); // nothing to tick until the settings are here
+    await settle();
+    expect(root.querySelector("[name=music_on]").checked).toBe(false);
+    expect(root.querySelector("[value=off]").checked).toBe(true);
+    expect(root.querySelector("[name=reminder-water]").checked).toBe(false);
+    expect(root.querySelector("#quiet_start-input").value).toBe("21:00");
+  });
+
+  test("B1: Preferences offers Try again when the settings can't be loaded", async () => {
+    at("/preferences");
+    const root: any = renderPreferences(context({ me: async () => { throw Object.assign(new Error("down"), { status: 500 }); } }));
+    await settle();
+    expect(root.querySelector("[role=alert]")).not.toBeNull();
+    expect(root.querySelector("[name=music_on]")).toBeNull();
+  });
+
+  test("B6: Chat's header shows the pet's own name and colour", async () => {
+    at("/chat");
+    resetChat();
+    const root: any = renderChat(context());
+    await settle();
+    expect(root.querySelector(".chat-name").textContent).toBe("Mochi");
+    expect(root.querySelector(".pet").getAttribute("data-colour")).toBe("blue");
+    expect(root.querySelector(".pet-img").getAttribute("alt")).toStartWith("Mochi ");
+    expect(root.querySelector(".typing").textContent).toContain("Mochi is typing");
+  });
+
+  test("B7: Care Circle shows the waiting letter", async () => {
+    at("/me/care-circle");
+    const root: any = renderCareCircle(context({ friends: async () => ({ friends: [], incoming: [], outgoing: [], max: 8 }) }));
+    await settle();
+    expect(root.querySelector(".cc-letter")?.textContent).toContain("kai would like to talk");
+  });
+
+  test("B10: your own Memorial offers a new BOBO, and dates use the account's time zone", async () => {
+    at("/memorial");
+    const tomb = { id: 1, name: "Kopi", born_at: "2026-10-24T17:00:00Z", died_at: "2026-11-20T17:00:00Z", cause: null, flowers: 0 };
+    // Honolulu: a zone no test machine is likely to run in, so the browser's own zone can't pass by luck.
+    const me = { ...ME, pet: null, last_pet: { name: "Kopi", status: "dead" }, settings: { ...ME.settings, timezone: "Pacific/Honolulu" } };
+    let meDone = false;
+    const slowMe = async () => { await new Promise((r) => setTimeout(r, 2)); meDone = true; return me; };
+    const root: any = renderMemorial(context({ me: slowMe, memorials: async () => ({ memorials: [{ ...tomb, died_at: "2026-11-21T05:00:00Z" }], owner: true }) }));
+    await settle();
+    await settle();
+    expect(meDone).toBe(true);
+    expect(root.textContent).toContain("Welcome a new BOBO");
+    expect(root.textContent).toContain("24 Oct 2026 – 20 Nov 2026"); // 05:00 UTC is still the day before in Honolulu
+    expect((normalizeMe(me as any).settings as any).timezone).toBe("Pacific/Honolulu");
+  });
+});
+
+test("B15: on Home, Not yet keeps its follow-up question while the store updates, and Close ends it", async () => {
+  at("/home");
+  const due = { type: "meal", text: "🍙 Have you eaten yet?", slot: "12:30" };
+  const followUp = { question: "Busy or not hungry?", options: [{ label: "Busy", text: "Even a small snack counts." }] };
+  let me: any = { ...ME, nudges: [], reminders_due: [due] };
+  const ctx = context({ me: async () => me, respondReminder: async () => { me = { ...me, reminders_due: [] }; return { ok: true, follow_up: followUp }; } });
+  const root: any = renderHome(ctx);
+  await settle();
+  const notYet = root.querySelectorAll(".reminder-card button").find((b: any) => b.textContent === "Not yet");
+  await notYet.fire("click");
+  await settle();
+  expect(root.querySelector(".dlg").textContent).toContain("Busy or not hungry?");
+  await root.querySelector(".reminder-card button").fire("click"); // "Busy"
+  expect(root.querySelector(".dlg").textContent).toContain("Even a small snack counts.");
+  await root.querySelectorAll(".reminder-card a").at(-1).fire("click"); // Close
+  expect(ctx.went).toEqual(["/home"]);
+});
+
+test("B9: Colours never prints the word null", async () => {
+  at("/me/colours");
+  const root: any = renderColours(context());
+  await settle();
+  expect(root.textContent).toContain("Red");
+  expect(root.textContent).not.toContain("null");
+});
+
+describe("B8: the Replay banner shows once the week has data (App Flow Journey 7)", () => {
+  for (const enough of [true, false]) {
+    test(enough ? "enough data: shown" : "not enough yet: not shown", async () => {
+      at("/memories");
+      const root: any = renderMemories(context({ memories: async () => ({ memories: [] }), replay: async () => ({ enough }) }));
+      await settle();
+      expect(root.querySelector(".replay-banner").hidden).toBe(!enough);
+    });
+  }
+});
+
+test("B4: after welcoming a new BOBO the store knows it before Home opens", async () => {
+  at("/stork?new=1");
+  let me: any = { ...ME, pet: null, last_pet: { name: "Kopi", status: "dead" } };
+  const ctx = context({ me: async () => me, newPet: async () => { me = { ...ME, pet: { ...ME.pet, name: "Nori" } }; } });
+  await ctx.store.load({ userId: 7 });
+  const root: any = renderStork(ctx);
+  await root.querySelector("button").fire("click"); // Skip to the name form
+  await root.querySelector("form").fire("submit");
+  await settle();
+  expect(ctx.went).toEqual(["/home"]);
+  expect(ctx.store.state.model.pet?.name).toBe("Nori");
+});
+
+describe("B2: Need help when signed out makes no server call", () => {
+  for (const signedOut of [true, false]) {
+    test(signedOut ? "signed out: no call" : "otherwise: the shield is asked for", async () => {
+      at("/welcome");
+      const real = globalThis.fetch;
+      const urls: string[] = [];
+      globalThis.fetch = (async (u: string) => { urls.push(u); return new Response("{}"); }) as any;
+      try {
+        openCrisisCard(null, { signedOut });
+        const dialog: any = document.body.querySelector("dialog");
+        expect(dialog.textContent).toContain("Are you safe right now?"); // the card itself always opens
+        await dialog.querySelectorAll("button").at(-1).fire("click"); // I'm okay to continue
+        await settle();
+        expect(urls).toEqual(signedOut ? [] : ["/api/safety/start", "/api/safety/resume"]);
+      } finally {
+        globalThis.fetch = real;
+      }
+    });
+  }
+});

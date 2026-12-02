@@ -293,3 +293,26 @@ Bug list, ordered by severity:
 | B12 | rest | all | `GET /favicon.ico` 404 on the first load (original rows ×2). | Yes |
 | B13 | rest | S17 | `/body/stress` shows a developer "Placeholder" card. | Yes |
 | B14 | rest | S27 | `/me/demo` opens for a real account by its address (a list of links only; the server refuses the demo routes). | Yes |
+
+### Phase 1: fixes
+
+Every fix has a test in `test/ui_debug.test.ts` that failed first (it draws the view with `test/fake_dom.ts`), except the CSS / HTML-only ones. None of the bugs came from the restyle's own diff: `git diff main` for these views shows the same code on `main`, so they are older bugs that the click-through exposed.
+
+| Phase | Screen (S#) | Type | What | File:line | Fix / reason |
+|---|---|---|---|---|---|
+| 1 | S3 | FIXED | B1: saved settings replaced by defaults on a direct load (memory mode is a privacy choice) | `views/preferences.js` `renderPreferences` | Waits for `/api/me`; loading state, then the form, or an error with Try again |
+| 1 | S10 | FIXED | B2: 401 in the console when Need help is opened signed out | `views/crisis.js` `openCrisisCard`, `app.js` `openHelp` | The shield call is left out only when the server has said nobody is signed in; if unsure it is still made. Safety text untouched |
+| 1 | S8, S10 | NOT IN SCOPE (backend) | B3: "hello BOBO" → safety reply with AI on and no working guard | `server/chat.ts`, RunPod | The guard fails closed; the screen shows what the server returns. With AI off, the labelled backup reply + Retry works |
+| 1 | S2, S4 | NEW BUG FOUND, FIXED | B4: welcoming a new BOBO ended on the death screen | `views/stork.js` `submit` | Reloads the store before opening Home |
+| 1 | S4, all | FIXED | B5: toast blocked taps for 3 s | `app.css` `.toast` | `pointer-events: none`. Position above the 64 px bar checked on Home, Chat and Me |
+| 1 | S8 | NEW BUG FOUND, FIXED | B6: pet name, colour, alt and "is typing" fixed to "BOBO" / ginger on a direct load | `views/chat.js` `drawPet`, `views/pet_figure.js` `setEmote` | Follows the store |
+| 1 | S18 | NEW BUG FOUND, FIXED | B7: letter and account clock missing on a direct load | `views/care_circle.js` `load` | Loads the store with the friends list |
+| 1 | S11 | NEW BUG FOUND, FIXED | B8: Replay banner claimed "ready" for an empty account | `views/memories.js` | Shown only when `GET /api/replay` says `enough` (App Flow Journey 7 step 1) |
+| 1 | S14 | NEW BUG FOUND, FIXED | B9: "null" printed on Colours | `views/colours.js` `draw` | Empty parts left out |
+| 1 | S22, S23 | NEW BUG FOUND, FIXED | B10: "Welcome a new BOBO" race; browser time zone used for tomb dates | `views/memorial.js`, `home_rules.js` `normalizeMe` | Loads the store first. **Rules file change (proven by the test):** `normalizeMe` now also keeps `settings.timezone`, which `/api/me` already sends. No HP or emotion value changed |
+| 1 | all | STILL OPEN → Phase 4 | B11: music file 404 | `music.js` | Done with the asset map |
+| 1 | all | FIXED | B12: favicon 404 | `index.html` | Empty icon link; no favicon design exists |
+| 1 | S17 | FIXED | B13: "Placeholder" and the address shown to users | `app.js` `placeholderCard` | Title and description only. S17 itself is the sheet, which opens when the server says a check is due |
+| 1 | ~~S27~~ | FIXED | B14: `/me/demo` opened for real accounts | `app.js` `buildView` | Demo accounts only; others see "not found" |
+| 1 | S4, S7 | NEW BUG FOUND, FIXED | B15: on Home, "Not yet" lost its follow-up question (PRD F03) because the store update redrew the dialogue box; "Close" did nothing there | `views/home.js` `dialogue`, `views/reminder.js` | The card being answered is kept until its follow-up ends; Close redraws Home |
+| 1 | – | TEST ADDED | 12 tests | `test/ui_debug.test.ts`, `test/fake_dom.ts` | No dependency added |
