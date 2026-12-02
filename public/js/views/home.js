@@ -46,7 +46,8 @@ const reducedMotion = () =>
 /** Day / evening / night for the room light, from BOBO's clock; quiet hours are always night. */
 function timeOfDay(model) {
   if (model.quiet) return "night";
-  const h = new Date(petNow(model)).getHours();
+  const timeZone = model.settings.timezone; // the account's own zone, like the server's quiet hours
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone }).format(petNow(model)));
   if (h >= 6 && h < 17) return "day";
   if (h >= 17 && h < 19) return "eve";
   return "night";
@@ -120,7 +121,7 @@ export function renderHome(ctx) {
     const frag = document.createDocumentFragment();
     if (offline) frag.append(el("p", { class: "offline-banner", role: "status" }, COPY.offline));
     if (model.pet.status === "dead") {
-      frag.append(el("section", { class: "room room-dead", "aria-label": "BOBO's room" }, [
+      frag.append(el("section", { class: "room room-dead", "aria-label": `${model.pet.name}'s room` }, [
         el("p", {}, `${model.pet.name} has passed away.`),
         el("a", { class: "btn primary", href: "/memorial" }, "Go to Memorial"),
       ]));

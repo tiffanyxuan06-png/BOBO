@@ -2,7 +2,8 @@
 // 2-A route POST /api/rest-mode). HP doesn't drop while it's on, and a fainted BOBO's revive window pauses.
 import { el } from "../dom.js";
 
-const dayFmt = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const dayText = (iso, timeZone) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso));
 
 export function renderRestMode(ctx) {
   const { api, store, state, toast, onLeave } = ctx;
@@ -27,7 +28,7 @@ export function renderRestMode(ctx) {
     const intro = el("p", {}, "For exams, travel or a busy week: BOBO rests with you and HP doesn't drop. Once a month, for 1 to 3 days.");
     if (m.rest.active_until) {
       root.replaceChildren(intro,
-        el("p", { class: "status-line", role: "status" }, `Rest mode is on until ${dayFmt.format(new Date(m.rest.active_until))}.`),
+        el("p", { class: "status-line", role: "status" }, `Rest mode is on until ${dayText(m.rest.active_until, m.settings.timezone)}.`),
         el("div", { class: "actions" }, el("button", { class: "btn", type: "button", onclick: () => send({ action: "end" }, "Rest mode ended") }, "End rest mode")),
         error);
       return;

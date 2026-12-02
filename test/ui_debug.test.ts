@@ -3,6 +3,10 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { createStore } from "../public/js/store.js";
 import { normalizeMe } from "../public/js/home_rules.js";
 import { renderHome } from "../public/js/views/home.js";
+import { renderMood } from "../public/js/views/mood.js";
+import { renderRestMode } from "../public/js/views/rest_mode.js";
+import { mountDemoPanel } from "../public/js/views/demo_panel.js";
+import { FakeElement } from "./fake_dom";
 import { renderPreferences } from "../public/js/views/preferences.js";
 import { renderChat, resetChat } from "../public/js/views/chat.js";
 import { renderCareCircle } from "../public/js/views/care_circle.js";
@@ -138,6 +142,34 @@ test("B4: after welcoming a new BOBO the store knows it before Home opens", asyn
   await settle();
   expect(ctx.went).toEqual(["/home"]);
   expect(ctx.store.state.model.pet?.name).toBe("Nori");
+});
+
+describe("Phase 3: values come from the account", () => {
+  test("the check-in faces carry the pet's own name", async () => {
+    at("/home/mood");
+    const ctx = context();
+    await ctx.store.load({ userId: 7 });
+    const root: any = renderMood(ctx);
+    for (const img of root.querySelectorAll(".pet-img")) expect(img.getAttribute("alt")).toStartWith("Mochi ");
+  });
+
+  test("Rest mode's end time uses the account's time zone", async () => {
+    at("/me/rest-mode");
+    const me = { ...ME, settings: { ...ME.settings, timezone: "Pacific/Honolulu" }, rest: { active_until: "2026-12-05T05:00:00Z", used_this_month: true } };
+    const root: any = renderRestMode(context({}, me));
+    await settle();
+    expect(root.textContent).toContain("Friday 4 Dec"); // 05:00 UTC on the 5th is the evening of the 4th in Honolulu
+  });
+
+  test("Demo Controls shows no stress score until there is a reading", async () => {
+    at("/home");
+    const panel: any = new FakeElement("aside");
+    const ctx = context();
+    mountDemoPanel(panel, ctx);
+    expect(panel.querySelector("output").textContent).toBe("No data");
+    ctx.store.applyMe({ ...ME, stress: { level: "busy", value: 61 } });
+    expect(panel.querySelector("output").textContent).toBe("61 · Busy");
+  });
 });
 
 describe("B2: Need help when signed out makes no server call", () => {

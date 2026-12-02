@@ -22,7 +22,7 @@ export function openStressCheck({ api, store, toast, navigate }) {
   const error = el("p", { class: "form-error", role: "alert", hidden: true });
   const body = el("div", { class: "stress-check-body" });
   const dialog = el("dialog", { class: "sheet stress-check", "aria-labelledby": "stress-check-title" }, [
-    petImage({ emote: 28, name: store.state.model?.pet?.name ?? "BOBO", colour: store.state.model?.pet?.colour, size: "small" }),
+    petImage({ emote: 28, name: store.state.model?.pet?.name, colour: store.state.model?.pet?.colour, size: "small" }),
     el("h2", { id: "stress-check-title" }, STRESS_CHECK.title),
     body,
     error,

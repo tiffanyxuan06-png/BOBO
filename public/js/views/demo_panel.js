@@ -32,7 +32,7 @@ function feedback() {
 /** The stress slider. Requests go one at a time, in order, so the last slider position always wins. */
 function stressSlider({ api, store }, fb) {
   const slider = el("input", { id: "demo-stress", type: "range", min: 0, max: 100, step: 1, value: 50, "aria-describedby": "demo-stress-out" });
-  const out = el("output", { id: "demo-stress-out", for: "demo-stress" }, describe(50));
+  const out = el("output", { id: "demo-stress-out", for: "demo-stress" }, STRESS_LOOKS.none.word); // until there is a reading
   let timer = null;
   let sending = Promise.resolve();
   const send = (value) => {
@@ -74,8 +74,8 @@ function fastForwardButtons({ api, store, toast }, fb) {
       const me = await api.demoFastForward(days);
       store.applyMe(me);
       const fainted = me.pet?.status === "fainted";
-      fb.ok(`Moved ${days} ${days === 1 ? "day" : "days"} ahead (demo). ${fainted ? "BOBO fainted." : me.pet ? `HP is ${me.pet.hp}%.` : ""}`);
-      if (fainted) toast("BOBO fainted (demo)");
+      fb.ok(`Moved ${days} ${days === 1 ? "day" : "days"} ahead (demo). ${fainted ? `${me.pet.name} fainted.` : me.pet ? `HP is ${me.pet.hp}%.` : ""}`);
+      if (fainted) toast(`${me.pet.name} fainted (demo)`);
     } catch (err) {
       fb.fail(err);
     } finally {

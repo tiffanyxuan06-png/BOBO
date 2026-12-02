@@ -43,7 +43,7 @@ function islandStrip(friends) {
       if (!f) return el("span", { class: "island-empty", ...box }, [el("span", { class: "island-plus", "aria-hidden": "true" }, "+"), "Empty garden"]);
       const vibe = vibeOf(f.vibe);
       return el("span", { class: "island-friend", ...box }, [
-        petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? "BOBO", colour: f.colour ?? "ginger", size: "small" }),
+        petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? undefined, colour: f.colour ?? undefined, size: "small" }),
         el("span", { class: "island-name" }, `@${f.username}`),
         el("span", { class: "island-vibe" }, [el("span", { "aria-hidden": "true" }, vibe.icon), ` ${vibe.word}`]),
       ]);
@@ -105,7 +105,7 @@ export function renderCareCircle({ api, store, toast, state }) {
     const offset = store.state.model?.clock_offset_ms ?? 0;
     // Garden board (V8 board 2) info card + actions: Hug (rose), Want to talk?, Visit Memorial (cream).
     return el("li", { class: "friend-card" }, [
-      petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? "BOBO", colour: f.colour ?? "ginger", size: "small" }),
+      petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? undefined, colour: f.colour ?? undefined, size: "small" }),
       el("div", { class: "friend-info" }, [
         el("p", { class: "friend-name" }, [el("strong", {}, `@${f.username}`), f.pet_name ? ` · ${f.pet_name}` : ""]),
         el("p", { class: "muted" }, [el("span", { "aria-hidden": "true" }, `${vibe.icon} `), vibe.word, " · ", lastCheckInText(f.last_check_in, Date.now() + offset)]),

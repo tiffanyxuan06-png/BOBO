@@ -1440,3 +1440,25 @@ Hits per category: COPY 775, DATA 26, CONFIG 70, ASSET 41, STYLE 203.
 | css/app.css:1894 | `width 6px` | STYLE | one-off layout value: kept |
 | css/app.css:357, 2545 | `width 8px` | STYLE | `tokens.css` (repeated) |
 | css/app.css:1968 | `width 96px` | STYLE | one-off layout value: kept |
+
+### Phase 3: hard-coded data replaced with app state
+
+| Phase | Screen (S#) | Type | What | File:line | Fix / reason |
+|---|---|---|---|---|---|
+| 3 | S5 | HARDCODE REMOVED | Face alt text said "BOBO" whatever the pet's name | `views/mood.js` | The pet's name from `/api/me` |
+| 3 | S18 | HARDCODE REMOVED | Friends' pet name / colour fallbacks "BOBO" / "ginger" typed in the view | `views/care_circle.js` | `/api/friends`; with no pet the shared default is used for the alt text and no name is printed |
+| 3 | S4 | HARDCODE REMOVED | "BOBO's room" label in the dead state | `views/home.js` | The pet's name |
+| 3 | S4 | HARDCODE REMOVED | Day / evening / night came from the browser's clock zone | `views/home.js` `timeOfDay` | The account's `settings.timezone` (thresholds unchanged) |
+| 3 | S14 | HARDCODE REMOVED | Rest mode end time in the browser's zone | `views/rest_mode.js` | The account's time zone |
+| 3 | ~~S27~~ | HARDCODE REMOVED | The slider showed "50 · Steady" before any reading existed | `views/demo_panel.js` | "No data" until `/api/me` has a score; "BOBO fainted" uses the pet's name |
+| 3 | S25 | HARDCODE REMOVED | "60 HP" typed in the view | `views/tutorial.js` | The tutorial state's own value (labelled demo) |
+| 3 | S4 | NOT DONE – missing API | "+20 HP", "4 glasses · +10 HP", "10 min · +10 HP" on the quest notes | `views/home.js` `NOTE` | Needs `GET /api/me` → `quests[].hp` (and `goal`). Kept as Concept F's approved words, moved to `copy.js` in phase 4; no value changed |
+| 3 | S4 | NOT DONE – missing API | "watch score · demo" / "· demo" on the window and Weather report | `views/home.js` | Needs `GET /api/me` → `stress.source`. Every reading the server stores today is demo data, so the label stays (C17) |
+| 3 | S4 | NOT DONE – missing API | 🔔 "BOBO fainted…", "BOBO is tired…" and the shield line say "BOBO", not the pet's name | `home_rules.js` `pickBanner` (locked) | Approved banner wording in a rules file; needs an approved wording with a name |
+| 3 | S1b | NOT DONE – missing API | "Enter as Aina" / "Enter as Jason" | `views/welcome.js` | Needs a public list of demo accounts (e.g. `GET /api/demo-accounts` → `slot`, `name`). Approved, demo-labelled wording kept, moved to `copy.js` |
+| 3 | S21, S23, S14 | NOT IN SCOPE (backend) | "of 3" revives, "1 to 3 days", "1 rest of up to 3 days" | `home_rules.js`, `views/memorial.js`, `views/rest_mode.js` | HP / rest rules of the server; `/api/me` has no `max_revives` or rest limits. Not moved or changed |
+| 3 | S18 | NOT DONE – missing API | Recent care (who hugged whom) | – | Needs a read of past nudges, e.g. `GET /api/nudges/history` (as in the restyle log) |
+| 3 | all | HARDCODE KEPT (reason) | `normalizeMe` fallbacks (`hp ?? 100`, `revives_left ?? 3`, `name ?? "BOBO"`), `growthLevel` steps, `SETTINGS_DEFAULTS` | `home_rules.js`, `pet.js` | Locked rules files; used only if the server leaves a field out, which it never does. `SETTINGS_DEFAULTS` is no longer drawn on S3 (B1) |
+| 3 | – | TEST ADDED | 3 tests | `test/ui_debug.test.ts` | – |
+
+Checked and already real: username and email (S14), pet name, HP, stars, growth, quests, reminders, hugs (S4), reminders (S7), body bars, gaps, HRV, sleep, steps and their source badge (S16), memories and dates (S11, S12), replay stats (S13), friends, vibes, check-in times (S18), tombs, dates, flowers (S22, S23), watch (S15). Missing readings show as gaps or "No data"; Body shows no HP; friends' cards and memorials show no cause, best memory or revives (checked in the click-through).

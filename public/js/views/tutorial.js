@@ -53,7 +53,7 @@ export function renderTutorial(ctx) {
         return [btn("Revive", () => { tutorial.goTo("revive"); draw(); })];
       case "revive":
         return tutorial.revived
-          ? [el("p", { class: "hint", role: "status" }, "BOBO woke up with 60 HP!"), next()]
+          ? [el("p", { class: "hint", role: "status" }, `BOBO woke up with ${tutorial.hp} HP!`), next()]
           : [btn("Log water", () => { tutorial.revive(); draw(); })];
       case "tomb":
         return [btn(state.user ? "Back to BOBO" : "Create my account", finish)];

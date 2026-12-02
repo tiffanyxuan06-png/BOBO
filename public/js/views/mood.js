@@ -16,14 +16,14 @@ export function parseTags(text) {
 }
 
 /** Mood tiles: radio buttons, each labelled with a BOBO face and a word. */
-function moodTiles(onPick) {
+function moodTiles(name, onPick) {
   return MOODS.map((m) => {
     const id = `mood-${m.id}`;
     const radio = el("input", { type: "radio", id, name: "mood", value: m.id, class: "tile-input" });
     radio.addEventListener("change", () => onPick(m.id));
     return el("div", { class: "mood-tile", "data-mood": m.id }, [
       radio,
-      el("label", { for: id }, [petImage({ emote: m.emote, size: "small", still: true }), el("span", {}, m.label)]),
+      el("label", { for: id }, [petImage({ emote: m.emote, name, size: "small", still: true }), el("span", {}, m.label)]),
     ]);
   });
 }
@@ -52,7 +52,8 @@ export function renderMood(ctx) {
 
   const save = el("button", { class: "btn primary", type: "submit", disabled: true, "aria-describedby": "mood-save-hint" }, "Save");
   const saveHint = el("p", { class: "hint", id: "mood-save-hint" }, "Pick how you feel to save.");
-  const tiles = moodTiles((id) => {
+  const petName = store.state.model?.pet?.name;
+  const tiles = moodTiles(petName, (id) => {
     mood = id;
     save.disabled = false;
     saveHint.hidden = true;
@@ -60,7 +61,7 @@ export function renderMood(ctx) {
   const sadTile = tiles.find((t) => t.dataset.mood === "sad");
   const levels = intensityPicker(intensity, (n) => {
     intensity = n;
-    setEmote(sadTile, moodTileEmote("sad", n), "BOBO"); // Sad shows 26 crying at 4–5
+    setEmote(sadTile, moodTileEmote("sad", n), petName); // Sad shows 26 crying at 4–5
   });
   const { note, node: noteNode } = noteField();
   const tags = el("input", { id: "mood-tags", name: "tags", autocomplete: "off", "aria-describedby": "mood-tags-hint" });
