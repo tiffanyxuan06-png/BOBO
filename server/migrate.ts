@@ -112,10 +112,13 @@ const V1 = `
   LEFT JOIN pets pet ON pet.profile_id = c.friend_id AND pet.status IN ('alive','fainted');
 `;
 
+const version = (db: Database) => (db.query("PRAGMA user_version").get() as { user_version: number }).user_version;
+
 export function migrate(db: Database): void {
-  const version = (db.query("PRAGMA user_version").get() as { user_version: number }).user_version;
-  if (version >= 1) return;
+  if (version(db) >= 1) return; // fast path on every normal boot
   db.transaction(() => {
+    // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
+    if (version(db) >= 1) return;
     db.exec(V1);
     db.exec("PRAGMA user_version = 1");
   }).immediate();

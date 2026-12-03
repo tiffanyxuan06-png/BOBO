@@ -125,9 +125,12 @@ export function createLog(profileId: number, input: LogInput) {
       addGrowth(p.id, GROWTH.log, t, unlocked);
       const amount = LOG_HP[input.type].hp;
       if (amount > 0 && livingPet(p.id) && rewardOnce(p.id, "hp", `log:${id}`, amount, t)) {
+        const before = livingPet(p.id)!.hp;
         const r = giveHpIn(p.id, t, amount);
         woke = r.woke;
-        if (r.received) hpGiven = amount;
+        // hp_given is what was really added (95 + 10 → 100 is 5), so Undo takes back exactly that. A wake to 60
+        // is the revive, not this log's HP: it records 0 (review, 3 Dec).
+        if (r.received && !woke) hpGiven = livingPet(p.id)!.hp - before;
       }
     }
     if (!woke) woke = giveHpIn(p.id, t, 0).woke; // any care action wakes a revived BOBO, even when limited
@@ -157,7 +160,8 @@ export function undoLog(profileId: number, logId: number) {
     ).get(p.id, `log:${log.id}`);
     if (growth) db.query("UPDATE profiles SET growth_points = MAX(0, growth_points - ?) WHERE id = ?").run(growth.amount, p.id);
     const pet = livingPet(p.id);
-    if (log.hp_given && pet?.status === "alive") db.query("UPDATE pets SET hp = MAX(0, hp - ?) WHERE id = ?").run(log.hp_given, pet.id);
+    // Never down to 0 here: Undo is a correction and must not faint BOBO outside the HP engine.
+    if (log.hp_given && pet?.status === "alive") db.query("UPDATE pets SET hp = MAX(1, hp - ?) WHERE id = ?").run(log.hp_given, pet.id);
     db.query("DELETE FROM reward_events WHERE profile_id = ? AND kind IN ('growth', 'hp') AND ref_id = ?").run(p.id, `log:${log.id}`);
     db.query("UPDATE detected_activities SET status = 'pending', log_id = NULL WHERE profile_id = ? AND log_id = ?").run(p.id, log.id);
     db.query("DELETE FROM logs WHERE id = ?").run(log.id);

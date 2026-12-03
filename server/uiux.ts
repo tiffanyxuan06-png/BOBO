@@ -136,17 +136,26 @@ export function listDetected(profileId: number) {
   if (d.connected) {
     writeTx(() => {
       for (const b of blocks(profileId, t, d)) {
-        db.query("INSERT OR IGNORE INTO detected_activities (profile_id, kind, start_at, end_at) VALUES (?, ?, ?, ?)")
-          .run(profileId, b.kind, iso(b.start), iso(b.end));
-        db.query("UPDATE detected_activities SET end_at = ? WHERE profile_id = ? AND kind = ? AND start_at = ? AND status = 'pending'")
-          .run(iso(b.end), profileId, b.kind, iso(b.start));
+        // A block already offered (in any status) is matched by overlap, not by its start: the 36 h scan window
+        // slides, so an old block's first readings drop out and its computed start moves (review, 3 Dec).
+        const seen = db.query<{ id: number; status: string; end_at: string }, [number, string, string, string]>(
+          "SELECT id, status, end_at FROM detected_activities WHERE profile_id = ? AND kind = ? AND start_at <= ? AND end_at >= ? ORDER BY id LIMIT 1",
+        ).get(profileId, b.kind, iso(b.end), iso(b.start - 15 * MIN));
+        if (!seen) {
+          db.query("INSERT OR IGNORE INTO detected_activities (profile_id, kind, start_at, end_at) VALUES (?, ?, ?, ?)")
+            .run(profileId, b.kind, iso(b.start), iso(b.end));
+        } else if (seen.status === "pending" && Date.parse(seen.end_at) < b.end) {
+          db.query("UPDATE detected_activities SET end_at = ? WHERE id = ?").run(iso(b.end), seen.id);
+        }
       }
     });
   }
   const rows = db.query<{ id: number; kind: string; start_at: string; end_at: string; status: string }, [number]>(
     "SELECT id, kind, start_at, end_at, status FROM detected_activities WHERE profile_id = ? AND status = 'pending' ORDER BY start_at DESC",
   ).all(profileId);
-  return { status: 200 as const, detected: d.connected ? rows.map(detectedRow) : [] };
+  // Only kinds the user still lets BOBO read (Devices toggles).
+  const allowed = (k: string) => (k === "workout" ? d.workouts : d.sleep);
+  return { status: 200 as const, detected: d.connected ? rows.filter((r) => allowed(r.kind)).map(detectedRow) : [] };
 }
 
 /** POST /api/detected/:id { action: confirm | dismiss }. Confirm saves the matching log (exercise / sleep). */
@@ -157,6 +166,8 @@ export function actOnDetected(profileId: number, id: number, action: unknown) {
   ).get(id, profileId);
   if (!row) return { status: 404 as const, error: "Not found." };
   if (row.status !== "pending") return { status: 409 as const, error: "Already answered." };
+  const d = devicesOf(profileId);
+  if (!d.connected || !(row.kind === "workout" ? d.workouts : d.sleep)) return { status: 409 as const, error: "BOBO isn't reading this data right now." };
   if (action === "dismiss") {
     db.query("UPDATE detected_activities SET status = 'dismissed' WHERE id = ?").run(id);
     return { status: 200 as const, detected: { id, status: "dismissed" } };

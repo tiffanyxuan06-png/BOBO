@@ -188,6 +188,8 @@ const MEMORY_PATTERN = /\b(finished|passed|got|first time|today i)\b/i;
 const STRONG_MOOD_MS = 3 * 3600_000;
 
 /** A short title from the user's own words: the first sentence, cut at a word to ≤ 60 characters. */
+const AUTO_SAVES_PER_DAY = 5; // "Everything you share" (UI · C50)
+
 export function memoryTitle(text: string): string {
   const first = text.trim().split(/(?<=[.!?])\s/)[0]!;
   if (first.length <= 60) return first;
@@ -234,7 +236,11 @@ function save(userId: number, text: string, o: Outcome) {
     const everything = meaningful && !!(db.query("SELECT memory_everything AS e FROM profiles WHERE id = ?").get(userId) as { e: number }).e;
     const suggest = meaningful && !everything;
     let saved: { id: number; title: string } | null = null;
-    if (everything) {
+    // Auto-save only clear "remember this" moments (not a strong mood alone), at most AUTO_SAVES_PER_DAY a day.
+    const autoToday = everything && (db.query<{ n: number }, [number, string]>(
+      "SELECT count(*) AS n FROM memories WHERE profile_id = ? AND source_message_id IS NOT NULL AND memory_date = ?",
+    ).get(userId, localDate(t, p.timezone))!).n;
+    if (everything && MEMORY_PATTERN.test(text) && (autoToday as number) < AUTO_SAVES_PER_DAY) {
       saved = db.query<{ id: number; title: string }, [number, string, string, string, number, string, string]>(
         `INSERT INTO memories (profile_id, title, text, memory_date, source_message_id, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, title`,

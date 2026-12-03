@@ -500,3 +500,41 @@ describe("your data: export (C53)", () => {
     }
   });
 });
+
+describe("review fixes (3 Dec)", () => {
+  test("Undo takes back only the energy that was really added (95 + 10 → 100, undo → 95)", async () => {
+    const u = await newUser();
+    setHp(u, 95);
+    const r = await call("POST", "/api/logs", { type: "water", client_time: local("12:45"), client_id: "rf-1" }, u.cookie);
+    expect(r.body.log.hp_given).toBe(5);
+    expect(hp(u)).toBe(100);
+    await call("DELETE", `/api/logs/${r.body.log.id}`, {}, u.cookie);
+    expect(hp(u)).toBe(95);
+  });
+
+  test("an old block is not offered again as the 36 h window slides past its first readings", async () => {
+    const u = await newUser();
+    for (let i = 0; i < 8; i++) signal(u, new Date(Date.parse(local("01:00")) + i * 15 * MIN).toISOString(), { sleep_block: 1 });
+    const first = (await call("GET", "/api/detected", undefined, u.cookie)).body.detected;
+    expect(first).toHaveLength(1);
+    await call("POST", `/api/detected/${first[0].id}`, { action: "dismiss" }, u.cookie);
+    at(new Date(Date.parse(local("01:00")) + 36 * HOUR + 45 * MIN).toISOString()); // the first 3 readings fall out
+    expect((await call("GET", "/api/detected", undefined, u.cookie)).body.detected).toEqual([]);
+    expect(count("SELECT count(*) AS n FROM detected_activities WHERE profile_id = ?", u.id)).toBe(1);
+  });
+
+  test("turning off workouts in Devices hides and blocks workout detections", async () => {
+    const u = await newUser();
+    signal(u, local("11:00"), { workout: 1 });
+    const id = (await call("GET", "/api/detected", undefined, u.cookie)).body.detected[0].id;
+    await call("PATCH", "/api/devices", { data: { workouts: false } }, u.cookie);
+    expect((await call("GET", "/api/detected", undefined, u.cookie)).body.detected).toEqual([]);
+    expect((await call("POST", `/api/detected/${id}`, { action: "confirm" }, u.cookie)).status).toBe(409);
+  });
+
+  test("the migration is safe to run again (a second process at boot)", async () => {
+    const { migrate } = await import("./migrate");
+    expect(() => migrate(db)).not.toThrow();
+    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(1);
+  });
+});
