@@ -70,6 +70,7 @@ export const api = {
 
   // Prompt 4-B. Body tab (own data; default = today) and the 1-tap stress check.
   body: (date) => request("GET", date ? `/api/body?date=${encodeURIComponent(date)}` : "/api/body"),
+  report: () => request("GET", "/api/report"),
   stressCheck: (answer) => request("POST", "/api/stress-check", { answer }),
 
   // Prompt 4-C. Faint / revive / new BOBO / Memorial / flowers (TRD §10); rest mode (built in 2-A).

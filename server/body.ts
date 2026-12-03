@@ -15,13 +15,13 @@ const FRESH_READING_MS = 15 * MIN;
 const MAX_CHECKS = 3;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-type Profile = {
-  id: number; is_demo: number; clock_offset_ms: number; timezone: string; quiet_start: string; quiet_end: string;
+export type Profile = {
+  id: number; is_demo: number; clock_offset_ms: number; timezone: string; quiet_start: string; quiet_end: string; memory_mode: string;
   stress_checks_on: string | null; stress_checks_count: number;
 };
-const loadProfile = (id: number) =>
+export const loadProfile = (id: number) =>
   db.query<Profile, [number]>(
-    "SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end, stress_checks_on, stress_checks_count FROM profiles WHERE id = ?",
+    "SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end, memory_mode, stress_checks_on, stress_checks_count FROM profiles WHERE id = ?",
   ).get(id);
 
 export function stressLevel(score: number | null): "none" | "relaxed" | "steady" | "busy" | "high" {
@@ -31,29 +31,23 @@ export function stressLevel(score: number | null): "none" | "relaxed" | "steady"
 
 const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
-type Signal = { measured_at: string; stress: number | null; hrv: number | null; sleep_block: number | null; steps: number | null; source: string };
+type Signal = { measured_at: string; stress: number | null; hrv: number | null; sleep_block: number | null; steps: number | null; workout: number | null; source: string };
 
 // Readings whose LOCAL date is `day` (a local day can start up to 14 h before or after UTC midnight).
 function signalsOn(profileId: number, day: string, timeZone: string): Signal[] {
   const mid = Date.parse(`${day}T12:00:00Z`);
   return db.query<Signal, [number, string, string]>(
-    `SELECT measured_at, stress, hrv, sleep_block, steps, source FROM body_signals
+    `SELECT measured_at, stress, hrv, sleep_block, steps, workout, source FROM body_signals
       WHERE profile_id = ? AND measured_at >= ? AND measured_at < ? ORDER BY measured_at`,
   ).all(profileId, iso(mid - 36 * 3600_000), iso(mid + 36 * 3600_000))
     .filter((s) => localDate(Date.parse(s.measured_at), timeZone) === day);
 }
 
-const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
-/** GET /api/body?date= (TRD §10): 96 bars, sleep blocks, mood dots, 7-day HRV, summary. Own data only. */
-export function bodyDay(profileId: number, date: string | null) {
-  const p = loadProfile(profileId);
-  if (!p) return { status: 404 as const };
-  const t = now(p).getTime();
-  const day = date ?? localDate(t, p.timezone);
-  if (!DATE_RE.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) return { status: 400 as const };
-
-  const signals = signalsOn(profileId, day, p.timezone).filter((s) => Date.parse(s.measured_at) <= t); // nothing from the future
+/** One local day up to `t`: the watch readings and the user's own check-ins. Shared by Body and the report. */
+export function dayView(p: Profile, day: string, t: number) {
+  const signals = signalsOn(p.id, day, p.timezone).filter((s) => Date.parse(s.measured_at) <= t); // nothing from the future
   const bars = Array.from({ length: 96 }, (_, i) => ({
     time: hhmm(i * 15), stress: null as number | null, level: "none" as string, sleep: false, steps: null as number | null, mood: null as string | null,
   }));
@@ -77,7 +71,7 @@ export function bodyDay(profileId: number, date: string | null) {
   const mid = Date.parse(`${day}T12:00:00Z`);
   const moods = db.query<{ mood: string; intensity: number; logged_at: string }, [number, string, string, string]>(
     "SELECT mood, intensity, logged_at FROM moods WHERE profile_id = ? AND logged_at >= ? AND logged_at < ? AND logged_at <= ? ORDER BY logged_at",
-  ).all(profileId, iso(mid - 36 * 3600_000), iso(mid + 36 * 3600_000), iso(t))
+  ).all(p.id, iso(mid - 36 * 3600_000), iso(mid + 36 * 3600_000), iso(t))
     .filter((m) => localDate(Date.parse(m.logged_at), p.timezone) === day)
     .map((m) => {
       const minutes = localMinutes(Date.parse(m.logged_at), p.timezone);
@@ -86,32 +80,53 @@ export function bodyDay(profileId: number, date: string | null) {
       return { time: hhmm(minutes), mood: m.mood, intensity: m.intensity, bar };
     });
 
-  // 7-day HRV trend (one value a day: the day's average reading; a day without one is a gap).
-  const hrv = Array.from({ length: 7 }, (_, i) => {
-    const d = addDays(day, i - 6);
-    const values = signalsOn(profileId, d, p.timezone).filter((s) => s.hrv != null && Date.parse(s.measured_at) <= t).map((s) => s.hrv!);
-    return { date: d, hrv: values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null };
-  });
+  const hrvValues = signals.filter((s) => s.hrv != null).map((s) => s.hrv!); // the day's average; none = a gap
+  const hrv = hrvValues.length ? Math.round(hrvValues.reduce((a, b) => a + b, 0) / hrvValues.length) : null;
 
   const withStress = bars.filter((b) => b.stress != null);
   const byStress = [...withStress].sort((a, b) => a.stress! - b.stress!);
   const stepBars = bars.filter((b) => b.steps != null);
   const sleepMinutes = bars.filter((b) => b.sleep).length * 15;
+  const workouts = signals.filter((s) => s.workout != null);
   const summary = {
-    sleep_minutes: signals.length ? sleepMinutes : null,
+    sleep_minutes: sleepMinutes || null, // no sleep block is no reading, not "0 min"
     steps: stepBars.length ? stepBars.reduce((a, b) => a + b.steps!, 0) : null,
+    workout_minutes: workouts.length ? new Set(workouts.filter((s) => s.workout).map((s) => Math.floor(Date.parse(s.measured_at) / (15 * MIN)))).size * 15 : null,
     calmest: byStress[0] ? { time: byStress[0].time, stress: byStress[0].stress } : null,
     busiest: byStress.at(-1) ? { time: byStress.at(-1)!.time, stress: byStress.at(-1)!.stress } : null,
     readings: withStress.length,
   };
 
+  return { signals, bars, sleep, moods, hrv, summary, sources: [...new Set(signals.map((s) => s.source))].sort() };
+}
+
+/** GET /api/body?date= (TRD §10): one day, plus its week. Own data only. */
+export function bodyDay(profileId: number, date: string | null) {
+  const p = loadProfile(profileId);
+  if (!p) return { status: 404 as const };
+  const t = now(p).getTime();
+  const today = localDate(t, p.timezone);
+  const day = date ?? today;
+  if (!DATE_RE.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) return { status: 400 as const };
+
+  // Any day of the current week shows that same week; another day shows the 7 days ending there.
+  const last = day <= today && day >= addDays(today, -6) ? today : day;
+  const days = Array.from({ length: 7 }, (_, i) => addDays(last, i - 6)).map((d) => ({ date: d, ...dayView(p, d, t) }));
+  const { bars, sleep, moods, summary, sources } = days.find((d) => d.date === day)!;
   return {
     status: 200 as const,
     body: {
       date: day,
-      has_data: signals.length > 0 || hrv.some((h) => h.hrv != null),
-      sources: [...new Set(signals.map((s) => s.source))].sort(),
-      bars, sleep, moods, hrv, summary,
+      today,
+      latest: days.findLast((d) => d.signals.length > 0)?.date ?? null, // the newest day with watch readings
+      has_data: days.some((d) => d.signals.length > 0),
+      sources, bars, sleep, moods, summary,
+      hrv: days.map(({ date, hrv }) => ({ date, hrv })),
+      week_sources: [...new Set(days.flatMap((d) => d.sources))].sort(),
+      week: days.map((d) => ({
+        date: d.date, hrv: d.hrv, sleep_minutes: d.summary.sleep_minutes,
+        mood: d.moods.at(-1)?.mood ?? null, intensity: d.moods.at(-1)?.intensity ?? null, // the day's last check-in
+      })),
     },
   };
 }
@@ -139,7 +154,7 @@ export function stressCheckDue(profileId: number): boolean {
   if (countToday >= MAX_CHECKS || inQuietHours(t, p)) return false;
 
   const recent = db.query<Signal, [number, string, string]>(
-    `SELECT measured_at, stress, hrv, sleep_block, steps, source FROM body_signals
+    `SELECT measured_at, stress, hrv, sleep_block, steps, workout, source FROM body_signals
       WHERE profile_id = ? AND measured_at > ? AND measured_at <= ? ORDER BY measured_at`,
   ).all(profileId, iso(t - SUSTAINED_MS - 15 * MIN), iso(t));
 

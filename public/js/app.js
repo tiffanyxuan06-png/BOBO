@@ -21,6 +21,7 @@ import { renderMemories, renderMemory } from "./views/memories.js";
 import { renderMood } from "./views/mood.js";
 import { renderReminder } from "./views/reminder.js";
 import { renderBody } from "./views/body.js";
+import { renderReport } from "./views/report.js";
 import { renderFaint } from "./views/faint.js";
 import { renderDeath, renderMemorial, renderTomb } from "./views/memorial.js";
 import { faintBannerTo, homeRedirect } from "./memorial_rules.js";
@@ -285,6 +286,8 @@ function buildView(route, params = {}) {
       return renderReminder(ctx);
     case "body":
       return renderBody(ctx);
+    case "report":
+      return renderReport(ctx);
     case "faint":
       return renderFaint(ctx);
     case "careCircle":

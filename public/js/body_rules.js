@@ -22,17 +22,18 @@ export const STRESS_CHECK = {
   saved: "Saved. Thank you for telling BOBO.",
 };
 
-/** 96 bars → 4 rows of 6 hours (24 squares each), so each square stays visible on a 360 px phone. */
-export function rowsOf(bars) {
-  return [0, 1, 2, 3].map((r) => ({
-    label: `${String(r * 6).padStart(2, "0")}:00–${String(r * 6 + 6).padStart(2, "0")}:00`,
-    start: r * 24,
-    bars: bars.slice(r * 24, r * 24 + 24),
-  }));
-}
+export const wordFor = (level) => STRESS_LOOKS[level]?.word ?? "No data";
+export const DAYS_BACK = 6; // today and the 6 days before (PRD C10)
+export const shiftDay = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const dayFormat = (options) => {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options });
+  return (day) => f.format(new Date(`${day}T00:00:00Z`)).replace(",", "");
+};
+export const weekday = dayFormat({ weekday: "short" });
+const longDay = dayFormat({ weekday: "short", day: "numeric", month: "short" });
+export const dayTitle = (day, today) => `${day === today ? "Today, " : ""}${longDay(day)}`;
 
-const wordFor = (level) => STRESS_LOOKS[level]?.word ?? "No data";
-const moodLabel = (id) => MOODS.find((m) => m.id === id)?.label ?? id;
+export const moodLabel = (id) => MOODS.find((m) => m.id === id)?.label ?? id;
 
 /** The detail line for one 15-minute bar (App Flow S16 "Tap a bar"). */
 export function barDetail(b) {
@@ -81,7 +82,7 @@ export function hrvChart(days, { width, height, pad }) {
   return { points, segments, min, max, label: `HRV over 7 days: ${min} to ${max} ms.${gapText}` };
 }
 
-const minutesText = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
+export const minutesText = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
 
 /** The summary card: sleep, steps, calmest and busiest time (PRD F13). */
 export function summaryLines(s) {
@@ -89,6 +90,7 @@ export function summaryLines(s) {
   return [
     ["Sleep", s.sleep_minutes == null ? nd : minutesText(s.sleep_minutes)],
     ["Steps", s.steps == null ? nd : s.steps.toLocaleString("en-US")],
+    ["Workout", s.workout_minutes == null ? nd : minutesText(s.workout_minutes)],
     ["Calmest", s.calmest ? `${s.calmest.time} · ${wordFor(stressLevel(s.calmest.stress))}` : nd],
     ["Busiest", s.busiest ? `${s.busiest.time} · ${wordFor(stressLevel(s.busiest.stress))}` : nd],
   ];

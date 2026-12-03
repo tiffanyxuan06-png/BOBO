@@ -1860,62 +1860,163 @@ body.watch-open .watch:not([hidden]) {
   margin: 0 0 var(--space-2);
   font-size: var(--text-18);
 }
-.stress-grid {
+.day-nav {
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: var(--tap) 1fr var(--tap);
+  align-items: center;
+  margin-bottom: var(--space-3);
 }
-.stress-row {
+.day-nav .icon-btn {
+  margin: 0;
+  font-size: var(--text-22);
+}
+.day-nav .icon-btn:disabled {
+  opacity: 0.35;
+}
+.day-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-18);
+  text-align: center;
+}
+.body-hero {
   display: grid;
-  grid-template-columns: 3.2em 1fr;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+.body-hero p,
+.report-moment p {
+  margin: 0;
+}
+.body-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.body-actions .btn {
+  justify-content: center;
+  text-align: center;
+}
+.day-moods,
+.report .card .plain-list {
+  padding-left: 0;
+  list-style: none;
+}
+.body-tab h3 {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-14);
+}
+.body-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: 0;
+}
+.body-tiles dt {
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.body-tiles dd {
+  margin: 0;
+  font-weight: 700;
+}
+.stress-chart,
+.week-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.stress-chart {
+  cursor: pointer;
+}
+.chart-axis {
+  stroke: var(--line);
+}
+.chart-label {
+  fill: var(--muted);
+  font-size: var(--text-11);
+  font-family: var(--font-body);
+}
+/* Level colours: always with the height, the key and the words in the detail line (never colour alone). */
+.level-relaxed { fill: var(--color-ring-relaxed); background: var(--color-ring-relaxed); }
+.level-steady { fill: var(--color-ring-steady); background: var(--color-ring-steady); }
+.level-busy { fill: var(--color-ring-busy); background: var(--color-ring-busy); }
+.level-high { fill: var(--color-ring-high); background: var(--color-ring-high); }
+.sleep-band { fill: var(--color-lilac); background: var(--color-lilac); }
+.mood-mark { fill: var(--color-ink); background: var(--color-ink); }
+.stress-cursor {
+  stroke: var(--color-ink);
+  stroke-width: 1;
+}
+.chart-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-13);
+}
+.chart-keys li {
+  display: flex;
   align-items: center;
   gap: var(--space-1);
 }
-.row-label {
+.key {
+  width: var(--size-11);
+  height: var(--size-11);
+  border-radius: var(--radius-4);
+}
+.key.mood-mark {
+  border-radius: 50%;
+}
+.day-moods li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.day-moods .pet,
+.week-moods .pet {
+  width: var(--size-32);
+  height: var(--size-32);
+}
+.week-moods {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.week-moods li {
+  display: grid;
+  justify-items: center;
+}
+.week-day {
   color: var(--muted);
   font-size: var(--text-11);
-  line-height: var(--leading-1_1);
 }
-.squares {
+.sleep-bar {
+  fill: var(--color-growth);
+}
+.report-moment {
   display: grid;
-  grid-template-columns: repeat(24, 1fr);
-  gap: var(--gap-1);
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
 }
-/* Square bars coloured by level; the level is also in words in the detail line (never colour alone). */
-.sq {
-  position: relative;
-  aspect-ratio: 1;
-  border: var(--line-1) solid var(--line);
-  background: transparent; /* no reading: an empty square, never 0 */
-  cursor: pointer;
+.report-moment + .report-moment {
+  border-top: var(--line-1) dashed var(--line);
 }
-.sq.level-relaxed { background: var(--color-ring-relaxed); }
-.sq.level-steady { background: var(--color-ring-steady); }
-.sq.level-busy { background: var(--color-ring-busy); }
-.sq.level-high { background: var(--color-ring-high); }
-/* Sleep: the lower part of the square is shaded (and the border darkens), on top of its level colour. */
-.sq.sleep {
-  background-image: linear-gradient(to top, color-mix(in srgb, var(--color-ink) 35%, transparent) 45%, transparent 45%);
-  border-color: var(--color-ink);
+.body-tab .report-moment h3 {
+  margin-top: 0;
 }
-.sq.selected {
-  outline: var(--line-2) solid var(--color-ink);
-  outline-offset: var(--gap-1);
-  z-index: 1;
-}
-.mood-dot {
-  position: absolute;
-  top: -4px;
-  left: 50%;
-  width: var(--size-6);
-  height: var(--size-6);
-  margin-left: calc(-1 * var(--gap-3));
-  border-radius: 50%;
-  background: var(--color-ink);
-}
-.legend {
-  margin: var(--space-2) 0;
-  color: var(--muted);
-  font-size: var(--text-13);
+.report-moment p {
+  overflow-wrap: anywhere;
 }
 .bar-picker {
   display: grid;
@@ -1935,35 +2036,12 @@ body.watch-open .watch:not([hidden]) {
   margin: var(--space-2) 0 0;
   font-weight: 600;
 }
-.hrv-chart {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 .hrv-line {
   stroke: var(--color-secondary);
-  stroke-width: 2.5;
+  stroke-width: 2;
 }
 .hrv-point {
   fill: var(--color-secondary);
-}
-.hrv-day {
-  fill: var(--muted);
-  font-size: var(--text-11);
-  font-family: var(--font-body);
-}
-.summary {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-}
-.summary dt {
-  color: var(--muted);
-}
-.summary dd {
-  margin: 0;
-  font-weight: 650;
 }
 .skeleton-chart {
   height: 120px;

@@ -92,6 +92,13 @@ export const routes = [
     view: "body",
   },
   {
+    path: "/body/report", // 7-day report
+    tab: "body",
+    group: "body",
+    back: "/body",
+    view: "report",
+  },
+  {
     path: "/body/stress",
     tab: "body",
     group: "body",

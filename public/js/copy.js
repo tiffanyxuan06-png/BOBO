@@ -10,6 +10,7 @@ import { COPY, HP_RULES_TEXT, LOG_BUTTONS, MEMORY_MODE_LABELS, REMINDER_LABELS }
 import { CARD_FOOTER, CARE_TILES, MEMORIAL_TEXT } from "./memorial_rules.js";
 import { ASK, MEMORY_TEXT } from "./memory_rules.js";
 import { REMINDER_COPY } from "./reminder_rules.js";
+import { REPORT_TEXT } from "./report_rules.js";
 import { REPLAY_TEXT } from "./replay_rules.js";
 import { ABOUT, ABOUT_LIMITS, DELETE_EVERYTHING, DELETE_PART, FRIEND_MESSAGE, SAFETY_TEXT } from "./safety_rules.js";
 import { MESSAGES, PASSWORD_MIN } from "./views/auth_rules.js";
@@ -48,6 +49,7 @@ export const copy = {
     "/home/log": { title: "Quick log" },
     "/home/reminder": { title: "Reminders" },
     "/body": { title: "Body" },
+    "/body/report": { title: "Report" },
     "/body/stress": { title: "Stress check", blurb: "A short check-in that gauges your stress and suggests a calming break." },
     "/body/faint": { title: "Faint and revive" },
     "/death": { title: "Death screen" },
@@ -278,7 +280,7 @@ export const copy = {
     question: "How are you feeling?",
     strength: "How strong is it?",
     strengthHint: "1 = a little, 5 = a lot",
-    note: "Note (optional)",
+    note: "What was it about? (optional)",
     noteCount: (n, max) => `${n} / ${max}`,
     tags: "Tags (optional)",
     tagsHint: (max) => `Separate with commas, up to ${max}.`,
@@ -321,19 +323,46 @@ export const copy = {
   // S16
   body: {
     ...BODY_TEXT,
-    timelineTitle: "Stress timeline ",
-    timelineLabel: `${BODY_TEXT.timeline}. Use the time control below for each reading.`,
-    legend: "Squares: relaxed, steady, busy, high, or empty for no reading. Shaded = sleep. Dot = your check-in.",
+    days: "Choose a day",
+    previousDay: "Previous day",
+    nextDay: "Next day",
+    todayLine: (word) => `Your watch's stress score: ${word}`,
+    noToday: "No readings yet today, so here is the last day with data.",
+    noReadings: "No watch readings for this day.",
+    pastLine: "Looking back with you.",
+    feel: "How do I feel today?",
+    makeReport: "Make my report",
+    healthNote: "These are your own readings. BOBO's ♥ is how much care BOBO got, not a health score.",
+    summaryTitle: "This day ",
+    timelineTitle: "Stress score ",
+    timelineLabel: "Watch stress score, every 15 minutes. Use the time control below for each reading.",
+    legend: "Stress score colours",
+    sleep: "Sleep",
+    checkInMark: "Your check-in",
+    moodAt: (time, label, intensity) => `${time} · ${label} ${intensity}/5 · your own entry`,
+    hours: ["00", "06", "12", "18", "24"],
     earlier: "15 minutes earlier",
     later: "15 minutes later",
     previous: "‹",
     next: "›",
     time: "Time of day",
-    hrvTitle: "HRV, last 7 days ",
+    weekTitle: "My 7 days ",
+    weekMood: "How I felt",
+    weekSleep: "Sleep (hours)",
+    weekHrv: "HRV (ms)",
+    gap: "–",
+    hoursShort: (minutes) => (minutes / 60).toFixed(1),
+    moodOn: (label, intensity) => `${label} ${intensity}/5`,
+    sleepTable: "Sleep by day",
     hrvTable: "HRV by day (ms)",
     noReading: "No reading",
-    today: "Today ",
     loadWeek: "Load demo week",
+  },
+  // "My 7-day report" (opened from S16)
+  report: {
+    ...REPORT_TEXT,
+    week: (from, to) => `${from} – ${to}`,
+    moment: (day, time, label, intensity) => `${day}, ${time} · ${label} ${intensity}/5`,
   },
   // S17
   stressCheck: {

@@ -1,7 +1,7 @@
 // Prompt 4-B front-end rules (no DOM): S16 Body graphs and S17 stress check. PRD F13; App Flow S16, S17.
 import { describe, expect, test } from "bun:test";
 import {
-  barDetail, BODY_TEXT, BREATHE, breathePhase, hrvChart, latestBar, rowsOf, STRESS_CHECK, summaryLines,
+  barDetail, BODY_TEXT, BREATHE, breathePhase, hrvChart, latestBar, STRESS_CHECK, summaryLines,
 } from "../public/js/body_rules.js";
 import { normalizeMe } from "../public/js/home_rules.js";
 
@@ -11,12 +11,6 @@ const bar = (time: string, stress: number | null, extra: object = {}) => ({
 });
 
 describe("S16 stress timeline", () => {
-  test("96 bars → 4 rows of 6 hours, each labelled", () => {
-    const bars = Array.from({ length: 96 }, (_, i) => bar(`${String(Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`, null));
-    const rows = rowsOf(bars);
-    expect(rows.map((r) => [r.label, r.bars.length, r.start])).toEqual([["00:00–06:00", 24, 0], ["06:00–12:00", 24, 24], ["12:00–18:00", 24, 48], ["18:00–24:00", 24, 72]]);
-  });
-
   test("a bar's detail says the watch's score in words, never \"you are stressed\"", () => {
     const d = barDetail(bar("14:15", 82, { mood: "stressed" }));
     expect(d).toBe("14:15 · Your watch's stress score: High (82) · Mood: Stressed");
@@ -67,10 +61,10 @@ describe("S16 HRV: a stepped line over 7 days; gaps break the line", () => {
 
 describe("S16 summary card", () => {
   test("sleep, steps, calmest and busiest time in words; missing → No data", () => {
-    expect(summaryLines({ sleep_minutes: 450, steps: 8200, calmest: { time: "09:00", stress: 18 }, busiest: { time: "15:30", stress: 88 }, readings: 40 }))
-      .toEqual([["Sleep", "7 h 30 min"], ["Steps", "8,200"], ["Calmest", "09:00 · Relaxed"], ["Busiest", "15:30 · High"]]);
-    expect(summaryLines({ sleep_minutes: null, steps: null, calmest: null, busiest: null, readings: 0 }))
-      .toEqual([["Sleep", "No data"], ["Steps", "No data"], ["Calmest", "No data"], ["Busiest", "No data"]]);
+    expect(summaryLines({ sleep_minutes: 450, steps: 8200, workout_minutes: 30, calmest: { time: "09:00", stress: 18 }, busiest: { time: "15:30", stress: 88 }, readings: 40 }))
+      .toEqual([["Sleep", "7 h 30 min"], ["Steps", "8,200"], ["Workout", "30 min"], ["Calmest", "09:00 · Relaxed"], ["Busiest", "15:30 · High"]]);
+    expect(summaryLines({ sleep_minutes: null, steps: null, workout_minutes: null, calmest: null, busiest: null, readings: 0 }))
+      .toEqual([["Sleep", "No data"], ["Steps", "No data"], ["Workout", "No data"], ["Calmest", "No data"], ["Busiest", "No data"]]);
   });
   test("App Flow empty and error wording", () => {
     expect(BODY_TEXT.empty).toBe("No watch data. Load demo week or import a file.");

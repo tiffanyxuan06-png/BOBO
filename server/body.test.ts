@@ -84,7 +84,7 @@ describe("GET /api/body?date=", () => {
       { date: "2026-11-27", hrv: null }, { date: "2026-11-28", hrv: 52 }, { date: "2026-11-29", hrv: null }, { date: "2026-11-30", hrv: 48 },
     ]);
     expect(b.summary).toEqual({
-      sleep_minutes: 60, steps: 1000, calmest: { time: "00:00", stress: 15 }, busiest: { time: "10:00", stress: 70 }, readings: 6,
+      sleep_minutes: 60, steps: 1000, workout_minutes: 0, calmest: { time: "00:00", stress: 15 }, busiest: { time: "10:00", stress: 70 }, readings: 6,
     });
   });
 
@@ -93,7 +93,7 @@ describe("GET /api/body?date=", () => {
     const b = (await call("GET", "/api/body", undefined, u.cookie)).body;
     expect(b.date).toBe("2026-11-30"); // default: the user's today
     expect(b.has_data).toBe(false);
-    expect(b.summary).toEqual({ sleep_minutes: null, steps: null, calmest: null, busiest: null, readings: 0 });
+    expect(b.summary).toEqual({ sleep_minutes: null, steps: null, workout_minutes: null, calmest: null, busiest: null, readings: 0 });
   });
 
   test("own data only; bad date → 400; signed out → 401", async () => {

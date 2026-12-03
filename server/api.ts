@@ -14,6 +14,7 @@ import { getMemorial, listMemorials, revivePet, sendFlowers, welcomeNewPet } fro
 import { acceptFriend, declineFriend, friendsView, markNudgeRead, pollNudges, requestFriend, searchUser, sendNudge } from "./friends";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
+import { buildReport } from "./report";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
 import { resumeFromSafety, runAsk, runChat, TEXT_MAX, warmup } from "./chat";
 import { createMemory, deleteMemory, getMemory, searchMemories, updateMemory } from "./memories";
@@ -544,6 +545,14 @@ function getBody(req: Request, url: URL): Response {
   return json(r.body);
 }
 
+// GET /api/report: the 7 days ending today, own data only, never chat text.
+function getReport(req: Request): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = buildReport(user.id);
+  return r ? json(r) : fail(404, "Account not found.");
+}
+
 // POST /api/stress-check { answer: calm | busy | stressed | not_now }
 async function postStressCheck(req: Request): Promise<Response> {
   const user = requireUser(req);
@@ -832,6 +841,8 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return getNudges(req, url);
     case "GET /api/body":
       return getBody(req, url);
+    case "GET /api/report":
+      return getReport(req);
     case "POST /api/stress-check":
       return postStressCheck(req);
     case "GET /api/memories":

@@ -17,7 +17,9 @@ export const config = {
   intensity: { levels: [1, 2, 3, 4, 5], start: 3 }, // S5
   searchMax: 100, // S11 search box
   tags: { max: 5, length: 30 }, // S5 (the server checks tags too)
-  hrvBox: { width: 300, height: 110, pad: 12, labels: 18, labelDrop: 14, dot: 3.5 }, // S16 chart
+  hrvBox: { width: 300, height: 90, pad: 20, dot: 4, labelUp: 8, labelDown: 16 }, // S16: 7-day HRV
+  sleepBox: { width: 300, height: 70, pad: 20, bar: 18, top: 14, labelUp: 4, round: 4 }, // S16: 7-day sleep
+  stressBox: { step: 3.5, bar: 2.5, width: 336, plot: 90, top: 16, axis: 16, minBar: 2, mark: 5, markY: 8 }, // S16: 96 bars
   // S4 room (Concept F): 3× pixel art on a 144 × 108 base.
   room: {
     px: 3, // whole-number pixel scale at every phone width, so the art stays crisp
