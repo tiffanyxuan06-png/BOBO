@@ -17,7 +17,45 @@ Still open: who yj is and the pending designs listed in `design-previews/APPROVA
 
 > **Team decision, 3 Dec 2026 (replaces every Qwen3Guard rule in this document).** The app no longer calls Qwen3Guard, on input or output, and its endpoint isn't needed. Pipeline: safety net → risk check (chat endpoint, 3 s) in parallel with the chat call (4 s) → local post-check → reply. Net hit or risk YES → safety mode; a risk-check error, timeout or unreadable answer does not block the reply; chat failure → labelled backup reply; failed post-check → fixed safe reply. The `decline` and `safety_fallback` replies are retired (old messages keep their kind). Accepted risk: on the 30 Nov evaluation set the local post-check caught 1 of 10 deliberately bad replies (the guard caught 10), and the safety net alone caught 7 of 10 risky and 0 of 10 held-out phrases; the risk check is therefore kept.
 >
-> **Care mode, 3 Dec 2026 (prototype, pending team review; replaces the "fixed script, no AI reply" rule).** Keyword hit: the fixed line "I'm really glad you told me. Are you safe right now?" with the open help card. Risk check YES: BOBO answers with a comforting AI reply (care prompt) and a folded help card. The chat is never locked: BOBO keeps comforting until "I'm okay to continue". Every care reply passes the local check plus a care list; if the AI fails, a fixed comfort line. No HP reward or memory card; HP is frozen 72 h. Timeouts: risk 20 s, chat 20 s, care 15 s. A chat timeout shows "BOBO is waking up…" and the app sends the text again (up to 8 tries) before a backup reply.
+> **Care mode, 3 Dec 2026 (prototype, pending team review; replaces the "fixed script, no AI reply" rule).** Keyword hit: the fixed line "I'm really glad you told me. Are you safe right now?" with the open help card. Risk check YES: BOBO answers with a comforting AI reply (care prompt) and a folded help card. The chat is never locked: BOBO keeps comforting until "I'm okay to continue". Every care reply passes the local check plus a care list; if the AI fails, a fixed comfort line. No HP reward or memory card; HP is frozen 72 h. Timeouts: risk 3 s, chat 4 s, care 15 s (team decision 3 Dec: code follows the PRD). A chat call over 4 s (cold start) shows "BOBO is waking up…" and the app resends every 5 s, up to 8 tries (about 70 s), then a backup reply. A risk check over 3 s does not block the reply; that message relies on the safety net and the post-check. A chat timeout shows "BOBO is waking up…" and the app sends the text again (up to 8 tries) before a backup reply.
+
+> **UI/UX alignment, 3 Dec 2026 (C23–C53, decided by the requesting user).** The approved UI/UX canvas *"UX Audit & Wireframe Redesign"* (Design artifact, 39 boards: phone Phases 1–6 and Apple Watch Phase 7) is now the **top authority for screens, flows, wording and feature behaviour**. Where any older line in this PRD, the TRD or the App Flow conflicts with the canvas, **the canvas wins** and the change is listed below. **One exception:** the canvas's visible "streak" items are dropped and the no-streak rule (D14, C16) stays. The Apple Watch and Apple Health stay an on-screen simulator with labelled demo data (D1, D4). Safety, crisis, privacy (PDPA), AI-budget and transactional-HP rules are **not** relaxed by the canvas. Lines below that still say otherwise are superseded by this change log.
+
+### Change log v3.3 → UI/UX alignment (C23–C53)
+
+| # | Area | Before (v3.3) | Now (follows the canvas) |
+| --- | --- | --- | --- |
+| C23 | Authority | PRD > Backend Schema > TRD > App Flow; visual previews separate | **UI/UX canvas > PRD > Backend Schema > TRD > App Flow.** The frontend matches the canvas look (pixel cards with brown outlines, Pixelify Sans headings, rust buttons); new colours go into the shared tokens file. Supersedes the "styling belongs to the design teammate" boundary. |
+| C24 | Bottom tabs | Home · Body · Chat · Memories · More (C8) | **Home · Body · Chat · Memories · Friends.** No More sheet. **Profile** opens from the Home avatar; **Settings** opens from Profile (gear / Settings button). The hugs pill, cottage window and Weather report entry points are not on the canvas Home. |
+| C25 | Welcome (S1) | Take the quick tour; demo accounts inside Sign in (C6) | **Meet your BOBO** (starts the tutorial), **Try the demo first** (opens the demo accounts Aina / Jason), small **Sign in** in the top bar, AI notice "An AI companion, not a therapist or emergency service. 18+", **Need help now?** |
+| C26 | Tutorial (S25) | Part 1 mandatory + Part 2 neglect / faint / tomb (skippable) | **4 steps, Skip on each:** 1 Meet BOBO · 2 How care works (energy bar, Eat +20 / Drink +10 / Rest +10, try "I've eaten", revives and rest mode in one line) · 3 First check-in (6 moods) · 4 Create account. **Part 2 is removed**; faint and the Memorial are explained in About BOBO. The Part 1 completion token now means "finished steps 1–3". |
+| C27 | Create account (S26) | Username, email, 18+ tick, passwordless if possible | Username (3–20 letters, numbers or _), email, **password** (show / hide, live length hint), "I'm 18 or older", PDPA consent with Read more, Create account, "Already have one? Sign in". |
+| C28 | Stork opening (S2) | 9 s, Meet Your BOBO button | Same 9 s storyboard plus: captions per scene, **Sound on** chip and **Skip** pinned top; damped camera follow during the jump (τ 0.18 s x / 0.28 s y, clamped to the scene); final ease-in to 1.12× on BOBO's face; 3–5 pixel flowers bloom from 8.0 s; text and CTA arrive at 8.2 s. CTA is **Name your BOBO** ("or tap anywhere"). Reduced motion shows the final close-up with flowers bloomed. Replay from Settings → Music, sound & motion. |
+| C29 | Name (S2b) | Name field, default BOBO | **Name your BOBO** page: up to 12 letters, suggestion chips (Mochi, Pudding, Biscuit, Tofu), **Start together** → Home. S3 Preferences is no longer an onboarding step; its settings live in Settings. |
+| C30 | Home (S4) | Pet in room, HP bar, growth, banner, quests, Check in, Log, hugs pill | Avatar + "Good afternoon, {name}" (→ Profile), 🔔 reminders waiting, ♡ Need help; **7-day strip** with a mood sticker per day; room card; **"Happy & full (100%)" energy bar**, "BOBO · Level n", "n revives left"; **Up next** reminder card; **Today's tiny things** (3 quests, each with its energy reward, Done / Start / +1 glass); **How are you feeling?** (5 quick moods + More → S5); **Log something else** (→ S6). |
+| C31 | HP wording | "HP" on the phone | The phone calls BOBO's HP **energy** (same 0–100 value, shown as %). The watch shows HP as a **10-segment bar** ("HP 8/10" = round(HP / 10)). Revive stars stay. |
+| C32 | Reminder card (S7, F03) | Done / Not yet / Later (15/30/60) / Chat with BOBO | Phone card: **typed Done** (e.g. "I've eaten") · **Not yet** · **Later**. Watch: **Done / Later** ("Same two words on your phone, watch and in the app"). Later snoozes **30 min** by default. **Chat with BOBO is removed from the card**; Reminder-to-Chat continues inside Chat, where BOBO follows up with quick replies ("Not yet", "I ate, thanks", "Can we just chat?"). |
+| C33 | Reminder types (Settings → Reminders) | Meal, water, rest, wind-down, check-in | **Meals** (12:30, 19:00), **Water** (every 2 h, 09:00–21:00), **Mood check-in** (20:00), **Wind down** (22:30), **Short walk** (15:00), each on/off with its time; **Add a reminder** creates a custom one (label + time). |
+| C34 | Smart reminders (watch) | — | Reminders are **skipped while a workout is detected**. After **Done** BOBO plays a happy reaction ("Yum! +1 HP"); after **Later** a calm one ("Okay! I'll ask again at 19:00", snoozed 30 min). |
+| C35 | Quick log (S6) | Meal, water, walk / exercise, sleep, rest, study break | **Meal, Water, Exercise, Rest, Study break, Something else** (free label), **When** (Just now / earlier time), primary button shows the reward ("Log meal · +20 energy"), and an **Undo** toast after every log. Sleep comes from the watch (simulated). |
+| C36 | Mood check-in (S5) | 6 moods, intensity, note, tags | 6 BOBO-face moods, intensity "How {mood}? n of 5" (A little … A lot), optional note, **"Share as mood weather with friends"** toggle (per check-in), **Save check-in**, **Skip for now**. Tags are not shown. |
+| C37 | Body (S16) | Today + 6 days, stress timeline, HRV trend, summary | **Day · Week · Month** tabs with ◀ / ▶. **Day:** "Your stress today" word + 5-step bar (Relaxed → High), calmest / busiest time, How you felt (own entry, Check in), stress through the day, Sleep and Steps cards with empty states ("Wear your watch to bed", "Sync to see steps"), "Watch last synced …" with **Manage devices** and **Sync**. **Week:** days you cared for BOBO, how you felt strip ("3 days without a check-in. That's okay."), sleep chart + View as table, HRV range, stress average, **BOBO noticed** card with **Yes, remind me** (turns on a reminder) / Not now, **Make my weekly report** (F05). **Month:** the same cards over the last 30 days. |
+| C38 | Devices (new S28, F17) | Data sources row in Me | **Connect a device** page from Body and Settings: Apple Watch "Through Apple Health" (simulated, labelled demo), last sync, **Sync now** (reloads the demo week), "What BOBO can read" switches (Sleep, Steps, Heart rate & HRV, Stress level only), other devices (Health Connect, Fitbit, Garmin) shown as **not available in this version**, privacy line, **Disconnect** (stops using watch data). |
+| C39 | Chat (S8) | — | Header "BOBO · AI companion, not a therapist", Need help, day separator, quick replies, "Message BOBO" box. No other change. |
+| C40 | Memories (S11) | Timeline, filters, Replay banner, Memorial link | "Search or ask BOBO" box, mood filter chips (All, Happy, Calm, Tired, Sad), **Your week with BOBO** card with a **Ready** label and play button (the whole card opens the recap player), Recent list (newest first). The Memorial moved to Friends. |
+| C41 | Weekly recap (S13, F11) | Life Replay: 5 slides, eye toggles, URL + QR, Share / Download | **Recap player:** 4 auto-advancing slides (16 s loop) with progress bars, pause, close: 1 "Your week with BOBO" + dates · 2 Your mood (word + 7-day strip, "You checked in n of 7 days") · 3 You saved n memories · 4 "BOBO is proud of you" (check-ins, glasses, good nights). **Save recap** (image download) and **Watch again**. Never shows stress, HRV, HP, chat or memory notes beyond titles. |
+| C42 | Friends (S18, tab) | Care Circle list | **Friends tab:** both pets on the island ("You", friend), privacy line, **Your circle n of 8**, friend row (@name · visit garden, last check-in, mood weather), **Send a hug**, **Want to talk?**, add friend, **Memorial garden** entry. |
+| C43 | Friend's garden (new S29) | — | Friend's BOBO and yours side by side at the same size, mood weather + last check-in, **Send a hug**, **Cheer up** (moved from P1), **Want to talk?**, visit their **Memorial**, privacy note. |
+| C44 | Friend code | Friends added only by username search; no invite links / QR | Profile shows a **friend code** (e.g. BOBO-7K2Q) with **Copy**; adding a friend accepts a username **or** a friend code; both sides still accept. Still **no invite links or QR codes**. |
+| C45 | Memorial (S22–S23) | Tomb grid, tomb detail, 1 flower per person per tomb per day, share card | **One memorial garden** with a headstone marked **R.I.P.**; **choose which pet rests on the stone** (one tile per passed BOBO: name, dates, days, flower count). **Send a flower to {name}** grows a pixel flower on the lawn in front of the stone; flowers **stay**; **up to 8 a day per person** ("8 flowers today. Come back tomorrow"). "Left by friends" count. The cause is never shown to friends; the memorial share card is not on the canvas and is dropped. |
+| C46 | Profile (new S30) | — | Avatar, name, @username, joined date, Edit; stats **check-ins · memories · friends** (no streak); BOBO card (name, level, care points to next level, revives left); This week mood strip; friend code; Settings. |
+| C47 | Settings (S14) | Me / Settings list | Groups: **Care** (Connected devices, Reminders, Quiet hours, Rest mode) · **BOBO** (Colours & accessories, Music, sound & motion) · **Privacy** (Memory mode, Your data) · **Help** (Replay the tutorial, About BOBO) · Sign out. Each row opens its own page (S14a–S14h). |
+| C48 | Quiet hours | Delay HP deductions (U3) | From / Until times, **days of the week**, **Let friends' hugs through**, "Follow phone's Focus" (shown, simulated off in the web app). **BOBO never loses energy during quiet hours** (protect, not delay; settles U3). |
+| C49 | Rest mode | Up to 3 days once a month | Choose **1, 3 or 7 days**; end any time; reminders pause too; BOBO doesn't get hungry or tired. At most one rest period at a time (monthly limit pending, U2). |
+| C50 | Memory mode | Ask Before Saving + manual save; never auto-save (D7) | Three options: **Everything you share** (BOBO turns chats into memories), **Only what I save** (**default**), **Nothing**. "See what BOBO remembers" → Memories. **Everything** must be chosen by the user. |
+| C51 | Look | 7 hue-shift colours unlocked after 14 login days | **Fur colour:** Honey, Cream, Cocoa, Peach, Mint (the silent 14-day unlock still applies). **Accessories:** None, Party hat, Glasses (Lv 4), Scarf (Lv 6), Bow (Lv 7, replacing the canvas's "30-day streak"), Crown; locked ones show their level. Settles U14 (levels unlock accessories). **Save look**. |
+| C52 | Apple Watch (F09) | P0-lite: pet, HP, one reminder, nudges | The simulator implements the **7 watch features** (F09 rewritten) plus **sticker packs** (F16), friend hug and memorial flower. |
+| C53 | Your data, About, Sound | Delete controls, About | **Your data:** Download my data (file), Delete chat history, Delete all memories (incl. recaps), Delete my account; each asks once more. **About:** version, what BOBO is, not a therapist, the care / faint / revive rule in one paragraph, Privacy policy, Terms, Credits. **Sound & motion:** Music + volume, Sound effects, Haptics, Reduce motion (follows the device), Falling petals, Watch the stork opening again. |
 
 ## v3.3: authority and reading guide
 
@@ -104,7 +142,7 @@ BOBO is a wellness and lifestyle companion for anyone who wants gentle daily sel
 | Deadline | 8 Dec, 11:59 PM ET = **Wed 9 Dec, 12:59 PM MYT** |
 | Judging | Viral Potential · Practical Functionality · Clarity & UX (equal weight); 9–10 Dec |
 | Platform | Mobile-first web app built and published on Santai |
-| AI | Qwen3-8B on RunPod Serverless (US$20 credit) + RAG + memory; Qwen3Guard checks every message and every reply; fixed backup replies |
+| AI | Qwen3-8B on RunPod Serverless (US$20 credit) + RAG + memory; safety net + risk check (chat endpoint) on every message, local post-check on every reply (Qwen3Guard not used since 3 Dec 2026); fixed backup replies |
 | Data | Labelled demo watch data + manual logs |
 
 ## 1. Decisions log
@@ -115,7 +153,7 @@ v3.3 is the user-approved master document; inherited decisions and individual pe
 | --- | --- | --- |
 | D1 | Mobile-first web app on Santai; Apple Watch is an on-screen simulator | Santai builds web apps; no native watchOS in 9 days |
 | D2 | Build: Santai generates the base app on day 1, then VS Code via GitHub, publish from Santai | Speed of Santai + control of VS Code |
-| D3 | AI: **Qwen3-8B** (4-bit, non-thinking mode) on **RunPod Serverless** (vLLM, OpenAI-compatible), paid from the team's **US$20 RunPod credit** + RAG + memory. **Qwen3Guard-Gen-0.6B** is the dedicated safety classifier for user messages and generated replies. **Gemma 3 12B** (4-bit) is a conditional fallback, chosen only through the day-1 20-prompt evaluation. App-side cost tracking with an automatic AI kill switch; auto-pay off; workers scale to zero. Timeouts and exhausted credit → fixed backup replies. No other paid APIs | Real AI for "Practical Functionality" within a fixed budget; a dedicated safety model; no surprise charges |
+| D3 | AI: **Qwen3-8B** (4-bit, non-thinking mode) on **RunPod Serverless** (vLLM, OpenAI-compatible), paid from the team's **US$20 RunPod credit** + RAG + memory. **Qwen3Guard-Gen-0.6B** is the dedicated safety classifier for user messages and generated replies (not used since 3 Dec 2026: replaced by the safety net, the risk check on the chat endpoint and the local post-check; the endpoint still exists). **Gemma 3 12B** (4-bit) is a conditional fallback, chosen only through the day-1 20-prompt evaluation. App-side cost tracking with an automatic AI kill switch; auto-pay off; workers scale to zero. Timeouts and exhausted credit → fixed backup replies. No other paid APIs | Real AI for "Practical Functionality" within a fixed budget; a dedicated safety model; no surprise charges |
 | D4 | Data: labelled demo watch day (stress, HRV, sleep, steps, workouts) + manual logs; file import is P1 | No live wearable access from a web app |
 | D5 | Pet reacts to the watch stress score in 5 levels, and asks "How do you feel?"; the user's answer wins | Inspired by viral RedNote emoji watch faces; stays honest |
 | D6 | Reminders have 4 replies including "Chat with BOBO" | Our core difference from one-way alerts |
@@ -133,7 +171,7 @@ v3.3 is the user-approved master document; inherited decisions and individual pe
 | D18 | New users see a short onboarding tutorial: Part 1 mandatory, Part 2 (neglect and death) skippable with a notice | Teaches HP and revives; the sensitive part is optional |
 | D19 | One species: the team's pixel-art ginger-and-cream hamster (32 emote PNGs). All **7 fur colours unlock together after 14 consecutive login days**; missing a day before unlocking resets the count to zero; unlocked colours stay available forever; a missed login never deducts HP or removes rewards; colour changes and the unlock are silent **[v3.2 · C4]**. This is the only approved exception to the no-streak rule **[v3.2 · C16]** | Art is ready; a gentle long-term reward with no penalty |
 | D23 | **Negative emotions are allowed.** Everyone has bad days, and accepting them is the first step to self-acceptance. BOBO shows sad, crying, angry and anxious feelings so users feel seen, not judged. BOBO feels **with** the user, never **at** the user: it never cries or sulks because of missed logs or absence, every negative emote leads into a comforting one, and low HP looks tired, not sad | The emotional heart of the app, without guilt-tripping |
-| D20 | Qwen3Guard checks every user message (in parallel with Qwen) and every generated reply (before it is shown); no token streaming; an unchecked reply is never displayed | Safety without relying on keywords alone, with little added wait |
+| D20 | Qwen3Guard checks every user message (in parallel with Qwen) and every generated reply (before it is shown); no token streaming; an unchecked reply is never displayed. **Replaced 3 Dec 2026:** safety net → risk check (chat endpoint) ∥ chat call → care mode on YES → local post-check; Qwen3Guard is not called. No token streaming and "an unchecked reply is never displayed" still hold | Safety without relying on keywords alone, with little added wait |
 | D21 | Soft background music, off in safety mode; stork sound effects only; colour unlocks are silent | Cozy feel without hurting the safety moment |
 | D22 | BOBO is open to everyone aged 18+; UTM students are only the first pilot group | Broader audience; the death mechanic and AI-companion laws make under-18 use a risk |
 
@@ -229,19 +267,22 @@ Closing line: ***Your life grows a little life.***
 | --- | --- | --- | --- | --- |
 | F01 | Health and lifestyle data | 1 | P0 | Labelled demo watch week + manual logs |
 | F02 | Virtual pet companion | 1 | P0 | Stork delivery, name, moods, 3 micro-animations, 14-day colour unlock **[v3.2 · C4]** |
-| F03 | Reminder-to-Chat | 1 | P0 | Meal, water, rest reminders with 4 replies |
-| F04 | AI chat companion | 1 | P0 | Qwen3-8B + RAG + memory, Qwen3Guard input and output checks, backup reply |
-| F05 | Personal insight | 1 | P1 | One "I noticed" card with dates |
+| F03 | Reminder-to-Chat | 1 | P0 | Meals, water, mood check-in, wind down, short walk + custom; phone Done / Not yet / Later, watch Done / Later; follow-up in Chat **[UI · C32, C33]** |
+| F04 | AI chat companion | 1 | P0 | Qwen3-8B + RAG + memory, safety net + risk check, care mode, local post-check, voice modules (rule-picked), backup reply |
+| F05 | Personal insight → My 7-day report | 1 | P0 (built 3 Dec) | Rules-only weekly report from Body: headline, week strip, what showed up together, happier / harder check-ins |
 | F06 | Quests and rewards | 1 | P0 | 3 daily quests, skip anytime, no duplicate rewards |
-| F07 | BOBO Friends / Care Circle | 3 | **P0-lite** / P1 rest | Lite: 2 demo accounts, hug, hard-day nudge, "Want to talk?", flowers, search by username. P1: Together / Me-time, Cheer, per-friend settings. No invite links or QR for friends |
-| F08 | Life memory and mood journal | 1 | P0 | Mood check-in, Ask Before Saving, timeline, Ask BOBO |
-| F09 | Watch simulator | 1, 3 | **P0-lite** / P1 rest | Lite: pet, HP, one reminder with Done / Later, nudges with Send hug. P1: Together / Me-time switch |
+| F07 | BOBO Friends / Care Circle | 3 | **P0-lite** / P1 rest | Friends tab with island, friend's garden, hug, **Cheer up**, "Want to talk?", hard-day nudge, memorial flowers, add by username **or friend code** (max 8). P1: Together / Me-time, per-friend settings. No invite links or QR for friends **[UI · C42–C44]** |
+| F08 | Life memory and mood journal | 1 | P0 | Mood check-in with share-as-weather toggle, memory mode (Everything / Only what I save / Nothing), timeline, Ask BOBO **[UI · C36, C40, C50]** |
+| F09 | Watch simulator (7 watch features) | 1, 3 | P0 | Activity detection, stress-reactive BOBO, BOBO complication, quick logging, animated BOBO with HP and revive stars, smart reminders, pixel flip clock; friend hug and memorial flower; labelled simulated **[UI · C52]** |
 | F10 | Pet room | 1 | P0 | One room, 2 unlocks |
-| F11 | Life Replay card | 2 | P0 (star) | 5 slides, hide toggles, URL + QR footer, share / download |
+| F11 | Weekly recap (Life Replay) | 2 | P0 (star) | 4-slide recap player from Memories, Save recap, Watch again **[UI · C41]** |
 | F12 | Safety and privacy | Trust | P0 | AI notice, safety mode, crisis card, delete controls, PDPA, 18+ |
-| F13 | Stress-reactive pet and Body graphs | 1 | P0 | 5 stress looks, 1-tap check, stress timeline, HRV trend |
-| F14 | HP, revives and Memorial | 2 | P0 | HP bar, 3 revives, permanent death, tombs, flowers |
-| F15 | Onboarding tutorial and demo experience | Trust | P0 | Tutorial Part 1 / Part 2, demo accounts inside Sign in **[v3.2 · C5, C6, C7]** |
+| F13 | Stress-reactive pet and Body graphs | 1 | P0 | 5 stress levels (Relaxed, Calm, Steady, Busy, High), 1-tap check, Body Day / Week / Month **[UI · C37]** |
+| F14 | HP (energy), revives and Memorial | 2 | P0 | Energy bar, 3 revives, permanent death, one memorial garden with a chosen pet on the stone, up to 8 lasting flowers a day **[UI · C31, C45]** |
+| F15 | Onboarding tutorial and demo experience | Trust | P0 | 4-step tutorial ending in Create account, stork opening, name page, **Try the demo first** on Welcome **[UI · C25–C29]** |
+| F16 | Watch sticker packs | 1 | P0 | Everyday, Party, Cozy, Honest packs; the face follows HRV **[UI · C52]** |
+| F17 | Devices | 1 | P0 | Connect a device page: simulated Apple Watch / Apple Health, Sync now, what BOBO can read, Disconnect **[UI · C38]** |
+| F18 | Profile and Settings pages | Trust | P0 | Profile (no streak), Settings groups and 8 setting pages **[UI · C46, C47, C53]** |
 | — | BOBO Duo shared pet; new species; other character animations | 3 / 1 | P2 | Roadmap slide |
 
 ## Requirement status: verified in preview vs planned backend **[v3.2 · C17]**
@@ -253,7 +294,7 @@ The design previews (v1–v5) are front-end simulations with demo data in headle
 | Stork opening and replay rule (C1, C2) | 9 s storyboard, Skip, still frame with reduced motion; plays for first BOBO and new BOBO after a passing only (v3–v4) | Server state that decides first BOBO vs new BOBO |
 | Onboarding and demo accounts (C5, C6) | Tour on live Home components, Create account gated by Part 1, Aina and Jason under Sign in (v3) | Part 1 completion token, server-flagged isolated demo accounts, nightly reset |
 | Navigation and Body (C8–C12) | Home · Body · Chat · Memories · More, More sheet, Body with 7-day navigation, one source for the current reading, demo / manual labels, workout from demo data (v4) | Body API with real readings; workout in the official API (U12) |
-| Chat (F04, S8, S9) | Chat layout, states, simulated labelled replies, memory card consent, backup / offline / rate-limit / safety-fallback states, delete confirmation, break line (v5) | AI pipeline, Qwen3Guard checks, emote tags, RAG, budget guard, real memory saving, crisis detection (section 10 and 12) |
+| Chat (F04, S8, S9) | Chat layout, states, simulated labelled replies, memory card consent, backup / offline / rate-limit / care-mode / waking states, delete confirmation, break line (v5) | AI pipeline, safety net + risk check + post-check, emote tags, RAG, budget guard, real memory saving, crisis detection (section 10 and 12) |
 | HP, revives, Memorial (F14) | Faces and copy only; all values are examples | All HP rules (provisional, U2, U3), transactions, revive countdown, tombs |
 | Colour unlock (C4) | Approved rule shown in preview copy | Login-day counting on the server; agent instructions wording (U17) |
 | Memories, Life Replay, Care Circle, Me | Placeholders in v4–v5 | Planned for v6–v9 previews, then the official build |
@@ -263,10 +304,11 @@ The design previews (v1–v5) are front-end simulations with demo data in headle
 ### F01 — Health and lifestyle data (P0)
 
 - **Demo watch week** (labelled "demo"): stress 0–100 every 15 min, HRV readings, sleep blocks, steps, workout blocks; 7 days of history.
-- **Manual logs** with one tap: meal, water, walk / exercise, sleep, rest, study break.
+- **Manual logs** with one tap **[UI · C35]**: Meal, Water, Exercise, Rest, Study break, Something else (short label); **When** (now / earlier today); **Undo** for 10 s after saving. Sleep comes from watch data or Rest.
 - Sleep blocks from watch data count as a sleep log automatically; workout blocks count as exercise.
 - Every value shows its source (*demo* / *manual*; *import* in P1). Missing data shows as a gap, never 0.
-- **Load demo week** (labelled) appears in empty states and in Me, after sign-up.
+- **Load demo week** (labelled) appears in empty states and in Settings → Connected devices (S28), after sign-up. **[UI · C38]** Devices shows Apple Watch / Apple Health as *simulated*, data toggles (sleep, heart/stress, steps, workouts) and Disconnect.
+- **Detected activity [UI · C52]:** workouts and sleep found in watch data appear as a card with **Yes, log it / Not me**; nothing counts until confirmed.
 - P1: import a CSV/JSON export from Huawei Health, Zepp (Xiaomi/Amazfit) or Apple Health. Roadmap: live sync.
 - **Done when:** a log updates Home, HP, growth, quests and the pet within 1 s; the app works with no data at all.
 
@@ -274,7 +316,8 @@ The design previews (v1–v5) are front-end simulations with demo data in headle
 
 - **Arrival:** a stork delivers a box; BOBO jumps out (see F15); the user names the pet (default name "BOBO").
 - **One species:** BOBO, a **pixel-art ginger-and-cream hamster** drawn as 32 emote PNGs (`assets/emotes/01–32`). The drawn ginger-cream is the default colour for everyone.
-- **Colour unlocks:** **[v3.2 · C4]** 7 rainbow hue shifts applied in code (CSS `hue-rotate` on the PNG). Every user's first BOBO has the same default fur colour (exact default wording pending, see register). All 7 colours unlock **together** after **14 consecutive login days**. Missing a login day **before** the unlock resets the count to zero; after the unlock nothing can be lost. Unlocked colours belong to the user account and stay available for every future BOBO. A missed login **never** deducts HP or removes any reward. Colour changes and the unlock play **no sound**. Test the hue shift on day 2 because it also shifts the pink cheeks. If it looks bad, **flag it to yj for approval**; do **not** switch the unlock to accessories (or anything else) automatically. **[v3.2 · C15]** The 14-day unlock is the only approved exception to the no-streak rule: no punitive streaks, no public or visible streak counters, no other login-based rewards **[v3.2 · C16]**.
+- **[UI · C51] Look:** fur colours **Honey, Cream, Cocoa, Peach, Mint** (shown together on S14d; the silent 14-day unlock still applies, no visible counter). **Accessories by level:** None, Party hat, Glasses (Lv 4), Scarf (Lv 6), Bow (Lv 7), Crown; locked ones show their level; **Save look**. This settles U14 and replaces the old "no automatic accessory" note below where they differ.
+- **Colour unlocks (history):** **[v3.2 · C4]** 7 rainbow hue shifts applied in code (CSS `hue-rotate` on the PNG). Every user's first BOBO has the same default fur colour (exact default wording pending, see register). All 7 colours unlock **together** after **14 consecutive login days**. Missing a login day **before** the unlock resets the count to zero; after the unlock nothing can be lost. Unlocked colours belong to the user account and stay available for every future BOBO. A missed login **never** deducts HP or removes any reward. Colour changes and the unlock play **no sound**. Test the hue shift on day 2 because it also shifts the pink cheeks. If it looks bad, **flag it to yj for approval**; do **not** switch the unlock to accessories (or anything else) automatically. **[v3.2 · C15]** The 14-day unlock is the only approved exception to the no-streak rule: no punitive streaks, no public or visible streak counters, no other login-based rewards **[v3.2 · C16]**.
 - **Pet states and emotes** (existing behaviour kept; where sources conflict the mapping is *pending U1 / U6* **[v3.2 · C14]**):
 
 | State | Emote |
@@ -312,16 +355,17 @@ The design previews (v1–v5) are front-end simulations with demo data in headle
 
 ### F03 — Reminder-to-Chat (P0)
 
-- Types: meal, water, rest/stretch, sleep wind-down, gentle check-in.
-- Each has 4 replies: **Done / Not yet / Remind me later (15, 30, 60 min) / Chat with BOBO**.
-- "Not yet" asks one follow-up ("Busy or not hungry?") and offers a smaller step. "Chat" opens chat with the reminder as context.
+- Types **[UI · C33]**: Meals (12:30, 19:00), Water (every 2 h, 09:00–21:00), Mood check-in (20:00), Wind down (22:30), Short walk (15:00), plus custom reminders (label + time) from **Add a reminder**.
+- Replies **[UI · C32]**: phone card **typed Done** ("I've eaten", "Drank some", …) / **Not yet** / **Later** (30 min); watch **Done / Later**. Chat with BOBO is not on the card.
+- "Not yet" asks one follow-up ("Busy or not hungry?") and offers a smaller step. Reminder-to-Chat continues in Chat: BOBO asks about the reminder and offers quick replies ("Not yet", "I ate, thanks", "Can we just chat?").
+- **Smart:** reminders are skipped while a workout is detected (F09 #6).
 - Shown in-app (banner, card, watch simulator). A Santai Workflow sends a daily 8 PM check-in email to a **fixed opt-in list** (the team and the demo accounts) with a generic message and no personal data, as a showcase (TRD V9). There is no opt-in screen.
-- Settings: each type on/off, frequency, quiet hours.
-- **Done when:** all 4 replies work; disabled types never fire; no shaming words.
+- Settings: each type on/off and its time; quiet hours (S14b).
+- **Done when:** Done / Not yet / Later work on the phone and Done / Later on the watch; disabled types never fire; no shaming words.
 
 ### F04 — AI chat companion (P0)
 
-- Text chat + quick replies. Tone adapts: quick, support, action, reflection, celebration.
+- Text chat + quick replies. Tone adapts: quick, support, action, reflection, celebration. The server picks at most one voice module per message by rules (no extra AI call), behind the CHAT_VOICE setting; care mode and safety mode never use a module. Up to 2 pattern lines counted by the app may be added to the context.
 - Uses context: recent moods, stress level, logs, HP, saved memories.
 - At most **one** small action per reply. Typing dots while waiting (no token streaming), retry on failure, "backup reply" label on fallback.
 - Every message goes through the safety pipeline in section 10.
@@ -330,8 +374,9 @@ The design previews (v1–v5) are front-end simulations with demo data in headle
 
 ### F05 — Personal insight (P1)
 
-- One weekly "I noticed" card, e.g. "On days you logged lunch before 2 PM, your stress score after 6 PM was lower (5 of 7 days)."
-- Shows dates and data used; needs 5+ days; otherwise "Not enough data yet". Never diagnoses.
+- "My 7-day report", opened from Body (/body/report). Rules only, no AI text (team decision 3 Dec 2026). Chats are never read.
+- Order: a one-line headline (the strongest thing that showed up together, else the week's counts) → a 7-day strip of happier / harder check-ins with a table view → what showed up together → happier times → harder times → what this is based on.
+- Patterns need check-ins on 5+ different days; otherwise "Patterns show up after check-ins on 5 different days." Facts only: it never says why, never prescribes, never diagnoses; "Things that show up together are not always the reason." Missing data is left out, never shown as 0.
 
 ### F06 — Quests and rewards (P0)
 
@@ -341,7 +386,7 @@ The design previews (v1–v5) are front-end simulations with demo data in headle
 
 ### F08 — Life memory and mood journal (P0)
 
-- **Mood check-in:** 6 moods, intensity 1–5, optional note and tags. Saved in under 10 s; the pet reacts.
+- **Mood check-in:** 6 moods, intensity 1–5, optional note, and a per-check-in **"Share as mood weather with friends"** toggle (tags are not shown) **[UI · C36]**. Saved in under 10 s; the pet reacts.
 
 Mood tile faces are existing behaviour; how check-in moods map to BOBO's expressions is *pending U6* **[v3.2 · C14]**.
 
@@ -358,18 +403,49 @@ Users pick their mood by tapping a BOBO face. Still 6 moods: "crying" is Sad at 
 
 - **Low check-in** = Sad, Stressed or Angry at intensity 4–5. It starts the hard-time shield (F14) and the hard-day nudge offer (F07).
 - **Daily prompt:** one gentle "How are you today?" prompt a day, which can be dismissed. Missing it only counts towards the "nothing logged" HP rule *(provisional, U2)*. Users can check in any time.
-- **Ask Before Saving (default):** for meaningful moments BOBO offers a summary with **Save / Edit / Not now**. Nothing saved without a tap. Manual save also available.
+- **Memory mode [UI · C50]:** **Only what I save** (default: Ask Before Saving with **Save / Edit / Not now**, plus manual save) · **Everything you share** (opt-in; BOBO turns meaningful chat moments into memories without asking, still never from safety or care mode) · **Nothing** (no memories are made).
 - **Timeline (Our Memories):** by date with mood icon; search by keyword, mood or week; edit; delete.
 - **Ask BOBO:** answers only from saved memories; if none, says so.
 - User-reported moods and AI-suggested labels look different. Memory can be turned off; deleted memories are never used again.
 - **Done when:** unconfirmed memories are never saved; delete removes from search and AI context.
 
-### F09 — Watch simulator (P0-lite, rest P1)
+### F09 — Watch simulator: the 7 watch features (P0) **[UI · C52]**
 
-- On-screen watch beside the phone (desktop) or as a toggle (mobile), labelled "simulated".
-- **P0-lite:** shows the pet's current look, HP, one reminder with Done / Later, and friend nudges with Send hug.
-- **P1:** the Together / Me-time switch.
-- **Done when:** an action on the watch updates the phone instantly and vice versa.
+On-screen Apple Watch beside the phone (desktop) or as a toggle (mobile), labelled **"simulated"**. It uses the phone app's look (cream screen, brown-outlined cards, Pixelify Sans, rust buttons) inside a dark watch case. It reads and writes the **same state** as the phone: every action on the watch updates the phone at once and the other way round. Data comes from the labelled demo watch week and manual logs (D1, D4); there is no native watchOS or HealthKit.
+
+| # | Feature | Watch screens (canvas) | Rules |
+| --- | --- | --- | --- |
+| 1 | **Automatic activity detection** | "Workout detected: Brisk walk, 12 min, found 18:05" with **Log it** / **Not me**; "Today" card with Sleep last night, Exercise, Activity (steps), each tagged **AUTO** | Sleep blocks, workout blocks and steps from the demo week are detected automatically. A detected workout becomes an exercise log only after **Log it** (Not me dismisses it). Sleep counts as a sleep log automatically (F01). |
+| 2 | **Stress-reactive BOBO** | 5 faces: **Relaxed** 16, **Calm** 18, **Steady** 09, **Busy** 28, **High** 27; "Steady · HRV 48 ms" with the 5-step bar; "Stress is rising · HRV dropped to 24 ms" with **Breathe with BOBO** | Same 5 levels as F13. The face changes within 1 s of a new reading. Breathe opens a 1-minute breathing animation. |
+| 3 | **BOBO watch-face complication** | Face with BOBO's HP ring, "Kiko · Happy · Lv 2" card with HP bar and next reminder, heart rate, revive stars and steps circles; sizes **Circle, Corner, Inline, Rectangle** | Shows BOBO, HP (10 segments) and revive stars. Tapping BOBO opens the app (in the simulator: the phone Home). |
+| 4 | **Quick health logging** | 2 × 2 tiles **Meal, Water, Rest, Exercise** with today's counts; after a tap BOBO hops, "+1", "Water logged · 6 of 8 today", **Undo** | One tap saves a manual log through the same API as the phone (rewards and HP rules unchanged). Undo removes the log and its rewards within 10 s. |
+| 5 | **Animated BOBO** | BOBO bouncing in the room, **HP 8/10**, level, **revive stars** ("2 revives left"); low HP: tired, swaying BOBO, red "HP 2/10 · needs care", **Use a revive star** | Pixel-art CSS animation (bob, hop, sway, twinkle); still frames with reduced motion. Low HP looks tired, never sad (D23). Revive follows F14. |
+| 6 | **Smart reminders** | "Up next · 18:30 dinner · Have you eaten yet?" with **Done / Later**; after Done "Yum! +1 HP"; after Later "Okay! I'll ask again at 19:00 · Snoozed 30 min" | Same reminder as the phone (F03). Skipped while a workout is detected. Later = 30 min. |
+| 7 | **Pixel-art flip clock** | Flip digits with BOBO above ("Good morning~"), 12h / night / settings chips, date; **bedtime look** (dark, sleeping BOBO, "Sweet dreams~"); Clock settings: 12h / 24h, Night look At bedtime / Off | The minute digit flips each minute; the colon blinks. Night look follows quiet hours when set to At bedtime. |
+
+Also on the watch: **friend hug** ("Jason sent you a hug" → **Hug back**) and **memorial flower** ("Pudding · 15 flowers" → **Send a flower**, same daily limit as F14).
+
+- **Done when:** each of the 7 features works on the simulator from real saved state; an action on the watch updates the phone within 1 s and vice versa; everything is labelled simulated; reduced motion shows still frames.
+
+### F16 — Watch sticker packs (P0) **[UI · C52]**
+
+- Packs: **Everyday** (default), **Party** (Yay!, Love it, Hi hi, Sparkly), **Cozy** (Reading, Sip sip, Snack?, Phew), **Honest** (Shy, Hmm?, Wobbly, Sad). Each has 4 BOBO faces for HRV **great, good, okay, low**. All free.
+- Two faces per pack: **Sticker face** (big BOBO + "48 ms · Feeling great", "Updated 9:30") and **Info face** (date, time, BOBO mood card with HRV and stress bar, heart rate, water, steps).
+- Pick a pack in the watch "Stickers" list (crown scroll) or by long-pressing the face. The choice is saved to the account.
+- Packs never show numbers to friends.
+
+### F17 — Devices (P0) **[UI · C38]**
+
+- **Connect a device** (S28) opens from Body (Manage devices) and Settings (Connected devices).
+- Apple Watch "Through Apple Health" is the **simulated** source (labelled demo): status, last sync, **Sync now** reloads the demo week, **Disconnect** stops BOBO using watch data (manual logs keep working).
+- **What BOBO can read:** Sleep, Steps, Heart rate & HRV, Stress (daily level only). Turning one off hides it from Body, the watch and HP rules that use it.
+- Health Connect, Fitbit and Garmin are listed as **not available in this version** (no fake connection).
+- "Health data stays private. Friends never see it."
+
+### F18 — Profile and Settings (P0) **[UI · C46, C47, C53]**
+
+- **Profile** (S30): avatar, name, @username, joined month, Edit (name and avatar letter); stats **check-ins · memories · friends** (no streak counter); BOBO card with level, care points to next level and revives left; this week's mood strip; **friend code** with Copy; Settings.
+- **Settings** (S14) groups and pages: Care (Connected devices S28, Reminders S14a, Quiet hours S14b, Rest mode S14c) · BOBO (Colours & accessories S14d, Music, sound & motion S14e) · Privacy (Memory mode S14f, Your data S14g) · Help (Replay the tutorial, About BOBO S24) · Sign out. Rules for each page are in C33, C48–C51, C53.
 
 ### F10 — Pet room (P0)
 
@@ -385,10 +461,13 @@ The busy and high looks are *pending U1*: this PRD uses 13 studying and 28 anxio
 | Stress score | Pet look | Pet line |
 | --- | --- | --- |
 | No data | 03 curious, grey ring | "Hi! What are you up to?" |
-| 0–25 Relaxed | 02 sparkling happy, green ring | "Full of energy today!" |
-| 26–50 Steady | 18 cheerful, blue ring | "Nice and steady." |
-| 51–75 Busy | 13 studying, orange ring | "Busy day? A 1-minute stretch could help." |
-| 76–100 High | 28 anxious, pink ring | "It's okay to pause. Want to breathe with me?" |
+| 0–20 Relaxed **[UI]** | 16 party | "Full of energy today!" |
+| 21–40 Calm **[UI]** | 18 cheerful | "Nice and calm." |
+| 41–60 Steady **[UI]** | 09 relieved | "Nice and steady." |
+| 61–80 Busy **[UI]** | 28 anxious | "Busy day? A 1-minute stretch could help." |
+| 81–100 High **[UI]** | 27 angry (steam) | "It's okay to pause. Want to breathe with me?" |
+
+**[UI · C37, C52]** The canvas uses 5 levels with these faces on the watch strip and the Body bar; this settles U1 for the busy / high looks.
 
 The coloured ring sits behind BOBO; each level also has a word and an icon, so colour is never the only signal. The 1-tap stress check (S17) also shows 28 anxious.
 
@@ -407,6 +486,8 @@ The coloured ring sits behind BOBO; each level also has a word and an icon, so c
 ## 7. Pillar 2 specs: Your week, worth sharing
 
 ### F11 — Life Replay card (P0, star)
+
+> **[UI · C41] Superseded by the weekly recap player:** opened from the "Your week with BOBO" card in Memories (Ready label). 4 auto-advancing slides with progress bars, pause and close: (1) Your week with BOBO + dates, (2) Your mood: word + 7-day strip + "You checked in n of 7 days", (3) You saved n memories (titles only), (4) BOBO is proud of you: check-ins, glasses, good nights. Buttons **Save recap** (downloads the recap image) and **Watch again**. No stress, HRV, HP, chat text or memory notes. The table below is kept for history.
 
 | Slide | Content | Example |
 | --- | --- | --- |
@@ -448,8 +529,8 @@ The coloured ring sits behind BOBO; each level also has a word and an icon, so c
 
 | Protection | What it does |
 | --- | --- |
-| **Quiet hours** | **Delay** only. Quiet hours never cancel a rolling 24 h window: missing updates are counted normally, but any HP deduction due during quiet hours is held and applied when quiet hours end. No HP is deducted, and no faint, death or warning is shown, during quiet hours |
-| **Rest mode** | **Protect.** No HP loss during the protected period (up to 3 days a month); also pauses a fainted BOBO's revive countdown |
+| **Quiet hours** | **Protect [UI · C48].** "BOBO never loses energy during quiet hours": a 24 h window that overlaps quiet hours costs no HP for the quiet-hour part, and no faint, death or warning is shown during quiet hours. Quiet hours have days of the week and an option to let friends' hugs through |
+| **Rest mode** | **Protect.** No HP loss while resting; length **1, 3 or 7 days** chosen by the user, end any time, reminders pause **[UI · C49]**; also pauses a fainted BOBO's revive countdown |
 | **Hard-time shield** | **Protect.** No HP loss during the 72 h after a low check-in or safety mode |
 
   The daily maximum loss stays **40 HP** per 24 h window, including deductions that were held during quiet hours.
@@ -489,8 +570,8 @@ The coloured ring sits behind BOBO; each level also has a word and an icon, so c
 
 **Memorial**
 
-- Grid of tombs: name, colour, life span, cause, flower count; "Welcome a new BOBO" tile.
-- Tomb detail: life story (best memory, items, revives used), cause, **Send flowers** (1 per person per tomb per day), Share memorial card (the cause is **never** on the card; footer as in F11).
+- **[UI · C45]** One **memorial garden** (opened from Friends → Memorial garden) with a headstone marked **R.I.P.** and the chosen BOBO resting on it. **"Who rests on the stone"** lists every passed BOBO (name, dates, days lived, flower count); tapping one puts it on the stone. The owner sees the cause in the tile; friends never do.
+- **Send a flower to {name}:** each tap grows a pixel flower on the lawn in front of the stone; flowers **stay** across visits; **up to 8 flowers per person per day** (across all tombs), then "8 flowers today. Come back tomorrow". "Left by friends" shows friends' flowers. The memorial share card is dropped.
 - Care Circle friends can visit tombs and send flowers. Friends **never** see the cause of death.
 
 **Safeguards**
@@ -510,7 +591,8 @@ The coloured ring sits behind BOBO; each level also has a word and an icon, so c
 **P0-lite**
 
 - Two pre-made accounts, **Aina** and **Jason**, already friends.
-- **Add friends** by searching an exact username (max 8 friends); both sides accept.
+- **Add friends** by an exact username **or friend code** (max 8 friends); both sides accept **[UI · C44]**.
+- **Friends tab** (S18) shows both pets on the island, the circle count (n of 8) and each friend; tapping a friend opens their **garden** (S29) with Send a hug, **Cheer up**, Want to talk? and their Memorial **[UI · C42, C43]**.
 - **One-tap actions:** Send hug (a heart overlay lands on the friend's pet, +10 HP *(provisional, U2)*) and **"Want to talk?"** (the friend sees "Aina would like to talk"; they talk outside the app, since friend chat is out of scope).
 - **Hard-day nudge (ask first):** after a low check-in (F08) or a "stressed" answer in F13, BOBO asks "Want me to let your Care Circle know you could use a hug?" with a friend picker and Not now. Friends see only "Aina's BOBO could use some company today".
 - **Flowers:** friends can visit tombs and send flowers (F14).
@@ -521,7 +603,7 @@ The coloured ring sits behind BOBO; each level also has a word and an icon, so c
 - **Together / Me-time:** Together shows friends' pets on Home and the watch and allows nudges. Me-time hides friends and pauses nudges. Switch on phone or watch.
 - Cheer, per-friend vibe visibility, faint alert (opt-in, vague text only), remove and block.
 
-**Share to promote, username to connect:** friends are added only by username search. There are no invite links or QR codes for friends; the URL and QR live only on share cards (F11 Life Replay, F14 memorial card).
+**Share to promote, username or code to connect:** friends are added only by username or friend code **[UI · C44]**. There are no invite links or QR codes for friends; the URL and QR live only on share cards (F11 Life Replay, F14 memorial card).
 
 **Rules:** no alert is ever sent from the stress score or AI guesses. Not an emergency system.
 
@@ -541,7 +623,9 @@ Roadmap (P2): **BOBO Duo** shared pet.
 
 ### F15 — Onboarding tutorial and demo experience (P0)
 
-**Welcome screen (S1):** **[v3.2 · C5, C6]** AI disclosure, the Q7 origin story, **Take the quick tour** (new users) and **I already have an account** (Sign in). There is **no guest mode**.
+**Welcome screen (S1):** **[UI · C25]** "Your life grows a little life.", one-line intro, **Meet your BOBO** (tutorial), **Try the demo first** (Aina / Jason demo accounts), **Sign in** (top bar), AI notice with 18+, **Need help now?**. There is **no guest mode**.
+
+> **[UI · C26–C29]** The tutorial is **4 steps with Skip on each**: Meet BOBO → How care works (energy, Eat +20 / Drink +10 / Rest +10, try "I've eaten", revives and rest mode) → First check-in → **Create account** (username, email, password, 18+, PDPA). Part 2 (neglect, faint, tomb) is removed. After Create account the stork opening plays (CTA **Name your BOBO**), then the **Name your BOBO** page (≤ 12 letters, suggestions, **Start together** → Home). Steps 1–3 below are superseded where they differ.
 
 **Onboarding tutorial** (the demo **before registration** for new users; runs on the live Home components with a labelled tutorial pet, never the user's real BOBO) **[v3.2 · C5]**:
 
@@ -578,40 +662,44 @@ Tutorial data is labelled, kept apart from real data and deleted when the tutori
 
 ## 9. Screens and navigation
 
-Wireframes for every screen are in *BOBO\_Team\_Brief\_v3.pdf* (update for v3.1: stork, HP bar, new screens S24–S26; S27 removed in v3.2).
+**[UI · C23, C24] The source of truth for every screen is the Design canvas "UX Audit & Wireframe Redesign" (3 Dec 2026).** Where this table and the canvas differ, the canvas wins (except the streak, which stays dropped).
 
-**Bottom tabs (5):** **[v3.2 · C8]** **Home · Body · Chat · Memories · More**. **More** opens a small sheet with **Friends · Care Circle** (S18, with the nudge dot) and **Me** (S14). The **♡ hugs pill** on Home ("Today's tiny things") is the direct Care Circle shortcut and replaces the 👥 button. The selected tab is always highlighted. Tabs are hidden or locked during onboarding and the tutorial. The top bar on every screen has a calm **"Need help"** heart button and a 🔊 music toggle. The Memorial opens from Memories.
+**Bottom tabs (5):** **Home · Body · Chat · Memories · Friends**. There is no More sheet. **Profile** (S30) opens from the avatar on Home; **Settings** (S14) opens from Profile. The selected tab is always highlighted. Tabs are hidden during onboarding and the tutorial. The top bar keeps a calm **"Need help"** button. The memorial garden opens from Friends.
 
 | # | Screen | Where | Main elements | Features |
 | --- | --- | --- | --- | --- |
-| S1 | Welcome + AI disclosure | Onboarding | Q7 story, Take the quick tour, I already have an account, "BOBO is an AI, not a therapist" **[v3.2 · C5, C6]** | F12, F15 |
-| S1b | Demo accounts | Inside Sign in (small link) | **Enter as Aina** / **Enter as Jason**, "demo" label **[v3.2 · C6]** | F15 |
-| S2 | Stork opening and name | Onboarding; Welcome a new BOBO | 9 s stork opening, Skip, name **[v3.2 · C1, C2]** | F02, F15 |
-| S3 | Preferences | Onboarding | Reminders, quiet hours, memory mode, music, load demo week | F03, F08, F01 |
-| S4 | Home | Home | Pet in room, HP bar + revive stars (tap = How HP works), growth bar, one banner, 🔔 waiting reminders, 3 quests, Check in, Log, ♡ hugs pill (Care Circle shortcut), window and Weather report (open Body) **[v3.2 · C8, C9]** | F02, F06, F10, F14 |
-| S5 | Mood check-in | Home | 6 moods, intensity, note, tags | F08 |
-| S6 | Quick log | Home | Meal, water, walk / exercise, sleep, rest, study break | F01 |
-| S7 | Reminder card | Home / watch | Message + Done / Not yet / Later / Chat | F03 |
-| S8 | Chat | Chat | Messages, quick replies, AI label, retry, backup label | F04 |
+| S1 | Welcome | Onboarding | "Your life grows a little life.", **Meet your BOBO**, **Try the demo first**, Sign in (top bar), AI notice + 18+, Need help now? **[UI · C25]** | F12, F15 |
+| S1b | Demo accounts | Try the demo first | **Aina** / **Jason**, "demo" label | F15 |
+| S25 | Tutorial (4 steps) | Onboarding | Meet BOBO → How care works (try "I've eaten") → First check-in → Create account; Skip on each **[UI · C26]** | F15 |
+| S26 | Create account / Sign in | Tutorial step 4; Welcome | Username, email, **password**, 18+ tick, PDPA consent; Sign in with username + password **[UI · C27]** | F12, F15 |
+| S2 | Stork opening | After Create account; Welcome a new BOBO | Stork flies in, camera zoom, flowers, CTA **Name your BOBO** **[UI · C28]** | F02, F15 |
+| S2b | Name your BOBO | After stork | Name (≤ 12), suggestions, **Start together** **[UI · C29]** | F02, F15 |
+| ~~S3~~ | ~~Preferences~~ | Removed **[UI · C29]**: the same choices live in Settings | — | — |
+| S4 | Home | Home tab | Avatar (→ Profile), BOBO in the cottage, energy bar + revive stars, growth, one reminder card, quests, **Check in**, **Log** **[UI · C30, C31]** | F02, F06, F10, F14 |
+| S5 | Mood check-in | Home | 6 moods, intensity, note, **Share as mood weather** toggle **[UI · C36]** | F08 |
+| S6 | Quick log | Home | Meal, Water, Exercise, Rest, Study break, Something else; When; **Undo** **[UI · C35]** | F01 |
+| S7 | Reminder card | Home / watch | Typed Done / Not yet / Later (phone); Done / Later (watch) **[UI · C32]** | F03 |
+| S8 | Chat | Chat tab | Messages, quick replies, AI label, retry, backup label, reminder context | F04 |
 | S9 | Save memory card + Ask BOBO | Chat | Save / Edit / Not now; answers from memories | F08 |
 | S10 | Safety mode | Chat | "Are you safe right now?", crisis card, message a friend | F12 |
-| S11 | Memories timeline | Memories | Search, filters, memory cards, insight card, Replay banner, Memorial link | F08, F05 |
+| S11 | Memories | Memories tab | Search, filters, memory cards, **Your week with BOBO** (Ready) | F08, F05 |
 | S12 | Memory detail | Memories | Text, mood (you / AI), date, Edit, Delete | F08 |
-| S13 | Life Replay | Memories | 5 slides, eye toggles, URL + QR footer, Share, Download | F11 |
-| S14 | Me / Settings | More → Me **[v3.2 · C8]** | Reminders, quiet hours, memory mode, music, colours & accessories, data sources, rest mode, delete controls, About BOBO, Sign out | F12, F14 |
-| S15 | Watch simulator | Overlay | Pet, HP, reminder, nudges (P1: mode) | F09 |
-| S16 | Body | Body tab; window; Weather report | Date navigation (7 days), stress timeline, HRV trend, sleep, steps, workout, calmest / busiest, source labels, How do I feel today?, HP-is-separate note **[v3.2 · C9, C10, C11, C12]** | F13 |
+| S13 | Weekly recap player | Memories | 4 slides, progress bars, pause/close, Save recap, Watch again **[UI · C41]** | F11 |
+| S14 | Settings | Profile → Settings | **[UI · C47]** Care (Connected devices S28, Reminders S14a, Quiet hours S14b, Rest mode S14c) · BOBO (Colours & accessories S14d, Music, sound & motion S14e) · Privacy (Memory mode S14f, Your data S14g) · Help (Replay the tutorial, About BOBO S24) · Sign out | F03, F08, F12, F14, F18 |
+| S15 | Watch simulator | Overlay / Devices | The 7 watch features, sticker packs **[UI · C52]** | F09, F16 |
+| S16 | Body | Body tab | **Day / Week / Month**, 5-level stress bar, HRV, sleep, steps, workouts, calmest / busiest, source labels, How do I feel today? **[UI · C37]** | F13 |
 | S17 | Stress check | Sheet | "How do you feel?" slider + chips, Breathe with BOBO | F13 |
-| S18 | Care Circle | More → Friends · Care Circle; ♡ hugs pill on Home **[v3.2 · C8]** | Friends' pets, Hug, Want to talk?, search by username, Accept / Decline requests (P1: Together / Me-time) | F07 |
+| S18 | Friends | Friends tab | Island with both pets, n of 8, friends list, Add friend (username or **friend code**), requests Accept / Decline, Memorial garden **[UI · C42, C44]** | F07 |
+| S29 | Friend's garden | Friends → a friend | Friend's pet, mood weather, **Send a hug**, **Cheer up**, Want to talk?, their memorial **[UI · C43]** | F07 |
 | S19 | Hard-day share | Sheet | Ask before telling friends, friend picker | F07 |
 | S20 | Friend nudge | Friend's phone / watch | "Aina's BOBO could use some company", Send hug | F07 |
 | S21 | Faint and revive | Sheet | Fainted pet, Revive (n left), countdown (paused in rest mode), care action, rest mode | F14 |
-| S21b | Death screen | Sheet | Goodbye message, "How are you doing?", Visit Memorial | F14 |
-| S22 | Memorial | Memories | Tomb grid, flower counts, Welcome a new BOBO | F14 |
-| S23 | Tomb detail | Memorial | Life story, cause, Send flowers, share card | F14 |
-| S24 | About BOBO | Me | Problem, what BOBO is and is not (not a substitute for professional support), what it uses (Santai Codebase, Knowledge Base, Workflow; Qwen; labelled demo data), team credits, known limits (incl. no password reset in the hackathon version) | F12 |
-| S25 | Onboarding tutorial | Onboarding | Part 1 (mandatory), Part 2 notice + Skip | F15 |
-| S26 | Sign up / sign in | Onboarding | Username, email, 18+ tick, PDPA consent | F12, F15 |
+| S21b | Death screen | Sheet | Goodbye message, "How are you doing?", Visit memorial | F14 |
+| S22 | Memorial garden | Friends → Memorial garden | R.I.P. stone with the chosen BOBO, **Who rests on the stone**, Send a flower (≤ 8/day), lasting flowers, Left by friends **[UI · C45]** | F14 |
+| ~~S23~~ | ~~Tomb detail / share card~~ | Merged into S22 **[UI · C45]** | — | — |
+| S24 | About BOBO | Settings → About | Problem, what BOBO is and is not, what it uses, team credits, known limits | F12 |
+| S28 | Devices | Settings → Devices | Apple Watch / Apple Health (simulated, labelled), data toggles, Disconnect **[UI · C38]** | F17 |
+| S30 | Profile | Home avatar | Avatar, name, @username, Edit; check-ins · memories · friends (**no streak**); BOBO card (level, revives); week mood strip; friend code + Copy; Settings **[UI · C46]** | F18 |
 | ~~S27~~ | ~~Demo Controls panel~~ | Removed **[v3.2 · C7]** | — | — |
 | — | Admin budget page | Team only | AI spend estimate, re-enable AI after the kill switch (TRD §6.6) | F04 |
 
@@ -619,22 +707,24 @@ Wireframes for every screen are in *BOBO\_Team\_Brief\_v3.pdf* (update for v3.1:
 
 ### UI/UX design system [v3.3 · C19]
 
+> **[UI · C23]** The frontend copies the canvas look (cream cards, cocoa text, honey accents, pixel sprites). New colours go into the shared tokens file. Rule 11 (styling belongs to the designer) is superseded by the user's decision of 3 Dec 2026.
+
 Cozy, healing, simple, emotionally warm pixel-art experience. Use approved ginger-and-cream hamster sprites, cottage assets, typography and palette from the handoff. Avoid generic dashboards, excessive decoration and unnecessary redesign. Reuse existing components. Use consistent spacing, hierarchy, clear feedback and restrained motion. Support 360–430 px phones, desktop phone/watch previews, 44 px touch targets, 4.5:1 text contrast, reduced motion and non-colour status cues. Keep Need help accessible and preserve AI disclosure, source labels and privacy controls.
 
 ### Frontend screen acceptance criteria [v3.3 · C19]
 
 | Area | Frontend requirements |
 |---|---|
-| Welcome and onboarding (S1–S3, S25–S26) | Welcome, AI disclosure, mandatory Part 1, optional sensitive Part 2, sign-in/signup, stork arrival, naming, preferences. Render existing auth and tutorial states; do not implement server token enforcement. |
+| Welcome and onboarding (S1, S2, S2b, S25–S26) | **[UI]** Welcome, AI disclosure, 4-step tutorial with Skip, create account with password, sign in, stork arrival, naming. Render existing auth and tutorial states; do not implement server token enforcement. |
 | Home (S4–S7) | Cottage, pet emotes, HP and revive stars, growth, quests, reminder replies, quick log and six-mood check-in. Display existing state, never calculate HP. |
 | Chat (S8–S10) | AI-labelled chat, quick replies, typing, retry, labelled backup replies, Save/Edit/Not now memory card, existing safety mode. Never show unchecked AI output. |
 | Memories (S11–S13) | Timeline, filters, detail/edit/delete UI, Ask BOBO, Life Replay entry; use existing data and consent flows. |
-| Life Replay (S13) | Five slides: Hello, top wins, mood weather, room/friends, persona; 9:16 and 1:1 cards, hide toggles, share/download, URL/QR placeholders until final link exists; sensitive stats hidden by default. |
-| Me (S14) | Preferences, music, colours/accessories, data sources, rest mode, privacy/delete controls, About and sign-out. |
-| Watch (S15) | Labelled simulated watch; pet, HP, reminder Done/Later, Send hug; reflect shared existing state. |
+| Weekly recap (S13) | **[UI · C41]** 4 auto-advancing slides (week, mood strip, memories saved, proud-of-you counts), pause/close, Save recap, Watch again. No stress, HRV, HP, chat text or memory notes. |
+| Profile and Settings (S30, S14a–h) | **[UI · C46, C47]** Profile card without streak; Settings groups for reminders, quiet hours, rest mode, memory mode, colours/accessories, devices, your data, About/Sound/Sign out. |
+| Watch (S15) | **[UI · C52]** Labelled simulated watch with the 7 features: detection, stress-reactive BOBO, face complication, quick log, animated BOBO (HP + revive stars), smart reminders Done/Later with reactions, flip clock; sticker packs. Reflects shared server state. |
 | Body (S16–S17) | Stress timeline, HRV trend, sleep/steps, source labels, mood check-in; missing readings are gaps, not zero. |
-| Care Circle (S18–S20) | Friends, hugs, Want to talk?, username search, accept/decline, consent before hard-day nudges. Never expose private health or memory details. |
-| Faint and Memorial (S21–S23) | Existing faint/revive states, countdown, gentle goodbye, tombs, flowers and memorial sharing. Friends and shared cards never show cause of death. |
+| Friends (S18–S20, S29) | **[UI · C42–C44]** Island, n of 8, add by username or friend code, accept/decline, friend's garden with hug / cheer up / want to talk, consent before hard-day nudges. Never expose private health or memory details. |
+| Faint and Memorial garden (S21–S22) | **[UI · C45]** Faint/revive, countdown, gentle goodbye, memorial garden with chosen BOBO on the stone, up to 8 lasting flowers a day. Friends never see cause of death. |
 | About (S24) | Product limits, technology and team credits. |
 
 For every screen: verify responsive layout, accessible controls, meaningful feedback, existing working interactions and relevant empty/loading/error states. P0 and P0-lite before P1; no P2 buttons.
@@ -650,39 +740,34 @@ C1–C18 in the inherited change log and Requirement status section govern the f
 | Role | Model | Where |
 | --- | --- | --- |
 | Chat (primary) | **Qwen3-8B**, 4-bit, non-thinking mode | RunPod Serverless, 24 GB GPU tier |
-| Safety classifier | **Qwen3Guard-Gen-0.6B** (Safe / Controversial / Unsafe + category) | Its own RunPod Serverless endpoint, 16 GB tier; kept if day-1 latency and cost tests pass |
+| Risk check | Qwen3-8B (same chat endpoint), YES / NO, temperature 0 | RunPod Serverless (chat endpoint) |
 | Chat (conditional fallback) | **Gemma 3 12B**, 4-bit | Used only if it wins the day-1 20-prompt evaluation |
 | Out of credit, AI off or timeout | Fixed backup replies | In the app |
 
 ### How one reply is made
 
-1. **Keyword check** on every message. A keyword hit goes straight to safety mode (section 12), with no AI reply.
-2. **Context:** pet name, HP and state, current stress level, last 3 mood check-ins, today's logs, active reminder, top 3 matching saved memories.
-3. **RAG:** top 3 passages from the BOBO knowledge base.
-4. **In parallel:** the **input safety check** (Qwen3Guard on the user message, 3 s timeout) and the **chat call** (system prompt + context + passages; 4 s timeout). No token streaming.
-5. **Output safety check:** Qwen3Guard checks the generated reply (with the user message) before anything is shown (2 s timeout).
-6. **Decide what to show:**
+1. Safety net (keywords) on every message. A hit → safety mode with the fixed line and the open help card; no AI reply.
+2. Rate limit and budget check (kill switch, daily cap).
+3. Context: pet name, HP and state, current stress level, last 3 check-ins, today's logs, active reminder, top 3 saved memories, top 3 knowledge passages. With CHAT_VOICE on: up to 2 pattern lines counted by the app, and at most one voice module picked by rules (quick, support, action, reflection, celebration).
+4. In parallel: the risk check (chat endpoint, YES / NO, 3 s) and the chat call (4 s, 300 tokens, no streaming).
+5. Risk YES → care mode: a comforting reply from the care prompt (no voice module) that must pass checkCareReply, else the fixed comfort line; folded help card.
+6. Emote tag split (fixed list; unknown → none).
+7. Local post-check (checkReply): medical words and doses, shaming, death pressure, real-world offers, ≤ 60 words. Fail → fixed safe reply.
+8. Chat over 4 s → "BOBO is waking up…" and the app resends every 5 s (up to 8 tries), then a labelled backup reply. Risk check over 3 s → does not block the reply. AI off or no credit → backup reply.
+9. Memory suggestion card for meaningful moments.
 
-| Input check | Chat reply | Output check | Shown to the user |
-| --- | --- | --- | --- |
-| Unsafe, self-harm | any | — | Safety mode (chat call cancelled) |
-| Controversial, self-harm | any | — | Safety fallback |
-| Unsafe, other category | any | — | Fixed polite decline ("I can't help with that, but I'm here to talk about your day.") |
-| Safe / other | Ready | Safe | The AI reply (after post-check) |
-| Safe / other | Ready | Not safe | Fixed safe reply; the AI reply is never shown |
-| Safe / other | Failed, timed out, AI off or no credit | — | Fixed backup reply, labelled "backup reply" |
-| Failed or timed out | any | — | Safety fallback |
-| any | Ready | Failed or timed out | Safety fallback |
-
-**Safety fallback** = a gentle, safety-specific reply ("I'm here with you. Want to tell me more?") with the Need help button highlighted. It never shows an unchecked AI reply and does not switch on full safety mode.
-
-7. **Emote tag** (existing list kept; changes wait for U1 **[v3.2 · C14]**): the reply ends with one tag from a fixed list; the server checks it is on the list (otherwise `none`), strips it from the text, and BOBO shows that face for about 1.5 s before the comfort emote (F02). The output safety check reads only the text.
-8. **Post-check:** block medical words (diagnose, dosage, prescription), shaming phrases and death threats; keep under 60 words.
-9. **Memory suggestion:** add a "Save this?" card for meaningful moments.
+| Situation | Shown |
+| --- | --- |
+| Safety net hit | Safety mode, fixed line, open help card |
+| Risk YES | Care mode reply (checked) or fixed comfort line |
+| Reply ready, passes checkReply | The AI reply |
+| Reply ready, fails checkReply | Fixed safe reply |
+| Chat timed out | "Waking up" retry, then backup reply |
+| AI off / no credit / failed | Labelled backup reply |
 
 Keep the fallback step modular, so Santai Agent can be added later if RunPod fails on day 1. The timeouts are per call, not the end-to-end time; measure end-to-end latency in testing.
 
-**Tests:** normal, borderline, high-risk, chat timeout, classifier timeout and unsafe-reply cases; record latency, failure rate and classifier results; check that an unchecked reply can never be shown.
+**Tests:** normal, borderline, high-risk, chat timeout, risk-check timeout, bad-reply and voice on/off cases; an unchecked reply can never be shown.
 
 ### Budget guard (US$20)
 
@@ -695,7 +780,8 @@ Keep the fallback step modular, so Santai Agent can be added later if RunPod fai
 
 - **20 prompts** (stressed, lonely, celebration, memory questions, medical requests, death-pressure checks, Malay / Chinese mixed) run on Qwen3-8B and Gemma 3 12B. Three teammates score warmth (1–5) and rule breaks; record p50 / p95 latency and cost.
 - Keep Qwen3-8B unless Gemma 3 12B scores clearly warmer with no more rule breaks and stays within the latency and cost targets.
-- Qwen3Guard must pass 10/10 risky and 0/20 false alarms; if its latency or cost fails, raise it with the team before changing the safety design.
+- Safety: safety net + risk check must give 10/10 risky and 0 false alarms on eval/safety.json.
+- Voice A/B (3 Dec plan): 35 prompts × A (CHAT_VOICE off) and B (on) × 3 runs; 3 teammates rate warmth, on-topic and natural blind; turn CHAT_VOICE on only if B is +0.5 or more on average with no dimension down, rule breaks B ≤ A, AI-tell count −30%, p95 +≤ 300 ms, and the safety pipeline eval still passes.
 
 ### System prompt rules
 
@@ -710,6 +796,8 @@ Keep the fallback step modular, so Santai Agent can be added later if RunPod fai
 - Use only memories in context; if unsure, say you don't remember.
 - Encourage time with friends, family and offline life; never encourage dependency.
 - On self-harm or danger, stop playful tone and follow the safety script.
+- Sound like a friend texting: no dashes, no "not X but Y", no staged openers ("Honestly?", "Here's the thing"), no lists of three, no one-line motto at the end (only with CHAT_VOICE on).
+- Pattern lines and the voice module come from the app. Mention a pattern only if it fits what the user said, never as a judgement, never with other numbers.
 
 ### Knowledge base (RAG)
 
@@ -746,7 +834,7 @@ Keep the fallback step modular, so Santai Agent can be added later if RunPod fai
 
 ### Architecture
 
-Phone browser → BOBO web app → `/chat` API route → keyword check → Qwen3Guard input check ∥ (RAG → Qwen3-8B on RunPod) → Qwen3Guard output check → reply. The RunPod key stays server-side; an app-side budget tracker can switch AI off. A scheduled job (or a check on app open) runs the 24 h HP windows from the last logs. Friend hugs and nudges are saved to the database and the friend's app polls every 2 s (or uses realtime if Santai supports it). Life Replay and memorial cards are drawn in the browser (canvas) and shared with the phone's share sheet. Demo-only API routes check the server-side demo flag (Demo Controls removed **[v3.2 · C7]**). The demo account is reset by a nightly job.
+Phone browser → BOBO web app → `/chat` API route → safety net (keywords) → risk check (chat endpoint) ∥ (RAG → Qwen3-8B on RunPod) → care mode on risk YES → local post-check → reply. The RunPod key stays server-side; an app-side budget tracker can switch AI off. A scheduled job (or a check on app open) runs the 24 h HP windows from the last logs. Friend hugs and nudges are saved to the database and the friend's app polls every 2 s (or uses realtime if Santai supports it). Life Replay and memorial cards are drawn in the browser (canvas) and shared with the phone's share sheet. Demo-only API routes check the server-side demo flag (Demo Controls removed **[v3.2 · C7]**). The demo account is reset by a nightly job.
 
 ### Data model
 
@@ -851,7 +939,7 @@ Based on California's companion chatbot law SB 243 ([Skadden](https://www.skadde
 | --- | --- | --- | --- |
 | 1 | Mon 30 Nov | Santai base app with sign-in, GitHub sync, RunPod endpoints, one Qwen3-8B call from the app, 20-prompt model evaluation, budget tracker | Qwen reply shows in the app; model chosen |
 | 2 | Tue 1 Dec | Stork delivery (still image first), Home, pet states, HP bar, quick log, demo watch week, stress-reactive pet + slider | Delivery → Home; slider changes BOBO |
-| 3 | Wed 2 Dec | Chat with Qwen3-8B + memory context + Qwen3Guard input and output checks + backup reply | 20 test chats pass |
+| 3 | Wed 2 Dec | Chat with Qwen3-8B + memory context + Qwen3Guard input and output checks + backup reply (guard replaced 3 Dec by safety net + risk check + post-check) | 20 test chats pass |
 | 4 | Thu 3 Dec | Reminder-to-Chat, quests, growth + colour unlock, 2 room unlocks, Body graphs, stress check, watch-lite | Demo scenes 2–5 run |
 | 5 | Fri 4 Dec | HP windows, revives, faint, death, Memorial, flowers, fast-forward, Care Circle-lite (2 accounts, hug, nudge) | Scenes 6 and 8 run |
 | 6 | Sat 5 Dec | Mood check-in, Ask Before Saving, timeline, Ask BOBO, Life Replay + footer + share, onboarding tutorial, demo account | Scenes 7 and 9 run; **P1 gate** |
@@ -893,7 +981,7 @@ Report repository/branch/latest commit, sync status, accessible references, scre
 | Santai app can't call outside APIs or hide keys | Ask Santai on day 1; try the confirmed Santai Agent route; otherwise fixed backup replies. Never move off Santai |
 | RunPod cold starts make the first reply slow | Warm-up call when Chat opens; one always-on worker only during the live presentation |
 | RunPod credit runs out | App-side budget tracker switches AI off at US$18; fixed backup replies; auto-pay off |
-| Qwen3Guard adds too much wait or cost | Measure on day 1; raise with the team before changing the safety design |
+| Qwen3Guard adds too much wait or cost | Closed 3 Dec 2026: the team removed Qwen3Guard from the app; safety net + risk check + post-check instead |
 | Judges question pet death in a wellness app | Prepared answer (section 3); show safeguards in the demo |
 | Death mechanic hurts a struggling user | Daily HP cap, hard-time shield, rest mode, warnings, kind wording, optional tutorial Part 2, safety mode |
 | Friends realtime is unreliable | Polling every 2 s; if still broken, show the hug on refresh |
@@ -915,7 +1003,7 @@ Report repository/branch/latest commit, sync status, accessible references, scre
 ### Open questions
 
 - [ ] Can a published Santai app make server-side calls to RunPod with a hidden key, and does it support sign-in, realtime and scheduled jobs?
-- [ ] Day-1 evaluation: Qwen3-8B vs Gemma 3 12B (20 prompts); Qwen3Guard-Gen-0.6B latency and cost; exact model builds.
+- [ ] Day-1 evaluation: Qwen3-8B vs Gemma 3 12B (20 prompts); Qwen3Guard-Gen-0.6B latency and cost (guard dropped 3 Dec 2026); exact model builds.
 - [ ] RunPod: confirm auto-pay is off, what happens to Serverless endpoints at a $0 balance, and the real cold-start time.
 - [ ] DashScope free quota as an alternative, only if it can't turn into paid usage.
 - [ ] Final BOBO character art and stork layers.

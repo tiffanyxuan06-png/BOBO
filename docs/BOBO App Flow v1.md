@@ -1,10 +1,12 @@
 # App Flow: BOBO
 
-> **Care mode, 3 Dec 2026 (prototype, pending team review; replaces the "fixed script, no AI reply" rule).** Keyword hit: the fixed line "I'm really glad you told me. Are you safe right now?" with the open help card. Risk check YES: BOBO answers with a comforting AI reply (care prompt) and a folded help card. The chat is never locked: BOBO keeps comforting until "I'm okay to continue". Every care reply passes the local check plus a care list; if the AI fails, a fixed comfort line. No HP reward or memory card; HP is frozen 72 h. Timeouts: risk 20 s, chat 20 s, care 15 s. A chat timeout shows "BOBO is waking up…" and the app sends the text again (up to 8 tries) before a backup reply.
+> **Care mode, 3 Dec 2026 (prototype, pending team review; replaces the "fixed script, no AI reply" rule).** Keyword hit: the fixed line "I'm really glad you told me. Are you safe right now?" with the open help card. Risk check YES: BOBO answers with a comforting AI reply (care prompt) and a folded help card. The chat is never locked: BOBO keeps comforting until "I'm okay to continue". Every care reply passes the local check plus a care list; if the AI fails, a fixed comfort line. No HP reward or memory card; HP is frozen 72 h. Timeouts: risk 3 s, chat 4 s, care 15 s (team decision 3 Dec: code follows the PRD). A chat call over 4 s (cold start) shows "BOBO is waking up…" and the app resends every 5 s, up to 8 tries (about 70 s), then a backup reply. A risk check over 3 s does not block the reply; that message relies on the safety net and the post-check. A chat timeout shows "BOBO is waking up…" and the app sends the text again (up to 8 tries) before a backup reply.
 
 Nov 29, 2026 · Matches **BOBO PRD v3.1**, **BOBO TRD v1** and **Team brief v3.1** (screen numbers S1–S27 are the same everywhere).
 
 This document says, screen by screen and tap by tap, where every user can go and what happens. When it disagrees with the PRD, the PRD wins.
+
+> **UI/UX alignment, 3 Dec 2026.** The screens, journeys and buttons now follow the Design canvas "UX Audit & Wireframe Redesign" (PRD change log C23–C53). Where the canvas and an older line here differ, the canvas wins, except the streak (dropped). The watch and Apple Health stay a labelled simulator. Sections 1, 2 (Journeys 1, 2, 7, 8, 10, 13, 14), 5 and 6 are rewritten; older button rows in section 3 that mention Me, More, Part 2, Chat on the reminder card, the share card or QR are superseded.
 
 **Who is who in this document**
 
@@ -20,71 +22,66 @@ This document says, screen by screen and tap by tap, where every user can go and
 
 | # | Page | Who can enter | What it is for | Feature |
 | --- | --- | --- | --- | --- |
-| S1 | Welcome | Visitor | Promise, AI notice, **Start**, **Load Demo Experience**; signed-in users skip it | F12, F15 |
-| S1b | Demo Login sheet | Visitor | **Enter as Aina** / **Enter as Jason** (no sign-up) | F15 |
-| S25 | Onboarding tutorial | Visitor (after Start) | Part 1 mandatory (about 30 s); Part 2 skippable (neglect, faint, revive, tomb) | F15 |
-| S26 | Sign up / Sign in | Visitor | Create account (username, email, password, 18+, PDPA) or sign in | F12, F15 |
-| S2 | Stork delivery + name | User (first BOBO, or after a death) | 5 s stork animation, then name the pet | F02, F15 |
-| S3 | Preferences | User (first time only; later in Me) | Reminders, quiet hours, memory mode, music | F03, F08 |
-| S4 | Home | User, Demo | Pet in room, HP bar + revive stars, growth, reminder banner, quests, Check in, Log, 👥 | F02, F06, F10, F14 |
-| S5 | Mood check-in | User, Demo | 6 moods, intensity, note, tags | F08 |
-| S6 | Quick log | User, Demo | Meal, water, walk / exercise, sleep, rest, study break | F01 |
-| S7 | Reminder card | User, Demo | Done / Not yet / Later / Chat with BOBO | F03 |
+| S1 | Welcome | Visitor | "Your life grows a little life.", **Meet your BOBO**, **Try the demo first**, **Sign in** (top bar), AI notice + 18+, Need help now? | F12, F15 |
+| S1b | Demo accounts | Visitor | **Aina** / **Jason** (no sign-up), "demo" label | F15 |
+| S25 | Tutorial (4 steps) | Visitor (after Meet your BOBO) | Meet BOBO → How care works → First check-in → Create account; **Skip** on each | F15 |
+| S26 | Create account / Sign in | Visitor | Username, email, password, 18+, PDPA; Sign in with username + password | F12, F15 |
+| S2 | Stork opening | User (first BOBO, or after a death) | Stork flies in, camera zoom, flowers; **Name your BOBO** | F02, F15 |
+| S2b | Name your BOBO | User | Name (≤ 12), suggestions, **Start together** | F02 |
+| S4 | Home | User, Demo | Avatar (→ S30), BOBO in the cottage, energy bar + revive stars, growth, one reminder card, quests, **Check in**, **Log** | F02, F06, F10, F14 |
+| S5 | Mood check-in | User, Demo | 6 moods, intensity, note, **Share as mood weather** toggle | F08 |
+| S6 | Quick log | User, Demo | Meal, Water, Exercise, Rest, Study break, Something else; When; Undo | F01 |
+| S7 | Reminder card | User, Demo | Typed **Done** / **Not yet** / **Later** (watch: Done / Later) | F03 |
 | S8 | Chat | User, Demo | Talk to BOBO; quick replies; backup label | F04 |
 | S9 | Save memory card + Ask BOBO | User, Demo | Save / Edit / Not now; answers from saved memories | F08 |
 | S10 | Safety mode | User, Demo (also from **Need help**) | "Are you safe right now?", crisis lines, message a friend | F12 |
-| S11 | Memories timeline | User, Demo | Search, filters, Replay banner, insight (P1), Memorial link | F08, F05 |
+| S11 | Memories | User, Demo | Search, filters, **Your week with BOBO** (Ready) | F08, F05 |
 | S12 | Memory detail | User, Demo (own memories only) | Read, edit, delete | F08 |
-| S13 | Life Replay | User, Demo | 5 slides, hide toggles, Share, Download | F11 |
-| S14 | Me / Settings | User, Demo (some rows locked for Demo) | All settings, delete controls, About BOBO | F12, F14 |
-| S15 | Watch simulator | User, Demo (desktop beside phone; toggle on mobile) | Pet, HP, one reminder, nudges | F09 |
-| S16 | Body | User, Demo | Stress timeline, HRV trend, summary | F13 |
+| S13 | Weekly recap player | User, Demo | 4 slides, pause / close, **Save recap**, **Watch again** | F11 |
+| S30 | Profile | User, Demo | Name, @username, Edit; check-ins · memories · friends (no streak); BOBO card; week moods; friend code + Copy; **Settings** | F18 |
+| S14 | Settings | User, Demo (some rows locked for Demo) | Care: Connected devices, Reminders, Quiet hours, Rest mode · BOBO: Colours & accessories, Music, sound & motion · Privacy: Memory mode, Your data · Help: Replay the tutorial, About · Sign out | F03, F08, F12, F14, F18 |
+| S14a–g | Settings pages | Same | a Reminders · b Quiet hours · c Rest mode · d Colours & accessories · e Music, sound & motion · f Memory mode · g Your data | same |
+| S28 | Connected devices | User, Demo | Apple Watch / Apple Health (simulated), data toggles, Disconnect, Load demo week | F17 |
+| S15 | Watch simulator | User, Demo (desktop beside phone; toggle on mobile) | The 7 watch features; sticker packs | F09, F16 |
+| S16 | Body | User, Demo | **Day / Week / Month**, 5-level stress, HRV, sleep, steps, workouts | F13 |
+| S16r | My 7-day report (/body/report) | User, Demo | Headline, week strip, what showed up together, happier / harder check-ins, based on | F05, F13 |
 | S17 | Stress check (sheet) | User, Demo (when due) | "How do you feel?" slider / chips; Breathe with BOBO | F13 |
-| S18 | Care Circle | User, Demo | Friends list, search, hug, "Want to talk?" | F07 |
+| S18 | Friends | User, Demo | Island with pets, n of 8, friends, **Add friend** (username or friend code), requests, **Memorial garden** | F07 |
+| S29 | Friend's garden | User, Demo (accepted friends) | Friend's pet, mood weather, **Send a hug**, **Cheer up**, **Want to talk?**, their memorial | F07 |
 | S19 | Hard-day share (sheet) | User, Demo (after a low mood or "stressed") | Pick friends or Not now | F07 |
 | S20 | Friend nudge | The friend who received it | "Aina's BOBO could use some company" → Send hug; "Aina would like to talk" | F07 |
 | S21 | Faint & revive (sheet) | User, Demo (pet fainted) | Revive, care action, rest mode | F14 |
-| S21b | Death screen | User, Demo (pet died) | Goodbye message, "How are you doing?", go to Memorial | F14 |
-| S22 | Memorial | User, Demo; Friends can visit | Tomb grid, flowers count, Welcome a new BOBO | F14 |
-| S23 | Tomb detail | Owner; Friends (never see the cause of death) | Life story, Send flowers, Share memorial card | F14 |
+| S21b | Death screen | User, Demo (pet died) | Goodbye message, "How are you doing?", go to memorial garden | F14 |
+| S22 | Memorial garden | Owner; Friends can visit (never see the cause) | R.I.P. stone with the chosen BOBO, **Who rests on the stone**, **Send a flower** (≤ 8 a day), lasting flowers, Left by friends, Welcome a new BOBO | F14 |
 | S24 | About BOBO | Everyone signed in | Problem, what BOBO is and is not, credits, limits | F12 |
-| S27 | Demo Controls panel | Demo only, desktop | Stress slider, fast-forward | F15 |
+| ~~S3, S23, S27~~ | Removed | — | Preferences (now in Settings), tomb detail / share card (merged into S22), Demo Controls | — |
 | — | Admin budget page | Team only | AI spend estimate, re-enable AI after a cut-off | TRD §6.6 |
 
 ## 2. Main user journeys
 
-### Journey 1: First time (real user)
+### Journey 1: First time (real user) [UI]
 
-1. Open the app → **S1 Welcome**. The AI notice is visible before anything else.
-2. Tap **Start** → **S25 tutorial, Part 1** (mandatory, no skip button):
-   1. Meet the tutorial BOBO (labelled "demo").
-   2. A reminder appears: "Have you eaten yet?" → tap **Done**.
-   3. HP bar fills; BOBO celebrates.
-3. Part 2 screen: "This part shows what happens if BOBO isn't cared for. Skip anytime."
-   - **Continue** → neglect → faint → revive → a tomb with flowers (about 30 s; **Skip** stays visible).
-   - **Skip anytime** → go straight to step 4.
-4. **S26 Sign up**: type username, email, password; tick **I am 18 or older** and the **PDPA consent**; tap **Create account**.
-   - Success → step 5. Tutorial data is cleared from the browser.
-   - Username taken → stay; error under the field: "That username is taken. Try another."
-   - Email already used → stay; "This email already has an account. Sign in instead?" with a **Sign in** link.
-   - Password under 8 characters → stay; "Use at least 8 characters."
-   - 18+ not ticked → button stays disabled; hint: "BOBO is for people aged 18 and over."
-   - PDPA not ticked → button stays disabled.
-   - No network / server error → stay; keep what was typed; "Couldn't connect. Try again." + **Retry**.
-5. **S2 Stork delivery** (5 s, **Skip** in the corner) → name field (pre-filled "BOBO") → **Next**.
-   - Name empty → it stays "BOBO".
-   - Name over 20 characters → "Keep it under 20 characters."
-   - Colour row shows the default ginger-cream selected and 7 locked circles: "🔒 Colours unlock as BOBO grows."
-   - The stork's box opens with **22 shocked**, then BOBO jumps out with **32 greeting**.
-6. **S3 Preferences** → change anything or keep defaults → **Enter BOBO's world**.
-7. **S4 Home**, HP 100%, 3 revive stars, growth 0, three quests, no watch data yet: "No watch data. Load demo week or log something."
+1. Open the app → **S1 Welcome**. The AI notice (18+) is visible before anything else.
+2. Tap **Meet your BOBO** → **S25 tutorial**, 4 steps, **Skip** on each (Skip goes to step 4):
+   1. **Meet BOBO** (labelled "demo").
+   2. **How care works:** energy bar; Eat +20, Drink +10, Rest +10; try **I've eaten** → the bar fills and BOBO celebrates; revives and rest mode in one line.
+   3. **First check-in:** pick a mood → BOBO reacts.
+   4. **Create account** (S26): username, email, password; tick **I am 18 or older** and the **PDPA consent**; **Create account**.
+      - Username taken → "That username is taken. Try another."
+      - Email already used → "This email already has an account. Sign in instead?"
+      - Password under 8 characters → "Use at least 8 characters."
+      - 18+ or PDPA not ticked → the button stays disabled.
+      - No network → keep what was typed; "Couldn't connect. Try again." + **Retry**.
+3. **S2 Stork opening:** the stork flies in, the camera zooms, flowers grow → **Name your BOBO**.
+4. **S2b Name your BOBO:** type a name (≤ 12 letters) or tap a suggestion → **Start together**.
+5. **S4 Home**, full energy, 3 revive stars, growth 0, quests, no watch data yet: "No watch data. Load demo week in Connected devices or log something."
 
-### Journey 2: A judge tries the demo (no sign-up)
+### Journey 2: A judge tries the demo (no sign-up) [UI]
 
-1. **S1** → **Load Demo Experience** → **S1b** sheet.
-2. **Enter as Aina** (or Jason) → signed in at once → **S4 Home** with the demo week loaded, every value labelled "demo".
-3. On a desktop the page shows phone + **S15 watch** + **S27 Demo Controls**. On a phone only the phone view shows; the watch opens from a toggle.
-4. To try friends: open a second browser window → **Enter as Jason** → hugs go between the two windows.
+1. **S1** → **Try the demo first** → **S1b**.
+2. **Aina** (or Jason) → signed in at once → **S4 Home** with the demo week loaded, every value labelled "demo".
+3. On a desktop the page shows the phone + **S15 watch**. On a phone the watch opens from a toggle.
+4. To try friends: open a second browser window → **Jason** → hugs and cheers go between the two windows.
 5. Demo data resets the next day (first visit after midnight MYT). The tutorial is not shown.
 
 ### Journey 3: The everyday check-in (most common)
@@ -161,26 +158,22 @@ This document says, screen by screen and tap by tap, where every user can go and
    - **Visit Memorial** → **S22** (new tomb on top).
 6. **S22** → **Welcome a new BOBO** → **S2** stork delivery → name → **S4** (HP 100, 3 stars; unlocked colours kept).
 
-### Journey 7: Weekly Life Replay and sharing
+### Journey 7: Weekly recap [UI]
 
-1. **S11** shows "✨ Your Week with BOBO is ready ›" (once a week has data; any time with demo data).
-2. Tap → **S13**: 5 slides (swipe or tap arrows) → summary card.
-3. Each stat has an 👁 toggle; stress, HRV, HP, chat text and memory notes are hidden by default.
-4. Pick **9:16** or **1:1** → **Share**:
-   - Phone with a share sheet → system share sheet opens with the PNG.
-   - No share sheet (most desktops) → the PNG downloads instead, with the toast "Saved to your downloads".
-5. **Download** → PNG saved. The first share unlocks a small accessory (toast).
-6. Every card footer has the URL, a QR code, "Meet your own BOBO" and a one-line introduction.
+1. **S11** shows the **Your week with BOBO** card with a **Ready** label (once a week has data; any time with demo data).
+2. Tap → **S13** recap player: 4 slides, 5 s each, progress bars at the top; tap to pause, ✕ to close.
+   1. Your week with BOBO + dates. 2. Your mood: word + 7-day strip + "You checked in n of 7 days". 3. You saved n memories (titles only). 4. BOBO is proud of you: check-ins, glasses of water, good nights.
+3. Last slide: **Save recap** → the recap image downloads ("Saved to your downloads"); **Watch again** → slide 1.
+4. Stress, HRV, HP, chat text and memory notes never appear. There is no share link or QR.
 
-### Journey 8: Friends and flowers
+### Journey 8: Friends, garden and flowers [UI]
 
-1. Home **👥** → **S18** → type an exact username → **Search**:
-   - Found → card with their pet → **Add friend** → "Request sent".
-   - Not found → "No one with that username."
-   - Already 8 friends → "Your Care Circle is full (8)."
-2. The other user sees the request at the top of **S18** → **Accept** / **Decline**.
-3. On a friend's card: **🤗 Hug** (heart lands on their pet) or **💬 Want to talk?** (they see "Aina would like to talk"; they talk outside the app).
-4. Visit a friend's Memorial from their card → tomb → **Send flowers** (once per tomb per day; second tap the same day: "You already sent flowers today 🌸").
+1. **Friends** tab → **S18**: the island with your pet and friends' pets, "n of 8".
+2. **Add friend** → type an exact username **or** a friend code → **Send request**:
+   - Found → "Request sent". Not found → "No one with that username or code." Already 8 → "Your circle is full (8)."
+3. The other user sees the request at the top of **S18** → **Accept** / **Decline**.
+4. Tap a friend → **S29 Friend's garden**: **Send a hug** (heart lands on their pet), **Cheer up**, **Want to talk?** (they see "Aina would like to talk"), and their memorial.
+5. **Memorial garden** (S22): **Who rests on the stone** → tap a past BOBO → it rests on the R.I.P. stone. **Send a flower to {name}** → a pixel flower grows on the lawn and stays. Up to 8 a day: then "8 flowers today. Come back tomorrow". Friends' flowers show under **Left by friends**; friends never see the cause.
 
 ### Journey 9: Memories
 
@@ -189,14 +182,16 @@ This document says, screen by screen and tap by tap, where every user can go and
 3. **Ask BOBO about your memories…** → opens **S8** in Ask BOBO mode.
 4. **Memorial ›** → **S22**.
 
-### Journey 10: Settings and deleting data
+### Journey 10: Profile, settings and your data [UI]
 
-1. **Me** tab → **S14** → each row opens its own small page or sheet.
-2. **Delete everything** → one confirm popup: "Are you sure you want to delete everything? This can't be undone." It lists what goes: chats, memories, Memorial, all data. Buttons: **No** (default, bigger) and **Yes, delete** (red).
-   - **No** → popup closes; nothing is deleted.
-   - **Yes, delete** → everything is deleted → signed out → **S1**.
-3. **Delete chat history** / **Delete all memories** → confirm sheet → done toast; the rest stays.
-4. **About BOBO** → **S24**.
+1. Home **avatar** → **S30 Profile** → **Settings** → **S14**; each row opens its own page (S14a–g, S28, S24).
+2. **Reminders (S14a):** turn types on/off, change times, **Add a reminder** (label + time); custom ones can be deleted.
+3. **Quiet hours (S14b):** start / end, days, **Let friends' hugs through**, **Follow phone's Focus** (simulated). "BOBO never loses energy during quiet hours."
+4. **Rest mode (S14c):** **1 day / 3 days / 7 days** → **Start resting**; **End rest** any time.
+5. **Colours & accessories (S14d):** Honey, Cream, Cocoa, Peach, Mint; accessories with their level; **Save look**.
+6. **Memory mode (S14f):** **Only what I save** (default) · **Everything you share** · **Nothing**.
+7. **Your data (S14g):** **Export my data** (JSON download) · **Delete all memories** (confirm) · **Delete account** → "Are you sure you want to delete everything? This can't be undone." **No** (default, bigger) / **Yes, delete** (red) → everything deleted → signed out → **S1**.
+8. **Connected devices (S28):** Apple Watch / Apple Health (simulated), data toggles, **Disconnect**.
 
 ### Journey 11: Need help (from any screen)
 
@@ -205,6 +200,21 @@ This document says, screen by screen and tap by tap, where every user can go and
 3. Tap a number → the phone dialler opens (tap-to-call).
 4. **Message a friend I trust** → BOBO helps write a short message the user sends **themselves** from their own app.
 5. Safety mode freezes HP (72 h shield) and stops music. **Back to BOBO** only appears after the user taps **I'm okay to continue**.
+
+### Journey 13: The watch (simulator) [UI · C52]
+
+1. The watch shows the **flip clock** face with the BOBO complication (energy segments, stress face).
+2. **Detection:** a workout or sleep found in watch data → "Looks like a walk. Log it?" → **Yes** / **Not me**.
+3. **Stress-reactive BOBO:** the face changes with the 5 stress levels; High → "Breathe with me?".
+4. **Quick log:** Meal · Water · Rest · Exercise tiles → one tap → "+20" and a hop.
+5. **Animated BOBO:** HP bar (10 segments) and revive stars; fainted → **Revive**.
+6. **Smart reminder:** "Water time?" → **Done** (BOBO cheers) / **Later** (BOBO waves, 30 min). Skipped during a workout.
+7. **Sticker packs:** pick Party, Cozy or Honest in Settings → BOBO (watch_pack).
+
+### Journey 14: Quick log with undo [UI · C35]
+
+1. Home **Log** → **S6** → pick a type (Something else asks for a short label) → **When** (now / earlier today) → **Save**.
+2. Toast "Logged · Undo" for 10 s → **Undo** removes the log and its energy / growth.
 
 ### Journey 12: The live presentation (stage accounts)
 
@@ -261,6 +271,10 @@ Follows the PRD §4 demo script (2 min 50 s): stage Aina's phone + watch + Demo 
 | --- | --- | --- | --- |
 | S16 | Tap a bar | Detail: time, stress level in words, mood at that time | sheet on S16 |
 | S16 | Load demo week (empty state) | Loads labelled demo data | S16 with data |
+| S16 | My 7-day report | Opens the report | S16r |
+| S16r | Tap a day in the week strip | Shows "Tue 1 Dec: 1 happier, 1 harder" | stays |
+| S16r | How do I feel today? (empty state) | Opens the check-in | mood check-in |
+| S16r | Retry (error) | Loads the report again | S16r |
 | S17 | calm / busy | Saves the mood (intensity 3) | S4 |
 | S17 | stressed | Saves the mood (intensity 3); offers the hard-day nudge | S19 |
 | S17 | Breathe with BOBO | 1-minute guided breathing | S4 |
@@ -355,6 +369,7 @@ Follows the PRD §4 demo script (2 min 50 s): stage Aina's phone + watch + Demo 
 | --- | --- | --- | --- |
 | S4 Home | Pet outline + grey bars | "No watch data. Load demo week or log something." | Last saved view + banner "You're offline. Changes will be saved when you're back." |
 | S16 Body | Grey chart placeholders | "No watch data. Load demo week or import a file." | "Couldn't load your Body data." + Retry |
+| S16r Report | "Making your report…" | "No check-ins this week yet. Tell BOBO how you feel, and your report starts there." + check-in button | "Couldn't make your report." + Retry |
 | S8 Chat | Typing dots | BOBO says hi and offers 3 quick replies | Backup reply + Retry (message is not lost) |
 | S11 Memories | Grey cards | "No memories yet. When something good happens, BOBO will ask if you want to save it." | "Couldn't load memories." + Retry |
 | S13 Replay | "Drawing your week…" | "Not enough this week yet. Log a few things and come back." | "Couldn't make the card." + Retry |
@@ -393,26 +408,25 @@ Follows the PRD §4 demo script (2 min 50 s): stage Aina's phone + watch + Demo 
 
 ```
 Visitor:
- S1 Welcome ──Start──▶ S25 Tutorial (Part 1 → Part 2 or Skip) ──▶ S26 Sign up ──▶ S2 Stork + name ──▶ S3 Preferences ──▶ S4 Home
-     │                                                                ▲
-     ├─Sign in────────────────────────────────────────────────────────┘ (existing user → S4)
-     └─Load Demo Experience──▶ S1b ──Enter as Aina / Jason──▶ S4 Home (demo)
+ S1 Welcome ──Meet your BOBO──▶ S25 Tutorial (4 steps, Skip) ──▶ S26 Create account ──▶ S2 Stork ──▶ S2b Name ──▶ S4 Home
+     ├─Sign in──▶ S26 Sign in ──▶ S4 Home
+     └─Try the demo first──▶ S1b ──Aina / Jason──▶ S4 Home (demo)
 
 Signed in (5 tabs + top bar on every screen):
- ┌ Home S4 ── S5 check-in · S6 log · S7 reminder · S17 stress check · S19 hard-day share · S21 faint · S18 Care Circle
- ├ Body S16 ── S17
+ ┌ Home S4 ── S5 check-in · S6 log · S7 reminder · S17 stress check · S19 hard-day share · S21 faint · avatar → S30 Profile ── S14 Settings ── S14a–g · S28 Devices · S24 About · Sign out → S1
+ ├ Body S16 ── Day / Week / Month · S16r report · S17
  ├ Chat S8 ── S9 save memory / Ask BOBO · S10 safety mode
- ├ Memories S11 ── S12 detail · S13 Replay · S22 Memorial ── S23 tomb · Welcome a new BOBO → S2
- └ Me S14 ── settings sub-pages · S24 About · Sign out → S1
- Top bar: ♡ Need help → S10 (any screen) · 🔊 music toggle
- Desktop: S15 watch beside the phone · S27 Demo Controls (demo accounts only)
+ ├ Memories S11 ── S12 detail · S13 weekly recap
+ └ Friends S18 ── S29 friend's garden · S22 Memorial garden · Welcome a new BOBO → S2
+ Top bar: Need help → S10 (any screen)
+ Desktop: S15 watch beside the phone (simulated)
  Friend's app: S20 nudge (phone + watch)
 ```
 
 ## 6. Things that appear on every screen
 
-- **Top bar:** page title, 🔊 music toggle, **♡ Need help** (always works, even offline: crisis numbers are stored in the app).
-- **Bottom tabs:** Home · Body · Chat · Memories · Me. Hidden during onboarding, S10 safety mode and full-screen sheets.
+- **Top bar:** page title, **♡ Need help** (sound lives in Settings → Music, sound & motion) (always works, even offline: crisis numbers are stored in the app).
+- **Bottom tabs [UI]:** Home · Body · Chat · Memories · Friends. Hidden during onboarding, S10 safety mode and full-screen sheets.
 - **Labels:** every demo value shows "demo"; backup replies show "backup reply"; the watch shows "simulated".
 - **Toasts:** short, bottom of screen, 3 s, never blaming ("Saved", "Hug sent").
 
