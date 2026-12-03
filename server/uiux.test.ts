@@ -1,0 +1,502 @@
+// Phase 2 of the UI/UX sync (3 Dec 2026): the backend for the Design canvas (PRD C23–C53; TRD §0 table, §5, §8, §10).
+// Fake clock. Profile timezone Asia/Kuala_Lumpur (UTC+8); default quiet hours 23:00–08:00 local.
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+process.env.DATABASE_URL = join(mkdtempSync(join(tmpdir(), "bobo-uiux-test-")), "bobo.db");
+const { db } = await import("./db");
+const { handleApi } = await import("./api");
+if (!db.filename.startsWith(tmpdir())) throw new Error("uiux.test.ts must run on a temp database");
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+const local = (hhmm: string, day = "2026-11-30") => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return new Date(Date.parse(`${day}T00:00:00Z`) + ((h - 8) * 60 + m) * MIN).toISOString();
+};
+const at = (iso: string) => setSystemTime(new Date(iso));
+beforeEach(() => at(local("12:45")));
+afterEach(() => setSystemTime());
+
+let n = 0;
+async function call(method: string, path: string, body?: unknown, cookie?: string) {
+  const url = new URL(path, "http://localhost");
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["content-type"] = "application/json";
+  if (cookie) headers.cookie = cookie;
+  const res = await handleApi(new Request(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }), url, `10.7.0.${++n % 250}`);
+  const text = await res.text();
+  return { status: res.status, body: (text ? JSON.parse(text) : null) as any, headers: res.headers };
+}
+async function newUser(pet = true) {
+  const name = `ux_${++n}`;
+  const url = new URL("/api/signup", "http://localhost");
+  const res = await handleApi(new Request(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: name, email: `${name}@example.invalid`, password: "correct-horse-9", isAdult: true, pdpaConsent: true }) }), url, "10.7.9.1");
+  const cookie = res.headers.get("set-cookie")!.split(";")[0];
+  const id = ((await res.json()) as any).user.id as number;
+  if (pet) await call("POST", "/api/pet/name", { name: "Kiko" }, cookie);
+  return { id, cookie, name };
+}
+type U = Awaited<ReturnType<typeof newUser>>;
+const hp = (u: U) => (db.query("SELECT hp FROM pets WHERE profile_id = ? AND status IN ('alive','fainted')").get(u.id) as any).hp as number;
+const setHp = (u: U, v: number) => db.query("UPDATE pets SET hp = ? WHERE profile_id = ?").run(v, u.id);
+const count = (sql: string, ...a: any[]) => (db.query(sql).get(...a) as any).n as number;
+async function befriend(a: U, b: U) {
+  await call("POST", "/api/friends/request", { username: b.name }, a.cookie);
+  const id = (db.query("SELECT id FROM friendships WHERE requester_id = ? AND addressee_id = ?").get(a.id, b.id) as any).id;
+  await call("POST", "/api/friends/accept", { id }, b.cookie);
+}
+function addTomb(u: U, name: string, died: string) {
+  const pet = db.query("INSERT INTO pets (profile_id, name, status, born_at, died_at, cause) VALUES (?, ?, 'dead', ?, ?, 'hunger') RETURNING id")
+    .get(u.id, name, "2026-01-01T00:00:00.000Z", died) as any;
+  return (db.query(
+    "INSERT INTO memorials (profile_id, pet_id, name, colour, born_at, died_at, cause, items, revives_used) VALUES (?, ?, ?, 'ginger', ?, ?, 'hunger', '[]', 3) RETURNING id",
+  ).get(u.id, pet.id, name, "2026-01-01T00:00:00.000Z", died) as any).id as number;
+}
+function signal(u: U, iso: string, fields: Record<string, number>) {
+  const keys = Object.keys(fields);
+  db.query(`INSERT INTO body_signals (profile_id, measured_at, source, ${keys.join(", ")}) VALUES (?, ?, 'demo', ${keys.map(() => "?").join(", ")})`)
+    .run(u.id, iso, ...Object.values(fields));
+}
+
+describe("quick log: Something else and Undo (C35)", () => {
+  test("Something else saves as type other with its short label", async () => {
+    const u = await newUser();
+    const r = await call("POST", "/api/logs", { type: "other", value: "Stretched", client_time: local("12:45"), client_id: "o-1" }, u.cookie);
+    expect(r.status).toBe(201);
+    expect(r.body.log.type).toBe("other");
+    expect(r.body.log.value).toBe("Stretched");
+  });
+
+  test("Undo within 10 s removes the log and gives the energy back", async () => {
+    const u = await newUser();
+    setHp(u, 50);
+    const r = await call("POST", "/api/logs", { type: "meal", client_time: local("12:45"), client_id: "m-1" }, u.cookie);
+    expect(hp(u)).toBe(70);
+    at(new Date(Date.parse(local("12:45")) + 5000).toISOString());
+    const undo = await call("DELETE", `/api/logs/${r.body.log.id}`, {}, u.cookie);
+    expect(undo.status).toBe(200);
+    expect(hp(u)).toBe(50);
+    expect(count("SELECT count(*) AS n FROM logs WHERE profile_id = ?", u.id)).toBe(0);
+    expect(count("SELECT count(*) AS n FROM reward_events WHERE profile_id = ? AND ref_id = ?", u.id, `log:${r.body.log.id}`)).toBe(0);
+  });
+
+  test("Undo after 10 s is refused (409); someone else's log is 404", async () => {
+    const u = await newUser();
+    const other = await newUser();
+    const r = await call("POST", "/api/logs", { type: "water", client_time: local("12:45"), client_id: "w-1" }, u.cookie);
+    expect((await call("DELETE", `/api/logs/${r.body.log.id}`, {}, other.cookie)).status).toBe(404);
+    at(new Date(Date.parse(local("12:45")) + 11_000).toISOString());
+    expect((await call("DELETE", `/api/logs/${r.body.log.id}`, {}, u.cookie)).status).toBe(409);
+  });
+});
+
+describe("reminders (C32–C34)", () => {
+  test("Short walk is a reminder type, due at 15:00 by default; Done saves an exercise log and a reaction", async () => {
+    const u = await newUser();
+    at(local("15:05"));
+    const me = (await call("GET", "/api/me", undefined, u.cookie)).body;
+    expect(me.reminders_due.map((x: any) => x.type)).toContain("walk");
+    const r = await call("POST", "/api/reminders/walk/respond", { reply: "done" }, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.log.type).toBe("exercise");
+    expect(r.body.reaction).toEqual({ emote: expect.any(String), text: expect.any(String) });
+  });
+
+  test("Later without minutes snoozes for 30 min", async () => {
+    const u = await newUser();
+    const r = await call("POST", "/api/reminders/meal/respond", { reply: "later" }, u.cookie);
+    expect(r.status).toBe(200);
+    const row = db.query("SELECT snooze_until FROM reminders WHERE profile_id = ? AND type = 'meal'").get(u.id) as any;
+    expect(Date.parse(row.snooze_until) - Date.parse(local("12:45"))).toBe(30 * MIN);
+  });
+
+  test("a reminder is held while a workout is detected right now (smart)", async () => {
+    const u = await newUser();
+    signal(u, local("12:40"), { workout: 1 });
+    const me = (await call("GET", "/api/me", undefined, u.cookie)).body;
+    expect(me.reminders_due).toEqual([]);
+  });
+
+  test("custom reminders: add, due at their time, answer, delete", async () => {
+    const u = await newUser();
+    const add = await call("POST", "/api/reminders", { label: "Take vitamins", time: "12:40" }, u.cookie);
+    expect(add.status).toBe(201);
+    const id = add.body.reminder.id;
+    const me = (await call("GET", "/api/me", undefined, u.cookie)).body;
+    expect(me.reminders_due.find((x: any) => x.type === "custom")).toMatchObject({ id, text: "Take vitamins" });
+    expect((await call("POST", `/api/reminders/custom/${id}/respond`, { reply: "done" }, u.cookie)).status).toBe(200);
+    const after = (await call("GET", "/api/me", undefined, u.cookie)).body;
+    expect(after.reminders_due.find((x: any) => x.type === "custom")).toBeUndefined();
+    expect((await call("DELETE", `/api/reminders/custom/${id}`, {}, u.cookie)).status).toBe(200);
+    expect(count("SELECT count(*) AS n FROM custom_reminders WHERE profile_id = ?", u.id)).toBe(0);
+  });
+
+  test("custom reminder validation and ownership", async () => {
+    const u = await newUser();
+    const other = await newUser();
+    expect((await call("POST", "/api/reminders", { label: "", time: "12:00" }, u.cookie)).status).toBe(400);
+    expect((await call("POST", "/api/reminders", { label: "x".repeat(31), time: "12:00" }, u.cookie)).status).toBe(400);
+    expect((await call("POST", "/api/reminders", { label: "Tea", time: "25:00" }, u.cookie)).status).toBe(400);
+    const id = (await call("POST", "/api/reminders", { label: "Tea", time: "16:00" }, u.cookie)).body.reminder.id;
+    expect((await call("DELETE", `/api/reminders/custom/${id}`, {}, other.cookie)).status).toBe(404);
+  });
+
+  test("GET /api/reminders lists the fixed types and custom ones", async () => {
+    const u = await newUser();
+    await call("POST", "/api/reminders", { label: "Tea", time: "16:00" }, u.cookie);
+    const r = await call("GET", "/api/reminders", undefined, u.cookie);
+    expect(r.status).toBe(200);
+    expect(Object.keys(r.body.reminders)).toEqual(expect.arrayContaining(["meal", "water", "checkin", "sleep_winddown", "walk"]));
+    expect(r.body.custom).toEqual([expect.objectContaining({ label: "Tea", time: "16:00", enabled: true })]);
+  });
+});
+
+describe("rest mode 1 / 3 / 7 days (C49)", () => {
+  test("7 days is allowed and protects energy; 2 days is refused", async () => {
+    const u = await newUser();
+    expect((await call("POST", "/api/rest-mode", { action: "start", days: 2 }, u.cookie)).status).toBe(400);
+    const r = await call("POST", "/api/rest-mode", { action: "start", days: 7 }, u.cookie);
+    expect(r.status).toBe(200);
+    expect(Date.parse(r.body.rest.to) - Date.parse(r.body.rest.from)).toBe(7 * DAY);
+    at(new Date(Date.parse(local("12:45")) + 6 * DAY + HOUR).toISOString());
+    await call("GET", "/api/me", undefined, u.cookie);
+    expect(hp(u)).toBe(100);
+  });
+
+  test("no reminders are due while resting", async () => {
+    const u = await newUser();
+    await call("POST", "/api/rest-mode", { action: "start", days: 1 }, u.cookie);
+    const me = (await call("GET", "/api/me", undefined, u.cookie)).body;
+    expect(me.reminders_due).toEqual([]);
+  });
+});
+
+describe("quiet hours: delay, with days of the week (C48; user kept delay on 3 Dec)", () => {
+  test("a window ending in quiet hours is held: no energy is lost during quiet hours", async () => {
+    at(local("01:00")); // Mon 30 Nov 01:00, inside the Sunday-night quiet hours
+    const u = await newUser();
+    at(local("01:30", "2026-12-01")); // the window ended Tue 01:00, inside Monday night's quiet hours
+    await call("GET", "/api/me", undefined, u.cookie);
+    expect(hp(u)).toBe(100);
+    at(local("08:30", "2026-12-01")); // quiet hours over → the held loss applies
+    await call("GET", "/api/me", undefined, u.cookie);
+    expect(hp(u)).toBe(60);
+  });
+
+  test("quiet days: a night that is not a quiet day is not held", async () => {
+    at(local("01:00"));
+    const u = await newUser();
+    // 30 Nov 2026 is a Monday (1). Quiet only on Sundays → Monday night is not quiet.
+    expect((await call("PATCH", "/api/settings", { quiet_days: [0] }, u.cookie)).status).toBe(200);
+    at(local("01:30", "2026-12-01"));
+    await call("GET", "/api/me", undefined, u.cookie);
+    expect(hp(u)).toBe(60);
+  });
+
+  test("hugs-through off holds hugs during quiet hours without moving the cursor", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await befriend(a, b);
+    await call("PATCH", "/api/settings", { quiet_hugs_through: false }, b.cookie);
+    at(local("23:30"));
+    const since = new Date(Date.parse(local("23:30")) - MIN).toISOString();
+    await call("POST", "/api/nudges", { to: b.name, type: "hug" }, a.cookie);
+    at(local("23:31"));
+    const held = await call("GET", `/api/nudges?since=${since}`, undefined, b.cookie);
+    expect(held.body.nudges).toEqual([]);
+    expect(held.body.now).toBe(new Date(Date.parse(since)).toISOString());
+  });
+});
+
+describe("settings allow-list additions (C47–C51, C53)", () => {
+  test("memory mode accepts ask / auto / off and reports auto back", async () => {
+    const u = await newUser();
+    const r = await call("PATCH", "/api/settings", { memory_mode: "auto" }, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.settings.memory_mode).toBe("auto");
+    expect((await call("PATCH", "/api/settings", { memory_mode: "everything" }, u.cookie)).status).toBe(400);
+  });
+
+  test("quiet days, hugs through, Focus, sound pack are saved; bad values are 400", async () => {
+    const u = await newUser();
+    const r = await call("PATCH", "/api/settings", { quiet_days: [1, 2, 3, 4, 5], quiet_hugs_through: false, follow_focus: true, watch_pack: "cozy" }, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.settings).toMatchObject({ quiet_days: [1, 2, 3, 4, 5], quiet_hugs_through: false, follow_focus: true, watch_pack: "cozy" });
+    expect((await call("PATCH", "/api/settings", { quiet_days: [7] }, u.cookie)).status).toBe(400);
+    expect((await call("PATCH", "/api/settings", { watch_pack: "gold" }, u.cookie)).status).toBe(400);
+  });
+
+  test("accessories unlock by level: party hat at once, glasses only from Lv 4", async () => {
+    const u = await newUser();
+    expect((await call("PATCH", "/api/settings", { accessory: "party_hat" }, u.cookie)).status).toBe(200);
+    expect((await call("PATCH", "/api/settings", { accessory: "glasses" }, u.cookie)).status).toBe(403);
+    db.query("UPDATE profiles SET growth_points = 250 WHERE id = ?").run(u.id); // Lv 4
+    const r = await call("PATCH", "/api/settings", { accessory: "glasses" }, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.settings.accessory).toBe("glasses");
+    expect(r.body.settings.accessories.find((a: any) => a.id === "scarf")).toMatchObject({ level: 6, unlocked: false });
+  });
+});
+
+describe("mood check-in share-as-weather toggle (C36)", () => {
+  test("a check-in not shared never reaches a friend's card", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await befriend(a, b);
+    await call("POST", "/api/moods", { mood: "happy", intensity: 3 }, b.cookie);
+    at(local("13:00"));
+    await call("POST", "/api/moods", { mood: "sad", intensity: 2, share_weather: false }, b.cookie);
+    const card = (await call("GET", "/api/friends", undefined, a.cookie)).body.friends[0];
+    expect(card.vibe).toBe("sunny");
+  });
+});
+
+describe("friend code (C44)", () => {
+  test("the profile shows a BOBO-XXXX code; a request by code works; a bad code is 404", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    const code = (await call("GET", "/api/profile", undefined, b.cookie)).body.friend_code;
+    expect(code).toMatch(/^BOBO-[A-HJ-NP-Z2-9]{4}$/);
+    expect((await call("POST", "/api/friends/request", { code: "BOBO-0000" }, a.cookie)).status).toBe(404);
+    const r = await call("POST", "/api/friends/request", { code: code.toLowerCase() }, a.cookie);
+    expect(r.status).toBe(201);
+    expect(count("SELECT count(*) AS n FROM friendships WHERE requester_id = ? AND addressee_id = ?", a.id, b.id)).toBe(1);
+  });
+
+  test("a new code replaces the old one", async () => {
+    const u = await newUser();
+    const old = (await call("GET", "/api/profile", undefined, u.cookie)).body.friend_code;
+    const r = await call("POST", "/api/me/friend-code", {}, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.friend_code).not.toBe(old);
+  });
+
+  test("too many wrong codes → 429", async () => {
+    const u = await newUser();
+    let last = 0;
+    for (let i = 0; i < 12; i++) last = (await call("POST", "/api/friends/request", { code: "BOBO-ZZZZ" }, u.cookie)).status;
+    expect(last).toBe(429);
+  });
+});
+
+describe("friend's garden and Cheer up (C43)", () => {
+  test("a friend's garden shows pet, shared weather and memorials, never cause, HP, stress or notes", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await befriend(a, b);
+    addTomb(b, "Pudding", "2026-04-30T00:00:00.000Z");
+    await call("POST", "/api/moods", { mood: "calm", intensity: 2, note: "private" }, b.cookie);
+    const r = await call("GET", `/api/friends/${b.name}/garden`, undefined, a.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.pet.name).toBe("Kiko");
+    expect(r.body.vibe).toBe("partly_cloudy");
+    expect(r.body.memorials[0].name).toBe("Pudding");
+    const text = JSON.stringify(r.body);
+    for (const banned of ["cause", "hunger", "hp", "stress", "private", "note"]) expect(text).not.toContain(`"${banned}`);
+  });
+
+  test("a stranger's garden is 404", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    expect((await call("GET", `/api/friends/${b.name}/garden`, undefined, a.cookie)).status).toBe(404);
+  });
+
+  test("Cheer up is a nudge to a friend and gives energy like a hug", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await befriend(a, b);
+    setHp(b, 50);
+    const r = await call("POST", "/api/nudges", { to: b.name, type: "cheer" }, a.cookie);
+    expect(r.status).toBe(201);
+    expect(hp(b)).toBe(60);
+    expect(count("SELECT count(*) AS n FROM nudges WHERE to_profile_id = ? AND type = 'cheer'", b.id)).toBe(1);
+  });
+});
+
+describe("memorial garden (C45)", () => {
+  test("up to 8 flowers per person per day across all tombs; they stay; next day is allowed again", async () => {
+    const u = await newUser();
+    const t1 = addTomb(u, "Pudding", "2026-04-30T00:00:00.000Z");
+    const t2 = addTomb(u, "Mochi", "2026-03-02T00:00:00.000Z");
+    for (let i = 0; i < 8; i++) {
+      const r = await call("POST", `/api/memorials/${i % 2 ? t2 : t1}/flowers`, {}, u.cookie);
+      expect(r.status).toBe(201);
+    }
+    const ninth = await call("POST", `/api/memorials/${t1}/flowers`, {}, u.cookie);
+    expect(ninth.status).toBe(429);
+    expect(ninth.body.error).toBe("8 flowers today. Come back tomorrow");
+    at(local("12:45", "2026-12-01"));
+    expect((await call("POST", `/api/memorials/${t1}/flowers`, {}, u.cookie)).status).toBe(201);
+    expect(count("SELECT count(*) AS n FROM flowers WHERE from_profile_id = ?", u.id)).toBe(9);
+  });
+
+  test("garden: choose who rests on the stone; friends see no cause; Left by friends counts", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await befriend(a, b);
+    const t1 = addTomb(a, "Pudding", "2026-04-30T00:00:00.000Z");
+    const t2 = addTomb(a, "Mochi", "2026-03-02T00:00:00.000Z");
+    await call("POST", `/api/memorials/${t2}/flowers`, {}, b.cookie);
+    const own = await call("GET", "/api/memorials/garden", undefined, a.cookie);
+    expect(own.body.featured.id).toBe(t1); // newest by default
+    expect(own.body.memorials[0].cause).toBe("hunger");
+    expect(own.body.left_by_friends).toBe(1);
+    expect((await call("PATCH", "/api/memorials/garden", { featured_id: t2 }, a.cookie)).status).toBe(200);
+    expect((await call("GET", "/api/memorials/garden", undefined, a.cookie)).body.featured.id).toBe(t2);
+    expect((await call("PATCH", "/api/memorials/garden", { featured_id: t2 }, b.cookie)).status).toBe(404);
+    const visit = await call("GET", `/api/memorials/garden?user=${a.name}`, undefined, b.cookie);
+    expect(visit.status).toBe(200);
+    expect(JSON.stringify(visit.body)).not.toContain("hunger");
+  });
+});
+
+describe("Body Day / Week / Month (C37)", () => {
+  test("week and month give one row per day; days without readings are gaps (null)", async () => {
+    const u = await newUser();
+    signal(u, local("10:00"), { stress: 30, steps: 500 });
+    signal(u, local("11:00"), { stress: 50, steps: 700 });
+    const week = await call("GET", "/api/body?range=week", undefined, u.cookie);
+    expect(week.status).toBe(200);
+    expect(week.body.days).toHaveLength(7);
+    const today = week.body.days.at(-1);
+    expect(today).toMatchObject({ date: "2026-11-30", avg_stress: 40, level: "calm", steps: 1200 });
+    expect(week.body.days[0].avg_stress).toBeNull();
+    const month = await call("GET", "/api/body?range=month", undefined, u.cookie);
+    expect(month.body.days).toHaveLength(30);
+    expect((await call("GET", "/api/body?range=year", undefined, u.cookie)).status).toBe(400);
+  });
+});
+
+describe("5 stress levels (C52)", () => {
+  test("bands 0–20 relaxed, 21–40 calm, 41–60 steady, 61–80 busy, 81–100 high", async () => {
+    const { stressLevel } = await import("./body");
+    expect([0, 20, 21, 40, 41, 60, 61, 80, 81, 100].map(stressLevel)).toEqual(
+      ["relaxed", "relaxed", "calm", "calm", "steady", "steady", "busy", "busy", "high", "high"],
+    );
+  });
+});
+
+describe("watch simulator state (C52)", () => {
+  test("HP in 10 segments, stars, stress face, next reminder, today's numbers; labelled simulated", async () => {
+    const u = await newUser();
+    setHp(u, 76);
+    signal(u, local("12:30"), { stress: 85, steps: 900 });
+    const r = await call("GET", "/api/watch", undefined, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ simulated: true, hp: 76, hp_segments: 8, revives_left: 3, stress: { level: "high" }, pack: "everyday" });
+    expect(r.body.today.steps).toBe(900);
+    expect(r.body.next_reminder).toMatchObject({ type: "meal" });
+  });
+
+  test("Done on the watch is the same reminder route and updates /api/me", async () => {
+    const u = await newUser();
+    await call("POST", "/api/reminders/meal/respond", { reply: "done" }, u.cookie);
+    const me = (await call("GET", "/api/me", undefined, u.cookie)).body;
+    expect(me.reminders_due.map((x: any) => x.type)).not.toContain("meal");
+  });
+});
+
+describe("detected activity (C52 #1)", () => {
+  test("a workout block in watch data is offered once; Yes logs exercise; Not me dismisses", async () => {
+    const u = await newUser();
+    for (const t of ["11:00", "11:15"]) signal(u, local(t), { workout: 1 });
+    const list = await call("GET", "/api/detected", undefined, u.cookie);
+    expect(list.status).toBe(200);
+    expect(list.body.detected).toEqual([expect.objectContaining({ kind: "workout", minutes: 30, status: "pending" })]);
+    const id = list.body.detected[0].id;
+    const ok = await call("POST", `/api/detected/${id}`, { action: "confirm" }, u.cookie);
+    expect(ok.status).toBe(200);
+    expect(ok.body.log.type).toBe("exercise");
+    expect((await call("GET", "/api/detected", undefined, u.cookie)).body.detected).toEqual([]);
+    expect((await call("POST", `/api/detected/${id}`, { action: "confirm" }, u.cookie)).status).toBe(409);
+  });
+
+  test("someone else's detection is 404", async () => {
+    const u = await newUser();
+    const other = await newUser();
+    signal(u, local("11:00"), { workout: 1 });
+    const id = (await call("GET", "/api/detected", undefined, u.cookie)).body.detected[0].id;
+    expect((await call("POST", `/api/detected/${id}`, { action: "dismiss" }, other.cookie)).status).toBe(404);
+  });
+});
+
+describe("devices (C38, simulated)", () => {
+  test("toggles and disconnect are saved; disconnected watch shows no readings", async () => {
+    const u = await newUser();
+    signal(u, local("12:30"), { stress: 40, steps: 100 });
+    const d = await call("GET", "/api/devices", undefined, u.cookie);
+    expect(d.body).toMatchObject({ simulated: true, connected: true, data: { sleep: true, heart: true, steps: true, workouts: true } });
+    expect((await call("PATCH", "/api/devices", { data: { steps: false } }, u.cookie)).body.data.steps).toBe(false);
+    expect((await call("PATCH", "/api/devices", { data: { gps: true } }, u.cookie)).status).toBe(400);
+    expect((await call("POST", "/api/devices/disconnect", {}, u.cookie)).body.connected).toBe(false);
+    const w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
+    expect(w.stress.level).toBe("none");
+    expect(w.today.steps).toBeNull();
+  });
+});
+
+describe("profile (C46: no streak)", () => {
+  test("profile has stats, pet card, week moods and code, and no streak field", async () => {
+    const u = await newUser();
+    await call("POST", "/api/moods", { mood: "happy", intensity: 3 }, u.cookie);
+    const r = await call("GET", "/api/profile", undefined, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ username: u.name, stats: { checkins: 1, memories: 0, friends: 0 }, pet: { name: "Kiko", level: 0, revives_left: 3 } });
+    expect(r.body.week_moods).toHaveLength(7);
+    expect(JSON.stringify(r.body)).not.toMatch(/streak/i);
+  });
+
+  test("edit name and avatar letter; bad values are 400", async () => {
+    const u = await newUser();
+    const r = await call("PATCH", "/api/profile", { name: "Aina", avatar_letter: "a" }, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ name: "Aina", avatar_letter: "A" });
+    expect((await call("PATCH", "/api/profile", { name: "x".repeat(25) }, u.cookie)).status).toBe(400);
+    expect((await call("PATCH", "/api/profile", { username: "hack" }, u.cookie)).status).toBe(400);
+  });
+});
+
+describe("weekly recap (C41)", () => {
+  test("4 slides from the user's own week; never stress, HRV, HP, chat or notes", async () => {
+    const u = await newUser();
+    await call("POST", "/api/moods", { mood: "happy", intensity: 3, note: "secret note" }, u.cookie);
+    await call("POST", "/api/logs", { type: "water", client_time: local("12:45"), client_id: "rw-1" }, u.cookie);
+    await call("POST", "/api/memories", { title: "Mock exam done", text: "felt good" }, u.cookie);
+    const r = await call("GET", "/api/recap", undefined, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.slides.map((s: any) => s.kind)).toEqual(["week", "mood", "memories", "proud"]);
+    expect(r.body.slides[1]).toMatchObject({ word: "Happy", days_checked: 1 });
+    expect(r.body.slides[1].strip).toHaveLength(7);
+    expect(r.body.slides[2]).toMatchObject({ count: 1, titles: ["Mock exam done"] });
+    expect(r.body.slides[3]).toMatchObject({ checkins: 1, water: 1 });
+    const text = JSON.stringify(r.body);
+    for (const banned of ["stress", "hrv", "\"hp\"", "secret note", "felt good"]) expect(text).not.toContain(banned);
+  });
+});
+
+describe("your data: export (C53)", () => {
+  test("export is the user's own rows only, as a download, with no password or sessions", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await call("POST", "/api/moods", { mood: "happy", intensity: 3, note: "mine" }, a.cookie);
+    await call("POST", "/api/moods", { mood: "sad", intensity: 2, note: "theirs" }, b.cookie);
+    const r = await call("GET", "/api/data/export", undefined, a.cookie);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-disposition")).toContain("attachment");
+    const text = JSON.stringify(r.body);
+    expect(text).toContain("mine");
+    expect(text).not.toContain("theirs");
+    expect(text).not.toMatch(/password|token_hash|argon/i);
+    expect(r.body.account.username).toBe(a.name);
+  });
+
+  test("signed out → 401 on every new route", async () => {
+    for (const [m, p] of [["GET", "/api/profile"], ["GET", "/api/watch"], ["GET", "/api/detected"], ["GET", "/api/devices"], ["GET", "/api/recap"], ["GET", "/api/data/export"], ["GET", "/api/memorials/garden"], ["GET", "/api/reminders"]]) {
+      expect((await call(m, p)).status).toBe(401);
+    }
+  });
+});

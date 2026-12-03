@@ -24,9 +24,12 @@ export const loadProfile = (id: number) =>
     "SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end, memory_mode, stress_checks_on, stress_checks_count FROM profiles WHERE id = ?",
   ).get(id);
 
-export function stressLevel(score: number | null): "none" | "relaxed" | "steady" | "busy" | "high" {
+// 5 bands (UI · C52, settles U1): 0–20 relaxed (emote 16), 21–40 calm (18), 41–60 steady (09), 61–80 busy (28),
+// 81–100 high (27). The 1-tap check still uses its own "above 75" rule (TRD §5.6).
+export type StressLevel = "none" | "relaxed" | "calm" | "steady" | "busy" | "high";
+export function stressLevel(score: number | null): StressLevel {
   if (score == null) return "none";
-  return score <= 25 ? "relaxed" : score <= 50 ? "steady" : score <= 75 ? "busy" : "high";
+  return score <= 20 ? "relaxed" : score <= 40 ? "calm" : score <= 60 ? "steady" : score <= 80 ? "busy" : "high";
 }
 
 const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;

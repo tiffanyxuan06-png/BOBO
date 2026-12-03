@@ -38,6 +38,7 @@ function shape(row: Row, viewerId: number, owner: boolean) {
     items: JSON.parse(row.items) as string[], revives_used: row.revives_used,
     flowers: flowerCount(row.id),
     sent_today: !!db.query("SELECT 1 FROM flowers WHERE memorial_id = ? AND from_profile_id = ? AND sent_on = ?").get(row.id, viewerId, senderToday(viewerId)),
+    days_lived: Math.max(1, Math.round((Date.parse(row.died_at) - Date.parse(row.born_at)) / 86_400_000)),
   };
   return owner ? { ...base, cause: row.cause, best_memory: row.best_memory ?? null } : base;
 }
@@ -69,22 +70,70 @@ export function getMemorial(viewerId: number, id: number) {
   return { memorial: shape(row, viewerId, owner), owner, owner_username: ownerName };
 }
 
-/** POST /api/memorials/:id/flowers: once per person per tomb per day (unique key; insert-then-count). */
+export const FLOWERS_PER_DAY = 8; // per person per day, across all tombs (UI · C45)
+export const FLOWER_LIMIT_TEXT = "8 flowers today. Come back tomorrow";
+
+/**
+ * POST /api/memorials/:id/flowers: each tap grows one lasting flower on the lawn. Up to 8 per person per local day
+ * across every tomb, counted inside the write transaction so parallel taps can't pass the limit.
+ */
 export function sendFlowers(viewerId: number, id: number) {
   return writeTx(() => {
     const ownerRow = db.query<{ profile_id: number }, [number]>("SELECT profile_id FROM memorials WHERE id = ?").get(id);
     if (!ownerRow || !canVisit(viewerId, ownerRow.profile_id)) return null;
-    const fresh = db.query(
-      "INSERT INTO flowers (memorial_id, from_profile_id, sent_on) VALUES (?, ?, ?) ON CONFLICT DO NOTHING RETURNING id",
-    ).get(id, viewerId, senderToday(viewerId));
-    return {
-      status: fresh ? (201 as const) : (200 as const),
-      flowers: flowerCount(id),
-      sent_today: true,
-      already: !fresh,
-      ...(fresh ? {} : { message: "You already sent flowers today 🌸" }), // App Flow Journey 8
-    };
+    const today = senderToday(viewerId);
+    const sent = (db.query<{ n: number }, [number, string]>("SELECT count(*) AS n FROM flowers WHERE from_profile_id = ? AND sent_on = ?").get(viewerId, today)!).n;
+    if (sent >= FLOWERS_PER_DAY) return { status: 429 as const, error: FLOWER_LIMIT_TEXT, flowers: flowerCount(id), left_today: 0 };
+    // A lawn spot (0–63) that is still free on this tomb, so flowers spread out and stay where they grew.
+    const used = new Set(db.query<{ slot: number }, [number]>("SELECT slot FROM flowers WHERE memorial_id = ?").all(id).map((r) => r.slot));
+    let slot = 0;
+    while (used.has(slot) && slot < 63) slot++;
+    db.query("INSERT INTO flowers (memorial_id, from_profile_id, sent_on, slot) VALUES (?, ?, ?, ?)").run(id, viewerId, today, slot);
+    return { status: 201 as const, flowers: flowerCount(id), slot, sent_today: true, left_today: FLOWERS_PER_DAY - sent - 1 };
   });
+}
+
+// ---------- Memorial garden (UI · C45, S22) ----------
+
+/**
+ * GET /api/memorials/garden?user= : your garden, or an accepted friend's (no cause, no best memory).
+ * featured = who rests on the stone (the owner's choice, else the newest tomb).
+ */
+export function memorialGarden(viewerId: number, username: string | null) {
+  const list = listMemorials(viewerId, username);
+  if (!list) return null;
+  const ownerId = list.owner ? viewerId
+    : (db.query<{ id: number }, [string]>("SELECT id FROM users WHERE username = ?").get(username!.toLowerCase())!).id;
+  const pick = (db.query<{ featured_memorial_id: number | null }, [number]>("SELECT featured_memorial_id FROM profiles WHERE id = ?").get(ownerId)!).featured_memorial_id;
+  const featured = list.memorials.find((m) => m.id === pick) ?? list.memorials[0] ?? null;
+  const flowers = featured
+    ? db.query<{ id: number; slot: number; sent_on: string; mine: number }, [number, number]>(
+        "SELECT id, slot, sent_on, from_profile_id = ? AS mine FROM flowers WHERE memorial_id = ? ORDER BY id",
+      ).all(viewerId, featured.id).map((f) => ({ id: f.id, slot: f.slot, sent_on: f.sent_on, mine: f.mine === 1 }))
+    : [];
+  const leftByFriends = (db.query<{ n: number }, [number, number]>(
+    "SELECT count(*) AS n FROM flowers f JOIN memorials m ON m.id = f.memorial_id WHERE m.profile_id = ? AND f.from_profile_id <> ?",
+  ).get(ownerId, ownerId)!).n;
+  const sentToday = (db.query<{ n: number }, [number, string]>("SELECT count(*) AS n FROM flowers WHERE from_profile_id = ? AND sent_on = ?")
+    .get(viewerId, senderToday(viewerId))!).n;
+  return {
+    owner: list.owner,
+    featured,
+    memorials: list.memorials,
+    flowers,
+    left_by_friends: leftByFriends,
+    sent_today: sentToday,
+    left_today: Math.max(0, FLOWERS_PER_DAY - sentToday),
+    limit: FLOWERS_PER_DAY,
+  };
+}
+
+/** PATCH /api/memorials/garden { featured_id }: the owner chooses who rests on the stone. */
+export function setFeatured(profileId: number, featuredId: unknown) {
+  if (!Number.isInteger(featuredId)) return { status: 400 as const, error: "Choose a BOBO.", field: "featured_id" };
+  const r = db.query("UPDATE profiles SET featured_memorial_id = ? WHERE id = ? AND EXISTS (SELECT 1 FROM memorials WHERE id = ?1 AND profile_id = ?2)")
+    .run(featuredId as number, profileId);
+  return r.changes ? { status: 200 as const, featured_id: featuredId as number } : { status: 404 as const, error: "Memorial not found." };
 }
 
 const REVIVE_ERRORS: Record<string, string> = {

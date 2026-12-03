@@ -60,7 +60,7 @@ describe("GET /api/body?date=", () => {
     expect(r.status).toBe(200);
     expect(r.body.bars).toHaveLength(96);
     expect(r.body.bars[36]).toEqual({ time: "09:00", stress: 20, level: "relaxed", sleep: false, steps: 300, mood: null });
-    expect(r.body.bars[37]).toMatchObject({ time: "09:15", stress: 60, level: "busy" });
+    expect(r.body.bars[37]).toMatchObject({ time: "09:15", stress: 60, level: "steady" }); // 5 bands (UI · C52)
     expect(r.body.bars[54]).toMatchObject({ time: "13:30", stress: 90, level: "high" });
     expect(r.body.bars[0]).toEqual({ time: "00:00", stress: null, level: "none", sleep: false, steps: null, mood: null });
     expect(r.body.bars.filter((b: any) => b.stress === 0)).toEqual([]);

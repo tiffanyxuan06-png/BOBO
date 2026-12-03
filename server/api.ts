@@ -1,3 +1,10 @@
+import {
+  actOnDetected, bodyRange, disconnectDevices, exportData, getDevices, listDetected, patchDevices, patchProfile, profileView, recap, watchState,
+} from "./uiux";
+import { addCustomReminder, customReminderList, deleteCustomReminder, reminderSettings, respondToCustom, updateCustomReminder } from "./reminders";
+import { undoLog } from "./care";
+import { friendGarden, regenerateFriendCode } from "./friends";
+import { memorialGarden, setFeatured } from "./memorial";
 import { db, writeTx } from "./db";
 import {
   clearSessionCookie,
@@ -491,7 +498,9 @@ async function postMood(req: Request): Promise<Response> {
   if (!Array.isArray(tags) || tags.length > 10 || !tags.every((x) => typeof x === "string" && x.length >= 1 && x.length <= 30)) {
     return fail(400, "Up to 10 short tags.", "tags");
   }
+  if (body.share_weather != null && typeof body.share_weather !== "boolean") return fail(400, "Choose on or off.", "share_weather");
   const r = createMood(user.id, {
+    share_weather: body.share_weather !== false,
     mood: body.mood as string,
     intensity: body.intensity as number,
     note: typeof body.note === "string" && body.note.trim() ? body.note.trim() : null,
@@ -512,7 +521,7 @@ async function reminderRespond(req: Request, type: string): Promise<Response> {
   if (!body) return fail(400, "Invalid request.");
   if (!isReminderType(type)) return fail(404, "Reminder not found.");
   if (!REPLIES.has(body.reply as string)) return fail(400, "Choose a reply.", "reply");
-  if (body.reply === "later" && !(LATER_MINUTES as readonly unknown[]).includes(body.minutes)) {
+  if (body.reply === "later" && body.minutes !== undefined && !(LATER_MINUTES as readonly unknown[]).includes(body.minutes)) {
     return fail(400, "Choose 15, 30 or 60 minutes.", "minutes");
   }
   const r = respondToReminder(user.id, type, body.reply as Reply, body.minutes as number | undefined);
@@ -604,6 +613,7 @@ async function memorialById(req: Request, id: number, flowers: boolean): Promise
     if (!(await readJson(req))) return fail(400, "Invalid request.");
     const r = sendFlowers(user.id, id);
     if (!r) return fail(404, "Memorial not found.");
+    if (r.status === 429) return fail(429, r.error);
     const { status, ...rest } = r;
     return json(rest, status);
   }
@@ -638,7 +648,7 @@ async function friendAction(req: Request, action: "request" | "accept" | "declin
   if (user instanceof Response) return user;
   const body = await readJson(req);
   if (!body) return fail(400, "Invalid request.");
-  if (action === "request") return reply(requestFriend(user.id, body.username));
+  if (action === "request") return reply(body.code !== undefined ? requestFriend(user.id, undefined, body.code) : requestFriend(user.id, body.username));
   return reply(action === "accept" ? acceptFriend(user.id, body.id) : declineFriend(user.id, body.id));
 }
 
@@ -743,14 +753,14 @@ async function petName(req: Request): Promise<Response> {
 }
 
 const REST_ERRORS: Record<string, [number, string, string?]> = {
-  bad_days: [400, "Choose 1, 2 or 3 days.", "days"],
+  bad_days: [400, "Choose 1, 3 or 7 days.", "days"],
   already_on: [409, "Rest mode is already on."],
   used_this_month: [409, "Rest mode can be used once a month. It will be ready again next month."],
   not_on: [409, "Rest mode isn't on right now."],
   no_profile: [404, "Account not found."],
 };
 
-// { action: "start", days: 1–3 } or { action: "end" }. Pauses HP and a fainted BOBO's revive countdown.
+// { action: "start", days: 1 | 3 | 7 } or { action: "end" }. Pauses HP and a fainted BOBO's revive countdown.
 async function restMode(req: Request): Promise<Response> {
   const user = requireUser(req);
   if (user instanceof Response) return user;
@@ -770,6 +780,74 @@ async function restMode(req: Request): Promise<Response> {
   return json({ rest, pet: petView(user.id) });
 }
 
+// ---------- UI/UX sync routes (Phase 2, 3 Dec 2026; TRD §10 "Added 3 Dec") ----------
+
+/** Signed-in GET whose result is a Out-style object. */
+function signedGet(req: Request, fn: (userId: number) => Out | null): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = fn(user.id);
+  return r ? reply(r) : fail(404, "Account not found.");
+}
+
+/** Signed-in state change: a JSON body is required (it protects the SameSite=None cookie). */
+async function signedPost(req: Request, fn: (userId: number, body: Record<string, unknown>) => Out | null): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const r = fn(user.id, body);
+  return r ? reply(r) : fail(404, "Account not found.");
+}
+
+const REPLY3 = new Set(["done", "not_yet", "later"]);
+
+async function customReminderRoute(req: Request, id: number, respond: boolean): Promise<Response> {
+  if (respond && req.method === "POST") {
+    return signedPost(req, (uid, body) => {
+      if (!REPLY3.has(body.reply as string)) return { status: 400, error: "Choose a reply.", field: "reply" };
+      if (body.reply === "later" && body.minutes !== undefined && !(LATER_MINUTES as readonly unknown[]).includes(body.minutes)) {
+        return { status: 400, error: "Choose 15, 30 or 60 minutes.", field: "minutes" };
+      }
+      return respondToCustom(uid, id, body.reply as "done" | "not_yet" | "later", (body.minutes as number | undefined) ?? 30);
+    });
+  }
+  if (!respond && req.method === "PATCH") return signedPost(req, (uid, body) => updateCustomReminder(uid, id, body));
+  if (!respond && req.method === "DELETE") return signedPost(req, (uid) => deleteCustomReminder(uid, id));
+  return fail(404, "Not found.");
+}
+
+function getBodyAny(req: Request, url: URL): Response {
+  const range = url.searchParams.get("range");
+  if (!range || range === "day") return getBody(req, url);
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = bodyRange(user.id, range, url.searchParams.get("date"));
+  return r.status === 200 ? json(r.body) : fail(r.status, r.error, "field" in r ? r.field : undefined);
+}
+
+function getRecap(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = recap(user.id, url.searchParams.get("week"));
+  return r.status === 200 ? json(r.body) : fail(r.status, r.error, "field" in r ? r.field : undefined);
+}
+
+function getExport(req: Request): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const data = exportData(user.id);
+  if (!data) return fail(404, "Account not found.");
+  return json(data, 200, { "Content-Disposition": `attachment; filename="bobo-my-data-${data.exported_at.slice(0, 10)}.json"`, "Cache-Control": "no-store" });
+}
+
+function getGarden(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = memorialGarden(user.id, url.searchParams.get("user"));
+  return r ? json(r) : fail(404, "Memorial not found.");
+}
+
 export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise<Response> {
   const demoRefreshed = lazyDemoReset(req);
   // Guards for whole route families run before any route under them (Backend Schema §4 rules 6, 7).
@@ -784,6 +862,14 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
   if (nudgeRead && req.method === "POST") return readNudge(req, Number(nudgeRead[1]));
   const memorial = /^\/api\/memorials\/(\d{1,12})(\/flowers)?$/.exec(url.pathname);
   if (memorial) return memorialById(req, Number(memorial[1]), !!memorial[2]);
+  const custom = /^\/api\/reminders\/custom\/(\d{1,12})(\/respond)?$/.exec(url.pathname);
+  if (custom) return customReminderRoute(req, Number(custom[1]), !!custom[2]);
+  const logId = /^\/api\/logs\/(\d{1,12})$/.exec(url.pathname);
+  if (logId && req.method === "DELETE") return signedPost(req, (uid) => undoLog(uid, Number(logId[1])) as Out | null);
+  const detected = /^\/api\/detected\/(\d{1,12})$/.exec(url.pathname);
+  if (detected && req.method === "POST") return signedPost(req, (uid, body) => actOnDetected(uid, Number(detected[1]), body.action));
+  const garden = /^\/api\/friends\/([A-Za-z0-9_]{1,20})\/garden$/.exec(url.pathname);
+  if (garden && req.method === "GET") return signedGet(req, (uid) => friendGarden(uid, garden[1]));
   const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);
   if (reminder && req.method === "POST" && reminder[2]) return reminderRespond(req, reminder[1]);
   if (reminder && req.method === "PATCH" && !reminder[2]) return reminderPatch(req, reminder[1]);
@@ -840,7 +926,35 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     case "GET /api/nudges":
       return getNudges(req, url);
     case "GET /api/body":
-      return getBody(req, url);
+      return getBodyAny(req, url);
+    case "GET /api/reminders":
+      return signedGet(req, (uid) => ({ status: 200, reminders: reminderSettings(uid), custom: customReminderList(uid) }));
+    case "POST /api/reminders":
+      return signedPost(req, (uid, body) => addCustomReminder(uid, body));
+    case "GET /api/watch":
+      return signedGet(req, (uid) => watchState(uid));
+    case "GET /api/detected":
+      return signedGet(req, (uid) => listDetected(uid));
+    case "GET /api/devices":
+      return signedGet(req, (uid) => ({ status: 200, ...getDevices(uid) }));
+    case "PATCH /api/devices":
+      return signedPost(req, (uid, body) => patchDevices(uid, body));
+    case "POST /api/devices/disconnect":
+      return signedPost(req, (uid) => disconnectDevices(uid));
+    case "GET /api/profile":
+      return signedGet(req, (uid) => { const v = profileView(uid); return v ? { status: 200, ...v } : null; });
+    case "PATCH /api/profile":
+      return signedPost(req, (uid, body) => patchProfile(uid, body));
+    case "POST /api/me/friend-code":
+      return signedPost(req, (uid) => regenerateFriendCode(uid));
+    case "GET /api/memorials/garden":
+      return getGarden(req, url);
+    case "PATCH /api/memorials/garden":
+      return signedPost(req, (uid, body) => setFeatured(uid, body.featured_id));
+    case "GET /api/recap":
+      return getRecap(req, url);
+    case "GET /api/data/export":
+      return getExport(req);
     case "GET /api/report":
       return getReport(req);
     case "POST /api/stress-check":

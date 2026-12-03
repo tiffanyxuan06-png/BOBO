@@ -1,0 +1,122 @@
+// Schema changes for the UI/UX sync (3 Dec 2026; PRD C23–C53, TRD §0 table and §10 "Added 3 Dec").
+//
+// schema.sql stays a copy of Backend Schema v1.1. Everything new is applied here, once, guarded by
+// PRAGMA user_version, inside one transaction. SQLite can't change a CHECK, so three tables that nothing
+// references (logs, reminders, flowers) are rebuilt with the same name, rows and indexes.
+import type { Database } from "bun:sqlite";
+
+const DEVICES_DEFAULT = '{"connected":true,"sleep":true,"heart":true,"steps":true,"workouts":true}';
+
+const V1 = `
+  ALTER TABLE profiles ADD COLUMN quiet_days TEXT NOT NULL DEFAULT '[0,1,2,3,4,5,6]' CHECK (json_valid(quiet_days));
+  ALTER TABLE profiles ADD COLUMN quiet_hugs_through INTEGER NOT NULL DEFAULT 1 CHECK (quiet_hugs_through IN (0,1));
+  ALTER TABLE profiles ADD COLUMN follow_focus INTEGER NOT NULL DEFAULT 0 CHECK (follow_focus IN (0,1));
+  ALTER TABLE profiles ADD COLUMN memory_everything INTEGER NOT NULL DEFAULT 0 CHECK (memory_everything IN (0,1));
+  ALTER TABLE profiles ADD COLUMN accessory TEXT CHECK (accessory IN ('party_hat','glasses','scarf','bow','crown'));
+  ALTER TABLE profiles ADD COLUMN watch_pack TEXT NOT NULL DEFAULT 'everyday' CHECK (watch_pack IN ('everyday','party','cozy','honest'));
+  ALTER TABLE profiles ADD COLUMN friend_code TEXT;
+  ALTER TABLE profiles ADD COLUMN display_name TEXT CHECK (length(display_name) BETWEEN 1 AND 20);
+  ALTER TABLE profiles ADD COLUMN avatar_letter TEXT CHECK (length(avatar_letter) = 1);
+  ALTER TABLE profiles ADD COLUMN devices TEXT NOT NULL DEFAULT '${DEVICES_DEFAULT}' CHECK (json_valid(devices));
+  ALTER TABLE profiles ADD COLUMN featured_memorial_id INTEGER;
+  CREATE UNIQUE INDEX IF NOT EXISTS profiles_friend_code_uq ON profiles (friend_code) WHERE friend_code IS NOT NULL;
+
+  ALTER TABLE moods ADD COLUMN share_weather INTEGER NOT NULL DEFAULT 1 CHECK (share_weather IN (0,1));
+
+  CREATE TABLE logs_v2 (
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    type TEXT NOT NULL CHECK (type IN ('meal','water','exercise','sleep','rest','study_break','other')),
+    value TEXT,
+    source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','demo','import')),
+    logged_at TEXT NOT NULL,
+    client_id TEXT,
+    hp_given INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+  INSERT INTO logs_v2 SELECT id, profile_id, type, value, source, logged_at, client_id, hp_given, created_at FROM logs;
+  DROP TABLE logs;
+  ALTER TABLE logs_v2 RENAME TO logs;
+  CREATE INDEX IF NOT EXISTS logs_time_idx ON logs (profile_id, logged_at);
+  CREATE UNIQUE INDEX IF NOT EXISTS logs_client_uq ON logs (profile_id, client_id) WHERE client_id IS NOT NULL;
+
+  CREATE TABLE reminders_v2 (
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    type TEXT NOT NULL CHECK (type IN ('meal','water','rest','sleep_winddown','checkin','walk')),
+    enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
+    times TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(times)),
+    snooze_until TEXT,
+    last_response TEXT CHECK (last_response IN ('done','not_yet','later','chat')),
+    last_response_at TEXT, last_fired_at TEXT,
+    UNIQUE (profile_id, type)
+  );
+  INSERT INTO reminders_v2 SELECT id, profile_id, type, enabled, times, snooze_until, last_response, last_response_at, last_fired_at FROM reminders;
+  DROP TABLE reminders;
+  ALTER TABLE reminders_v2 RENAME TO reminders;
+
+  -- Up to 8 flowers per person per day across all tombs (C45): the per-tomb unique key goes; slot = lawn spot.
+  CREATE TABLE flowers_v2 (
+    id INTEGER PRIMARY KEY,
+    memorial_id INTEGER NOT NULL REFERENCES memorials(id) ON DELETE CASCADE,
+    from_profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    sent_on TEXT NOT NULL,
+    slot INTEGER NOT NULL DEFAULT 0 CHECK (slot BETWEEN 0 AND 63)
+  );
+  INSERT INTO flowers_v2 (id, memorial_id, from_profile_id, sent_on, slot) SELECT id, memorial_id, from_profile_id, sent_on, id % 64 FROM flowers;
+  DROP TABLE flowers;
+  ALTER TABLE flowers_v2 RENAME TO flowers;
+  CREATE INDEX IF NOT EXISTS flowers_from_idx ON flowers (from_profile_id, sent_on);
+  CREATE INDEX IF NOT EXISTS flowers_memorial_idx ON flowers (memorial_id);
+
+  CREATE TABLE IF NOT EXISTS custom_reminders (
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    label TEXT NOT NULL CHECK (length(label) BETWEEN 1 AND 30),
+    time TEXT NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
+    snooze_until TEXT,
+    last_response TEXT CHECK (last_response IN ('done','not_yet','later')),
+    last_response_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  );
+  CREATE INDEX IF NOT EXISTS custom_reminders_profile_idx ON custom_reminders (profile_id);
+
+  -- Workouts / sleep found in watch data (C52 #1). Nothing counts until the user confirms.
+  CREATE TABLE IF NOT EXISTS detected_activities (
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('workout','sleep')),
+    start_at TEXT NOT NULL, end_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','dismissed')),
+    log_id INTEGER,
+    UNIQUE (profile_id, kind, start_at)
+  );
+
+  -- Friends see the newest check-in the user chose to share as mood weather (C36).
+  DROP VIEW IF EXISTS friend_cards_full;
+  CREATE VIEW friend_cards_full AS
+  WITH pairs AS (
+    SELECT id AS friendship_id, requester_id AS viewer_id, addressee_id AS friend_id FROM friendships WHERE status = 'accepted'
+    UNION ALL
+    SELECT id, addressee_id, requester_id FROM friendships WHERE status = 'accepted'
+  )
+  SELECT c.viewer_id, c.friendship_id, c.friend_id, u.username,
+         pet.name AS pet_name, pet.colour, pet.status AS pet_status,
+         (SELECT CASE m.mood WHEN 'happy' THEN 'sunny' WHEN 'calm' THEN 'partly_cloudy'
+                             WHEN 'tired' THEN 'night' WHEN 'angry' THEN 'storm' ELSE 'rain' END
+            FROM moods m WHERE m.profile_id = c.friend_id AND m.share_weather = 1 ORDER BY m.logged_at DESC LIMIT 1) AS vibe,
+         (SELECT max(m.logged_at) FROM moods m WHERE m.profile_id = c.friend_id AND m.share_weather = 1) AS last_check_in
+  FROM pairs c
+  JOIN users u ON u.id = c.friend_id
+  LEFT JOIN pets pet ON pet.profile_id = c.friend_id AND pet.status IN ('alive','fainted');
+`;
+
+export function migrate(db: Database): void {
+  const version = (db.query("PRAGMA user_version").get() as { user_version: number }).user_version;
+  if (version >= 1) return;
+  db.transaction(() => {
+    db.exec(V1);
+    db.exec("PRAGMA user_version = 1");
+  }).immediate();
+}

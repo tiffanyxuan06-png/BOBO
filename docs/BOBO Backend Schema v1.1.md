@@ -691,3 +691,19 @@ The v1 checks for the `app_user` role (18) no longer apply: those rules are now 
 - Username search is an API route returning only username + pet look for an exact (case-insensitive) match.
 - The 8-friend limit, the 3-hour HP limits, "max 3 hug rewards a day" and the future / 72 h log window are checked in the API (TRD §5), backed by the unique rules above.
 - Booleans come back from SQLite as 0/1; convert to `true`/`false` in the API response.
+
+## Addendum, 3 Dec 2026: UI/UX sync (migration v1)
+
+`server/schema.sql` stays a copy of this document. The UI/UX changes (PRD C23–C53) are applied once on top by `server/migrate.ts`, guarded by `PRAGMA user_version = 1`, in one transaction:
+
+| Change | Why |
+| --- | --- |
+| `profiles` + `quiet_days`, `quiet_hugs_through`, `follow_focus`, `memory_everything`, `accessory`, `watch_pack`, `friend_code` (unique), `display_name`, `avatar_letter`, `devices` (JSON), `featured_memorial_id` | Settings S14a–g, Profile S30, Devices S28, memorial garden |
+| `moods` + `share_weather` | "Share as mood weather" toggle (C36); `friend_cards_full` recreated to read only shared check-ins |
+| `logs` rebuilt: type adds `other` | Quick log "Something else" (C35) |
+| `reminders` rebuilt: type adds `walk` | Short walk (C33) |
+| `flowers` rebuilt: per-day unique key removed, `slot` added | Up to 8 lasting flowers per person per day across tombs (C45) |
+| New `custom_reminders` | "Add a reminder" (C33) |
+| New `detected_activities` | Watch activity detection, confirm / dismiss (C52 #1) |
+
+"Everything you share" is stored as `memory_mode = 'ask'` + `memory_everything = 1`, because the v1.1 `CHECK` on `memory_mode` can't take a new value without rebuilding `profiles`. Every new table has `profile_id … ON DELETE CASCADE`, so Delete account removes it; demo reset clears it too.

@@ -368,7 +368,7 @@ describe("revive, wake and death helpers (used fully in 4-C)", () => {
   test("revive is allowed while the countdown is paused", () => {
     const { p, id } = faintedPet();
     at(plus(D0, 6 * H));
-    hp.startRest(p, 2);
+    hp.startRest(p, 3);
     at(plus(D0, 30 * H)); // past the original deadline, but paused
     expect(hp.revive(p)).toEqual({ ok: true });
     expect(hp.wake(p)).toBe(true);
@@ -377,11 +377,12 @@ describe("revive, wake and death helpers (used fully in 4-C)", () => {
 });
 
 describe("rest mode rules", () => {
-  test("once a calendar month, 1–3 days; refused while on", () => {
+  test("once a calendar month, 1, 3 or 7 days (UI · C49); refused while on", () => {
     const p = makeProfile();
     at(D0); // 30 Nov local
+    expect(hp.startRest(p, 2)).toEqual({ ok: false, reason: "bad_days" });
     expect(hp.startRest(p, 4)).toEqual({ ok: false, reason: "bad_days" });
-    expect(hp.startRest(p, 2)).toEqual({ ok: true });
+    expect(hp.startRest(p, 7)).toEqual({ ok: true });
     expect(hp.startRest(p, 1)).toEqual({ ok: false, reason: "already_on" });
     expect(hp.endRest(p)).toEqual({ ok: true });
     expect(hp.endRest(p)).toEqual({ ok: false, reason: "not_on" });

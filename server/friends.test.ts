@@ -194,7 +194,7 @@ describe("hugs, Want to talk?, hard-day nudge (TRD §8)", () => {
     expect(nudgesTo(b)).toEqual([]);
     expect((await call("POST", "/api/nudges", { to: [], type: "hard_day" }, a.cookie)).status).toBe(400);
     expect((await call("POST", "/api/nudges", { to: b.name, type: "hard_day" }, a.cookie)).status).toBe(400);
-    expect((await call("POST", "/api/nudges", { to: b.name, type: "cheer" }, a.cookie)).status).toBe(400); // P1
+    expect((await call("POST", "/api/nudges", { to: b.name, type: "wave" }, a.cookie)).status).toBe(400); // Cheer up is now allowed (UI · C43)
   });
 
   test("rate limit: 20 nudges an hour → 429", async () => {

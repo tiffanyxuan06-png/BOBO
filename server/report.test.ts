@@ -62,7 +62,7 @@ describe("GET /api/report", () => {
     const r = await report(u);
     expect(r.harder).toEqual([{
       date: "2026-11-29", time: "16:00", mood: "stressed", intensity: 4, note: "Final exam tomorrow", tags: ["exams"],
-      near: { level: "high", stress: 80 },
+      near: { level: "busy", stress: 80 }, // 5 bands (UI · C52): 61–80 busy
       day: { sleep_minutes: 300, steps: 500, workout_minutes: 15, logs: { meal: 1, water: 1 } },
       memories: ["Study night"],
     }]);

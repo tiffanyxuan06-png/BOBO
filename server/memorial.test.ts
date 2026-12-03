@@ -198,16 +198,17 @@ describe("Memorial and flowers (friends never see the cause)", () => {
     expect((await call("GET", "/api/memorials", undefined, u.cookie)).body).toEqual({ memorials: [], owner: true });
   });
 
-  test("flowers twice in a day → one; the next day → another", async () => {
+  test("each tap grows another lasting flower (up to 8 a day, UI · C45); the next day → more", async () => {
     const { u, tomb } = await deadPet();
     const first = await call("POST", `/api/memorials/${tomb.id}/flowers`, {}, u.cookie);
     expect(first.status).toBe(201);
-    expect(first.body).toMatchObject({ flowers: 1, sent_today: true, already: false });
+    expect(first.body).toMatchObject({ flowers: 1, sent_today: true, left_today: 7 });
     const second = await call("POST", `/api/memorials/${tomb.id}/flowers`, {}, u.cookie);
-    expect(second.status).toBe(200);
-    expect(second.body).toMatchObject({ flowers: 1, already: true, message: "You already sent flowers today 🌸" });
+    expect(second.status).toBe(201);
+    expect(second.body).toMatchObject({ flowers: 2, left_today: 6 });
+    expect(second.body.slot).not.toBe(first.body.slot);
     at(plus(5 * DAY + 2 * H));
-    expect((await call("POST", `/api/memorials/${tomb.id}/flowers`, {}, u.cookie)).body.flowers).toBe(2);
+    expect((await call("POST", `/api/memorials/${tomb.id}/flowers`, {}, u.cookie)).body.flowers).toBe(3);
   });
 
   test("a friend can visit and send flowers, but never sees the cause or the best memory", async () => {

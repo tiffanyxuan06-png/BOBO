@@ -11,9 +11,10 @@ import { livingPet, petView, wakeIn, withSettled, type Profile } from "./hp";
 
 const HOUR = 3600_000;
 
-export const LOG_TYPES = ["meal", "water", "exercise", "sleep", "rest", "study_break"] as const;
+// "other" = Something else on S6, with a short label (UI · C35).
+export const LOG_TYPES = ["meal", "water", "exercise", "sleep", "rest", "study_break", "other"] as const;
 export const MOODS = ["happy", "calm", "tired", "stressed", "sad", "angry"] as const;
-export const REMINDER_TYPES = ["meal", "water", "rest", "sleep_winddown", "checkin"] as const;
+export const REMINDER_TYPES = ["meal", "water", "rest", "sleep_winddown", "checkin", "walk"] as const;
 
 // PRD F14 recovery table. Study break isn't in it: it saves and counts as care, but gives no HP.
 const LOG_HP: Record<string, { hp: number; limit: "3h" | "day" }> = {
@@ -23,6 +24,7 @@ const LOG_HP: Record<string, { hp: number; limit: "3h" | "day" }> = {
   rest: { hp: 10, limit: "3h" },
   water: { hp: 10, limit: "3h" },
   study_break: { hp: 0, limit: "3h" },
+  other: { hp: 0, limit: "3h" }, // Something else: counts as care, no HP
 };
 const MOOD_HP = 10;
 const GROWTH = { quest: 10, checkin: 5, log: 2 }; // PRD F02
@@ -113,9 +115,9 @@ export function createLog(profileId: number, input: LogInput) {
 
     const at = acceptedTime(input.client_time, t);
     const limited = logLimited(p, input.type, at);
-    const { id } = db.query<{ id: number }, [number, string, string | null, string, string]>(
-      "INSERT INTO logs (profile_id, type, value, source, logged_at, client_id) VALUES (?, ?, ?, 'manual', ?, ?) RETURNING id",
-    ).get(p.id, input.type, input.value, iso(at), input.client_id)!;
+    const { id } = db.query<{ id: number }, [number, string, string | null, string, string, string]>(
+      "INSERT INTO logs (profile_id, type, value, source, logged_at, client_id, created_at) VALUES (?, ?, ?, 'manual', ?, ?, ?) RETURNING id",
+    ).get(p.id, input.type, input.value, iso(at), input.client_id, new Date().toISOString())!;
 
     let hpGiven = 0;
     let woke = false;
@@ -137,16 +139,42 @@ export function createLog(profileId: number, input: LogInput) {
   });
 }
 
+const UNDO_MS = 10_000; // the "Logged · Undo" toast (UI · C35)
+
+/**
+ * DELETE /api/logs/:id: Undo within 10 s of saving (real time, like the toast). A correction, not a loss: the log,
+ * its reward rows, its HP and its growth points are taken back in one transaction, so log → undo can't farm rewards.
+ */
+export function undoLog(profileId: number, logId: number) {
+  return withSettled(profileId, (p, t) => {
+    const log = db.query<{ id: number; hp_given: number; created_at: string }, [number, number]>(
+      "SELECT id, hp_given, created_at FROM logs WHERE id = ? AND profile_id = ? AND source = 'manual'",
+    ).get(logId, p.id);
+    if (!log) return { status: 404 as const, error: "Log not found." };
+    if (Date.now() - Date.parse(log.created_at) > UNDO_MS) return { status: 409 as const, error: "It's too late to undo this one." };
+    const growth = db.query<{ amount: number }, [number, string]>(
+      "SELECT amount FROM reward_events WHERE profile_id = ? AND kind = 'growth' AND ref_id = ?",
+    ).get(p.id, `log:${log.id}`);
+    if (growth) db.query("UPDATE profiles SET growth_points = MAX(0, growth_points - ?) WHERE id = ?").run(growth.amount, p.id);
+    const pet = livingPet(p.id);
+    if (log.hp_given && pet?.status === "alive") db.query("UPDATE pets SET hp = MAX(0, hp - ?) WHERE id = ?").run(log.hp_given, pet.id);
+    db.query("DELETE FROM reward_events WHERE profile_id = ? AND kind IN ('growth', 'hp') AND ref_id = ?").run(p.id, `log:${log.id}`);
+    db.query("UPDATE detected_activities SET status = 'pending', log_id = NULL WHERE profile_id = ? AND log_id = ?").run(p.id, log.id);
+    db.query("DELETE FROM logs WHERE id = ?").run(log.id);
+    return { status: 200 as const, undone: log.id, ...homeState(p, t) };
+  });
+}
+
 // ---------- Moods ----------
 
-export type MoodInput = { mood: string; intensity: number; note: string | null; tags: string[] };
+export type MoodInput = { mood: string; intensity: number; note: string | null; tags: string[]; share_weather?: boolean };
 
 export function createMood(profileId: number, input: MoodInput) {
   return withSettled(profileId, (p, t) => {
     const unlocked: Unlocked = { colours: [], items: [] };
-    const { id } = db.query<{ id: number }, [number, string, number, string | null, string, string]>(
-      "INSERT INTO moods (profile_id, mood, intensity, note, tags, source, logged_at) VALUES (?, ?, ?, ?, ?, 'user', ?) RETURNING id",
-    ).get(p.id, input.mood, input.intensity, input.note, JSON.stringify(input.tags), iso(t))!;
+    const { id } = db.query<{ id: number }, [number, string, number, string | null, string, string, number]>(
+      "INSERT INTO moods (profile_id, mood, intensity, note, tags, source, logged_at, share_weather) VALUES (?, ?, ?, ?, ?, 'user', ?, ?) RETURNING id",
+    ).get(p.id, input.mood, input.intensity, input.note, JSON.stringify(input.tags), iso(t), input.share_weather === false ? 0 : 1)!;
 
     // Low check-in (PRD F08): Sad / Stressed / Angry at 4–5 → 72 h hard-time shield (TRD §5.2).
     const low = ["sad", "stressed", "angry"].includes(input.mood) && input.intensity >= 4;

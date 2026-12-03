@@ -1,11 +1,12 @@
 // Care Circle P0-lite (prompt 4-D; PRD F07; TRD §8, §12; App Flow S18–S20; Backend Schema §4 rules 4 and 7).
 //
 // Friends see only friend_cards_full (username, pet name, colour, look, vibe weather, last check-in): never HP,
-// stress, notes, chats, memories or causes. Friends are added only by exact username search (no invite links or
-// QR). NO nudge is ever sent by the server on its own: only POST /api/nudges, after the user taps (TRD §8).
+// stress, notes, chats, memories or causes. Friends are added only by exact username or a typed friend code
+// (UI · C44, 3 Dec; still no invite links or QR). NO nudge is ever sent by the server on its own: only POST /api/nudges, after the user taps (TRD §8).
 // Demo accounts are isolated from real ones (PRD D17): neither can find or befriend the other.
 import { db, writeTx } from "./db";
-import { iso, localDate, now } from "./clock";
+import { inQuietHours, iso, localDate, now } from "./clock";
+import { randomInt } from "node:crypto";
 import { giveHpIn } from "./care";
 import { withSettled } from "./hp";
 
@@ -61,12 +62,64 @@ export function searchUser(viewerId: number, username: unknown) {
   return { status: 200 as const, user: { username: u.username, pet: pet ? { name: pet.name, colour: pet.colour } : null, relation } };
 }
 
-/** POST /api/friends/request { username } */
-export function requestFriend(viewerId: number, username: unknown) {
+// ---------- Friend code (UI · C44): "BOBO-7K2Q", typed by hand, never a link or QR ----------
+
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0 / O / 1 / I
+const CODE_RE = /^(?:BOBO-?)?([A-HJ-NP-Z2-9]{4})$/;
+const CODE_FAILS_PER_HOUR = 10; // guessing codes would let someone find accounts
+const codeFails = new Map<number, number[]>(); // one server process: memory is enough (like the sign-in limit)
+
+const newCode = () => `BOBO-${Array.from({ length: 4 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("")}`;
+
+function setNewCode(profileId: number): string {
+  for (;;) {
+    const code = newCode();
+    const r = db.query("UPDATE profiles SET friend_code = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM profiles WHERE friend_code = ?1)").run(code, profileId);
+    if (r.changes) return code;
+  }
+}
+
+/** The user's code, made the first time it is needed. */
+export function friendCode(profileId: number): string {
+  const row = db.query<{ friend_code: string | null }, [number]>("SELECT friend_code FROM profiles WHERE id = ?").get(profileId);
+  return row?.friend_code ?? writeTx(() => setNewCode(profileId));
+}
+
+/** POST /api/me/friend-code: a new code; the old one stops working. */
+export function regenerateFriendCode(profileId: number) {
+  return { status: 200 as const, friend_code: writeTx(() => setNewCode(profileId)) };
+}
+
+function codeLimited(viewerId: number, failed: boolean): boolean {
+  const t = Date.now();
+  const times = (codeFails.get(viewerId) ?? []).filter((x) => t - x < 3600_000);
+  if (failed) times.push(t);
+  codeFails.set(viewerId, times);
+  return times.length >= CODE_FAILS_PER_HOUR;
+}
+
+function findByCode(viewer: Who, code: unknown): Who | null {
+  const m = typeof code === "string" ? CODE_RE.exec(code.trim().toUpperCase()) : null;
+  if (!m) return null;
+  const u = db.query<Who, [string]>(
+    "SELECT u.id, u.username, p.is_demo FROM users u JOIN profiles p ON p.id = u.id WHERE p.friend_code = ?",
+  ).get(`BOBO-${m[1]}`);
+  return u && u.is_demo === viewer.is_demo ? u : null;
+}
+
+/** POST /api/friends/request { username } or { code } */
+export function requestFriend(viewerId: number, username: unknown, code?: unknown) {
+  if (code !== undefined && codeLimited(viewerId, false)) return fail(429, "Too many tries. Try again in an hour.");
   return writeTx(() => {
     const viewer = who(viewerId)!;
-    const u = findByUsername(viewer, username);
-    if (!u || u.id === viewerId) return fail(404, NOT_FOUND, "username");
+    const u = code !== undefined ? findByCode(viewer, code) : findByUsername(viewer, username);
+    if (!u || u.id === viewerId) {
+      if (code !== undefined) {
+        if (codeLimited(viewerId, true)) return fail(429, "Too many tries. Try again in an hour.");
+        return fail(404, "No one with that username or code.", "code");
+      }
+      return fail(404, NOT_FOUND, "username");
+    }
     if (pairRow(viewerId, u.id)) return fail(409, "You've already asked, or you're already friends.");
     if (friendCount(viewerId) >= MAX_FRIENDS) return fail(409, FULL);
     db.query("INSERT INTO friendships (requester_id, addressee_id, status) VALUES (?, ?, 'pending')").run(viewerId, u.id);
@@ -131,7 +184,8 @@ function rateLimited(senderId: number): boolean {
  */
 export function sendNudge(senderId: number, body: Record<string, unknown>) {
   const type = body.type;
-  if (type !== "hug" && type !== "talk" && type !== "hard_day") return fail(400, "Choose a hug, Want to talk? or a hard-day note.", "type");
+  // Cheer up (UI · C43) works like a hug: same friendship check, same 3-a-day energy limit.
+  if (type !== "hug" && type !== "cheer" && type !== "talk" && type !== "hard_day") return fail(400, "Choose a hug, Cheer up, Want to talk? or a hard-day note.", "type");
   const names = type === "hard_day" ? body.to : [body.to];
   if (!Array.isArray(names) || names.length < 1 || names.length > MAX_FRIENDS || (type !== "hard_day" && typeof body.to !== "string")) {
     return fail(400, type === "hard_day" ? "Pick at least one friend." : "Choose a friend.", "to");
@@ -150,7 +204,7 @@ export function sendNudge(senderId: number, body: Record<string, unknown>) {
     // Settle the friend first, in one transaction with their nudge and its HP (their clock, their day).
     withSettled(target.id, (p, t) => {
       let given = 0;
-      if (type === "hug") {
+      if (type === "hug" || type === "cheer") {
         const day = localDate(t, p.timezone);
         for (let slot = 1; slot <= HUGS_PER_DAY && !given; slot++) {
           const fresh = db.query("INSERT INTO reward_events (profile_id, kind, ref_id, amount, created_at) VALUES (?, 'hp', ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id")
@@ -169,7 +223,7 @@ export function sendNudge(senderId: number, body: Record<string, unknown>) {
       hpGiven = given;
     });
   }
-  return { status: 201 as const, sent: targets.length, ...(type === "hug" ? { hp_given: hpGiven } : {}) };
+  return { status: 201 as const, sent: targets.length, ...(type === "hug" || type === "cheer" ? { hp_given: hpGiven } : {}) };
 }
 
 const viewerNow = (id: number) => {
@@ -182,6 +236,12 @@ export function pollNudges(viewerId: number, since: string | null) {
   const t = viewerNow(viewerId);
   if (since === null) return { status: 200 as const, nudges: [], now: iso(t) }; // the first call just gets a cursor
   if (Number.isNaN(Date.parse(since))) return fail(400, "Invalid request.", "since");
+  // Quiet hours with "Let friends' hugs through" off (UI · C48): hold everything; the cursor stays put, so the
+  // nudges arrive when quiet hours end. The energy itself was already given when the hug was sent.
+  const q = db.query<{ timezone: string; quiet_start: string; quiet_end: string; quiet_days: string; quiet_hugs_through: number }, [number]>(
+    "SELECT timezone, quiet_start, quiet_end, quiet_days, quiet_hugs_through FROM profiles WHERE id = ?",
+  ).get(viewerId)!;
+  if (!q.quiet_hugs_through && inQuietHours(t, q)) return { status: 200 as const, nudges: [], now: iso(Date.parse(since)), held: true };
   const nudges = db.query<{ id: number; type: string; from: string; created_at: string; hp_given: number; read_at: string | null }, [number, string, string]>(
     `SELECT n.id, n.type, u.username AS "from", n.created_at, n.hp_given, n.read_at
        FROM nudges n JOIN users u ON u.id = n.from_profile_id
@@ -205,4 +265,28 @@ export function markNudgeRead(viewerId: number, id: number) {
   const r = db.query("UPDATE nudges SET read_at = COALESCE(read_at, ?) WHERE id = ? AND to_profile_id = ?")
     .run(iso(viewerNow(viewerId)), id, viewerId);
   return r.changes ? { status: 200 as const } : fail(404, "Not found.");
+}
+
+// ---------- Friend's garden (UI · C43, S29) ----------
+
+/** GET /api/friends/:username/garden: an accepted friend only. Pet look, shared mood weather, tombs without cause. */
+export function friendGarden(viewerId: number, username: string) {
+  const viewer = who(viewerId)!;
+  const u = findByUsername(viewer, username);
+  if (!u || !isFriend(viewerId, u.id)) return fail(404, "That person isn't in your Care Circle.");
+  const card = db.query<{ pet_name: string | null; colour: string | null; pet_status: string | null; vibe: string | null; last_check_in: string | null }, [number, number]>(
+    "SELECT pet_name, colour, pet_status, vibe, last_check_in FROM friend_cards_full WHERE viewer_id = ? AND friend_id = ?",
+  ).get(viewerId, u.id)!;
+  const memorials = db.query<{ id: number; name: string; colour: string; born_at: string; died_at: string; flowers: number }, [number]>(
+    `SELECT m.id, m.name, m.colour, m.born_at, m.died_at, (SELECT count(*) FROM flowers f WHERE f.memorial_id = m.id) AS flowers
+       FROM memorials m WHERE m.profile_id = ? ORDER BY m.died_at DESC, m.id DESC`,
+  ).all(u.id);
+  return {
+    status: 200 as const,
+    username: u.username,
+    pet: card.pet_name ? { name: card.pet_name, colour: card.colour, status: card.pet_status } : null,
+    vibe: card.vibe,
+    last_check_in: card.last_check_in,
+    memorials,
+  };
 }

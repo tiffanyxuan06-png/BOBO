@@ -64,9 +64,9 @@ describe("POST /api/rest-mode", () => {
   test("twice in one month → the second is refused", async () => {
     setSystemTime(new Date("2026-11-30T04:00:00.000Z"));
     const u = await newUser();
-    const first = await call("POST", "/api/rest-mode", { action: "start", days: 2 }, u.cookie);
+    const first = await call("POST", "/api/rest-mode", { action: "start", days: 3 }, u.cookie);
     expect(first.status).toBe(200);
-    expect(first.body.rest).toEqual({ from: "2026-11-30T04:00:00.000Z", to: "2026-12-02T04:00:00.000Z" });
+    expect(first.body.rest).toEqual({ from: "2026-11-30T04:00:00.000Z", to: "2026-12-03T04:00:00.000Z" });
     expect((await call("POST", "/api/rest-mode", { action: "end" }, u.cookie)).status).toBe(200);
     const second = await call("POST", "/api/rest-mode", { action: "start", days: 1 }, u.cookie);
     expect(second.status).toBe(409);

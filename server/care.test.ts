@@ -292,8 +292,10 @@ describe("GET /api/me", () => {
     expect(me.pet).toMatchObject({ hp: 20, revives_left: 3, status: "alive", warning: 20, colour: "ginger", name: "BOBO" });
     expect(me.settings).toEqual({
       timezone: "Asia/Kuala_Lumpur", quiet_start: "23:00", quiet_end: "08:00", memory_mode: "ask",
+      quiet_days: [0, 1, 2, 3, 4, 5, 6], quiet_hugs_through: true, follow_focus: false,
       music_on: true, sfx_on: true, reduced_motion: false,
-      reminders: { meal: true, water: true, rest: true, sleep_winddown: true, checkin: true },
+      accessory: null, accessories: expect.any(Array), watch_pack: "everyday", // UI · C47–C52
+      reminders: { meal: true, water: true, rest: true, sleep_winddown: true, checkin: true, walk: true },
     });
     expect(me.growth).toEqual({ points: 0, level: 0, next_at: 30, colours: [], accessories: [] });
     expect(me.quests).toHaveLength(3);
@@ -332,8 +334,10 @@ describe("PATCH /api/settings (allow-list)", () => {
     expect(r.status).toBe(200);
     expect(r.body.settings).toEqual({
       timezone: "Asia/Singapore", quiet_start: "22:30", quiet_end: "07:00", memory_mode: "manual",
+      quiet_days: [0, 1, 2, 3, 4, 5, 6], quiet_hugs_through: true, follow_focus: false,
       music_on: false, sfx_on: false, reduced_motion: true,
-      reminders: { meal: false, water: true, rest: true, sleep_winddown: true, checkin: false },
+      accessory: null, accessories: expect.any(Array), watch_pack: "everyday",
+      reminders: { meal: false, water: true, rest: true, sleep_winddown: true, checkin: false, walk: true },
     });
     expect(count("SELECT count(*) n FROM reminders WHERE profile_id = ? AND enabled = 0", u.id)).toBe(2);
   });

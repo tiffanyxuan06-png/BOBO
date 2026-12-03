@@ -2,7 +2,8 @@
 // Times are milliseconds since the epoch inside the engines; ISO-8601 UTC text in the database.
 
 type ClockProfile = { is_demo: number | boolean; clock_offset_ms: number };
-type QuietProfile = { timezone: string; quiet_start: string; quiet_end: string };
+// quiet_days (UI · C48): JSON list of weekdays 0 (Sun) – 6 (Sat) the quiet period STARTS on; missing = every day.
+type QuietProfile = { timezone: string; quiet_start: string; quiet_end: string; quiet_days?: string | null };
 
 /** Real time, plus the fast-forward offset for demo profiles only. Real users always have offset 0. */
 export function now(p: ClockProfile): Date {
@@ -37,8 +38,15 @@ export function inQuietHours(ms: number, p: QuietProfile): boolean {
   const start = toMinutes(p.quiet_start);
   const end = toMinutes(p.quiet_end);
   if (start === end) return false;
-  const m = localParts(ms, p.timezone).minutes;
-  return start < end ? m >= start && m < end : m >= start || m < end;
+  const { year, month, day, minutes: m } = localParts(ms, p.timezone);
+  const inside = start < end ? m >= start && m < end : m >= start || m < end;
+  if (!inside || !p.quiet_days) return inside;
+  const days = JSON.parse(p.quiet_days) as number[];
+  if (days.length === 7) return true;
+  // The morning part of an overnight period belongs to the evening it started on (yesterday).
+  const startedYesterday = start > end && m < end;
+  const weekday = (new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))).getUTCDay() + (startedYesterday ? 6 : 0)) % 7;
+  return days.includes(weekday);
 }
 
 /** `ms` itself if it is outside quiet hours, otherwise the moment those quiet hours end. */

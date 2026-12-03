@@ -16,6 +16,7 @@ import { livingPet, petView, settle, withSettled } from "./hp";
 import { comfortPrompt, systemPrompt, splitEmoteTag, type EmoteTag } from "./prompts";
 import { rankMemories, retrieve } from "./rag";
 import { activeReminderLine } from "./reminders";
+import { stressLevel } from "./body";
 import { BACKUP_LABEL, backupReply, checkCareReply, checkReply, FIXED } from "./replies";
 import { riskCheck } from "./risk_check";
 import { callModel, type Message } from "./runpod";
@@ -77,7 +78,7 @@ function buildContext(userId: number, text: string): { system: string; history: 
   const stress = db.query<{ stress: number }, [number, string]>(
     "SELECT stress FROM body_signals WHERE profile_id = ? AND stress IS NOT NULL AND measured_at <= ? ORDER BY measured_at DESC LIMIT 1",
   ).get(userId, iso(t));
-  const level = !stress ? "no data" : stress.stress <= 25 ? "relaxed" : stress.stress <= 50 ? "steady" : stress.stress <= 75 ? "busy" : "high";
+  const level = !stress ? "no data" : stressLevel(stress.stress);
   const moods = db.query<{ mood: string; intensity: number }, [number, string]>(
     "SELECT mood, intensity FROM moods WHERE profile_id = ? AND logged_at <= ? ORDER BY logged_at DESC LIMIT 3",
   ).all(userId, iso(t));
@@ -227,13 +228,25 @@ function save(userId: number, text: string, o: Outcome) {
       .get(userId, iso(t - STRONG_MOOD_MS), iso(t));
     // Only in Ask Before Saving mode (PRD F08; off and manual never suggest). Nothing is saved here: the
     // app shows Save / Edit / Not now, and only Save calls POST /api/memories.
-    const suggest = o.kind === "ai" && !o.care && memoryMode === "ask" && (MEMORY_PATTERN.test(text) || strongMood);
+    const meaningful = o.kind === "ai" && !o.care && memoryMode === "ask" && (MEMORY_PATTERN.test(text) || strongMood);
+    // "Everything you share" (UI · C50, opt-in): the same moments are saved at once instead of asked about.
+    // Never from safety or care mode (o.care), never from backup replies.
+    const everything = meaningful && !!(db.query("SELECT memory_everything AS e FROM profiles WHERE id = ?").get(userId) as { e: number }).e;
+    const suggest = meaningful && !everything;
+    let saved: { id: number; title: string } | null = null;
+    if (everything) {
+      saved = db.query<{ id: number; title: string }, [number, string, string, string, number, string, string]>(
+        `INSERT INTO memories (profile_id, title, text, memory_date, source_message_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, title`,
+      ).get(userId, memoryTitle(text), text.trim().slice(0, 200), localDate(t, p.timezone), userMessage.id, iso(t), iso(t));
+    }
     return {
       reply: o.reply,
       kind: o.kind,
       emote: o.emote,
       ...(o.kind === "backup" && { label: BACKUP_LABEL }),
       ...(o.care && { safety_mode: true, card: o.care }),
+      ...(saved && { memory_saved: saved }),
       ...(suggest && { memory_suggestion: { summary: text.trim().slice(0, 200), title: memoryTitle(text), message_id: userMessage.id } }),
       pet: petView(userId),
     };

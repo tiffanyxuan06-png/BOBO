@@ -4,7 +4,8 @@
 // the write lock before the pet is read, so phone + watch requests at the same moment can never take
 // a day's HP twice (Backend Schema transaction rule 1). Nothing inside awaits.
 //
-// Quiet hours DELAY, never cancel: a window's loss is computed normally, but no HP is deducted (and
+// Quiet hours DELAY, never cancel (kept by the user, 3 Dec 2026: it already meets the canvas line "BOBO never
+// loses energy during quiet hours"; quiet days come from profiles.quiet_days, UI · C48): a window's loss is computed normally, but no HP is deducted (and
 // no faint, death or warning happens) while now(user) is inside quiet hours. Held rows have
 // applied_at = null and are applied in order by the first settle after quiet hours end. A faint or
 // death that falls inside quiet hours is dated at the moment those quiet hours end.
@@ -19,7 +20,7 @@ const WAKE_HP = 60;
 
 type Profile = {
   id: number; is_demo: number; clock_offset_ms: number;
-  timezone: string; quiet_start: string; quiet_end: string;
+  timezone: string; quiet_start: string; quiet_end: string; quiet_days: string;
   rest_from: string | null; rest_to: string | null; rest_used_month: string | null; shield_until: string | null;
 };
 type Pet = {
@@ -32,7 +33,7 @@ type Result<R extends string> = { ok: true } | { ok: false; reason: R };
 
 const loadProfile = (id: number) =>
   db.query<Profile, [number]>(
-    `SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end,
+    `SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end, quiet_days,
             rest_from, rest_to, rest_used_month, shield_until
        FROM profiles WHERE id = ?`,
   ).get(id);
@@ -249,10 +250,12 @@ export function wake(profileId: number): boolean {
   });
 }
 
-// ---------- Rest mode (TRD §5.2: one block of up to 3 days per calendar month) ----------
+// ---------- Rest mode (UI · C49: 1, 3 or 7 days; one start per calendar month until U2 is settled) ----------
+
+export const REST_DAYS = [1, 3, 7] as const;
 
 export function startRest(profileId: number, days: number): Result<"bad_days" | "no_profile" | "already_on" | "used_this_month"> {
-  if (!Number.isInteger(days) || days < 1 || days > 3) return { ok: false, reason: "bad_days" };
+  if (!(REST_DAYS as readonly number[]).includes(days)) return { ok: false, reason: "bad_days" };
   return writeTx(() => {
     const p = loadProfile(profileId);
     if (!p) return { ok: false, reason: "no_profile" } as const;

@@ -76,7 +76,7 @@ describe("GET /api/me → normalizeMe (the 2-B shape)", () => {
     const { api, id } = await newUser();
     db.query("INSERT INTO body_signals (profile_id, measured_at, stress, source) VALUES (?, ?, 60, 'demo')").run(id, new Date(Date.now() - 60_000).toISOString());
     const m = normalizeMe(await api.me());
-    expect(m.stress_level).toBe("busy");
+    expect(m.stress_level).toBe("steady"); // 5 bands (UI · C52): 41–60 steady
     expect(m.has_watch_data).toBe(true);
   });
 });

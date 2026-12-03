@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { migrate } from "./migrate";
 
 // DATABASE_URL is set in deployment (persisted under /app/data); locally we fall back to ./data.
 const dbPath = process.env.DATABASE_URL || join(import.meta.dir, "..", "data", "bobo.db");
@@ -42,6 +43,8 @@ db.exec(`
 // BOBO's tables (Backend Schema v1.1 §6), after Santai's. Every statement uses IF NOT EXISTS,
 // so this is safe on every start. Never edit schema.sql by hand: it is copied unchanged from the doc.
 db.exec(readFileSync(join(import.meta.dir, "schema.sql"), "utf8"));
+// UI/UX sync additions (3 Dec 2026), applied once on top of schema.sql.
+migrate(db);
 
 // Accounts created before profiles existed (e.g. the V14 redeploy test account) get their
 // default profile, so there is never a user without a profile (transaction rule 6).

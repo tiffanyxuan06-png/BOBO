@@ -218,11 +218,11 @@ describe("stress slider changes BOBO within 1 s", () => {
     expect(performance.now() - t0).toBeLessThan(1000);
     expect(r.status).toBe(200);
     expect(r.body.stress).toMatchObject({ level: "high", value: 90 });
-    for (const [value, level] of [[10, "relaxed"], [40, "steady"], [60, "busy"]] as const) {
+    for (const [value, level] of [[10, "relaxed"], [40, "calm"], [60, "steady"], [70, "busy"]] as const) { // 5 bands (UI · C52)
       expect((await call("POST", "/api/demo/stress", { value }, cookie)).body.stress.level).toBe(level);
     }
     const row = db.query("SELECT source, stress FROM body_signals WHERE profile_id = ? ORDER BY id DESC LIMIT 1").get(idOf("aina")) as any;
-    expect(row).toEqual({ source: "demo", stress: 60 });
+    expect(row).toEqual({ source: "demo", stress: 70 });
   });
 
   test("the front-end store shows BOBO's new face (28 anxious) within 1 s of the slider", async () => {

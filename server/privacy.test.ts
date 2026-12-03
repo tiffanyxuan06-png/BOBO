@@ -195,7 +195,7 @@ describe("rest mode state for Me > Rest mode", () => {
     at(NOON);
     const u = await newUser();
     expect((await call("GET", "/api/me", undefined, u.cookie)).body.rest).toEqual({ active_until: null, used_this_month: false });
-    await call("POST", "/api/rest-mode", { action: "start", days: 2 }, u.cookie);
+    await call("POST", "/api/rest-mode", { action: "start", days: 3 }, u.cookie);
     const r = (await call("GET", "/api/me", undefined, u.cookie)).body.rest;
     expect(r.used_this_month).toBe(true);
     expect(Date.parse(r.active_until)).toBeGreaterThan(Date.parse(NOON));

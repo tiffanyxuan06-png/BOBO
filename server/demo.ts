@@ -100,7 +100,7 @@ function insertWatchWeek(profileId: number, account: Account, t: number, timeZon
   return rows;
 }
 
-const OWNED_TABLES = ["logs", "body_signals", "moods", "reminders", "quests", "reward_events", "messages", "memories", "replays"] as const;
+const OWNED_TABLES = ["logs", "body_signals", "moods", "reminders", "custom_reminders", "detected_activities", "quests", "reward_events", "messages", "memories", "replays"] as const;
 
 /** Delete every row the account owns. Table names come from the fixed list above, never from a request. */
 function deleteOwned(profileId: number): void {
@@ -119,6 +119,9 @@ function resetProfile(profileId: number, account: Account, tz: string, t: number
        rest_from = NULL, rest_to = NULL, rest_used_month = NULL, shield_until = NULL, safety_mode = 0,
        growth_points = ?, unlocked_colours = ?, unlocked_accessories = '[]', stress_checks_on = NULL, stress_checks_count = 0,
        daily_prompt_dismissed_on = NULL, memory_mode = 'ask', music_on = 1, sfx_on = 1, reduced_motion = 0, mode = NULL,
+       quiet_days = '[0,1,2,3,4,5,6]', quiet_hugs_through = 1, follow_focus = 0, memory_everything = 0, accessory = NULL,
+       watch_pack = 'everyday', display_name = NULL, avatar_letter = NULL, featured_memorial_id = NULL,
+       devices = '{"connected":true,"sleep":true,"heart":true,"steps":true,"workouts":true}',
        updated_at = ?
      WHERE id = ?`,
   ).run(localDate(Date.now(), RESET_TZ), tz, account.growth_points, JSON.stringify(COLOURS.slice(0, reached)), iso(t), profileId);

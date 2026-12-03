@@ -19,7 +19,7 @@ This TRD says **how** BOBO is built. The PRD says **what** and **why**; when the
 
 | Area | Old TRD | Now (follows the canvas) | Section |
 | --- | --- | --- | --- |
-| Quiet hours | Delay held HP loss | **Protect:** the quiet-hour part of a window costs 0 HP; days of week; hugs-through option | 0, 5.2 |
+| Quiet hours | Delay held HP loss | **Delay stays** (user decision, 3 Dec); adds days of the week (`quiet_days`) and a hugs-through option (`quiet_hugs_through`: off holds nudges during quiet hours) | 0, 5.2, 8 |
 | Rest mode | Up to 3 days, once a month | **1, 3 or 7 days**, chosen; end any time; reminders pause; no monthly limit on the canvas (flagged, U2) | 5.2 |
 | Stress levels | 4 bands | **5 bands:** 0–20 Relaxed, 21–40 Calm, 41–60 Steady, 61–80 Busy, 81–100 High | 5.6 |
 | Reminders | 4 replies incl. Chat; Later 15/30/60 | Done / Not yet / Later (30 min) on phone, Done / Later on watch; types incl. short walk and custom; skipped while a workout is detected | 5.7 |
@@ -34,11 +34,11 @@ This TRD says **how** BOBO is built. The PRD says **what** and **why**; when the
 | Profile / Settings | Me tab | Friends tab replaces More; Profile from avatar (no streak); Settings groups S14a–h; Devices S28 simulated | 10, 11 |
 | Watch | Pet, HP, reminder, hug | The 7 watch features + sticker packs (simulator) | 8, 11 |
 
-### Quiet hours (superseded 3 Dec: now Protect, see the table above; kept for history)
+### Quiet hours (approved fix, PRD F14; still the rule after 3 Dec, with quiet days)
 
 | Protection | Rule |
 | --- | --- |
-| Quiet hours | **Protect [UI].** The part of a window inside quiet hours costs 0 HP (a window wholly inside costs 0; a partly covered window is scored only on the uncovered part); nothing is held. Old rule, kept for history: **Delay.** Never cancel a 24 h window. The window's missing updates and `hp_lost` (max 40) are computed normally; if the window ends inside quiet hours, the row is stored with `applied_at = null` and HP is not changed. The first `settle` after quiet hours end applies all held rows in order (each still max 40), then checks faint |
+| Quiet hours | **Delay.** Never cancel a 24 h window. The window's missing updates and `hp_lost` (max 40) are computed normally; if the window ends inside quiet hours, the row is stored with `applied_at = null` and HP is not changed. The first `settle` after quiet hours end applies all held rows in order (each still max 40), then checks faint |
 | Rest mode | **Protect.** A window that overlaps rest mode costs 0 HP; also pauses the revive countdown |
 | Hard-time shield | **Protect.** A window that overlaps the 72 h shield costs 0 HP |
 
@@ -160,12 +160,12 @@ function settle(user, pet) {
     }
   }
   if (pet.status === 'fainted' && t >= pet.fainted_at + 24h && !pet.woke) die(user, pet);
-  // [UI] quiet hours now protect: overlaps(ws, we, quietPeriods(user)) is added to w.protected (pro-rated, see section 0); no held rows
+  applyQuietHoursDelay(user, pet, t);   // see section 0; quiet days from profiles.quiet_days
 }
 ```
 
 - **Care actions recover HP** through `giveHp(user, action)`, using the PRD table: meal +20, sleep +20, exercise +20 (once a day), rest +10, water +10, mood check-in +10 (each at most once per 3 h), chat +5 (once a day), hug +10 (up to 3 a day). Extra taps save the log with `hp_given = 0`. HP is clamped to 100.
-- **Quiet hours (protect, UI · 3 Dec):** windows overlapping quiet hours cost 0 for the covered part; `hp_windows.applied_at` is always set. Days of week come from `quiet_days`; if `quiet_hugs_through` is on, hugs still arrive and give HP. *Old rule (delay):* a window that ends while `t` is inside quiet hours is stored with its computed `hp_lost` but `applied_at = null`; HP is not changed. The first `settle` after quiet hours end applies held rows in order (each max 40), then checks faint. Faint, death and warning banners are never shown during quiet hours. Rest mode and the shield (protect) still make an overlapping window cost 0.
+- **Quiet hours (delay; days of the week from `quiet_days`, UI · C48):** a window that ends while `t` is inside quiet hours is stored with its computed `hp_lost` but `applied_at = null`; HP is not changed. The first `settle` after quiet hours end applies held rows in order (each max 40), then checks faint. Faint, death and warning banners are never shown during quiet hours. Rest mode and the shield (protect) still make an overlapping window cost 0.
 - **Warnings** are derived, not stored: the 40% banner when `hp <= 40`, the 20% banner when `hp <= 20` (not shown during quiet hours).
 - **Hard-time shield:** `shield_until = now(user) + 72h` on a low check-in (sad / stressed / angry at intensity 4–5) or when safety mode starts. The F13 "stressed" chip saves intensity 3, so it never starts the shield.
 - **Rest mode [UI · C49]:** `POST /api/rest-mode { action: 'start', days: 1|3|7 }` sets `rest_until = now + days`; `{ action: 'end' }` ends it. Reminders pause while resting. The canvas shows no monthly limit; until U2 is settled the server keeps one start per calendar month (`profiles.rest_used_month`). Rest mode is started and ended by `POST /api/rest-mode` (built in Phase 2).
@@ -190,7 +190,7 @@ function causeOfDeath(pet) {
 
 ### 5.4 Growth and colours (F02, F06)
 
-- **[UI · C51]** Accessories unlock by level: Party hat (Lv 1), Glasses (Lv 4), Scarf (Lv 6), Bow (Lv 7), Crown (Lv 8); colours Honey (default), Cream, Cocoa, Peach, Mint unlock together by the silent 14-login-day rule. `PATCH /api/settings { colour, accessory }` rejects locked ones with 403.
+- **[UI · C51]** Accessories unlock by level: Party hat (from the start), Glasses (Lv 4), Scarf (Lv 6), Bow (Lv 7), Crown (Lv 7, the top level); colours Honey (default), Cream, Cocoa, Peach, Mint unlock together by the silent 14-login-day rule. `PATCH /api/settings { colour, accessory }` rejects locked ones with 403.
 - Points: quest done 10, mood check-in 5, log 2. Each award is written to `reward_events` first with `INSERT … ON CONFLICT DO NOTHING RETURNING id`; growth, HP or items are added **only if a row came back**, in the same transaction (NFR07). Flowers and the 3-a-day hug reward use the same pattern; the AI budget row is locked and updated in one statement.
 - Level thresholds: 30, 80, 150, 250, 400, 600, 850. Crossing a threshold adds the next of the 7 tints to `profiles.unlocked_colours` (no sound). Growth never decreases.
 - The demo seed sets growth to 70 (colour 1 already unlocked), so a quest during the demo unlocks the next colour live (at 80).
@@ -209,7 +209,7 @@ function causeOfDeath(pet) {
 ### 5.7 Reminders (F03)
 
 - No push notifications. `GET /api/me` returns due reminders: enabled, schedule time passed today, not answered today (`reminders.last_response_at` before today's local midnight), `snooze_until` passed, not in quiet hours.
-- Types **[UI · C33]**: meal, water, mood, wind_down, walk and `custom` (label ≤ 30 chars, time). `POST /api/reminders` adds a custom one; `DELETE /api/reminders/:id` removes custom ones only.
+- Types **[UI · C33]**: meal, water, mood, wind_down, walk and `custom` (label ≤ 30 chars, time). `POST /api/reminders` adds a custom one (stored in `custom_reminders`); `DELETE /api/reminders/custom/:id` removes it.
 - Replies **[UI · C32]**: `done` → saves the matching log and returns a reaction (`{ emote, text }`); `not_yet` → returns one follow-up question and a smaller step; `later` → `snooze_until = now + 30 min`. `chat` is no longer a card reply (still accepted for older clients).
 - **Smart [UI · C34]:** a due reminder is held while a workout block covers `now(user)` (demo watch data) and while rest mode is on.
 - Reminder and AI text is checked against the **shaming word list** in tests.
@@ -333,8 +333,8 @@ if (est_spend_usd >= AI_KILL_AT_USD) { enabled = false; auto_killed_at = now(); 
 - **Hard-day nudge:** only sent by `POST /api/nudges { type: 'hard_day', to: [...] }` after the user taps a friend in S19. **No server code sends nudges on its own** (no trigger from stress or AI).
 - **What friends can read:** `GET /api/friends` returns each friend's username, pet name, colour, current look, vibe weather and last check-in time. It never returns stress, HRV, HP, chats, memories or causes.
 - **Search:** `GET /api/users/search?username=` → exact match only, returns username and pet look; max 8 friends.
-- **Friend code [UI · C44]:** each profile has a random 6-character code (`profiles.friend_code`, unique, no 0/O/1/I). `POST /api/friends/request { code }` works like a username request. A code is not a link or QR; it can be regenerated from Profile (`POST /api/me/friend-code`).
-- **Friend's garden [UI · C43]:** `GET /api/friends/:id/garden` returns the friend's pet look, mood weather (only if they shared it) and their memorial list (names, dates, flower counts, **no cause**). **Cheer up** is `POST /api/nudges { type: 'cheer' }` with the same friendship check and the hug reward limit.
+- **Friend code [UI · C44]:** each profile has a code like `BOBO-7K2Q` (4 random characters, `profiles.friend_code`, unique, no 0/O/1/I; typed with or without `BOBO-`, any case; 10 wrong codes an hour → 429). `POST /api/friends/request { code }` works like a username request. A code is not a link or QR; it can be regenerated from Profile (`POST /api/me/friend-code`).
+- **Friend's garden [UI · C43]:** `GET /api/friends/:username/garden` returns the friend's pet look, mood weather (only if they shared it) and their memorial list (names, dates, flower counts, **no cause**). **Cheer up** is `POST /api/nudges { type: 'cheer' }` with the same friendship check and the hug reward limit.
 - **Watch simulator [UI · C52]:** reads `GET /api/watch` (pet look, HP in 10 segments, revive stars, stress level and face, next reminder, today's steps / sleep / workout, detected activity) and writes through the same routes as the phone (`/api/logs`, `/api/reminders/:id/respond`, `/api/nudges`, `/api/detected/:id`). The sticker pack choice is a setting (`watch_pack`).
 
 ## 9. Accounts, sign-in and consent (F12, F15, T5)
@@ -390,14 +390,14 @@ All routes are JSON, need a session (except auth and health), call `settle` wher
 | `GET /api/admin/ai-budget` · `POST /api/admin/ai-budget/reset` | Team only (server-side allow-list of usernames) | §6.6 |
 | `GET /api/health` | Status for the day-1 check | — |
 | **Added 3 Dec (UI/UX, Phase 2)** | | |
-| `POST /api/reminders` · `DELETE /api/reminders/:id` | Custom reminders (label, time); only custom ones can be deleted | F03 |
+| `GET /api/reminders` · `POST /api/reminders` · `PATCH`/`DELETE /api/reminders/custom/:id` · `POST /api/reminders/custom/:id/respond` | Reminder settings and custom reminders (label ≤ 30, time; up to 6); only custom ones can be deleted | F03 |
 | `DELETE /api/logs/:id` | Undo a log within 10 s of saving; reverses its HP / growth through `reward_events` in one transaction | F01 |
 | `GET /api/body?range=day\|week\|month&date=` | Day / Week / Month views; month = daily averages, gaps stay gaps | F13 |
 | `GET /api/watch` | Watch simulator state (see §8) | F09 |
 | `GET /api/detected` · `POST /api/detected/:id { action: confirm\|dismiss }` | Detected workouts / sleep from watch data; confirm saves the log | F01, F09 |
 | `GET /api/devices` · `PATCH /api/devices` · `POST /api/devices/disconnect` | Simulated Apple Watch / Apple Health status and data toggles; disconnect stops demo data being read (rows kept until deleted) | F17 |
 | `GET /api/profile` · `PATCH /api/profile` · `POST /api/me/friend-code` | Profile card (no streak), name / avatar letter, friend code | F18, F07 |
-| `GET /api/friends/:id/garden` | Friend's garden (§8) | F07 |
+| `GET /api/friends/:username/garden` | Friend's garden (§8) | F07 |
 | `GET /api/memorials/garden` · `PATCH /api/memorials/garden { featured_id }` | Memorial garden: who rests on the stone, lasting flowers, left by friends | F14 |
 | `POST /api/memorials/:id/flowers` (changed) | Up to **8 flowers per person per day across all tombs**; each flower gets a lawn position; 429 with "8 flowers today. Come back tomorrow" | F14 |
 | `GET /api/recap?week=` | 4-slide weekly recap (week dates, mood word + 7-day strip + days checked in, memory titles, proud-of-you counts) | F11 |
@@ -476,7 +476,7 @@ Test types: **U** = unit test on engines (run with a fake `now`), **A** = API te
 | F14 | Protected windows cost nothing | Rest mode and shield windows → 0 loss; a window ending in quiet hours → HP unchanged until quiet hours end, then the held deduction (max 40) is applied and faint is checked | U |
 | F14 | Each revive uses a star; failed revive → tomb with right cause | Faint → revive + care → 60 HP; faint with no care for 24 h → dead; cause for meal-only, sleep-only and quiet cases | U |
 | F14 | Flowers persist; up to 8 a day **[UI]** | Send 9 flowers the same day across tombs → 8 rows, the 9th is 429; next day allowed | A |
-| F14 | Quiet hours protect **[UI]** | A window fully inside quiet hours → 0 loss; partly inside → scored on the uncovered part | U |
+| F14 | Quiet days **[UI]** | A night that is not a quiet day is not held; hugs-through off holds nudges without moving the poll cursor | A |
 | F14 | Rest 1/3/7 **[UI]** | Start rest for 7 days → fast-forward 6 days → HP unchanged; reminders not due | U + A |
 | F14 | Shield blocks HP loss | Low check-in → fast-forward 3 days → HP unchanged | U |
 | F14 | Shared cards and friends never see the cause | The memorial card PNG never contains the cause; the friend tomb route returns no cause field | M + A |
