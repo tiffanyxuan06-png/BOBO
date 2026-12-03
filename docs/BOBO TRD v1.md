@@ -392,7 +392,7 @@ All routes are JSON, need a session (except auth and health), call `settle` wher
 | **Added 3 Dec (UI/UX, Phase 2)** | | |
 | `GET /api/reminders` · `POST /api/reminders` · `PATCH`/`DELETE /api/reminders/custom/:id` · `POST /api/reminders/custom/:id/respond` | Reminder settings and custom reminders (label ≤ 30, time; up to 6); only custom ones can be deleted | F03 |
 | `DELETE /api/logs/:id` | Undo a log within 10 s of saving; reverses its HP / growth through `reward_events` in one transaction | F01 |
-| `GET /api/body?range=day\|week\|month&date=` | Day / Week / Month views; month = daily averages, gaps stay gaps | F13 |
+| `GET /api/body?range=day\|week\|month&date=` | Day / Week / Month views; month = daily averages, gaps stay gaps; each Week / Month day also has `cared` (a care log or a check-in that day) | F13 |
 | `GET /api/watch` | Watch simulator state (see §8) | F09 |
 | `GET /api/detected` · `POST /api/detected/:id { action: confirm\|dismiss }` | Detected workouts / sleep from watch data; confirm saves the log | F01, F09 |
 | `GET /api/devices` · `PATCH /api/devices` · `POST /api/devices/disconnect` | Simulated Apple Watch / Apple Health status and data toggles; disconnect stops demo data being read (rows kept until deleted) | F17 |

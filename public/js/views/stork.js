@@ -61,7 +61,7 @@ function nameForm({ api, state, store, navigate }) {
       else await api.petName(petNameFrom(input.value));
       state.has_pet = true;
       await store.load({ userId: state.user?.id }); // Home must not act on the old (dead) BOBO still in the store
-      navigate(firstTime ? "/preferences?first=1" : "/home", { replace: true });
+      navigate("/home", { replace: true });
     } catch (err) {
       if (err.field === "name") showFieldError(err.message);
       else {
@@ -79,6 +79,11 @@ function nameForm({ api, state, store, navigate }) {
       el("p", { class: "hint", id: "pet-name-hint" }, copy.stork.nameHint),
       fieldError,
     ]),
+    // Name suggestions (UI · NameBobo): a tap fills the box; the person can still type their own.
+    el("div", { class: "name-chips", role: "group", "aria-label": copy.stork.suggestions }, copy.stork.names.map((n) => el("button", {
+      class: "btn chip", type: "button",
+      onclick: () => { input.value = n; showFieldError(null); input.focus(); },
+    }, n))),
     colourRow(),
     formError,
     next,

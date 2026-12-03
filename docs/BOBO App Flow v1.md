@@ -374,7 +374,7 @@ Follows the PRD §4 demo script (2 min 50 s): stage Aina's phone + watch + Demo 
 | S11 Memories | Grey cards | "No memories yet. When something good happens, BOBO will ask if you want to save it." | "Couldn't load memories." + Retry |
 | S13 Replay | "Drawing your week…" | "Not enough this week yet. Log a few things and come back." | "Couldn't make the card." + Retry |
 | S22 Memorial | Grey tombs | "No tombs. Long may BOBO live 💛" | "Couldn't load the Memorial." + Retry |
-| S18 Care Circle | Grey cards | "No friends yet. Find a friend by username." | "Couldn't load friends." + Retry |
+| S18 Friends | Grey cards | "No friends yet. Add a friend by username or friend code." | "Couldn't load friends." + Retry |
 
 - **Offline taps** (logs, check-ins) are queued in the browser and sent when the network returns; the screen updates at once. Chat needs the network: "You're offline. BOBO will reply when you're back."
 - **Double taps** never give a reward twice (the server ignores repeats).

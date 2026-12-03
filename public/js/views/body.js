@@ -1,25 +1,25 @@
-// S16 Body (PRD F13; App Flow S16, §4 states). One day at a time (today and 6 days back): BOBO's line, the day's
-// numbers, the stress score as a 24-hour bar chart with sleep shading and check-in marks, then the last 7 days
-// (mood, sleep, HRV). Every value is labelled with its source. Missing data is a gap, never 0. Never shows HP.
+// S16 Body (PRD F13; App Flow S16, §4 states). Layout: the UI/UX canvas Body boards (3 Dec, UI · C34 / C37).
+// Day: day stepper (today and 6 days back), "Your stress today" with a 5-step scale and the calmest / busiest
+// times, "How you felt", stress through the day (hourly bars), sleep and steps, the watch sync row.
+// Week / Month: days you cared for BOBO, how you felt, sleep, HRV and stress average.
+// Every watch value carries its source (demo). Missing data is a gap, never 0. Never shows HP.
 import { config } from "../config.js";
 import { copy } from "../copy.js";
-import { el } from "../dom.js";
-import { barDetail, DAYS_BACK, dayTitle, hrvChart, latestBar, moodLabel, shiftDay, summaryLines, weekday, wordFor } from "../body_rules.js";
-import { moodTileEmote, STRESS_LOOKS } from "../pet.js";
+import { el, tabKeys } from "../dom.js";
+import { DAYS_BACK, dayTitle, minutesText, moodLabel, shiftDay, weekday } from "../body_rules.js";
+import { MOODS, STRESS_LOOKS, stressLevel } from "../pet.js";
 import { petImage } from "./pet_figure.js";
 
-const SVG = "http://www.w3.org/2000/svg";
-const LEVELS = ["relaxed", "steady", "busy", "high"];
-const svg = (tag, attrs = {}, children = []) => {
-  const node = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  node.append(...children);
-  return node;
-};
+const mean = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+// The server has 5 stress bands (C52); BOBO's faces have 4, so "calm" shows the relaxed face.
+const lookFor = (level) => STRESS_LOOKS[level === "calm" ? "relaxed" : level] ?? STRESS_LOOKS.none;
 
-export function renderBody({ api, store, state, onLeave }) {
-  const root = el("div", { class: "body-tab" });
+export function renderBody({ api, store, state, onLeave, toast }) {
+  const outer = el("div", { class: "body-tab" });
+  const root = el("div", { class: "body-day", id: "body-panel", role: "tabpanel" });
   const text = copy.body;
+  const rangeText = copy.bodyRange;
+  let range = "day";
   let shown = null; // the day on screen
   let asked = 0; // only the newest request may draw
 
@@ -31,172 +31,111 @@ export function renderBody({ api, store, state, onLeave }) {
     );
   }
 
-  const badge = (sources) => (sources.length ? el("span", { class: "demo-badge" }, sources.join(", ")) : null);
+  const badge = (sources) => (sources?.length ? el("span", { class: "demo-badge" }, sources.join(", ")) : null);
   const petName = () => store.state.model?.pet?.name;
+  const moodBlob = (mood, size = "") => el("span", { class: `blob ${size} blob-${mood}`, "aria-hidden": "true" },
+    petImage({ emote: MOODS.find((m) => m.id === mood)?.emote ?? 18, name: petName(), colour: store.state.model?.pet?.colour, size: "small", still: true }));
+  const reportLink = (label = text.makeReport) => el("a", { class: "btn btn-s", href: "/body/report" }, label);
+  const sec = (id, title, extra) => el("div", { class: "sec-row" }, [el("h2", { class: "sec", id }, title), extra ?? null]);
 
-  // ---------- the day, BOBO's line and the check-in ----------
+  // ---------- Day: the stepper ----------
   function dayNav(day) {
     const go = (n) => load(shiftDay(day.date, n), n < 0 ? "day-prev" : "day-next");
     return el("nav", { class: "day-nav", "aria-label": text.days }, [
-      el("button", { class: "icon-btn", type: "button", id: "day-prev", "aria-label": text.previousDay, disabled: day.date <= shiftDay(day.today, -DAYS_BACK), onclick: () => go(-1) }, text.previous),
+      el("button", { class: "ib", type: "button", id: "day-prev", "aria-label": text.previousDay, disabled: day.date <= shiftDay(day.today, -DAYS_BACK), onclick: () => go(-1) }, el("span", { "aria-hidden": "true" }, text.previous)),
       el("p", { class: "day-title", "aria-live": "polite" }, dayTitle(day.date, day.today)),
-      el("button", { class: "icon-btn", type: "button", id: "day-next", "aria-label": text.nextDay, disabled: day.date >= day.today, onclick: () => go(1) }, text.next),
+      el("button", { class: "ib", type: "button", id: "day-next", "aria-label": text.nextDay, disabled: day.date >= day.today, onclick: () => go(1) }, el("span", { "aria-hidden": "true" }, text.next)),
     ]);
   }
 
-  const heroBox = el("section", { class: "card body-hero" });
-  // Today uses the same current reading as Home (PRD C10); other days have no "current" reading.
+  // ---------- Day: "Your stress today" (today uses the same current reading as Home, PRD C10) ----------
+  const heroBox = el("section", { class: "card stress-card", "aria-labelledby": "stress-title" });
   function drawHero() {
     if (!shown) return;
     const { day, switched } = shown;
     const m = store.state.model;
-    const level = day.date === day.today && m?.has_watch_data ? m.stress_level : null;
-    const look = STRESS_LOOKS[level] ?? STRESS_LOOKS.none;
-    const lines = switched
-      ? [text.noToday]
-      : level ? [text.todayLine(look.word), look.line] : [day.summary.readings ? text.pastLine : text.noReadings];
+    const isToday = day.date === day.today;
+    const live = isToday && m?.has_watch_data;
+    const value = live && m.stress_value != null ? m.stress_value : mean(day.bars.map((b) => b.stress).filter((v) => v != null));
+    const level = live ? m.stress_level : stressLevel(value);
+    const look = lookFor(level);
+    const line = switched ? text.noToday : value == null ? text.noReadings : isToday ? look.line : text.pastLine;
+    const s = day.summary;
+    const when = (label, at, cls) => el("div", { class: `when ${cls}` }, [
+      el("span", { class: "when-icon", "aria-hidden": "true" }, text.whenIcon[cls]),
+      el("div", {}, [el("p", { class: "hint" }, label), el("b", {}, at?.time ?? text.gap)]),
+    ]);
     heroBox.replaceChildren(
-      petImage({ emote: look.emote, name: petName(), colour: m?.pet?.colour, ring: level, size: "small", still: true }),
-      el("div", {}, lines.map((line) => el("p", {}, line))),
+      el("div", { class: "row stress-top" }, [
+        el("div", {}, [
+          el("p", { class: "lbl", id: "stress-title" }, [isToday ? text.stressToday : text.stressDay, " ", badge(day.sources)]),
+          el("p", { class: "h stress-word" }, look.word),
+        ]),
+        el("span", { class: "stress-face" }, petImage({ emote: look.emote, name: petName(), colour: m?.pet?.colour, ring: value == null ? null : level, size: "small", still: true })),
+      ]),
+      el("p", { class: "hint" }, line),
+      el("div", { class: "stress-scale", role: "img", "aria-label": text.scaleLabel(look.word, value) }, [
+        el("div", { class: "segs", "aria-hidden": "true" }, ["relaxed", "calm", "steady", "busy", "high"].map((l) => el("span", { class: `seg level-${l}` }))),
+        value == null ? null : el("span", { class: "marker", "aria-hidden": "true", style: `left:${Math.max(0, Math.min(100, value))}%` }),
+        el("div", { class: "row", "aria-hidden": "true" }, [el("span", { class: "hint" }, text.scaleLow), el("span", { class: "hint" }, text.scaleHigh)]),
+      ]),
+      el("div", { class: "when-grid" }, [when(text.calmest, s.calmest, "calm"), when(text.busiest, s.busiest, "busy")]),
     );
   }
 
-  const feelLink = () => el("a", { class: "btn primary", href: "/home/mood" }, text.feel);
-  const reportLink = () => el("a", { class: "btn", href: "/body/report" }, text.makeReport);
-
-  function summary(day) {
-    return el("section", { class: "card", "aria-labelledby": "summary-title" }, [
-      el("h2", { id: "summary-title" }, [text.summaryTitle, badge(day.sources)]),
-      el("dl", { class: "body-tiles" }, summaryLines(day.summary).map(([k, v]) => el("div", {}, [el("dt", {}, k), el("dd", {}, v)]))),
+  // ---------- Day: how you felt (the day's latest check-in) ----------
+  function felt(day) {
+    const last = day.moods.at(-1);
+    return el("section", { class: "card", "aria-labelledby": "felt-title" }, [
+      sec("felt-title", text.felt, el("a", { class: "text-link", href: "/home/mood" }, text.checkIn)),
+      last
+        ? el("div", { class: "row felt-row" }, [
+            moodBlob(last.mood),
+            el("div", {}, [el("p", { class: "felt-word" }, text.feltLine(moodLabel(last.mood), last.intensity)), el("p", { class: "hint" }, text.feltWhen(last.time))]),
+          ])
+        : el("p", { class: "hint" }, text.noFelt),
     ]);
   }
 
-  // ---------- the stress score: 96 bars over 24 hours; a 44 px stepper picks one for its detail ----------
-  function timeline(day) {
-    const box = config.stressBox;
-    const base = box.top + box.plot;
-    let selected = latestBar(day.bars);
-    const detail = el("p", { class: "bar-detail", id: "bar-detail", "aria-live": "polite" });
-    const range = el("input", { type: "range", id: "bar-pick", min: 0, max: 95, step: 1, value: selected, "aria-describedby": "bar-detail" });
-    const x = (i) => i * box.step;
-    const cursor = svg("line", { class: "stress-cursor", y1: 0, y2: base });
-    const chart = svg("svg", { viewBox: `0 0 ${box.width} ${base + box.axis}`, class: "stress-chart", role: "img", "aria-label": text.timelineLabel }, [
-      ...day.bars.flatMap((b, i) => (b.sleep ? [svg("rect", { class: "sleep-band", x: x(i), y: box.top, width: box.step, height: box.plot })] : [])),
-      svg("line", { class: "chart-axis", x1: 0, x2: box.width, y1: base, y2: base }),
-      ...day.bars.flatMap((b, i) => {
-        if (b.stress == null) return [];
-        const h = Math.max(box.minBar, (b.stress / 100) * box.plot);
-        return [svg("rect", { class: `level-${b.level}`, x: x(i), y: base - h, width: box.bar, height: h })];
-      }),
-      ...day.moods.map((m) => svg("circle", { class: "mood-mark", cx: x(m.bar), cy: box.markY, r: box.mark })),
-      ...text.hours.map((h, i) => svg("text", {
-        class: "chart-label", x: (i * box.width) / (text.hours.length - 1), y: base + box.axis - 3,
-        "text-anchor": i === 0 ? "start" : i === text.hours.length - 1 ? "end" : "middle",
-      }, [h])),
-      cursor,
-    ]);
-    function select(i) {
-      selected = Math.max(0, Math.min(95, i));
-      range.value = String(selected);
-      detail.textContent = barDetail(day.bars[selected]);
-      cursor.setAttribute("x1", x(selected) + box.bar / 2);
-      cursor.setAttribute("x2", x(selected) + box.bar / 2);
-    }
-    // Pointer shortcut; the stepper is the accessible way.
-    const point = (e) => {
-      const r = chart.getBoundingClientRect();
-      select(Math.floor(((e.clientX - r.left) / r.width) * 96));
-    };
-    chart.addEventListener("click", point);
-    chart.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") point(e); });
-    range.addEventListener("input", () => select(Number(range.value)));
-    select(selected);
-    const key = (cls, label) => el("li", {}, [el("span", { class: `key ${cls}`, "aria-hidden": "true" }), label]);
-    return el("section", { class: "card", "aria-labelledby": "timeline-title" }, [
-      el("h2", { id: "timeline-title" }, [text.timelineTitle, badge(day.sources)]),
-      chart,
-      el("ul", { class: "chart-keys", "aria-label": text.legend }, [
-        ...LEVELS.map((l) => key(`level-${l}`, wordFor(l))),
-        key("sleep-band", text.sleep),
-        key("mood-mark", text.checkInMark),
-      ]),
-      el("div", { class: "bar-picker" }, [
-        el("button", { class: "icon-btn", type: "button", "aria-label": text.earlier, onclick: () => select(selected - 1) }, text.previous),
-        el("label", { for: "bar-pick", class: "visually-hidden" }, text.time),
-        range,
-        el("button", { class: "icon-btn", type: "button", "aria-label": text.later, onclick: () => select(selected + 1) }, text.next),
-      ]),
-      detail,
-      day.moods.length ? el("ul", { class: "plain-list day-moods" }, day.moods.map((m) => el("li", {}, [
-        petImage({ emote: moodTileEmote(m.mood, m.intensity), name: petName(), size: "small", still: true }),
-        text.moodAt(m.time, moodLabel(m.mood), m.intensity),
-      ]))) : null,
+  // ---------- Day: stress through the day, one bar an hour (the 15-minute readings averaged) ----------
+  function hourly(day) {
+    const hours = Array.from({ length: 24 }, (_, h) => {
+      const q = day.bars.slice(h * 4, h * 4 + 4);
+      const v = mean(q.map((b) => b.stress).filter((x) => x != null));
+      return { h, time: `${String(h).padStart(2, "0")}:00`, stress: v, level: stressLevel(v), sleep: q.some((b) => b.sleep) };
+    });
+    const read = hours.filter((x) => x.stress != null);
+    const counts = {};
+    for (const x of read) counts[x.level] = (counts[x.level] ?? 0) + 1;
+    const most = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const top = read.reduce((a, b) => (b.stress > (a?.stress ?? -1) ? b : a), null);
+    const box = config.hourChart;
+    const label = read.length ? text.hourLabel(read[0].time, read.at(-1).time, lookFor(most).word, top?.time) : text.hourNone;
+    return el("section", { class: "card", "aria-labelledby": "hours-title" }, [
+      sec("hours-title", text.hourTitle),
+      el("div", { class: "hour-bars", role: "img", "aria-label": label, style: `height:${box.height}px` }, hours.map((x) => el("span", {
+        class: `hour-bar ${x.stress == null ? (x.sleep ? "sleep" : "gap") : `level-${x.level}`}`,
+        style: `height:${x.stress == null ? box.min : Math.round(box.min + (x.stress / 100) * (box.height - box.min))}px`,
+      }))),
+      el("div", { class: "row hour-axis", "aria-hidden": "true" }, text.hours.map((h) => el("span", { class: "hint" }, h))),
+      read.length ? el("table", { class: "visually-hidden" }, [
+        el("caption", {}, text.hourTable),
+        el("tbody", {}, read.map((x) => el("tr", {}, [el("th", { scope: "row" }, x.time), el("td", {}, `${lookFor(x.level).word} (${x.stress})`)]))),
+      ]) : null,
     ]);
   }
 
-  // ---------- 7 days: mood faces, sleep bars, a stepped HRV line. Gaps stay empty. ----------
-  const centre = (i, box) => box.pad + (i * (box.width - 2 * box.pad)) / 6;
-  const numbersTable = (caption, rows) => el("table", { class: "visually-hidden" }, [
-    el("caption", {}, caption),
-    el("tbody", {}, rows.map(([d, v]) => el("tr", {}, [el("th", { scope: "row" }, d), el("td", {}, v ?? text.noReading)]))),
+  const stat = (cls, label, value, unit, hint) => el("div", { class: `card bstat ${cls}` }, [
+    el("p", { class: "stat-label" }, label),
+    el("p", {}, [el("span", { class: "h stat-value" }, value), ...(unit ? [" ", el("span", { class: "muted" }, unit)] : [])]),
+    el("p", { class: "hint" }, hint),
   ]);
 
-  function sleepChart(week) {
-    const box = config.sleepBox;
-    const max = Math.max(...week.map((d) => d.sleep_minutes ?? 0), 1);
-    const plot = box.height - box.top;
-    return svg("svg", { viewBox: `0 0 ${box.width} ${box.height}`, class: "week-chart", "aria-hidden": "true" }, [
-      svg("line", { class: "chart-axis", x1: 0, x2: box.width, y1: box.height, y2: box.height }),
-      ...week.flatMap((d, i) => {
-        const cx = centre(i, box);
-        const label = (y, t) => svg("text", { class: "chart-label", x: cx, y, "text-anchor": "middle" }, [t]);
-        if (d.sleep_minutes == null) return [label(box.height - box.labelUp, text.gap)];
-        const h = (d.sleep_minutes / max) * plot;
-        const y = box.height - h;
-        const r = Math.min(box.round, h);
-        const [l, e] = [cx - box.bar / 2, cx + box.bar / 2];
-        return [
-          svg("path", { class: "sleep-bar", d: `M${l},${box.height}V${y + r}Q${l},${y} ${l + r},${y}H${e - r}Q${e},${y} ${e},${y + r}V${box.height}Z` }),
-          label(y - box.labelUp, text.hoursShort(d.sleep_minutes)),
-        ];
-      }),
-    ]);
-  }
-
-  function hrvLine(day) {
-    const box = config.hrvBox;
-    const c = hrvChart(day.hrv, box);
-    // Labels only on the lowest, the highest and the newest reading.
-    const newest = day.hrv.findLastIndex((d) => d.hrv != null);
-    const labelled = new Set([day.hrv.findIndex((d) => d.hrv === c.min), day.hrv.findIndex((d) => d.hrv === c.max), newest]);
-    return [
-      svg("svg", { viewBox: `0 0 ${box.width} ${box.height}`, class: "week-chart", role: "img", "aria-label": c.label }, [
-        ...c.segments.map((seg) => svg("polyline", { points: seg.map((p) => p.join(",")).join(" "), class: "hrv-line", fill: "none" })),
-        ...c.points.filter(Boolean).map((p) => svg("circle", { cx: p[0], cy: p[1], r: box.dot, class: "hrv-point" })),
-        ...c.points.flatMap((p, i) => (p && labelled.has(i) ? [svg("text", { x: p[0], y: day.hrv[i].hrv === c.min ? p[1] + box.labelDown : p[1] - box.labelUp, "text-anchor": "middle", class: "chart-label" }, [String(day.hrv[i].hrv)])] : [])),
-      ]),
-      el("p", { class: "muted" }, c.label),
-      el("p", { class: "muted" }, text.hrvNote),
-    ];
-  }
-
-  function week(day) {
-    return el("section", { class: "card", "aria-labelledby": "week-title" }, [
-      el("h2", { id: "week-title" }, [text.weekTitle, badge(day.week_sources)]),
-      el("h3", {}, text.weekMood),
-      el("ol", { class: "week-moods" }, day.week.map((d) => el("li", {}, [
-        el("span", { class: "week-day" }, weekday(d.date)),
-        d.mood
-          ? petImage({ emote: moodTileEmote(d.mood, d.intensity), name: petName(), size: "small", still: true })
-          : el("span", { class: "week-gap", "aria-hidden": "true" }, text.gap),
-        el("span", { class: "visually-hidden" }, d.mood ? text.moodOn(moodLabel(d.mood), d.intensity) : text.noReading),
-      ]))),
-      el("h3", {}, text.weekSleep),
-      sleepChart(day.week),
-      numbersTable(text.sleepTable, day.week.map((d) => [dayTitle(d.date), d.sleep_minutes == null ? null : text.hoursShort(d.sleep_minutes)])),
-      el("h3", {}, text.weekHrv),
-      ...hrvLine(day),
-      numbersTable(text.hrvTable, day.hrv.map((d) => [dayTitle(d.date), d.hrv])),
+  function dayStats(day) {
+    const s = day.summary;
+    return el("div", { class: "stat-pair" }, [
+      stat("sleep", text.sleep, s.sleep_minutes == null ? text.gap : minutesText(s.sleep_minutes), null, s.sleep_minutes == null ? text.sleepHint : text.fromWatch),
+      stat("steps", text.steps, s.steps == null ? text.gap : s.steps.toLocaleString("en-US"), null, s.steps == null ? text.stepsHint : text.fromWatch),
     ]);
   }
 
@@ -216,7 +155,10 @@ export function renderBody({ api, store, state, onLeave }) {
         btn.removeAttribute("aria-busy");
       }
     });
-    return el("div", { class: "empty-state" }, [el("p", { class: "empty" }, text.empty), btn, error, feelLink(), reportLink()]);
+    return el("div", { class: "empty-state" }, [
+      el("p", { class: "empty" }, text.empty), btn, error,
+      el("a", { class: "btn btn-s", href: "/home/mood" }, text.feel), reportLink(),
+    ]);
   }
 
   async function load(date, focusId) {
@@ -231,12 +173,10 @@ export function renderBody({ api, store, state, onLeave }) {
       if (mine !== asked) return;
       shown = { day, switched };
       drawHero();
-      const note = el("p", { class: "muted" }, text.healthNote);
+      drawSync();
+      const note = el("p", { class: "hint health-note" }, text.healthNote);
       root.replaceChildren(...(day.has_data || day.date !== day.today
-        ? [
-          dayNav(day), heroBox, el("div", { class: "actions body-actions" }, [feelLink(), reportLink()]), summary(day),
-          ...(day.summary.readings || day.moods.length ? [timeline(day)] : []), week(day), note,
-        ]
+        ? [dayNav(day), heroBox, felt(day), hourly(day), dayStats(day), reportLink(), note]
         : [empty(), note]));
       if (focusId) root.querySelector(`#${focusId}`)?.focus({ preventScroll: true });
     } catch {
@@ -251,8 +191,184 @@ export function renderBody({ api, store, state, onLeave }) {
     }
   }
 
+  // ---------- Day / Week / Month (GET /api/body?range=) ----------
+  const tabs = el("div", { class: "range-tabs", role: "tablist", "aria-label": rangeText.tabsLabel }, config.bodyRanges.map((r) => el("button", {
+    class: "range-tab", type: "button", role: "tab", id: `range-${r}`, "aria-controls": "body-panel", "aria-selected": String(r === range), tabindex: r === range ? "0" : "-1",
+    onclick: () => pick(r),
+  }, rangeText.tabs[r])));
+
+  tabs.addEventListener("keydown", (e) => tabKeys(e, tabs));
+
+  function pick(r) {
+    range = r;
+    for (const b of tabs.querySelectorAll(".range-tab")) {
+      b.setAttribute("aria-selected", String(b.id === `range-${r}`));
+      b.setAttribute("tabindex", b.id === `range-${r}` ? "0" : "-1");
+    }
+    root.setAttribute("aria-labelledby", `range-${r}`);
+    if (r === "day") return load(shown?.day.date);
+    loadRange(r);
+  }
+
+  async function loadRange(r) {
+    const mine = ++asked;
+    root.setAttribute("aria-busy", "true");
+    root.replaceChildren(el("p", { class: "status", role: "status" }, text.loading));
+    try {
+      const data = await api.bodyRange(r);
+      if (mine !== asked) return;
+      root.replaceChildren(...rangeView(data).filter(Boolean));
+    } catch {
+      if (mine !== asked) return;
+      root.replaceChildren(el("div", { class: "status", role: "alert" }, [
+        el("p", {}, text.error),
+        el("button", { class: "btn", type: "button", onclick: () => loadRange(r) }, copy.errors.retry),
+      ]));
+    } finally {
+      if (mine === asked) root.removeAttribute("aria-busy");
+    }
+  }
+
+  function rangeView(data) {
+    const days = data.days;
+    const month = data.range === "month";
+    const label = (d) => (month ? String(Number(d.date.slice(8))) : weekday(d.date));
+    const nums = (k) => days.map((d) => d[k]).filter((v) => v != null);
+    const missing = days.filter((d) => !d.mood).length;
+    const hrv = nums("hrv");
+    const stress = mean(nums("avg_stress"));
+    const sleep = nums("sleep_minutes");
+
+    const caredCard = el("section", { class: "cared-card", "aria-labelledby": "cared-title" }, [
+      el("h2", { class: "sec", id: "cared-title" }, rangeText.caredTitle),
+      el("ol", { class: `day-dots${month ? " month" : ""}` }, days.map((d) => el("li", { "aria-label": rangeText.caredDay(d.date, d.cared) }, [
+        el("span", { class: `dot${d.cared ? " on" : ""}`, "aria-hidden": "true" }, d.cared ? rangeText.caredMark : ""),
+        el("span", { class: "dot-day", "aria-hidden": "true" }, label(d)),
+      ]))),
+    ]);
+
+    const feltCard = el("section", { class: "card", "aria-labelledby": "felt-week" }, [
+      el("h2", { class: "sec", id: "felt-week" }, rangeText.feltTitle),
+      el("ol", { class: `day-dots${month ? " month" : ""}` }, days.map((d) => el("li", { "aria-label": rangeText.dayLabel(d.date, d.mood ? moodLabel(d.mood) : null, null, null) }, [
+        d.mood ? moodBlob(d.mood, "blob-sm") : el("span", { class: "blob-empty blob-sm", "aria-hidden": "true" }),
+        el("span", { class: "dot-day hint", "aria-hidden": "true" }, label(d)),
+      ]))),
+      missing ? el("p", { class: "hint" }, rangeText.noCheckins(missing)) : null,
+    ]);
+
+    // Sleep: one column a day for a week; the month shows the average only (30 columns don't fit a phone).
+    let sleepCard;
+    if (!month) {
+      const max = Math.max(...sleep, 1);
+      const table = el("table", { class: "sleep-table", hidden: true }, [
+        el("caption", { class: "visually-hidden" }, text.sleepTable),
+        el("tbody", {}, days.map((d) => el("tr", {}, [el("th", { scope: "row" }, dayTitle(d.date)), el("td", {}, d.sleep_minutes == null ? text.noReading : minutesText(d.sleep_minutes))]))),
+      ]);
+      const toggle = el("button", { class: "btn btn-g table-toggle", type: "button", "aria-expanded": "false", onclick: () => {
+        table.hidden = !table.hidden;
+        toggle.setAttribute("aria-expanded", String(!table.hidden));
+        toggle.textContent = table.hidden ? rangeText.viewTable : rangeText.hideTable;
+      } }, rangeText.viewTable);
+      sleepCard = el("section", { class: "card", "aria-labelledby": "sleep-week" }, [
+        sec("sleep-week", rangeText.sleepTitle, el("span", { class: "tag" }, rangeText.hoursTag)),
+        el("div", { class: "sleep-cols", "aria-hidden": "true" }, days.map((d) => el("div", { class: "sleep-col" }, [
+          el("span", { class: "sleep-val" }, d.sleep_minutes == null ? text.gap : text.hoursShort(d.sleep_minutes)),
+          el("span", { class: `sleep-track${d.sleep_minutes == null ? " none" : ""}` },
+            d.sleep_minutes == null ? null : el("span", { class: "sleep-fill", style: `height:${Math.max(6, Math.round((d.sleep_minutes / max) * 100))}%` })),
+          el("span", { class: "hint" }, weekday(d.date)),
+        ]))),
+        toggle,
+        table,
+      ]);
+    }
+
+    return [
+      el("p", { class: "day-title range-title" }, rangeText.span(days[0].date, days.at(-1).date)),
+      caredCard,
+      feltCard,
+      sleepCard ?? null,
+      el("div", { class: "stat-pair" }, [
+        month ? stat("sleep", text.sleep, sleep.length ? minutesText(mean(sleep)) : text.gap, null, sleep.length ? text.fromWatch : text.sleepHint) : null,
+        stat("hrv", rangeText.hrvTitle, hrv.length ? rangeText.hrvSpan(Math.min(...hrv), Math.max(...hrv)) : text.gap, hrv.length ? rangeText.msUnit : null, rangeText.readings(hrv.length, data.range)),
+        stat("stress", rangeText.stressAvg, stress == null ? text.gap : lookFor(stressLevel(stress)).word, null, text.fromWatch),
+      ]),
+      data.connected ? null : el("p", { class: "hint" }, rangeText.notConnected),
+      reportLink(month ? text.makeReport : rangeText.makeWeekly),
+      el("p", { class: "hint health-note" }, text.healthNote),
+    ];
+  }
+
+  // ---------- BOBO noticed: detected workouts / sleep → Log it or Not me (POST /api/detected/:id) ----------
+  const noticed = el("div", { class: "noticed" });
+  async function loadDetected() {
+    try {
+      const r = await api.detected();
+      noticed.replaceChildren(...r.detected.map((d) => {
+        const card = el("section", { class: "card detected-card", "aria-label": rangeText.noticedLabel }, [
+          el("h2", { class: "sec" }, rangeText.noticed),
+          el("p", {}, rangeText.detected(d.kind, d.minutes, d.start_at, store.state.model?.settings?.timezone)),
+        ]);
+        const act = async (action, btn) => {
+          for (const b of card.querySelectorAll("button")) b.disabled = true;
+          try {
+            const res = await api.actOnDetected(d.id, action);
+            if (res.pet) store.load({ userId: state.user?.id });
+            toast(action === "confirm" ? rangeText.logged(d.kind) : rangeText.dismissed);
+            card.remove();
+          } catch (err) {
+            toast(err?.status ? err.message : copy.errors.connect);
+            for (const b of card.querySelectorAll("button")) b.disabled = false;
+            btn.focus();
+          }
+        };
+        card.append(el("div", { class: "chip-row" }, [
+          el("button", { class: "chip on", type: "button", onclick: (e) => act("confirm", e.currentTarget) }, rangeText.logIt),
+          el("button", { class: "chip", type: "button", onclick: (e) => act("dismiss", e.currentTarget) }, rangeText.notMe),
+        ]));
+        return card;
+      }));
+    } catch {
+      noticed.replaceChildren(); // optional card: nothing shown when it can't load
+    }
+  }
+
+  // ---------- Watch row: latest reading, Manage devices, Sync (the simulator loads the demo week) ----------
+  const syncText = el("span", {});
+  const syncBtn = el("button", { class: "chip", type: "button", onclick: () => sync() }, text.sync);
+  function drawSync() {
+    const latest = shown?.day.latest;
+    syncText.textContent = text.syncLine(latest ? dayTitle(latest, shown.day.today) : null);
+  }
+  async function sync() {
+    syncBtn.disabled = true;
+    syncBtn.setAttribute("aria-busy", "true");
+    try {
+      store.applyMe(await api.loadDemoWeek());
+      toast(copy.devices.synced);
+    } catch (err) {
+      // 409: the demo week is already loaded, so the watch is up to date (same as S28).
+      if (err?.status !== 409) toast(err?.status ? err.message : copy.errors.connect);
+      else toast(copy.devices.upToDate);
+    } finally {
+      syncBtn.disabled = false;
+      syncBtn.removeAttribute("aria-busy");
+    }
+    if (range === "day") load(shown?.day.date);
+    else loadRange(range);
+  }
+  const syncRow = el("div", { class: "sync-row" }, [
+    el("span", { class: "sync-icon", "aria-hidden": "true" }, copy.devices.watchIcon),
+    el("a", { class: "sync-link", href: "/settings/devices" }, [syncText, el("b", {}, rangeText.manage)]),
+    syncBtn,
+  ]);
+  drawSync();
+
+  outer.append(tabs, root, noticed, syncRow);
+  root.setAttribute("aria-labelledby", "range-day");
+
   onLeave(store.subscribe(drawHero));
   if (!store.state.model) store.load({ userId: state.user?.id });
   load();
-  return root;
+  loadDetected();
+  return outer;
 }

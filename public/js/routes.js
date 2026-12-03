@@ -41,13 +41,6 @@ export const routes = [
     view: "stork",
   },
   {
-    path: "/preferences",
-    group: "onboarding",
-    tabbar: false,
-    back: "/me",
-    view: "preferences",
-  },
-  {
     path: "/tutorial", // S25: browser only; signed out (Welcome → Start) or signed in (from Me)
     access: "any",
     group: "onboarding",
@@ -150,6 +143,14 @@ export const routes = [
     view: "replay",
   },
   {
+    path: "/memories/recap", // S13 weekly recap player (UI · C40)
+    tab: "memories",
+    group: "memories",
+    tabbar: false,
+    back: "/memories",
+    view: "recap",
+  },
+  {
     path: "/memories/:id", // S12
     sample: "/memories/1",
     tab: "memories",
@@ -158,70 +159,61 @@ export const routes = [
     view: "memory",
   },
   {
-    path: "/memorial", // S22
+    path: "/memorial", // S22 memorial garden (?user= a friend's); UI · C45
     view: "memorial",
-    tab: "memories",
-    group: "memories",
-    back: "/memories",
-  },
-  {
-    path: "/memorial/:id", // S23
-    view: "tomb",
-    sample: "/memorial/1",
-    tab: "memories",
-    group: "memories",
-    back: "/memorial",
+    tab: "friends",
+    group: "friends",
+    back: "/friends",
   },
 
-  // ---------- Me tab ----------
+  // ---------- Friends tab (S18, S20, S29; UI · C42–C45) ----------
   {
-    path: "/me",
-    tab: "me",
-    group: "me",
-    view: "me",
-  },
-  {
-    path: "/me/colours",
-    tab: "me",
-    group: "me",
-    back: "/me",
-    view: "colours",
-  },
-  {
-    path: "/me/about", // S24
-    tab: "me",
-    group: "me",
-    back: "/me",
-    view: "about",
-  },
-  {
-    path: "/me/rest-mode",
-    tab: "me",
-    group: "me",
-    back: "/me",
-    view: "restMode",
-  },
-  {
-    path: "/me/care-circle", // S18
+    path: "/friends",
+    tab: "friends",
+    group: "friends",
     view: "careCircle",
-    tab: "me",
-    group: "me",
-    back: "/me",
   },
   {
-    path: "/me/care-circle/nudge", // S20
+    path: "/friends/nudge", // S20 (listed before /friends/:username)
+    tab: "friends",
+    group: "friends",
+    back: "/friends",
     view: "nudgeInbox",
-    tab: "me",
-    group: "me",
-    back: "/me/care-circle",
   },
   {
-    path: "/me/demo",
-    tab: "me",
-    group: "me",
-    back: "/me",
-    view: "demo",
+    path: "/friends/:username", // S29 friend's garden
+    sample: "/friends/jason",
+    tab: "friends",
+    group: "friends",
+    back: "/friends",
+    view: "garden",
   },
+
+  // ---------- Profile and Settings (S30, S14, S14a–g, S28; from the Home avatar) ----------
+  {
+    path: "/profile",
+    tab: "home",
+    group: "me",
+    back: "/home",
+    view: "profile",
+  },
+  {
+    path: "/settings",
+    tab: "home",
+    group: "me",
+    back: "/profile",
+    view: "settings",
+  },
+  { path: "/settings/devices", tab: "home", group: "me", back: "/settings", view: "devices" }, // S28
+  { path: "/settings/reminders", tab: "home", group: "me", back: "/settings", view: "setReminders" }, // S14a
+  { path: "/settings/quiet", tab: "home", group: "me", back: "/settings", view: "setQuiet" }, // S14b
+  { path: "/settings/rest", tab: "home", group: "me", back: "/settings", view: "restMode" }, // S14c
+  { path: "/settings/look", tab: "home", group: "me", back: "/settings", view: "colours" }, // S14d
+  { path: "/settings/sound", tab: "home", group: "me", back: "/settings", view: "setSound" }, // S14e
+  { path: "/settings/memory", tab: "home", group: "me", back: "/settings", view: "setMemory" }, // S14f
+  { path: "/settings/data", tab: "home", group: "me", back: "/settings", view: "setData" }, // S14g
+  { path: "/settings/about", tab: "home", group: "me", back: "/settings", view: "about" }, // S24
+  { path: "/settings/demo", tab: "home", group: "me", back: "/settings", view: "demo" },
 ];
 
 // Order of sections in Demo Controls' screen list.

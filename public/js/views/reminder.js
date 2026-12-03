@@ -9,6 +9,8 @@ import { doneLabel, LATER_CHOICES } from "../reminder_rules.js";
 /**
  * One reminder with its 4 replies. Shared by S7 and the Home dialogue box, so both make exactly the
  * same store calls. `labels` only changes the words on the buttons ({ done, later }), never what they do.
+ * Home's "Up next" card (UI/UX canvas) also passes { head, icon } for its "Up next · 12:30" line and
+ * { chat: false }: its card shows 3 replies; the 🔔 list (S7) keeps all 4.
  */
 export function reminderCard(reminder, { store, navigate, toast }, labels = {}) {
   function busy(card, on) {
@@ -88,14 +90,20 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
     laterBtn.setAttribute("aria-expanded", String(open));
     if (open) laterMenu.querySelector("button")?.focus();
   });
+  const text = el("p", { class: "reminder-text" }, reminder.text);
   c.append(
-    el("p", { class: "reminder-text" }, reminder.text),
+    labels.head
+      ? el("div", { class: "up-head" }, [
+          labels.icon ? el("span", { class: "up-icon", "aria-hidden": "true" }, labels.icon) : null,
+          el("div", {}, [el("p", { class: "lbl" }, labels.head), text]),
+        ])
+      : text,
     el("div", { class: "actions" }, [
       el("button", { class: "btn primary", type: "button", onclick: () => reply(c, "done") }, labels.done ?? doneLabel(reminder.type)),
       el("button", { class: "btn", type: "button", onclick: () => reply(c, "not_yet") }, copy.reminder.notYet),
       laterBtn,
       laterMenu,
-      el("button", { class: "btn", type: "button", onclick: () => reply(c, "chat") }, copy.reminder.chat),
+      labels.chat === false ? null : el("button", { class: "btn", type: "button", onclick: () => reply(c, "chat") }, copy.reminder.chat),
     ]),
     el("p", { class: "form-error", role: "alert", hidden: true }),
   );

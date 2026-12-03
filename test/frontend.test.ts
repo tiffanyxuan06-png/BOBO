@@ -72,7 +72,7 @@ describe("route guard (App Flow §4)", () => {
 
   test("visiting Home signed out redirects to S1 Welcome", () => {
     expect(go("/home", signedOut)).toBe("/welcome");
-    expect(go("/me", signedOut)).toBe("/welcome");
+    expect(go("/profile", signedOut)).toBe("/welcome");
     expect(go("/memories/1", signedOut)).toBe("/welcome");
   });
 
@@ -85,11 +85,11 @@ describe("route guard (App Flow §4)", () => {
   });
 
   test("signed in without a pet → S2, from anywhere", () => {
-    for (const p of ["/home", "/me", "/chat", "/welcome", "/auth"]) expect(go(p, noPet)).toBe("/stork");
+    for (const p of ["/home", "/profile", "/chat", "/welcome", "/auth"]) expect(go(p, noPet)).toBe("/stork");
     expect(go("/stork", noPet)).toBeNull();
   });
 
   test("signed in with a pet: private pages open", () => {
-    for (const p of ["/home", "/me", "/stork"]) expect(go(p, withPet)).toBeNull();
+    for (const p of ["/home", "/profile", "/stork"]) expect(go(p, withPet)).toBeNull();
   });
 });

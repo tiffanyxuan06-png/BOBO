@@ -7,7 +7,7 @@ import { renderMood } from "../public/js/views/mood.js";
 import { renderRestMode } from "../public/js/views/rest_mode.js";
 import { mountDemoPanel } from "../public/js/views/demo_panel.js";
 import { FakeElement } from "./fake_dom";
-import { renderPreferences } from "../public/js/views/preferences.js";
+import { renderSetMemory, renderSetQuiet, renderSetSound } from "../public/js/views/settings.js";
 import { renderChat, resetChat } from "../public/js/views/chat.js";
 import { renderCareCircle, renderNudgeInbox } from "../public/js/views/care_circle.js";
 import { renderFaint } from "../public/js/views/faint.js";
@@ -67,20 +67,25 @@ describe("screens that need the account: loading, then error + Retry, then conte
 });
 
 describe("screens opened directly (empty store) show the account's own data", () => {
-  test("B1: Preferences shows the saved settings, never the built-in defaults", async () => {
-    at("/preferences");
-    const root: any = renderPreferences(context());
-    expect(root.querySelector("[name=music_on]")).toBeNull(); // nothing to tick until the settings are here
+  test("B1: Settings pages show the saved settings, never the built-in defaults", async () => {
+    at("/settings/sound");
+    const sound: any = renderSetSound(context());
+    expect(sound.querySelector("[name=music_on]")).toBeNull(); // nothing to tick until the settings are here
     await settle();
-    expect(root.querySelector("[name=music_on]").checked).toBe(false);
-    expect(root.querySelector("[value=off]").checked).toBe(true);
-    expect(root.querySelector("[name=reminder-water]").checked).toBe(false);
-    expect(root.querySelector("#quiet_start-input").value).toBe("21:00");
+    expect(sound.querySelector("[name=music_on]").checked).toBe(false);
+    at("/settings/memory");
+    const memory: any = renderSetMemory(context());
+    await settle();
+    expect(memory.querySelector("[value=off]").checked).toBe(true);
+    at("/settings/quiet");
+    const quiet: any = renderSetQuiet(context());
+    await settle();
+    expect(quiet.querySelector("#quiet-from").value).toBe("21:00");
   });
 
-  test("B1: Preferences offers Try again when the settings can't be loaded", async () => {
-    at("/preferences");
-    const root: any = renderPreferences(context({ me: async () => { throw Object.assign(new Error("down"), { status: 500 }); } }));
+  test("B1: a Settings page offers Try again when the settings can't be loaded", async () => {
+    at("/settings/sound");
+    const root: any = renderSetSound(context({ me: async () => { throw Object.assign(new Error("down"), { status: 500 }); } }));
     await settle();
     expect(root.querySelector("[role=alert]")).not.toBeNull();
     expect(root.querySelector("[name=music_on]")).toBeNull();
@@ -111,7 +116,8 @@ describe("screens opened directly (empty store) show the account's own data", ()
     const me = { ...ME, pet: null, last_pet: { name: "Kopi", status: "dead" }, settings: { ...ME.settings, timezone: "Pacific/Honolulu" } };
     let meDone = false;
     const slowMe = async () => { await new Promise((r) => setTimeout(r, 2)); meDone = true; return me; };
-    const root: any = renderMemorial(context({ me: slowMe, memorials: async () => ({ memorials: [{ ...tomb, died_at: "2026-11-21T05:00:00Z" }], owner: true }) }));
+    const garden = { owner: true, username: "mochi_fan", featured: { ...tomb, died_at: "2026-11-21T05:00:00Z", days_lived: 27 }, memorials: [{ ...tomb, died_at: "2026-11-21T05:00:00Z", days_lived: 27 }], flowers: [], left_today: 8 };
+    const root: any = renderMemorial(context({ me: slowMe, memorialGarden: async () => garden }));
     await settle();
     await settle();
     expect(meDone).toBe(true);
@@ -147,11 +153,18 @@ test("B9: Colours never prints the word null", async () => {
   expect(root.textContent).not.toContain("null");
 });
 
-describe("B8: the Replay banner shows once the week has data (App Flow Journey 7)", () => {
+describe("B8: the recap card shows once the week has data (App Flow Journey 7; UI · C40)", () => {
   for (const enough of [true, false]) {
     test(enough ? "enough data: shown" : "not enough yet: not shown", async () => {
       at("/memories");
-      const root: any = renderMemories(context({ memories: async () => ({ memories: [] }), replay: async () => ({ enough }) }));
+      const n = enough ? 2 : 0;
+      const slides = [
+        { kind: "week", start: "2026-11-27", end: "2026-12-03" },
+        { kind: "mood", word: null, strip: [], days_checked: n },
+        { kind: "memories", count: 0, titles: [] },
+        { kind: "proud", checkins: n, water: 0, good_nights: 0 },
+      ];
+      const root: any = renderMemories(context({ memories: async () => ({ memories: [] }), recap: async () => ({ slides }) }));
       await settle();
       expect(root.querySelector(".replay-banner").hidden).toBe(!enough);
     });

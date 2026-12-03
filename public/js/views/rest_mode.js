@@ -1,4 +1,4 @@
-// Me > Rest mode (prompt 5-A; App Flow S14 "Pick 1–3 days; shows days left this month"; TRD §5.2; uses the
+// S14c Rest mode (prompt 5-A, UI · C47: 1, 3 or 7 days, once a month; TRD §5.2; uses the
 // 2-A route POST /api/rest-mode). HP doesn't drop while it's on, and a fainted BOBO's revive window pauses.
 import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
@@ -27,7 +27,7 @@ export function renderRestMode(ctx) {
   function draw() {
     const m = store.state.model;
     if (!m) return root.replaceChildren(loadStatus({ store, state }, draw));
-    const intro = el("p", {}, copy.restMode.intro);
+    const intro = el("div", { class: "intro" }, [el("h2", { class: "set-head" }, copy.restMode.title), el("p", {}, copy.restMode.intro)]);
     if (m.rest.active_until) {
       root.replaceChildren(intro,
         el("p", { class: "status-line", role: "status" }, copy.restMode.onUntil(dayText(m.rest.active_until, m.settings.timezone))),
@@ -39,11 +39,17 @@ export function renderRestMode(ctx) {
       root.replaceChildren(intro, el("p", { class: "status-line" }, copy.restMode.used), error);
       return;
     }
-    const choices = [1, 2, 3].map((n) =>
-      el("label", { class: "check" }, [el("input", { type: "radio", name: "rest-days", value: String(n), checked: n === 1 }), el("span", {}, copy.restMode.days(n))]));
+    // S14c (UI · C47): 1, 3 or 7 days (server REST_DAYS).
+    const choices = copy.restMode.choices.map((c, i) => {
+      const id = `rest-${c.days}`;
+      return el("div", { class: "choice" }, [
+        el("input", { type: "radio", id, name: "rest-days", value: String(c.days), checked: i === 0 }),
+        el("label", { for: id }, [el("b", {}, c.label), el("small", {}, c.hint)]),
+      ]);
+    });
     const start = el("button", { class: "btn primary", type: "submit" }, copy.restMode.start);
     const form = el("form", { class: "form", novalidate: true }, [
-      el("fieldset", { class: "field" }, [el("legend", {}, copy.restMode.question), ...choices]),
+      el("fieldset", { class: "set-card field" }, [el("legend", { class: "set-head" }, copy.restMode.question), ...choices]),
       el("p", { class: "hint" }, copy.restMode.available),
       start,
       error,

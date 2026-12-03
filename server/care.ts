@@ -228,9 +228,14 @@ export function ensureQuests(p: Profile, t: number): void {
 }
 
 export function questsFor(p: Profile, t: number) {
+  const day = localDate(t, p.timezone);
+  // progress / need: how far today's logs go towards the quest (the canvas tile shows "1/4" glasses; UI · C30).
   return db.query<{ id: number; type: string; status: string }, [number, string]>(
     "SELECT id, type, status FROM quests WHERE profile_id = ? AND local_date = ? ORDER BY id",
-  ).all(p.id, localDate(t, p.timezone));
+  ).all(p.id, day).map((q) => {
+    const def = QUESTS.find((d) => d.type === q.type);
+    return def ? { ...q, progress: Math.min(def.need, logsOnDay(p, def.log, day)), need: def.need } : q;
+  });
 }
 
 // How many logs of this type fall on that local day (logs use the user's time).

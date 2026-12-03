@@ -2,10 +2,10 @@
 // Friends see only these lines: never HP, stress, notes, chats, memories or causes.
 
 export const FRIEND_TEXT = {
-  empty: "No friends yet. Find a friend by username.", // App Flow §4, S18 row
+  empty: "No friends yet. Add a friend by username or friend code.", // App Flow §4, S18 row (UI · C44)
   error: "Couldn't load friends.",
   loading: "Loading your Care Circle…",
-  searchLabel: "Find a friend by username",
+  searchLabel: "Add a friend: username or friend code (BOBO-XXXX)",
   requested: "Request sent",
   hugSent: "Hug sent 🤗",
   talkSent: "Sent. They'll see that you'd like to talk.",

@@ -1,5 +1,5 @@
 // S18 Care Circle, S19 hard-day share sheet, S20 friend nudges (prompt 4-D; PRD F07; App Flow S18–S20,
-// Journeys 5 and 8). Friends are added only by exact username (no invite links or QR). A friend's card shows only
+// Journeys 5 and 8). Friends are added by exact username or friend code (no invite links or QR; UI · C44). A friend's card shows only
 // friend_cards_full: pet name, colour, look, vibe weather and last check-in. Unstyled: the design teammate owns it.
 import { loadStatus } from "./load_status.js";
 import { assets } from "../assets.js";
@@ -9,6 +9,7 @@ import { lastCheckInText, nudgeLine, sendLabel, vibeOf } from "../friends_rules.
 import { petImage } from "./pet_figure.js";
 
 const errorText = (err) => (err?.status ? err.message : copy.errors.connect);
+const FRIEND_CODE = /^bobo-[a-z0-9]{4}$/i;
 const lookEmote = (status) => (status === "fainted" ? 4 : status ? 18 : 3); // the friend's pet look, never its HP
 
 // Pixel heart from the V8 boards, drawn in currentColor.
@@ -74,6 +75,20 @@ export function renderCareCircle({ api, store, toast, state }) {
     result.replaceChildren();
     const username = input.value.trim();
     if (!username) return;
+    // A friend code (BOBO-7K2Q; usernames can't hold "-") sends the request straight away (UI · C44).
+    if (FRIEND_CODE.test(username)) {
+      try {
+        await api.friendByCode(username);
+        toast?.(copy.careCircle.requested);
+        input.value = "";
+        await load();
+      } catch (err) {
+        searchError.textContent = errorText(err);
+        searchError.hidden = false;
+        input.setAttribute("aria-invalid", "true");
+      }
+      return;
+    }
     try {
       const { user } = await api.searchUser(username);
       const action = user.relation === "none"
@@ -99,7 +114,9 @@ export function renderCareCircle({ api, store, toast, state }) {
     return el("li", { class: "friend-card" }, [
       petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? undefined, colour: f.colour ?? undefined, size: "small" }),
       el("div", { class: "friend-info" }, [
-        el("p", { class: "friend-name" }, [el("strong", {}, copy.careCircle.at(f.username)), f.pet_name ? copy.careCircle.petName(f.pet_name) : ""]),
+        el("p", { class: "friend-name" }, [
+          el("a", { href: `/friends/${encodeURIComponent(f.username)}`, "aria-label": copy.careCircle.visitGardenLabel(f.username) }, [el("strong", {}, copy.careCircle.at(f.username)), copy.careCircle.visitGarden]),
+        ]),
         el("p", { class: "muted" }, [el("span", { "aria-hidden": "true" }, `${vibe.icon} `), vibe.word, copy.careCircle.separator, lastCheckInText(f.last_check_in, Date.now() + offset)]),
         el("span", { class: "shared-tag" }, copy.careCircle.shared),
       ]),
@@ -129,7 +146,7 @@ export function renderCareCircle({ api, store, toast, state }) {
         // V8 pixel sub-line under the "Care Circle" title (count only, from the existing friends list).
         el("p", { class: "cc-subline" }, copy.careCircle.count(v.friends.length, v.max)),
         // V8 letter: the newest waiting nudge opens S20 (existing inbox). Shows only the nudge line.
-        nudges.length ? el("a", { class: "cc-letter", href: "/me/care-circle/nudge" }, [
+        nudges.length ? el("a", { class: "cc-letter", href: "/friends/nudge" }, [
           el("span", { class: "cc-letter-icon", "aria-hidden": "true" }),
           el("span", { class: "cc-letter-text" }, [el("strong", {}, nudgeLine(nudges[0])), el("span", {}, copy.careCircle.letterHint)]),
           el("span", { class: "cc-letter-mark", "aria-hidden": "true" }, copy.careCircle.letterMark),
@@ -142,6 +159,8 @@ export function renderCareCircle({ api, store, toast, state }) {
           v.friends.length ? el("ul", { class: "list-plain" }, v.friends.map(friendCard)) : el("p", { class: "empty" }, copy.careCircle.empty),
         ]),
         v.outgoing.length ? el("p", { class: "muted" }, copy.careCircle.waiting(v.outgoing.map((o) => copy.careCircle.at(o.username)))) : null,
+        v.friends.length < v.max ? el("p", { class: "muted" }, copy.careCircle.openSpots(v.max - v.friends.length)) : null,
+        el("a", { class: "btn memorial-btn", href: "/memorial" }, copy.careCircle.ownMemorial),
       ].filter(Boolean));
     } catch {
       list.replaceChildren(el("div", { class: "status", role: "alert" }, [el("p", {}, copy.careCircle.error), el("button", { class: "btn", type: "button", onclick: load }, copy.errors.retry)]));
@@ -169,7 +188,7 @@ export function renderNudgeInbox({ api, store, toast, state }) {
   function draw() {
     if (!store.state.model) return root.replaceChildren(loadStatus({ store, state }, draw));
     const nudges = store.state.model.nudges;
-    if (!nudges.length) return root.replaceChildren(el("p", { class: "empty" }, copy.careCircle.noNudges), el("a", { class: "btn", href: "/me/care-circle" }, copy.careCircle.back));
+    if (!nudges.length) return root.replaceChildren(el("p", { class: "empty" }, copy.careCircle.noNudges), el("a", { class: "btn", href: "/friends" }, copy.careCircle.back));
     root.replaceChildren(el("ul", { class: "list-plain" }, nudges.map((n) => {
       const done = async (button, hug) => {
         button.disabled = true;

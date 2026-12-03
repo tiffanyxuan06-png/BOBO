@@ -26,7 +26,7 @@ describe("wording (PRD F07, App Flow S18–S20)", () => {
     expect(sendLabel(0)).toBe("Send");
     expect(sendLabel(1)).toBe("Send to 1 friend");
     expect(sendLabel(3)).toBe("Send to 3 friends");
-    expect(FRIEND_TEXT.empty).toBe("No friends yet. Find a friend by username.");
+    expect(FRIEND_TEXT.empty).toBe("No friends yet. Add a friend by username or friend code.");
     expect(FRIEND_TEXT.error).toBe("Couldn't load friends.");
   });
   test("vibe weather: an icon AND a word (never colour or numbers)", () => {

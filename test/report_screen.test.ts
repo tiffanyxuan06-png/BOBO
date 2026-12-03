@@ -91,8 +91,31 @@ describe("Body and report screens", () => {
     await settle();
     expect(asked.slice(2)).toEqual(["2026-11-29", "2026-11-30"]);
     expect(root.querySelector("#day-next").disabled).toBe(true);
-    for (const w of ["How do I feel", "report", "not a health score", "Relaxed", "Steady"]) expect(root.textContent).toContain(w);
+    // Canvas Body Day board (UI · C34): stress word and scale, how you felt (→ check-in), the report, the health note.
+    for (const w of ["Your stress today", "How you felt", "Check in", "report", "not a health score", "Relaxed", "Steady"]) expect(root.textContent).toContain(w);
+    expect(root.querySelectorAll("a").map((a: any) => a.getAttribute("href"))).toEqual(["/home/mood", "/body/report", "/settings/devices"]);
     expect(root.querySelector(".pet-img").getAttribute("alt")).toStartWith("Mochi ");
+    expect(root.textContent).not.toMatch(/null|undefined/);
+  });
+
+  test("Week (canvas BodyWeek board): cared dots, how you felt, sleep with a table, no 'null'", async () => {
+    undo = installDom("/body");
+    const days = Array.from({ length: 7 }, (_, i) => ({
+      date: shiftDay("2026-11-30", i - 6), avg_stress: i < 3 ? 45 : null, level: i < 3 ? "steady" : "none", hrv: i === 1 ? 46 : i === 2 ? 52 : null,
+      sleep_minutes: i < 2 ? 420 : null, steps: null, workout_minutes: null, mood: i % 2 ? "calm" : null, cared: i < 3,
+    }));
+    const root: any = renderBody(context({ body: async (d: any) => day(d ?? "2026-11-30", 20), bodyRange: async () => ({ range: "week", connected: true, days }) }));
+    await settle();
+    await root.querySelector("#range-week").fire("click");
+    await settle();
+    expect(root.querySelectorAll(".day-dots .dot.on").length).toBe(3);
+    expect(root.textContent).toContain("24 Nov – 30 Nov");
+    expect(root.textContent).toContain("4 days without a check-in. That's okay.");
+    expect(root.textContent).toContain("46–52");
+    const toggle = root.querySelector(".table-toggle");
+    expect(root.querySelector(".sleep-table").hidden).toBe(true);
+    await toggle.fire("click");
+    expect([root.querySelector(".sleep-table").hidden, toggle.getAttribute("aria-expanded")]).toEqual([false, "true"]);
     expect(root.textContent).not.toMatch(/null|undefined/);
   });
 
@@ -122,7 +145,7 @@ describe("Body and report screens", () => {
     const root: any = renderBody(context({ body: async () => ({ ...day("2026-11-30", 0), latest: null, has_data: false }) }));
     await settle();
     expect(root.textContent).toContain(BODY_TEXT.empty);
-    expect(root.querySelectorAll("a").map((a: any) => a.getAttribute("href"))).toEqual(["/home/mood", "/body/report"]);
+    expect(root.querySelectorAll("a").map((a: any) => a.getAttribute("href"))).toEqual(["/home/mood", "/body/report", "/settings/devices"]) // + Manage devices (UI · C34);
   });
 
   test("the report shows the facts, the sources and the privacy line; error has Retry", async () => {

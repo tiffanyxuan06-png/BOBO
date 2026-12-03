@@ -94,6 +94,8 @@ export function renderChat(ctx) {
     }
     const li = el("li", { class: `msg ${item.who}`, "data-kind": item.kind ?? null }, [el("p", { class: "msg-text" }, item.text)]);
     if (item.label) li.append(el("span", { class: "msg-label" }, item.label));
+    // Auto memory mode (UI · C38): the server saved this message; a link opens it in Memories.
+    if (item.saved) li.append(el("a", { class: "msg-saved", href: `/memories/${encodeURIComponent(item.saved.id)}` }, copy.chat.memorySaved));
     if (item.retry) {
       li.append(el("button", { class: "btn msg-retry", type: "button", onclick: () => retry(item) }, copy.errors.retry));
     }
@@ -227,7 +229,7 @@ export function renderChat(ctx) {
         r = await api.chat(text, i >= WAKE_TRIES);
       }
       const ui = uiFor(r);
-      convo.items.push({ who: "bobo", text: ui.text, kind: ui.kind, label: ui.label, retry: ui.retry, sentText: text });
+      convo.items.push({ who: "bobo", text: ui.text, kind: ui.kind, label: ui.label, retry: ui.retry, sentText: text, saved: r.memory_saved ?? null });
       if (r.memory_suggestion) convo.items.push({ who: "card", suggestion: r.memory_suggestion });
       convo.times.push(Date.now());
       if (!left) helpBtn?.toggleAttribute("data-highlight", ui.highlightHelp || !!careCard);

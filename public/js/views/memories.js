@@ -199,9 +199,20 @@ export function renderMemories({ api }) {
     typingTimer = setTimeout(() => { filters.q = search.value; load(); }, config.searchWaitMs);
   });
 
-  // Replay banner: shown once the week has data (App Flow Journey 7 step 1).
-  const banner = el("a", { class: "banner replay-banner", href: "/memories/replay", hidden: true }, copy.memories.banner);
-  api.replay().then((r) => (banner.hidden = !r.enough), () => {});
+  // "Ready · Your week with BOBO" card → S13 recap player (UI · C40). Hidden until the recap has loaded and the
+  // week holds something to replay (Journey 7: an empty week shows no card, never a "missed" note).
+  const banner = el("a", { class: "banner replay-banner recap-card", href: "/memories/recap", hidden: true });
+  api.recap().then((r) => {
+    const [week, mood, mem, proud] = r.slides;
+    if (!(mood.days_checked || mem.count || proud.checkins || proud.water || proud.good_nights)) return;
+    banner.replaceChildren(
+      el("span", { class: "pill" }, copy.recap.ready),
+      el("b", {}, copy.recap.weekTitle),
+      el("small", {}, copy.memories.recapLine(copy.recap.range(week.start, week.end), copy.recap.memories(mem.count))),
+    );
+    banner.setAttribute("aria-label", copy.memories.recapLabel(copy.recap.range(week.start, week.end)));
+    banner.hidden = false;
+  }, () => {});
 
   drawChips();
   load();
@@ -210,10 +221,7 @@ export function renderMemories({ api }) {
     el("div", { class: "field" }, [el("label", { for: "memory-search" }, copy.memories.search), search]),
     chips,
     results,
-    el("div", { class: "actions" }, [
-      el("a", { class: "btn", href: "/chat?mode=ask" }, copy.memories.ask),
-      el("a", { class: "btn", href: "/memorial" }, copy.memories.memorial),
-    ]),
+    el("div", { class: "actions" }, [el("a", { class: "btn", href: "/chat?mode=ask" }, copy.memories.ask)]),
   ]);
 }
 

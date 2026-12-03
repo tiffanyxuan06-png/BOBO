@@ -1,5 +1,5 @@
-// Me > Colours & accessories (App Flow §3 Me: "Pick an unlocked colour … no sound").
-// Shows unlocked items only; locked ones are not listed here.
+// S14d Colours & accessories (App Flow §3: "Pick an unlocked colour … no sound"; UI · C51 accessories by level).
+// Colours: unlocked ones only. Accessories: all shown, locked ones disabled with their level.
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { DEFAULT_COLOUR, emoteFor, tintLabel, TINTS } from "../pet.js";
@@ -57,15 +57,50 @@ export function renderColours(ctx) {
     root.replaceChildren(...[
       el("fieldset", { class: "field" }, [el("legend", {}, copy.colours.title), ...options]),
       unlocked.length === 1 ? el("p", { class: "hint" }, copy.colours.hint) : null,
-      el("section", { class: "section", "aria-labelledby": "acc-title" }, [
-        el("h3", { id: "acc-title" }, copy.colours.accessories),
-        model.accessories.length
-          ? el("ul", { class: "plain-list" }, model.accessories.map((a) => el("li", {}, String(a))))
-          : el("p", { class: "empty" }, copy.colours.noAccessories),
-      ]),
+      accessoryPicker(model),
       status,
       error,
     ].filter(Boolean));
+  }
+
+  // S14d (UI · C51): None, Party hat (from the start), then by level. Locked ones show their level and can't be picked.
+  function accessoryPicker(model) {
+    const list = model.settings.accessories ?? [];
+    const current = model.settings.accessory ?? null;
+    const option = (id, label, unlocked, level) => {
+      const inputId = `acc-${id ?? "none"}`;
+      const radio = el("input", { type: "radio", id: inputId, name: "accessory", value: id ?? "", checked: id === current, disabled: !unlocked });
+      radio.addEventListener("change", async () => {
+        if (!radio.checked) return;
+        error.hidden = true;
+        status.textContent = copy.errors.saving;
+        try {
+          await api.settings({ accessory: id });
+          status.textContent = copy.colours.saved;
+          await store.load({ userId: ctx.state.user?.id });
+        } catch (err) {
+          status.textContent = "";
+          error.textContent = err.status ? err.message : copy.errors.connect;
+          error.hidden = false;
+          const prev = document.getElementById(`acc-${current ?? "none"}`);
+          if (prev) prev.checked = true;
+        }
+      });
+      return el("div", { class: `acc-option${unlocked ? "" : " locked"}` }, [
+        radio,
+        el("label", { for: inputId }, [
+          unlocked ? null : el("span", { class: "lock-tag" }, copy.colours.level(level)),
+          el("span", { class: "acc-icon", "aria-hidden": "true" }, copy.colours.icons[id ?? "none"]),
+          el("span", {}, copy.colours.accessoryNames[id ?? "none"]),
+          unlocked ? null : el("span", { class: "visually-hidden" }, copy.colours.lockedAt(level)),
+        ]),
+      ]);
+    };
+    return el("fieldset", { class: "field acc-grid" }, [
+      el("legend", {}, copy.colours.accessories),
+      option(null, null, true, 0),
+      ...list.map((a) => option(a.id, null, a.unlocked, a.level)),
+    ]);
   }
 
   const unsubscribe = store.subscribe(draw);

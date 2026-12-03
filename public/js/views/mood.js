@@ -65,6 +65,9 @@ export function renderMood(ctx) {
   });
   const { note, node: noteNode } = noteField();
   const tags = el("input", { id: "mood-tags", name: "tags", autocomplete: "off", "aria-describedby": "mood-tags-hint" });
+  // UI · C36: friends see this check-in as mood weather only when it stays on (default on).
+  const share = el("input", { type: "checkbox", role: "switch", class: "switch", id: "mood-share", name: "share_weather", checked: true, "aria-describedby": "mood-share-hint" });
+  const preset = new URLSearchParams(location.search).get("mood");
 
   const form = el("form", { class: "form mood-form", novalidate: true }, [
     el("fieldset", { class: "field" }, [el("legend", {}, copy.mood.question), el("div", { class: "mood-grid" }, tiles)]),
@@ -79,14 +82,27 @@ export function renderMood(ctx) {
       tags,
       el("p", { class: "hint", id: "mood-tags-hint" }, copy.mood.tagsHint(config.tags.max)),
     ]),
+    el("div", { class: "set-row" }, [
+      el("label", { for: "mood-share", class: "set-row-text" }, [el("b", {}, copy.mood.share), el("small", { id: "mood-share-hint" }, copy.mood.shareHint)]),
+      share,
+    ]),
     saveHint,
     save,
+    el("a", { class: "btn btn-g", href: "/home" }, copy.mood.skip),
   ]);
+  // Home's mood row opens this page with ?mood=…: that tile starts picked.
+  const presetRadio = preset && form.querySelector(`input[name=mood][value="${CSS.escape(preset)}"]`);
+  if (presetRadio) {
+    presetRadio.checked = true;
+    mood = preset;
+    save.disabled = false;
+    saveHint.hidden = true;
+  }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!mood) return;
-    const pending = store.checkIn({ mood, intensity, note: note.value.trim().slice(0, NOTE_MAX), tags: parseTags(tags.value) });
+    const pending = store.checkIn({ mood, intensity, note: note.value.trim().slice(0, NOTE_MAX), tags: parseTags(tags.value), share_weather: share.checked });
     navigate("/home"); // BOBO's feel-with sequence plays on Home straight away
     pending.then((r) => {
       toast(r?.error ?? copy.mood.saved);

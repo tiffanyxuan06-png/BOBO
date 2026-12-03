@@ -9,9 +9,9 @@
   --text: var(--color-ink);
   --muted: var(--color-muted);
   --line: var(--color-line);
-  --outline: var(--border-w) solid var(--color-ink);
+  --outline: var(--border-w) solid var(--color-canvas-ink);
   /* Wallpaper dots of the room wall (previews: radial dots on an 18 px grid). */
-  --wallpaper: radial-gradient(var(--color-dot) 1.6px, transparent 1.7px) 0 0 / 18px 18px;
+  --wallpaper: radial-gradient(var(--color-canvas-wall-dot) 1.2px, transparent 1.6px) 0 0 / 16px 16px, linear-gradient(180deg, var(--color-canvas-wall-top) 0%, var(--color-bg) 38%);
   --line-strong: color-mix(in srgb, var(--color-ink) 25%, var(--color-surface));
   --primary: var(--color-primary);
   --on-primary: var(--color-surface);

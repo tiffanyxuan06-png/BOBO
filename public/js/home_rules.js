@@ -15,7 +15,13 @@ export const SETTINGS_DEFAULTS = {
   music_on: true,
   sfx_on: true,
   reduced_motion: false,
-  reminders: { meal: true, water: true, rest: true, sleep_winddown: true, checkin: true },
+  quiet_days: [0, 1, 2, 3, 4, 5, 6],
+  quiet_hugs_through: true,
+  follow_focus: false,
+  accessory: null,
+  accessories: [],
+  watch_pack: "everyday",
+  reminders: { meal: true, water: true, rest: true, sleep_winddown: true, checkin: true, walk: true },
 };
 
 export function normalizeMe(me = {}) {
@@ -63,7 +69,9 @@ export function normalizeMe(me = {}) {
     rest: { active_until: me.rest?.active_until ?? null, used_this_month: !!me.rest?.used_this_month },
     settings: {
       ...SETTINGS_DEFAULTS,
-      ...pick(s, ["timezone", "quiet_start", "quiet_end", "memory_mode"]),
+      ...pick(s, ["timezone", "quiet_start", "quiet_end", "memory_mode", "quiet_days", "accessory", "accessories", "watch_pack"]),
+      ...(s.quiet_hugs_through == null ? {} : { quiet_hugs_through: !!s.quiet_hugs_through }),
+      ...(s.follow_focus == null ? {} : { follow_focus: !!s.follow_focus }),
       ...(s.music_on == null ? {} : { music_on: !!s.music_on }),
       ...(s.sfx_on == null ? {} : { sfx_on: !!s.sfx_on }),
       ...(s.reduced_motion == null ? {} : { reduced_motion: !!s.reduced_motion }),
@@ -123,13 +131,13 @@ export function pickBanner(model, nowMs = Date.now()) {
         priority: 3,
         text: "BOBO is getting hungry and lonely",
         to: "/home/log",
-        extra: { label: "Rest mode", to: "/me" },
+        extra: { label: "Rest mode", to: "/settings/rest" },
       };
     }
   }
   const nudge = model.nudges[0];
   if (nudge) {
-    return { kind: "nudge", priority: 4, text: nudgeLine(nudge), to: "/me/care-circle/nudge" };
+    return { kind: "nudge", priority: 4, text: nudgeLine(nudge), to: "/friends/nudge" };
   }
   const reminder = model.reminders_due[0];
   if (reminder) {
@@ -204,7 +212,8 @@ export function nameError(input) {
 // The server owns the allow-list (TRD §10); the browser only ever sends these fields, each checked here.
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-const MEMORY_MODES = ["ask", "manual", "off"];
+const MEMORY_MODES = ["ask", "auto", "manual", "off"];
+const WATCH_PACKS = ["everyday", "party", "cozy", "honest"];
 const REMINDER_TYPES = Object.keys(SETTINGS_DEFAULTS.reminders);
 
 /** One change on S3 → the request body, or null if the value isn't valid (nothing is sent). */
@@ -218,9 +227,19 @@ export function settingsPatch(field, value) {
     case "music_on":
     case "sfx_on":
     case "reduced_motion":
+    case "quiet_hugs_through":
+    case "follow_focus":
       return typeof value === "boolean" ? { [field]: value } : null;
     case "colour":
       return typeof value === "string" && value.length <= 20 ? { colour: value } : null;
+    case "quiet_days":
+      return Array.isArray(value) && value.every((d) => Number.isInteger(d) && d >= 0 && d <= 6) && new Set(value).size === value.length
+        ? { quiet_days: [...value].sort() }
+        : null;
+    case "accessory":
+      return value === null || (typeof value === "string" && value.length <= 20) ? { accessory: value } : null;
+    case "watch_pack":
+      return WATCH_PACKS.includes(value) ? { watch_pack: value } : null;
     default: {
       const m = /^reminder:(\w+)$/.exec(field);
       if (m && REMINDER_TYPES.includes(m[1]) && typeof value === "boolean") return { reminders: { [m[1]]: value } };
@@ -230,12 +249,19 @@ export function settingsPatch(field, value) {
 }
 
 export const MEMORY_MODE_LABELS = { ask: "Ask before saving", manual: "I'll save myself", off: "Off" };
+// S14f (UI · C50): the three choices the canvas shows. "ask" = Only what I save (BOBO offers a Save card).
+export const MEMORY_CHOICES = [
+  { mode: "auto", label: "Everything you share", hint: "BOBO turns chats into memories" },
+  { mode: "ask", label: "Only what I save", hint: "Tap 'Save' on a message to keep it" },
+  { mode: "off", label: "Nothing", hint: "Chats are forgotten when you close them" },
+];
 export const REMINDER_LABELS = {
   meal: "Meals",
   water: "Water",
   rest: "Rest and stretch",
   sleep_winddown: "Sleep wind-down",
   checkin: "Gentle check-in",
+  walk: "Short walk",
 };
 
 // ---------- Copy (App Flow §4) ----------

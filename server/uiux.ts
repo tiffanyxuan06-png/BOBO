@@ -80,7 +80,12 @@ export function bodyRange(profileId: number, range: string, date: string | null)
   if (!DATE_RE.test(end) || Number.isNaN(Date.parse(`${end}T00:00:00Z`))) return { status: 400 as const, error: "Choose a day.", field: "date" };
   const span = range === "week" ? 7 : 30;
   const connected = devicesOf(profileId).connected;
-  const days = Array.from({ length: span }, (_, i) => addDays(end, i - span + 1)).map((d) => {
+  const dates = Array.from({ length: span }, (_, i) => addDays(end, i - span + 1));
+  // Days with any care log (meal, water, rest...), in the account's own time zone: one query for the whole span.
+  const loggedDays = new Set(db.query<{ logged_at: string }, [number, string, string]>(
+    "SELECT logged_at FROM logs WHERE profile_id = ? AND logged_at >= ? AND logged_at < ?",
+  ).all(profileId, `${addDays(dates[0], -1)}T00:00:00Z`, `${addDays(end, 2)}T00:00:00Z`).map((l) => localDate(Date.parse(l.logged_at), p.timezone)));
+  const days = dates.map((d) => {
     const v = dayView(p, d, t);
     const stress = connected ? v.signals.filter((s) => s.stress != null).map((s) => s.stress!) : [];
     const avg = stress.length ? Math.round(stress.reduce((a, b) => a + b, 0) / stress.length) : null;
@@ -93,6 +98,7 @@ export function bodyRange(profileId: number, range: string, date: string | null)
       steps: connected ? v.summary.steps : null,
       workout_minutes: connected ? v.summary.workout_minutes : null,
       mood: v.moods.at(-1)?.mood ?? null,
+      cared: loggedDays.has(d) || v.moods.length > 0, // the Week board's "Days you cared for BOBO" (UI · C37)
     };
   });
   return { status: 200 as const, body: { range, date: end, today, connected, days } };

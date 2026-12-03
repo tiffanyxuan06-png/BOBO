@@ -100,4 +100,31 @@ export const api = {
   safetyStart: () => request("POST", "/api/safety/start", {}),
   safetyResume: () => request("POST", "/api/safety/resume", {}),
   deleteData: (scope) => request("DELETE", `/api/data?scope=${encodeURIComponent(scope)}`, {}),
+
+  // UI/UX sync (3 Dec, TRD §10 "Added 3 Dec").
+  undoLog: (id) => request("DELETE", `/api/logs/${encodeURIComponent(id)}`, {}),
+  bodyRange: (range, date) =>
+    request("GET", `/api/body?range=${encodeURIComponent(range)}${date ? `&date=${encodeURIComponent(date)}` : ""}`),
+  detected: () => request("GET", "/api/detected"),
+  actOnDetected: (id, action) => request("POST", `/api/detected/${encodeURIComponent(id)}`, { action }),
+  devices: () => request("GET", "/api/devices"),
+  patchDevices: (data) => request("PATCH", "/api/devices", { data }),
+  connectDevices: () => request("PATCH", "/api/devices", { connected: true }),
+  disconnectDevices: () => request("POST", "/api/devices/disconnect", {}),
+  watch: () => request("GET", "/api/watch"),
+  profile: () => request("GET", "/api/profile"),
+  patchProfile: (patch) => request("PATCH", "/api/profile", patch),
+  newFriendCode: () => request("POST", "/api/me/friend-code", {}),
+  friendByCode: (code) => request("POST", "/api/friends/request", { code }),
+  friendGarden: (username) => request("GET", `/api/friends/${encodeURIComponent(username)}/garden`),
+  memorialGarden: (user) =>
+    request("GET", user ? `/api/memorials/garden?user=${encodeURIComponent(user)}` : "/api/memorials/garden"),
+  setFeatured: (featured_id) => request("PATCH", "/api/memorials/garden", { featured_id }),
+  recap: (week) => request("GET", week ? `/api/recap?week=${encodeURIComponent(week)}` : "/api/recap"),
+  reminders: () => request("GET", "/api/reminders"),
+  patchReminder: (type, patch) => request("PATCH", `/api/reminders/${encodeURIComponent(type)}`, patch),
+  addReminder: (label, time) => request("POST", "/api/reminders", { label, time }),
+  patchCustomReminder: (id, patch) => request("PATCH", `/api/reminders/custom/${encodeURIComponent(id)}`, patch),
+  deleteCustomReminder: (id) => request("DELETE", `/api/reminders/custom/${encodeURIComponent(id)}`, {}),
+  respondCustom: (id, reply) => request("POST", `/api/reminders/custom/${encodeURIComponent(id)}/respond`, { reply }),
 };

@@ -32,13 +32,13 @@
 
 :root {
   /* Colours (preview name in brackets). Text pairs checked ≥ 4.5:1. */
-  --color-primary: #a8502c;       /* [apricot] main buttons, selected states */
-  --color-primary-soft: #fce6d6;  /* [apricot-soft] soft fills behind primary elements */
-  --color-bg: #f8e9d6;            /* [wall] room wall, page background */
-  --color-dot: #eed6bc;           /* [dot] wallpaper dots on the wall */
-  --color-surface: #fff8ef;       /* [paper] cards, sheets, bubbles */
-  --color-ink: #3b2f2a;           /* [ink] body text, icons, outlines, the tab bar */
-  --color-muted: #6b5a51;         /* [muted] secondary text, hints (5.5:1 on wall) */
+  --color-primary: #b8512b;       /* [rust] main buttons, selected states (UI/UX canvas; white text 5.0:1) */
+  --color-primary-soft: #ffe6cc;  /* [apricot-soft] soft fills behind primary elements */
+  --color-bg: #fff2e2;            /* [wall] room wall, page background */
+  --color-dot: #ead2b8;           /* [dot] wallpaper dots on the wall */
+  --color-surface: #fffbf3;       /* [paper] cards, sheets, bubbles */
+  --color-ink: #3b2418;           /* [ink] body text, icons, outlines, the tab bar */
+  --color-muted: #75503c;         /* [muted] secondary text, hints (5.5:1 on wall) */
   --color-line: #eadccb;          /* [line] dashed dividers inside cards */
   --color-secondary: #3d6e96;     /* [demo] secondary actions and links */
   --color-rose: #a8475e;          /* [rose] Need help, hugs, Care Circle (4.6:1 on rose-soft) */
@@ -88,6 +88,54 @@
   --color-heart-pink: #e98aa2;    /* pixel hearts (decorative only) */
   --color-line-dash: #e3d3c0;     /* dashed rows inside Recent care */
   --color-tab-text: #e9dccb;      /* tab labels on the dark bar (Home F .nav span) */
+  /* UI/UX canvas (3 Dec, artifact "BOBO UI/UX review"): pixel cards, settings switches, recap, watch. */
+  --color-canvas-ink: #4a2e22;    /* card borders and pixel drop shadows */
+  --color-canvas-cream: #fffbf3;  /* card fill */
+  --color-canvas-rust: #b8512b;   /* switch "on", selected chips, progress bars */
+  --color-canvas-night: #2b2440;  /* watch screen and recap stage */
+  --color-canvas-night-text: #f6efe6;
+  --shadow-pixel: 4px 4px 0 var(--color-canvas-ink);
+  --shadow-chip: 0 3px 0 var(--color-canvas-ink);
+  --color-canvas-wall-top: #ffe9d2;   /* page gradient top → --color-bg */
+  --color-canvas-wall-dot: rgba(150, 100, 60, 0.16);
+  --color-canvas-tan: #ffe6cc;        /* tertiary buttons, active tab pill */
+  --color-canvas-tan-text: #6e2e14;
+  --color-canvas-link: #8e3b1c;       /* small text links ("More", "3 revives left") */
+  --color-canvas-track: #f1e4d3;      /* segmented bar track */
+  --color-canvas-faint: #a08670;      /* week strip: days still to come (decorative, number is also in the label) */
+  --color-canvas-dash: #d9bfa3;       /* empty mood slot */
+  --color-canvas-help: #a8322a;       /* heart on the Need help button */
+  /* Home tiles and mood blobs (Home board) */
+  --color-tile-meal: #ffe3a3;
+  --color-tile-meal-ink: #7a4f00;
+  --color-tile-water: #cde8e4;
+  --color-tile-water-ink: #24605a;
+  --color-tile-rest: #f6d3c2;
+  --color-tile-rest-ink: #8e4426;
+  --color-tile-text: #5a3a28;
+  --color-tile-done: #4d5c1b;
+  --color-blob-happy: #ffcf5c;
+  --color-blob-calm: #b9d98a;
+  --color-blob-tired: #e8c9a0;
+  --color-blob-stressed: #ff9f68;
+  --color-blob-sad: #9cc7d9;
+  --color-blob-default: #f1e4d3;
+  /* Body boards: stress scale and hourly bars (relaxed → high), care dots, stat icons */
+  --color-level-relaxed: #ffc98a;
+  --color-level-calm: #b9d98a;
+  --color-level-steady: #ffcf5c;
+  --color-level-busy: #ff9f68;
+  --color-level-high: #f27a6b;
+  --color-tab-pill: #ffc98a;          /* selected Day / Week / Month tab */
+  --color-cared-bg: #ffd9a8;
+  --color-calm-bg: #e3ebc0;
+  --color-busy-bg: #ffd2b0;
+  --color-busy-ink: #8e4119;
+  --color-noticed: #fff4d6;
+  --color-line-soft: #efe1d0;
+  --color-sleep-top: #e08a5c;
+  --border-pixel: 3px solid var(--color-canvas-ink);
+
   /* Stress ring behind BOBO (PRD F13; prompt 2-C). Each level also has a word, never colour alone. */
   --color-ring-none: #9a9aa3;     /* no data: grey */
   --color-ring-relaxed: #2e7d32;  /* 0–25: green */
@@ -105,7 +153,7 @@
   --tint-7: 330deg;
 
   /* Fonts: Fredoka for headings and labels, Nunito for text; system fonts if a file fails to load. */
-  --font-heading: "Fredoka", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Pixelify Sans", "Fredoka", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-pixel: "Pixelify Sans", "Fredoka", system-ui, sans-serif;
 
@@ -116,9 +164,9 @@
   --radius-card: 14px;  /* Recent care card (official canvas) */
   --radius-lg: 18px;    /* garden / island cards (Care Circle V8) */
   --radius-bar: 22px;   /* bottom tab bar (official canvas) */
-  --border-w: 2.5px;
-  --shadow-pop: 0 3px 0 var(--color-ink);
-  --shadow-pressed: 0 1px 0 var(--color-ink);
+  --border-w: 3px;
+  --shadow-pop: 0 4px 0 var(--color-canvas-ink);
+  --shadow-pressed: 0 1px 0 var(--color-canvas-ink);
 
   /* Spacing */
   --space-1: 4px;

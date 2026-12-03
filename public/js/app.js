@@ -8,7 +8,6 @@ import { renderAuth } from "./views/auth.js";
 import { renderChat } from "./views/chat.js";
 import { renderReplay } from "./views/replay.js";
 import { clearTutorial, renderTutorial } from "./views/tutorial.js";
-import { renderMe } from "./views/me.js";
 import { renderRestMode } from "./views/rest_mode.js";
 import { renderAbout } from "./views/about.js";
 import { mountMusic } from "./music.js";
@@ -23,14 +22,18 @@ import { renderReminder } from "./views/reminder.js";
 import { renderBody } from "./views/body.js";
 import { renderReport } from "./views/report.js";
 import { renderFaint } from "./views/faint.js";
-import { renderDeath, renderMemorial, renderTomb } from "./views/memorial.js";
+import { renderDeath, renderMemorial } from "./views/memorial.js";
 import { faintBannerTo, homeRedirect } from "./memorial_rules.js";
 import { renderCareCircle, renderNudgeInbox } from "./views/care_circle.js";
 import { createNudgePoller } from "./nudges.js";
 import { hugToast } from "./friends_rules.js";
 import { openStressCheck, stressCheckBusy } from "./views/stress_check.js";
 import { mountWatch, showWatch } from "./views/watch.js";
-import { renderPreferences } from "./views/preferences.js";
+import { renderProfile } from "./views/profile.js";
+import { renderSettings, renderSetData, renderSetMemory, renderSetQuiet, renderSetReminders, renderSetSound } from "./views/settings.js";
+import { renderDevices } from "./views/devices.js";
+import { renderGarden } from "./views/garden.js";
+import { renderRecap } from "./views/recap.js";
 import { renderStork } from "./views/stork.js";
 import { renderDemoLogin, renderWelcome } from "./views/welcome.js";
 
@@ -77,11 +80,6 @@ function toast(text) {
 }
 
 // ---------- Things the store changes outside the current view ----------
-const meTab = els.tabbar.querySelector('[data-tab="me"]');
-const meDot = el("span", { class: "dot", "aria-hidden": "true", hidden: true });
-const meDotLabel = el("span", { class: "visually-hidden", hidden: true }, copy.app.newColour);
-meTab.querySelector("span").append(meDotLabel);
-meTab.append(meDot);
 let demoRefreshShown = false;
 let faintShownThisVisit = false;
 // The session ended on the server (expired, or deleted in another tab): back to S1, never a stuck screen (7-A review).
@@ -101,9 +99,7 @@ store.subscribe((s) => {
   }
   // S17: the server says a check is due (TRD §5.6) → the sheet opens over whatever screen is showing.
   if (state.user && s.model?.stress_check_due && !stressCheckBusy()) openStressCheck({ api, store, toast, navigate });
-  // Silent colour unlock → dot on Me (App Flow §7 "where hidden items show"; D21: no sound).
-  meDot.hidden = !s.colourDot;
-  meDotLabel.hidden = !s.colourDot;
+  // Silent colour unlock → a dot on the Home avatar and Settings › Look (D21: no sound); drawn by those views.
   // BOBO's own reduced-motion setting, on top of the phone's (CSS handles both).
   document.documentElement.dataset.reducedMotion = String(!!s.model?.settings.reduced_motion);
   // The lazy nightly demo reset ran (App Flow §4): say so once per reset.
@@ -223,6 +219,9 @@ function render({ focus = false } = {}) {
   const { pathname } = location;
 
   if (pathname === "/") return navigate(state.user ? "/home" : "/welcome", { replace: true });
+  // Old addresses from before the UI/UX sync (Me tab, Preferences, tomb pages) still land somewhere sensible.
+  const moved = config.movedRoutes[pathname] ?? (pathname.startsWith("/memorial/") ? "/memorial" : null);
+  if (moved) return navigate(moved, { replace: true });
 
   const match = findRoute(pathname);
   if (!match) return paint({ title: copy.errors.notFoundTitle, tabbar: !!state.user }, notFoundView(), focus);
@@ -266,8 +265,26 @@ function buildView(route, params = {}) {
       return renderAuth(ctx);
     case "stork":
       return renderStork(ctx);
-    case "preferences":
-      return renderPreferences(ctx);
+    case "profile":
+      return renderProfile(ctx);
+    case "settings":
+      return renderSettings(ctx);
+    case "setReminders":
+      return renderSetReminders(ctx);
+    case "setQuiet":
+      return renderSetQuiet(ctx);
+    case "setSound":
+      return renderSetSound(ctx);
+    case "setMemory":
+      return renderSetMemory(ctx);
+    case "setData":
+      return renderSetData(ctx);
+    case "devices":
+      return renderDevices(ctx);
+    case "garden":
+      return renderGarden(ctx, params);
+    case "recap":
+      return renderRecap(ctx);
     case "home":
       return renderHome(ctx);
     case "chat":
@@ -298,14 +315,10 @@ function buildView(route, params = {}) {
       return renderDeath(ctx);
     case "memorial":
       return renderMemorial(ctx);
-    case "tomb":
-      return renderTomb(ctx, params);
     case "log":
       return renderLog(ctx);
     case "colours":
       return renderColours(ctx);
-    case "me":
-      return renderMe(ctx);
     case "restMode":
       return renderRestMode(ctx);
     case "about":

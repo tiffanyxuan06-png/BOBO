@@ -369,6 +369,16 @@ describe("Body Day / Week / Month (C37)", () => {
     expect(month.body.days).toHaveLength(30);
     expect((await call("GET", "/api/body?range=year", undefined, u.cookie)).status).toBe(400);
   });
+
+  test("each day says whether BOBO was cared for (a care log or a check-in; the Week board's row)", async () => {
+    const u = await newUser();
+    let week = await call("GET", "/api/body?range=week", undefined, u.cookie);
+    expect(week.body.days.map((d: any) => d.cared)).toEqual([false, false, false, false, false, false, false]);
+    await call("POST", "/api/logs", { type: "water", client_time: new Date().toISOString(), client_id: "cared-1" }, u.cookie);
+    week = await call("GET", "/api/body?range=week", undefined, u.cookie);
+    expect(week.body.days.at(-1).cared).toBe(true);
+    expect(week.body.days.slice(0, 6).every((d: any) => d.cared === false)).toBe(true);
+  });
 });
 
 describe("5 stress levels (C52)", () => {

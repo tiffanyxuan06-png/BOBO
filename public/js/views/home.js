@@ -1,14 +1,15 @@
 // S4 Home (App Flow §3 "Home and logging", §4 states, §7 banner order; PRD F02, F03, F06, F10, F13, F14).
-// Layout: Cindy's approved Home Concept F "BOBO's Cozy Home" (design-previews/BOBO_UIUX_Final/01_approved/
-// home_concept_F): name + level pill and HP row at the top, a layered pixel room with BOBO, a dialogue box
-// under the room pointing up at BOBO, then copy.home.today. Every control calls the same store
-// functions as before (no second reward path); the server still decides HP, quests and unlocks.
+// Layout: the UI/UX canvas Home board (3 Dec): avatar + greeting with 🔔 and Need help, the week strip, the
+// room card (room in a pixel frame, energy word, segmented bar, level and revives), the "Up next" card,
+// Today's tiny things as three coloured tiles, the mood row and "Log something else". The room art and its
+// hotspots are Concept F's. Every control calls the same store functions as before (no second reward path);
+// the server still decides HP, quests and unlocks.
 import { assets } from "../assets.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { hpBand, pickBanner, questTarget, reviveStars } from "../home_rules.js";
-import { emoteFor, frameAt, growthLevel, reactionLength, STRESS_LOOKS } from "../pet.js";
+import { emoteFor, frameAt, growthLevel, MOODS, reactionLength, STRESS_LOOKS } from "../pet.js";
 import { petImage, setEmote } from "./pet_figure.js";
 import { reminderCard } from "./reminder.js";
 
@@ -43,14 +44,17 @@ export function renderHome(ctx) {
   let replyCard = null; // the reminder card being answered: kept across redraws until its follow-up is done
   let lampOn = true; // the lamp is a light switch only: it changes nothing on the server
 
-  // Concept F's two top rows: the name pill joins the top bar (beside ♪ and Need help), the HP row sits
-  // under it. Both stay put while the room scrolls. They are removed again when Home is left.
+  // Canvas Home header (UI · C30): the avatar and greeting (→ S30 Profile) take the title's place; the bell and
+  // the watch sit beside Need help. Removed again when Home is left.
   const topbar = document.querySelector(".topbar");
-  const namePill = el("div", { class: "home-name" });
-  const hpRow = el("div", { class: "home-row2" });
+  const namePill = el("a", { class: "home-head", href: "/profile", "data-key": "profile" });
+  const hpRow = el("div", { class: "home-tools" });
   document.body.classList.add("home-screen");
   topbar?.querySelector("h1")?.after(namePill);
-  topbar?.after(hpRow);
+  topbar?.querySelector(".help-btn")?.before(hpRow);
+  // Name, avatar letter and this week's moods come from GET /api/profile (once per visit).
+  let profile = null;
+  ctx.api.profile?.().then((p) => { profile = p; draw(); }, () => {});
 
   const draw = () => {
     // Keep keyboard focus on the same control across redraws.
@@ -110,7 +114,15 @@ export function renderHome(ctx) {
       return frag;
     }
     const scene = room(model);
-    frag.append(scene.node, dialogue(model, scene.tail), today(model));
+    const strip = weekStrip(model);
+    if (strip) frag.append(strip);
+    frag.append(
+      el("section", { class: "room-card", "aria-label": copy.home.roomLabel(model.pet.name) }, [scene.node, energy(model)]),
+      dialogue(model),
+      ...today(model),
+      ...feelRow(model),
+      el("a", { class: "btn btn-s log-more", href: "/home/log", "data-key": "log" }, [el("span", { class: "log-plus", "aria-hidden": "true" }, copy.home.addGlassIcon), copy.home.logMore]),
+    );
     return frag;
   }
 
@@ -130,40 +142,24 @@ export function renderHome(ctx) {
     ]);
   }
 
-  // ---------- Top rows: name + level pill · HP, revive stars · 🔔 · ⌚ · Care Circle ----------
+  // ---------- Header: avatar + greeting · 🔔 · ⌚ ----------
   function drawTop() {
     const model = store.state.model;
     const pet = model?.pet;
     namePill.hidden = hpRow.hidden = !pet;
     if (!pet) return;
-    const g = growthLevel(model.growth_points);
-    const span = g.next == null ? 1 : g.next - g.prev;
-    const part = g.next == null ? 1 : (g.points - g.prev) / span;
+    const name = profile?.name ?? ctx.state.user?.username ?? "";
+    const letter = profile?.avatar_letter ?? name.charAt(0).toUpperCase();
+    const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: model.settings.timezone }).format(petNow(model)));
+    namePill.setAttribute("aria-label", copy.home.profileLabel(store.state.colourDot));
     namePill.replaceChildren(
-      el("b", { class: "home-name-text" }, pet.name),
-      el("span", { class: "lv", "aria-hidden": "true" }, copy.home.level(g.level)),
-      el("span", { class: "gro", "aria-hidden": "true" }, el("i", { style: `width:${Math.round(part * 100)}%` })),
-      el("span", { class: "visually-hidden" }, copy.home.growthLabel(g.level, g.points, g.next)),
+      el("span", { class: "avatar", "aria-hidden": "true" }, [letter, store.state.colourDot ? el("span", { class: "dot" }) : null]),
+      el("span", { class: "greet", "aria-hidden": "true" }, [el("small", {}, copy.home.greeting(hour)), el("b", {}, name)]),
     );
 
-    const stars = reviveStars(pet.revives_left);
     const remindersWaiting = model.reminders_due.length;
-    const nudgesWaiting = model.nudges.length;
     const watchOpen = document.body.classList.contains("watch-open");
     hpRow.replaceChildren(
-      el(
-        "button",
-        {
-          class: "hp", type: "button", "data-key": "hp", "data-band": hpBand(pet.hp), "aria-haspopup": "dialog",
-          "aria-label": copy.home.hpLabel(pet.hp, stars.label), onclick: openHpSheet,
-        },
-        [
-          el("span", { class: "hrt", "aria-hidden": "true" }, copy.home.heart),
-          el("span", { class: "bar", "aria-hidden": "true" }, el("i", { style: `width:${pet.hp}%` })),
-          el("b", { class: "hp-number", "aria-hidden": "true" }, copy.home.hp(pet.hp)),
-          el("span", { class: "stars", "aria-hidden": "true" }, stars.text),
-        ],
-      ),
       el(
         "a",
         { class: "ib", href: "/home/reminder", "data-key": "bell", "aria-label": copy.home.reminders(remindersWaiting) },
@@ -181,13 +177,39 @@ export function renderHome(ctx) {
         },
         el("span", { "aria-hidden": "true" }, copy.home.watch),
       ),
-      // Care Circle shortcut from Home (PRD v3); Friends is not a tab in this build.
-      el(
-        "a",
-        { class: "ib", href: "/me/care-circle", "data-key": "friends", "aria-label": copy.home.circleLabel(nudgesWaiting) },
-        [el("span", { "aria-hidden": "true" }, copy.home.circle), nudgesWaiting ? el("span", { class: "count", "aria-hidden": "true" }, String(nudgesWaiting)) : null],
-      ),
     );
+  }
+
+  // ---------- Week strip: this week's check-ins (a face for each day with one; never a "missed" mark) ----------
+  function weekStrip(model) {
+    const days = profile?.week_moods;
+    if (!days) return null;
+    const today = days.at(-1)?.date;
+    return el("ol", { class: "week-strip", "aria-label": copy.home.weekLabel }, days.map((d) => {
+      const date = new Date(`${d.date}T12:00:00Z`);
+      const wd = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(date);
+      const num = date.getUTCDate();
+      return el("li", { class: `wd${d.date === today ? " is-today" : ""}`, "aria-label": copy.home.dayLabel(wd, num, d.date === today, d.mood) }, [
+        el("span", { "aria-hidden": "true" }, wd),
+        el("b", { "aria-hidden": "true" }, String(num)),
+        d.mood ? moodBlob(d.mood, model, "blob-xs") : el("i", { class: "blob-empty", "aria-hidden": "true" }),
+      ]);
+    }));
+  }
+
+  // ---------- Energy under the room: word + bar + level + revives (opens "How HP works") ----------
+  function energy(model) {
+    const pet = model.pet;
+    const g = growthLevel(model.growth_points);
+    const stars = reviveStars(pet.revives_left);
+    return el("div", { class: "energy", "data-band": hpBand(pet.hp) }, [
+      el("p", { class: "energy-word" }, energyWords(pet.hp)),
+      el("div", { class: "seg-bar", role: "img", "aria-label": copy.home.hpLabel(pet.hp, stars.label) }, el("span", { style: `width:${pet.hp}%` })),
+      el("div", { class: "row energy-sub" }, [
+        el("span", { class: "hint" }, copy.home.petLevel(pet.name, g.level)),
+        el("button", { class: "btn btn-g revives", type: "button", "data-key": "hp", "aria-haspopup": "dialog", onclick: openHpSheet }, copy.home.revivesLeft(pet.revives_left)),
+      ]),
+    ]);
   }
 
   let hpSheet = null;
@@ -209,8 +231,11 @@ export function renderHome(ctx) {
   // ---------- The room (Concept F layers) ----------
   function room(model) {
     const { pet } = model;
-    const width = Math.min(document.getElementById("view")?.clientWidth || config.room.fallbackWidth, BASE_W * PX);
-    const crop = Math.floor((BASE_W - Math.floor(width / PX)) / 2);
+    // The canvas shows the whole room inside the card: draw it at 3× and scale the frame to fit.
+    const avail = (document.getElementById("view")?.clientWidth || config.room.fallbackWidth) - config.room.cardInset;
+    const scale = Math.min(1, avail / (BASE_W * PX));
+    const minTap = Math.ceil(config.room.minTap / scale); // still 44 px on screen after scaling
+    const crop = 0;
     const gx = (x) => (x + CX - crop) * PX; // composition grid → css px
     const box = (x, y, w, h) => `left:${gx(x)}px;top:${y * PX}px;width:${w * PX}px;height:${h * PX}px`;
     const art = (name, x, y, cls = "", attrs = {}) =>
@@ -218,8 +243,8 @@ export function renderHome(ctx) {
     // An invisible button or link over an object; at least 44 × 44 px; reachable with Tab and Enter.
     const hot = (tag, x, y, w, h, label, attrs = {}) => {
       let L = gx(x), T = y * PX, Wd = w * PX, Ht = h * PX;
-      if (Wd < config.room.minTap) { L -= (config.room.minTap - Wd) / 2; Wd = config.room.minTap; }
-      if (Ht < config.room.minTap) { T -= (config.room.minTap - Ht) / 2; Ht = config.room.minTap; }
+      if (Wd < minTap) { L -= (minTap - Wd) / 2; Wd = minTap; }
+      if (Ht < minTap) { T -= (minTap - Ht) / 2; Ht = minTap; }
       return el(tag, { class: "hot L", "aria-label": label, style: `left:${L}px;top:${T}px;width:${Wd}px;height:${Ht}px`, ...(tag === "button" ? { type: "button" } : {}), ...attrs });
     };
 
@@ -238,21 +263,17 @@ export function renderHome(ctx) {
       sky ? art(`f_wx_${sky}`, 24, 7, "wx") : null,
       level === "high" && !still ? el("div", { class: "L wx rain", style: box(24, 7, 52, 36) }) : null,
       art("f_window", 16, 3, "furn"),
-      // F13: the stress word sits on the window as weather; every watch value is demo data (labelled).
-      el("p", { class: "wtag L", style: `left:${gx(36)}px;top:${47 * PX}px` }, model.has_watch_data
-        ? [copy.home.stress(look.word, model.stress_value), el("small", {}, copy.home.stressSource)]
-        : [copy.home.noWatch, el("small", {}, copy.home.noWatchHint)]),
       art(lampOn ? "flamp" : "f_lamp_off", 1, 26, "furn"),
       art("f_hplant", 84, 1, "furn"),
       art("f_shelf", 98, 14, "furn"),
       // Room unlocks (F10): the cozy bedroom comes with the "Take a rest" quest, the picnic with "Eat a meal".
       ...(bedOpen
         ? [art("bed", 74, 58, "bed"), art("moon", 62, 64, "bed")]
-        : [art("bed_g", 74, 58, "bed ghost"), art("moon_g", 62, 64, "bed ghost"), el("span", { class: "lock L", style: `left:${gx(84)}px;top:${68 * PX}px` }, copy.home.bedLockedTag)]),
+        : [art("bed_g", 74, 58, "bed ghost"), art("moon_g", 62, 64, "bed ghost")]),
       art("rug", 30, 79, "furn"),
       ...(picnicOpen
         ? [art("picnic", 2, 85, "picnic")]
-        : [art("picnic_g", 2, 85, "picnic ghost"), el("span", { class: "lock L", style: `left:${gx(10)}px;top:${90 * PX}px` }, copy.home.picnicLockedTag)]),
+        : [art("picnic_g", 2, 85, "picnic ghost")]),
       art("f_tray", 86, 92, "furn"),
       art("bowl", 88, 88, "furn feed", { "data-feed": "meal" }),
       art("cup", 104, 85, "furn feed", { "data-feed": "water" }),
@@ -290,7 +311,8 @@ export function renderHome(ctx) {
     );
 
     const hotspots = [
-      hot("a", 24, 7, 52, 36, copy.home.windowLabel, { href: "/body", "data-key": "window" }),
+      // F13: the window weather is the watch stress level; its word is in the label (demo data, labelled on Body).
+      hot("a", 24, 7, 52, 36, copy.home.windowStress(copy.home.windowLabel, model.has_watch_data ? copy.home.stressDemo(look.word) : copy.home.noWatch), { href: "/body", "data-key": "window" }),
       hot("button", 1, 26, 14, 40, copy.home.lampLabel(lampOn), {
         "data-key": "lamp", "aria-pressed": String(lampOn),
         onclick: () => { lampOn = !lampOn; draw(); },
@@ -305,11 +327,13 @@ export function renderHome(ctx) {
         : hot("button", 2, 85, 30, 14, copy.home.picnicLocked, { "data-key": "picnic", onclick: () => ctx.toast(copy.home.picnicLockedToast) }),
     ];
 
-    const node = el(
+    const W = BASE_W * PX, H = ROOM_H * PX;
+    const inner = el(
       "section",
-      { class: `room time-${t}`, "aria-label": copy.home.roomLabel(pet.name), style: `height:${ROOM_H * PX}px` },
+      { class: `room time-${t}`, "aria-label": copy.home.roomLabel(pet.name), style: `width:${W}px;height:${H}px;transform:scale(${scale})` },
       [...layers.filter(Boolean), petBtn, ...hotspots],
     );
+    const node = el("div", { class: "room-frame", style: `width:${Math.round(W * scale)}px;height:${Math.round(H * scale)}px` }, inner);
     return { node, tail: cx };
   }
 
@@ -359,8 +383,8 @@ export function renderHome(ctx) {
   document.addEventListener("pointermove", onPointerMove);
   document.addEventListener("pointerup", onPointerUp);
 
-  // ---------- Dialogue box under the room, its notch pointing up at BOBO ----------
-  function dialogue(model, tail) {
+  // ---------- "Up next" card under the room (a waiting reminder, a banner, or BOBO's line) ----------
+  function dialogue(model) {
     const pet = model.pet;
     const banner = pickBanner(model, petNow(model));
     const sub = [];
@@ -376,18 +400,18 @@ export function renderHome(ctx) {
     } else if (banner?.kind === "reminder") {
       // The waiting reminder with its 4 replies, right under BOBO (PRD F03).
       const reminder = model.reminders_due[0];
-      replyCard = reminderCard({ ...reminder, text: banner.text }, ctx, { done: copy.home.reminderDone, later: copy.home.reminderLater });
-      body = [
-        replyCard,
-        reminder.type === "meal" || reminder.type === "water"
-          ? el("small", { class: "tip" }, copy.home.dragTip(reminder.type, pet.name))
-          : null,
-      ];
+      // The pixel icon replaces the emoji at the start of the reminder's words (canvas: "Have you eaten yet?").
+      const text = REMINDER_ART[reminder.type] ? banner.text.replace(/^\p{Extended_Pictographic}️?\s*/u, "") : banner.text;
+      replyCard = reminderCard({ ...reminder, text }, ctx, {
+        later: copy.home.reminderLater, chat: false,
+        head: copy.home.upNext(reminder.slot), icon: reminderIcon(reminder.type),
+      });
+      body = [replyCard];
     } else if (banner) {
       body = [
         el("p", { class: "bl" }, [banner.text, banner.detail ? el("span", { class: "banner-detail" }, copy.home.bannerDetail(banner.detail)) : null]),
         el("div", { class: "ba" }, [
-          el("a", { class: "btn primary", href: banner.to, "data-key": "banner" }, copy.home.bannerAction[banner.kind] ?? copy.home.open),
+          el("a", { class: "btn btn-p", href: banner.to, "data-key": "banner" }, copy.home.bannerAction[banner.kind] ?? copy.home.open),
           banner.extra ? el("a", { class: "btn", href: banner.extra.to, "data-key": "banner-extra" }, banner.extra.label) : null,
           banner.dismissible
             ? el("button", {
@@ -404,84 +428,94 @@ export function renderHome(ctx) {
       const look = STRESS_LOOKS[model.has_watch_data ? model.stress_level : "none"] ?? STRESS_LOOKS.none;
       body = [el("p", { class: "bl" }, petLine || look.line)];
     }
-    return el("section", { class: `dlg${banner ? " has" : " compact"}`, style: `--tail:${tail}px`, "aria-label": copy.home.says(pet.name), "aria-live": "polite", "data-kind": banner?.kind ?? "line" }, [
-      el("span", { class: "dn", "aria-hidden": "true" }, pet.name),
+    return el("section", { class: `dlg${banner ? " has" : " compact"}`, "aria-label": copy.home.says(pet.name), "aria-live": "polite", "data-kind": banner?.kind ?? "line" }, [
+      banner?.kind === "reminder" ? null : el("p", { class: "lbl" }, copy.home.says(pet.name)),
       ...body,
       ...sub.map((t) => el("p", { class: "bs" }, t)),
     ]);
   }
 
-  // ---------- Today's tiny things: 3 quest notes, Check in, Log, weather report ----------
+  // ---------- Today's tiny things: three coloured tiles (canvas Home board) ----------
   function today(model) {
     const items = model.quests.slice(0, 3);
     const done = items.filter((q) => q.status === "done").length;
     const hugs = model.nudges.filter((n) => n.type === "hug").length; // real, unread hugs only
-    return el("section", { class: "today", "aria-labelledby": "quests-title" }, [
-      el("div", { class: "th" }, [
-        el("h2", { id: "quests-title" }, copy.home.today),
-        hugs ? el("a", { class: "pill", href: "/me/care-circle/nudge", "data-key": "hugs" }, copy.home.hugs(hugs)) : null,
-        items.length ? el("span", { class: "cnt", "aria-label": copy.home.questCountLabel(done, items.length) }, copy.home.questCount(done, items.length)) : null,
+    return [
+      el("div", { class: "sec-row" }, [
+        el("h2", { class: "sec", id: "quests-title" }, copy.home.today),
+        hugs ? el("a", { class: "pill", href: "/friends/nudge", "data-key": "hugs" }, copy.home.hugs(hugs)) : null,
+        items.length ? el("span", { class: "hint cnt", "aria-label": copy.home.questCountLabel(done, items.length) }, copy.home.questCount(done, items.length)) : null,
       ]),
       items.length
-        ? el("ul", { class: "notes" }, items.map(note))
+        ? el("ul", { class: "tiles", "aria-labelledby": "quests-title" }, items.map(tile))
         : el("p", { class: "empty" }, copy.home.noQuests),
-      el("div", { class: "row3" }, [
-        el("a", { class: "btn chip", href: "/home/mood", "data-key": "checkin" }, [el("span", { "aria-hidden": "true" }, copy.home.checkInIcon), copy.home.checkIn]),
-        el("a", { class: "btn chip", href: "/home/log", "data-key": "log" }, [el("span", { "aria-hidden": "true" }, copy.home.logIcon), copy.home.log]),
-        model.has_watch_data
-          ? el("a", { class: "wx-btn", href: "/body", "data-key": "weather" }, [
-              el("span", {}, [el("span", { "aria-hidden": "true" }, copy.home.reportIcon), copy.home.report]),
-              el("small", {}, copy.home.stressDemo(copy.home.stress((STRESS_LOOKS[model.stress_level] ?? STRESS_LOOKS.none).word, model.stress_value))),
-            ])
-          : loadWeekButton(),
-      ]),
       model.is_demo ? el("p", { class: "hint" }, [el("span", { class: "demo-badge" }, copy.app.demo), copy.home.demoReset]) : null,
-    ]);
+    ];
   }
 
-  function note(q) {
+  // Pixel art for each tile and the Up next icon (the room's own sprites).
+  const QUEST_ART = { eat_meal: "bowl", drink_water: "cup", take_rest: "moon" };
+  const REMINDER_ART = { meal: "bowl", water: "cup", rest: "moon", sleep_winddown: "moon" };
+  const spriteImg = (name) => el("img", { class: "px", src: sprites[name].src, alt: "", draggable: "false" });
+  const reminderIcon = (type) => (REMINDER_ART[type] ? spriteImg(REMINDER_ART[type]) : copy.home.questIcon);
+
+  function tile(q) {
     const info = copy.home.quests[q.type] ?? { icon: copy.home.questIcon, title: q.title ?? q.type, small: "" };
     const state = copy.home.questState[q.status] ?? "";
-    return el("li", { class: "note", "data-status": q.status, "data-type": q.type }, [
-      q.status === "open"
-        ? el("a", { class: "note-main", href: questTarget(q), "data-key": `quest-${q.id}`, "aria-label": copy.home.questLabel(info) }, noteBody(info))
-        : el("div", { class: "note-main" }, [...noteBody(info), el("span", { class: "visually-hidden" }, copy.home.questStateLabel(state))]),
+    let foot;
+    if (q.status === "done") foot = el("span", { class: "tile-done" }, copy.home.questDone);
+    else if (q.status !== "open") foot = el("span", { class: "tile-state" }, state);
+    else if (q.type === "drink_water" && q.need > 1) {
+      foot = el("div", { class: "row" }, [
+        el("b", { "aria-label": copy.home.questProgressLabel(q.progress ?? 0, q.need) }, copy.home.questProgress(q.progress ?? 0, q.need)),
+        el("button", { class: "ib ib-sm", type: "button", "data-key": `glass-${q.id}`, "aria-label": copy.home.addGlass, onclick: () => feed(null, "water") }, el("span", { "aria-hidden": "true" }, copy.home.addGlassIcon)),
+      ]);
+    } else {
+      foot = el("a", { class: "chip chip-sm", href: questTarget(q), "data-key": `quest-${q.id}`, "aria-label": copy.home.questLabel(info) }, copy.home.questStart);
+    }
+    return el("li", { class: "tile", "data-status": q.status, "data-type": q.type }, [
+      el("span", { class: "tile-icon", "aria-hidden": "true" }, QUEST_ART[q.type] ? spriteImg(QUEST_ART[q.type]) : info.icon),
+      el("p", { class: "tile-title" }, [info.title, state && q.status !== "open" ? el("span", { class: "visually-hidden" }, copy.home.questStateLabel(state)) : null]),
+      el("p", { class: "tile-small" }, info.small),
+      el("div", { class: "tile-foot" }, foot),
       q.status === "open"
         ? el("button", {
-            class: "note-skip", type: "button", "data-key": `skip-${q.id}`, "aria-label": copy.home.skipLabel(info.title),
+            class: "tile-skip", type: "button", "data-key": `skip-${q.id}`, "aria-label": copy.home.skipLabel(info.title),
             onclick: async () => {
               const r = await store.skipQuest(q.id);
               if (r.error) ctx.toast(r.error);
             },
           }, copy.home.skip)
-        : el("span", { class: "note-state", "aria-hidden": "true" }, state),
+        : null,
     ]);
   }
-  const noteBody = (info) => [
-    el("span", { class: "note-icon", "aria-hidden": "true" }, info.icon),
-    el("b", {}, info.title),
-    el("small", {}, info.small),
-  ];
 
-  // "Load demo week" (PRD F01): the labelled watch week, into this account's empty state.
-  function loadWeekButton() {
-    const label = () => [el("span", {}, [el("span", { "aria-hidden": "true" }, copy.home.reportIcon), copy.home.noWatch]), el("small", {}, copy.home.loadWeek)];
-    const b = el("button", { class: "wx-btn", type: "button", "data-key": "load-week" }, label());
-    b.addEventListener("click", async () => {
-      b.disabled = true;
-      b.setAttribute("aria-busy", "true");
-      b.replaceChildren(el("span", {}, copy.home.loadingWeek));
-      try {
-        store.applyMe(await ctx.api.loadDemoWeek());
-        ctx.toast(copy.home.weekLoaded);
-      } catch (err) {
-        ctx.toast(err.status ? err.message : copy.errors.connect);
-        b.disabled = false;
-        b.removeAttribute("aria-busy");
-        b.replaceChildren(...label());
-      }
-    });
-    return b;
+  // ---------- How are you feeling? Five moods → S5 with that mood picked; More → S5 ----------
+  function feelRow(model) {
+    const quick = MOODS.filter((m) => copy.home.quickMoods.includes(m.id));
+    return [
+      el("div", { class: "sec-row" }, [
+        el("h2", { class: "sec", id: "feel-title" }, copy.home.feeling),
+        el("a", { class: "text-link", href: "/home/mood", "data-key": "checkin" }, copy.home.more),
+      ]),
+      el("ul", { class: "moods-card", "aria-labelledby": "feel-title" }, quick.map((m) => el("li", {}, el("a", { class: "mood", href: `/home/mood?mood=${m.id}`, "data-key": `mood-${m.id}` }, [
+        moodBlob(m.id, model),
+        el("span", {}, m.label),
+      ])))),
+    ];
+  }
+
+  // A mood face in its coloured pixel square (week strip and mood row).
+  function moodBlob(mood, model, size = "") {
+    const m = MOODS.find((x) => x.id === mood);
+    return el("span", { class: `blob ${size} blob-${mood}`, "aria-hidden": "true" },
+      petImage({ emote: m?.emote ?? 18, name: model.pet.name, colour: model.pet.colour, size: "small", still: true }));
+  }
+
+  // "Happy & full (100%)": the percentage is quieter, as on the canvas.
+  function energyWords(hp) {
+    const [word, pct] = copy.home.energyWord(hp).split(" (");
+    return [word, " ", el("span", { class: "muted" }, `(${pct}`)];
   }
 
   // The room's width depends on the phone: redraw when it changes (rotation, desktop resize).

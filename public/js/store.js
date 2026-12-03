@@ -119,8 +119,9 @@ export function createStore({
   }
 
   /** S6: log a care action. The face changes at once; the server reply then sets HP, growth and quests. */
-  async function log(type, value) {
-    const entry = { type, value, client_time: new Date(now()).toISOString(), client_id: newId(), user_id: state.model?.user?.id };
+  // ago: minutes before now (S6 "When"; the server accepts up to 72 h back). Returns the log id for Undo.
+  async function log(type, value, ago = 0) {
+    const entry = { type, value, client_time: new Date(now() - ago * 60_000).toISOString(), client_id: newId(), user_id: state.model?.user?.id };
     react(questDoneFor(type) ? [...logReaction(type), ...celebrateReaction()] : logReaction(type), { bounce: true });
     bumpGrowth(POINTS.log);
     emit();
@@ -132,9 +133,9 @@ export function createStore({
       return { queued: true };
     }
     try {
-      await api.log(stripUser(entry));
+      const r = await api.log(stripUser(entry));
       await refresh();
-      return { ok: true };
+      return { ok: true, logId: r?.log?.id ?? null, hpGiven: r?.log?.hp_given ?? 0 };
     } catch (err) {
       if (!err?.status) {
         saveQueue([...queue(), entry]); // network dropped mid-request: keep it for later
@@ -147,13 +148,24 @@ export function createStore({
     }
   }
 
+  /** S6 Undo (10 s, server-checked): takes the log, its HP and growth back. */
+  async function undoLog(id) {
+    try {
+      await api.undoLog(id);
+      await refresh();
+      return { ok: true };
+    } catch (err) {
+      return { error: err?.status ? err.message : null };
+    }
+  }
+
   /** S5: mood check-in. BOBO feels it with the user (~1.5 s), then comforts. */
-  async function checkIn({ mood, intensity, note, tags }) {
+  async function checkIn({ mood, intensity, note, tags, share_weather }) {
     react(feelWith(mood, intensity));
     bumpGrowth(POINTS.checkin);
     emit();
     try {
-      const r = await api.mood({ mood, intensity, ...(note ? { note } : {}), ...(tags?.length ? { tags } : {}) });
+      const r = await api.mood({ mood, intensity, ...(note ? { note } : {}), ...(tags?.length ? { tags } : {}), ...(share_weather === false ? { share_weather: false } : {}) });
       await refresh();
       // 4-D: the server says when to OFFER the hard-day nudge (S19); nothing is sent until the user ticks friends.
       return { ok: true, offerHardDayNudge: !!r?.offerHardDayNudge };
@@ -282,6 +294,7 @@ export function createStore({
     },
     load,
     log,
+    undoLog,
     checkIn,
     skipQuest,
     respondReminder,

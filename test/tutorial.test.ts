@@ -2,57 +2,46 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { canSkip, createTutorial, STEPS, TUTORIAL_PET } from "../public/js/tutorial_rules.js";
+import { canSkip, CARE_GAINS, createTutorial, STEPS, TUTORIAL_PET } from "../public/js/tutorial_rules.js";
 import { findRoute, redirectFor } from "../public/js/routes.js";
 
 const root = join(import.meta.dir, "..");
 
-describe("S25: Part 1 has no skip; Part 2 can be skipped anywhere (PRD F15, App Flow Journey 1)", () => {
-  test("the scenes, in order", () => {
-    expect(STEPS.map((s) => s.id)).toEqual(["meet", "reminder", "notice", "neglect", "faint", "revive", "tomb"]);
+describe("S25: 4 steps with Skip on each (PRD v3.3 C26, App Flow Journey 1)", () => {
+  test("the steps, in order; Part 2 (neglect, faint, tomb) is gone", () => {
+    expect(STEPS.map((s) => s.id)).toEqual(["meet", "care", "checkin", "account"]);
   });
 
-  test("Part 1 (meet BOBO, reply to a reminder, log a meal, HP refills) has no skip", () => {
-    const part1 = STEPS.filter((s) => s.part === 1);
-    expect(part1.map((s) => s.id)).toEqual(["meet", "reminder"]);
-    for (const s of part1) expect({ id: s.id, skip: canSkip(s) }).toEqual({ id: s.id, skip: false });
+  test("every step can be skipped", () => {
+    for (const s of STEPS) expect({ id: s.id, skip: canSkip(s) }).toEqual({ id: s.id, skip: true });
   });
 
-  test("Part 2 starts with the notice, and every Part 2 step can be skipped", () => {
-    const part2 = STEPS.filter((s) => s.part === 2);
-    expect(part2[0]!.id).toBe("notice");
-    expect(part2[0]!.text).toContain("This part shows what happens if BOBO isn't cared for. Skip anytime.");
-    for (const s of part2) expect({ id: s.id, skip: canSkip(s) }).toEqual({ id: s.id, skip: true });
-  });
-
-  test("the story: the meal refills HP; neglect, faint, revive at 60, then a tomb with flowers", () => {
+  test("How care works: Eat +20, Drink +10, Rest +10; I've eaten refills energy from 70%", () => {
+    expect(CARE_GAINS).toEqual([{ type: "meal", gain: 20 }, { type: "water", gain: 10 }, { type: "rest", gain: 10 }]);
     const t = createTutorial();
-    expect(t.hp).toBeLessThan(100);
-    const before = t.hp;
+    expect(t.hp).toBe(70);
+    t.goTo("care");
     t.logMeal();
-    expect(t.hp).toBeGreaterThan(before);
+    t.logMeal(); // once only
+    expect(t.hp).toBe(90);
     expect(t.emote).toBe(31); // celebrate
-    t.goTo("neglect");
-    expect(t.timeline.map((x) => x.hp)).toEqual([100, 60, 20]);
-    t.goTo("faint");
-    expect(t.hp).toBe(0);
-    expect(t.emote).toBe(4);
-    t.goTo("revive");
-    t.revive();
-    expect(t.hp).toBe(60);
-    t.goTo("tomb");
-    expect(STEPS.find((s) => s.id === "tomb")!.text).toMatch(/flowers/i);
   });
 
-  test("low HP looks tired, never sad (D23): 23 drowsy at 60 → 20, 06 sleepy at 20, 04 dizzy when fainted", () => {
+  test("First check-in is pretend: the mood stays in memory", () => {
     const t = createTutorial();
-    t.goTo("neglect");
-    expect(t.timeline.map((x) => x.emote)).toEqual([18, 23, 6]);
+    t.goTo("checkin");
+    t.pickMood("calm", 9);
+    expect(t.mood).toBe("calm");
+    t.clear();
+    expect(t.mood).toBeNull();
+  });
+
+  test("no sad faces in the tutorial (D23)", () => {
     for (const s of STEPS) expect([25, 26]).not.toContain(s.emote);
   });
 
   test("gentle words only: nothing blames the person", () => {
-    const all = STEPS.map((s) => s.text).join(" ").toLowerCase();
+    const all = STEPS.map((s) => `${s.title} ${s.text}`).join(" ").toLowerCase();
     for (const w of ["your fault", "you killed", "you forgot", "you failed", "lazy", "neglected by you", "because of you"]) {
       expect({ w, found: all.includes(w) }).toEqual({ w, found: false });
     }
@@ -74,7 +63,7 @@ describe("browser only: the tutorial never calls a write route (TRD §7)", () =>
   test("state is in memory only, and clearing it starts over (cleared after sign-up)", () => {
     const t = createTutorial();
     t.logMeal();
-    t.goTo("tomb");
+    t.goTo("account");
     t.clear();
     expect(t.step).toBe(0);
     expect(t.hp).toBe(createTutorial().hp);
@@ -88,7 +77,7 @@ describe("routing: S1 Start → S25 → S26 (App Flow Journey 1)", () => {
     expect(redirectFor(r, { user: { id: 1 }, has_pet: true })).toBeNull();
   });
 
-  test("no back arrow on the tutorial, so Part 1 can't be left half-way", () => {
+  test("no back arrow on the tutorial (Skip is the way out)", () => {
     expect(findRoute("/tutorial")!.route.back).toBeUndefined();
   });
 

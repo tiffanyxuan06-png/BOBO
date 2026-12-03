@@ -257,6 +257,16 @@ describe("daily quests", () => {
     expect((await quests(u)).find((x) => x.type === "drink_water").status).toBe("done");
   });
 
+  test("each quest says how far today's logs go (the Home tile's '1/4'; UI · C30), capped at need", async () => {
+    const u = await newUser();
+    const pick = (q: any[]) => Object.fromEntries(q.map((x) => [x.type, [x.progress, x.need]]));
+    expect(pick(await quests(u))).toEqual({ eat_meal: [0, 1], drink_water: [0, 4], take_rest: [0, 1] });
+    await logIt(u, "water");
+    expect(pick(await quests(u)).drink_water).toEqual([1, 4]);
+    for (let i = 0; i < 4; i++) await logIt(u, "water");
+    expect(pick(await quests(u)).drink_water).toEqual([4, 4]); // 5 glasses still shows 4/4
+  });
+
   test("quest complete called 5 times in parallel → one reward", async () => {
     const u = await newUser();
     const meal = (await quests(u)).find((x) => x.type === "eat_meal");
