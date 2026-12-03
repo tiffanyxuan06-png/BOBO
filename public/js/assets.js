@@ -28,6 +28,16 @@ export const assets = {
     { src: "/assets/friends_v8/island/island_page_a.png", slots: [{ x: 6.977, y: 33.939 }, { x: 58.721, y: 33.939 }] },
     { src: "/assets/friends_v8/island/island_page_b.png", slots: [{ x: 6.395, y: 41.818 }, { x: 58.721, y: 40.606 }] },
   ],
+  // S2 stork opening (STORK_ASSET_SPEC S-2): placeholder art from first_run_preview_v5 until the final art exists (M8).
+  stork: {
+    placeholder: true,
+    scene: "/img/stork/scene.png",
+    stork: { up: "/img/stork/stork_up.png", down: "/img/stork/stork_down.png", upEmpty: "/img/stork/stork_up_nb.png", downEmpty: "/img/stork/stork_down_nb.png" },
+    box: "/img/stork/box.png",
+    boxOpen: "/img/stork/box_open.png",
+    sparkle: "/img/stork/sparkle.png",
+    heart: "/img/stork/heart.png",
+  },
   // Used by css/app.css through --image-memorial-garden (tokens.css): CSS can't read this map.
   memorialGarden: "/assets/friends_v8/garden/memorial_garden.png",
   // Pixel heart from the V8 boards (11 × 9 grid), drawn in currentColor.

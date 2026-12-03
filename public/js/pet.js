@@ -34,6 +34,7 @@ export const EMOTES = {
   30: "30_bobo_confused.png",
   31: "31_bobo_celebrating.png",
   32: "32_bobo_greeting.png",
+  36: "36_bobo_box_peek.png", // S2 stork opening: BOBO peeks out of the box (sprite from first_run_preview_v5; yj, 3 Dec 2026)
 };
 
 // Short words for the image's alt text (meaning never by picture alone).
@@ -42,28 +43,31 @@ const ALT = {
   7: "sleeping under a blanket", 9: "relieved", 10: "hungry", 11: "eating", 12: "drinking", 13: "studying",
   14: "waving", 15: "loving, arms out for a hug", 16: "party", 17: "snacking", 18: "cheerful", 19: "excited",
   20: "heart eyes", 21: "winking", 22: "shocked", 23: "drowsy", 24: "sleeping", 25: "sad", 26: "crying",
-  27: "angry", 28: "anxious", 30: "confused", 31: "celebrating", 32: "greeting",
+  27: "angry", 28: "anxious", 30: "confused", 31: "celebrating", 32: "greeting", 36: "peeking out of a box",
 };
 
 export const emoteSrc = (n) => `/assets/emotes/${EMOTES[n]}`;
 export const emoteAlt = (n, name = "BOBO") => `${name} looks ${ALT[n] ?? "calm"}`;
 
 // F13: watch stress score → level. The ring colour is never the only signal: each level has a word.
+// PRD F13 table, 5 levels (UI · C37, C52; settles U1): the same bands, faces and lines as the server.
 export const STRESS_LOOKS = {
   none: { emote: 3, word: "No data", line: "Hi! What are you up to?" },
-  relaxed: { emote: 2, word: "Relaxed", line: "Full of energy today!" },
-  steady: { emote: 18, word: "Steady", line: "Nice and steady." },
-  busy: { emote: 13, word: "Busy", line: "Busy day? A 1-minute stretch could help." },
-  high: { emote: 28, word: "High", line: "It's okay to pause. Want to breathe with me?" },
+  relaxed: { emote: 16, word: "Relaxed", line: "Full of energy today!" },
+  calm: { emote: 18, word: "Calm", line: "Nice and calm." },
+  steady: { emote: 9, word: "Steady", line: "Nice and steady." },
+  busy: { emote: 28, word: "Busy", line: "Busy day? A 1-minute stretch could help." },
+  high: { emote: 27, word: "High", line: "It's okay to pause. Want to breathe with me?" },
 };
 
-/** TRD §5.6: none → no data; 0–25 relaxed; 26–50 steady; 51–75 busy; 76–100 high. */
+/** Same bands as server/body.ts stressLevel: none; 0–20 relaxed; 21–40 calm; 41–60 steady; 61–80 busy; 81–100 high. */
 export function stressLevel(score) {
   if (score == null || Number.isNaN(Number(score))) return "none";
   const s = Number(score);
-  if (s <= 25) return "relaxed";
-  if (s <= 50) return "steady";
-  if (s <= 75) return "busy";
+  if (s <= 20) return "relaxed";
+  if (s <= 40) return "calm";
+  if (s <= 60) return "steady";
+  if (s <= 80) return "busy";
   return "high";
 }
 

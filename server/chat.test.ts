@@ -9,6 +9,7 @@ process.env.DATABASE_URL = join(mkdtempSync(join(tmpdir(), "bobo-chat-test-")), 
 const { db } = await import("./db");
 const { handleApi } = await import("./api");
 const { TIMEOUTS } = await import("./chat");
+const APP_TIMEOUTS = { ...TIMEOUTS }; // the values the app runs with, read before any test shrinks them
 const { FIXED, BACKUP_LABEL } = await import("./replies");
 if (!db.filename.startsWith(tmpdir())) throw new Error("chat.test.ts must run on a temp database");
 
@@ -58,7 +59,13 @@ beforeEach(() => {
 });
 afterEach(() => {
   globalThis.fetch = realFetch;
+  Object.assign(TIMEOUTS, APP_TIMEOUTS);
   setSystemTime();
+});
+
+// Prompt C0 (yj, 3 Dec): the code follows the PRD numbers. Care stays 15 s.
+test("timeouts follow the PRD: risk check 3 s, chat 4 s, care 15 s", () => {
+  expect(APP_TIMEOUTS).toEqual({ risk: 3_000, chat: 4_000, care: 15_000 });
 });
 
 // ---------- helpers ----------
@@ -322,6 +329,49 @@ describe("safety mode, HP, memory suggestion, input checks", () => {
     expect((await chat(u.cookie, "")).status).toBe(400);
     expect((await chat(u.cookie, "a".repeat(1001))).status).toBe(400);
     expect((await call("POST", "/api/chat", { text: "hi" })).status).toBe(401);
+  });
+});
+
+describe("CHAT_VOICE (prompt C1): a rule-picked voice module, normal chat only", () => {
+  const systemOf = (kind: string) => calls.filter((c) => c.kind === kind).map((c) => c.body.messages[0].content as string);
+  afterEach(() => { delete process.env.CHAT_VOICE; });
+
+  test("off (default): no module, no style line", async () => {
+    const u = await newUser();
+    await chat(u.cookie, "I passed my driving test!!");
+    const [system] = systemOf("reply");
+    expect(system).not.toContain("Voice for this message");
+    expect(system).not.toContain("Sound like a friend texting");
+  });
+
+  test("on: a win gets the celebration module and the reply is still checked", async () => {
+    process.env.CHAT_VOICE = "on";
+    const u = await newUser();
+    const r = await chat(u.cookie, "I passed my driving test!!");
+    const [system] = systemOf("reply");
+    expect(system).toContain("Voice for this message: celebration");
+    expect(system.match(/Voice for this message:/g)!.length).toBe(1);
+    expect(r.body.kind).toBe("ai");
+  });
+
+  test("on: care mode and Ask BOBO never get a module", async () => {
+    process.env.CHAT_VOICE = "on";
+    const u = await newUser();
+    scenario = { ...DEFAULT, risk: "YES" };
+    await chat(u.cookie, "I passed but nothing matters");
+    await chat(u.cookie, "so bored");
+    expect(systemOf("care").length).toBeGreaterThan(0);
+    for (const s of systemOf("care")) expect(s).not.toContain("Voice for this message");
+
+    scenario = { ...DEFAULT };
+    await call("POST", "/api/safety/resume", {}, u.cookie);
+    calls = [];
+    db.query("INSERT INTO memories (profile_id, title, text, memory_date, created_at, updated_at) VALUES (?, 'Driving test', 'I passed my driving test', '2026-12-01', ?, ?)")
+      .run(u.id, new Date().toISOString(), new Date().toISOString());
+    await call("POST", "/api/ask", { text: "when did I pass my driving test?" }, u.cookie);
+    const [ask] = systemOf("reply");
+    expect(ask).toContain("Ask BOBO mode");
+    expect(ask).not.toContain("Voice for this message");
   });
 });
 

@@ -2,7 +2,7 @@
 import { FEEL_MS } from "./pet.js";
 
 // F12: "AI disclosure in onboarding, the chat header and when asked."
-export const CHAT_DISCLOSURE = "AI companion, not a therapist."; // PRD v3.3 C39 header
+export const CHAT_DISCLOSURE = "BOBO is an AI, not a therapist."; // PRD v3.3 C39 header; wording from the Chat canvas (yj, 3 Dec 2026)
 
 // Empty state (App Flow §4): "BOBO says hi and offers 3 quick replies".
 export const GREETING = "Hi! I'm here. How was your day?";
@@ -11,7 +11,7 @@ export const QUICK_REPLIES = ["I had a good day", "I'm feeling tired", "Can we j
 // After 30 minutes of continuous chat (PRD §12 "Suggest a break"; App Flow Journey 4 step 6). The chat stays open.
 export const BREAK_TEXT = "We've been chatting for a while. How about a little break to stretch or get some water? I'll be right here.";
 
-// The AI server sleeps when nobody chats; waking it can take about 3 minutes. Up to 8 tries of 20 s, 5 s apart.
+// The AI server sleeps when nobody chats. Up to 8 tries of 4 s (server chat timeout), 5 s apart: about 70 s, then a backup reply (C3 measures the real cold start).
 export const WAKING_TEXT = "BOBO is waking up… this can take a few minutes the first time.";
 export const WAKE_TRIES = 8;
 export const WAKE_WAIT_MS = 5000;

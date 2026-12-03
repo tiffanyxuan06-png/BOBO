@@ -4,9 +4,10 @@ import {
   barDetail, BODY_TEXT, BREATHE, breathePhase, hrvChart, latestBar, STRESS_CHECK, summaryLines,
 } from "../public/js/body_rules.js";
 import { normalizeMe } from "../public/js/home_rules.js";
+import { stressLevel } from "../public/js/pet.js";
 
 const bar = (time: string, stress: number | null, extra: object = {}) => ({
-  time, stress, level: stress == null ? "none" : stress <= 25 ? "relaxed" : stress <= 50 ? "steady" : stress <= 75 ? "busy" : "high",
+  time, stress, level: stressLevel(stress),
   sleep: false, steps: null, mood: null, ...extra,
 });
 

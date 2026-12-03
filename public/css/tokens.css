@@ -245,6 +245,8 @@
   --size-48: 48px;
   --size-52: 52px;
   --size-56: 56px;
+  --size-58: 58px;
+  --size-60: 60px;
   --size-96: 96px;
   --size-170: 170px;
   --size-176: 176px;
@@ -272,4 +274,6 @@
   --dur-6000: 6s;
   /* Images used by CSS (same path as assets.memorialGarden in js/assets.js) */
   --image-memorial-garden: url("/assets/friends_v8/garden/memorial_garden.png");
+  --image-memorial-garden-rip: url("/assets/friends_v8/garden/memorial_garden_rip.png"); /* same garden, R.I.P. carved on the stone (yj, 3 Dec 2026) */
+  --color-stork-sky: #bfe3fa; /* S2 stork opening sky behind the scene art (first_run_preview_v5) */
 }
