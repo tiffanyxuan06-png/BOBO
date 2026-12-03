@@ -69,17 +69,22 @@ describe("emoteFor: BOBO's own look", () => {
     expect(emoteFor({ hp: 100, quiet: true, safety: true })).toBe(9);
   });
 
-  test("stress looks: no data 03, relaxed 02, steady 18, busy 13, high 28", () => {
+  // PRD F13 table, 5 levels (UI · C37, C52): the same bands as the server (server/body.ts stressLevel).
+  test("stress looks: no data 03, relaxed 16, calm 18, steady 09, busy 28, high 27", () => {
     expect(emoteFor({ hp: 100, stressLevel: "none" })).toBe(3);
-    expect(emoteFor({ hp: 100, stressLevel: "relaxed" })).toBe(2);
-    expect(emoteFor({ hp: 100, stressLevel: "steady" })).toBe(18);
-    expect(emoteFor({ hp: 100, stressLevel: "busy" })).toBe(13);
-    expect(emoteFor({ hp: 100, stressLevel: "high" })).toBe(28);
+    expect(emoteFor({ hp: 100, stressLevel: "relaxed" })).toBe(16);
+    expect(emoteFor({ hp: 100, stressLevel: "calm" })).toBe(18);
+    expect(emoteFor({ hp: 100, stressLevel: "steady" })).toBe(9);
+    expect(emoteFor({ hp: 100, stressLevel: "busy" })).toBe(28);
+    expect(emoteFor({ hp: 100, stressLevel: "high" })).toBe(27);
+    expect(Object.fromEntries(Object.entries(STRESS_LOOKS).map(([k, v]: any) => [k, v.word])))
+      .toEqual({ none: "No data", relaxed: "Relaxed", calm: "Calm", steady: "Steady", busy: "Busy", high: "High" });
+    expect(STRESS_LOOKS.calm.line).toBe("Nice and calm.");
   });
 
-  test("stress score bands (TRD §5.6)", () => {
-    expect([null, 0, 25, 26, 50, 51, 75, 76, 100].map(stressLevel)).toEqual(
-      ["none", "relaxed", "relaxed", "steady", "steady", "busy", "busy", "high", "high"],
+  test("stress score bands match the server: 0–20, 21–40, 41–60, 61–80, 81–100", () => {
+    expect([null, 0, 20, 21, 40, 41, 60, 61, 80, 81, 100].map(stressLevel)).toEqual(
+      ["none", "relaxed", "relaxed", "calm", "calm", "steady", "steady", "busy", "busy", "high", "high"],
     );
   });
 

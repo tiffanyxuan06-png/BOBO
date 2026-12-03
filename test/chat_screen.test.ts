@@ -99,7 +99,7 @@ describe("a break after 30 minutes of continuous chat (PRD §12, App Flow Journe
 
 describe("header and empty state", () => {
   test("the header always says BOBO is an AI companion, not a therapist (C39)", () => {
-    expect(CHAT_DISCLOSURE).toBe("AI companion, not a therapist.");
+    expect(CHAT_DISCLOSURE).toBe("BOBO is an AI, not a therapist.");
   });
 
   test("3 quick replies in the empty state", () => {

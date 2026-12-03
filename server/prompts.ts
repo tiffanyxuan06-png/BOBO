@@ -1,4 +1,6 @@
 // BOBO's system prompt (PRD §10 "System prompt rules") and the emote tag (TRD §6.5).
+import { VOICES, type Voice } from "./voice";
+
 export const EMOTE_TAGS = ["sad", "crying", "angry", "anxious", "happy", "calm", "celebrate", "none"] as const;
 export type EmoteTag = (typeof EMOTE_TAGS)[number];
 
@@ -42,6 +44,21 @@ export function comfortPrompt(petName: string): string {
 - Reply in the user's language; in Malay, use Malaysian Malay, not Indonesian.
 - You are an AI hamster, not a therapist or an emergency service; say so if asked. Never offer to do real-world things.
 - Two to four short sentences, under 60 words. Put exactly one emote tag at the very end: [emote:sad] or [emote:calm]`;
+}
+
+// ---------- CHAT_VOICE (prompt C1): rule-picked voice module and pattern lines; normal chat only ----------
+
+export const VOICE_STYLE_LINE = `- Sound like a friend texting: no dashes, no "not X but Y", no openers like "Honestly?" or "Here's the thing", no lists of three, no one-line motto at the end.`;
+export const PATTERN_HEADER = "Patterns (counted by the app; mention one only if it fits what the user said, never as a judgement, never add other numbers):";
+
+/** The chat system prompt. voiceOn false = exactly the old buildContext prompt (byte for byte). */
+export function composeSystem(o: { petName: string; contextLines: string[]; voice: Voice | "none"; patterns: string[]; voiceOn: boolean }): string {
+  if (!o.voiceOn) return `${systemPrompt(o.petName)}\n\n${o.contextLines.join("\n")}`;
+  const parts = [`${systemPrompt(o.petName)}\n${VOICE_STYLE_LINE}`, o.contextLines.join("\n")];
+  const patterns = o.patterns.slice(0, 2);
+  if (patterns.length) parts.push([PATTERN_HEADER, ...patterns].join("\n"));
+  if (o.voice !== "none") parts.push(VOICES[o.voice]);
+  return parts.join("\n\n");
 }
 
 /** Removes every [emote:x] (and a cut-off one at the end); the last tag on the list wins, else "none". */

@@ -11,8 +11,7 @@ import { MOODS, STRESS_LOOKS, stressLevel } from "../pet.js";
 import { petImage } from "./pet_figure.js";
 
 const mean = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
-// The server has 5 stress bands (C52); BOBO's faces have 4, so "calm" shows the relaxed face.
-const lookFor = (level) => STRESS_LOOKS[level === "calm" ? "relaxed" : level] ?? STRESS_LOOKS.none;
+const lookFor = (level) => STRESS_LOOKS[level] ?? STRESS_LOOKS.none; // 5 levels, as the server (PRD F13)
 
 export function renderBody({ api, store, state, onLeave, toast }) {
   const outer = el("div", { class: "body-tab" });

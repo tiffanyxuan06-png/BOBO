@@ -39,7 +39,7 @@ h1, h2, h3, .h { font-weight: 600; }
   background: var(--surface);
 }
 .ib:active, .chip:active { transform: translateY(2px); box-shadow: var(--shadow-pressed); }
-.card { background: var(--surface); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow-pop); }
+.card { padding: var(--space-4); background: var(--surface); border: var(--outline); border-radius: var(--radius); box-shadow: var(--shadow-pop); }
 .hint { margin: 0; color: var(--color-muted); font-size: var(--text-13); font-weight: 600; }
 .text-link { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--color-canvas-link); font-size: var(--text-13); font-weight: 700; text-decoration: none; }
 .text-link:hover { text-decoration: underline; }
@@ -149,7 +149,9 @@ body.home-screen #demo-badge { display: none; }
 .up-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: var(--radius-pill); background: var(--color-tile-meal); color: var(--color-tile-meal-ink); }
 .up-icon .px, .tile-icon .px { width: var(--size-24); height: auto; image-rendering: pixelated; }
 .home .dlg .reminder-text, .home .dlg .bl { margin: 0; font-family: var(--font-body); font-size: var(--text-17); font-weight: 800; line-height: 1.3; }
-.home .dlg .reminder-card > .actions { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--space-2); margin: 0; }
+/* The done button takes its own row; Not yet and Later share the next, so a long label ("I had some water") never runs past the card. */
+.home .dlg .reminder-card > .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.home .dlg .reminder-card > .actions > .btn.primary { grid-column: 1 / -1; }
 .home .dlg .reminder-card > .actions .btn { min-height: var(--size-48); padding: 0 var(--gap-6); font-size: var(--text-15); white-space: nowrap; }
 .home .dlg .reminder-card > .actions .btn:not(.primary) { background: var(--color-canvas-tan); color: var(--color-canvas-tan-text); }
 .home .dlg .reminder-card > .actions .btn.primary { box-shadow: none; }
@@ -210,6 +212,8 @@ body.home-screen #demo-badge { display: none; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-52); padding: var(--space-2) 0; border-bottom: var(--line-1) dashed var(--color-line-dash); }
 .set-row:last-child { border-bottom: 0; }
 .set-row-text { display: grid; gap: var(--gap-2); }
+.set-row > .set-row-text { flex: 1; min-width: 0; }
+.set-row > .btn { flex: none; width: auto; padding: 0 var(--space-4); }
 .set-row-text small { color: var(--color-muted); font-size: var(--text-13); }
 /* A real checkbox drawn as a switch, so keyboards and screen readers get a checkbox (role="switch"). */
 .switch { appearance: none; flex: none; position: relative; width: var(--size-52); height: var(--size-28); margin: 0; border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-pill); background: var(--color-hp-track); cursor: pointer; }
@@ -224,6 +228,8 @@ body.home-screen #demo-badge { display: none; }
 .time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 
 .profile-head { display: flex; align-items: center; gap: var(--space-3); }
+.profile-head .who { flex: 1; min-width: 0; }
+.profile-head > .btn { flex: none; width: auto; padding: 0 var(--space-4); }
 .profile-head .avatar { display: grid; place-items: center; width: var(--size-56); height: var(--size-56); border: var(--border-pixel); border-radius: var(--radius-pill); background: var(--color-peach); font-family: var(--font-pixel); font-size: var(--text-24); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); list-style: none; margin: var(--space-3) 0; padding: 0; }
 .stat { display: grid; justify-items: center; padding: var(--space-3) var(--space-2); border: var(--border-pixel); border-radius: var(--radius-sm); background: var(--color-canvas-cream); }
@@ -231,7 +237,10 @@ body.home-screen #demo-badge { display: none; }
 .stat span { font-size: var(--text-12); color: var(--color-muted); text-align: center; }
 .friend-code .code { font-family: var(--font-pixel); font-size: var(--text-22); letter-spacing: var(--track-2px); }
 
-.device { display: flex; align-items: center; gap: var(--space-3); }
+.set-card.device { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); }
+.device > .row { display: flex; align-items: center; gap: var(--space-3); }
+.device > .row .set-row-text { flex: 1; min-width: 0; }
+.device .demo-note { margin: 0; }
 .device-icon { font-size: var(--text-30); }
 
 /* ---------- Friend garden + Memorial garden ---------- */
@@ -365,6 +374,7 @@ body.home-screen #demo-badge { display: none; }
 .care-gains li { display: grid; justify-items: center; padding: var(--space-2); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-sm); background: var(--surface); }
 .care-gains b { color: var(--color-success); }
 .try-it { display: grid; gap: var(--space-2); }
+.try-it p { margin: 0; }
 .tutorial-moods { grid-template-columns: repeat(3, 1fr); }
 .name-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .name-chips .chip { width: auto; }
@@ -405,3 +415,242 @@ body.home-screen #demo-badge { display: none; }
 .quick-log select, .set-card input[type="time"] { width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border: var(--outline); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; }
 .day-chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap-5); }
 .day-chip { min-width: 0; aspect-ratio: 1; }
+
+/* ---------- Chat (canvas ChatAction / ChatSupport / ChatCelebrate / ChatWaking, 3 Dec): BOBO's face is 60 px ---------- */
+.chat-header .pet-small { width: var(--size-60); height: var(--size-60); }
+.chat-header .pet-small .pet-img { width: 100%; height: 100%; }
+
+/* ---------- 7-day report (canvas Report board, prompt R1): headline card, week strip, legend ---------- */
+.report .report-headline { display: flex; flex-direction: row; align-items: center; gap: var(--space-3); background: var(--color-honey); }
+.report-headline .pet-small { flex: none; }
+.report-headline-label { margin: 0 0 var(--space-1); font-size: var(--text-13); text-transform: uppercase; letter-spacing: var(--track-2px); color: var(--color-brick); }
+.report-headline-text { margin: 0; font-family: var(--font-pixel); font-weight: 600; font-size: var(--text-18); line-height: var(--leading-1_25); }
+/* No gap and a little into the card padding, so each day stays a 44 px target at 360 px. */
+.report-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: var(--space-1) calc(-1 * var(--space-3)) var(--space-3); }
+.report-day { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-height: var(--tap); padding: var(--space-1) 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); font: inherit; }
+.report-day[data-today="true"] { background: var(--color-primary-soft); }
+.report-bars { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--gap-2); width: var(--size-24); height: var(--size-58); }
+.seg { display: block; flex: 0 1 var(--size-24); min-height: var(--gap-6); border-radius: var(--radius-6); box-sizing: border-box; }
+.seg-happier { background: var(--color-success-soft); border: var(--line-2) solid var(--color-success); }
+.seg-harder { background: var(--color-rose); border: var(--line-2) solid var(--color-canvas-ink); }
+.seg-none { border: var(--line-2) dashed var(--color-canvas-dash); }
+.report-day-letter { font-size: var(--text-12); font-weight: 800; }
+.report-day-num { font-size: var(--text-11); font-weight: 700; color: var(--color-muted); }
+.report-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; font-size: var(--text-13); font-weight: 700; }
+.report-legend .key { display: inline-block; width: var(--size-14); height: var(--size-14); margin-right: var(--gap-5); vertical-align: -2px; border-radius: var(--radius-6); box-sizing: border-box; }
+.report-day-detail { margin: var(--space-2) 0 0; color: var(--color-muted); font-size: var(--text-13); }
+.report-day-detail p { margin: 0; font-weight: 800; color: var(--text); }
+.report-day-detail .report-day-hint { font-weight: 400; color: var(--color-muted); }
+.report-day-detail ul { margin: var(--space-1) 0 var(--space-2); }
+.report-headline-sub { margin: var(--space-1) 0 0; font-size: var(--text-13); }
+
+/* Friends empty state: the privacy note, "No friends yet" and the open-spots line read as one block (same size, weight, colour). */
+.care-circle .cc-note, .care-circle .empty, .care-circle .friends > .muted { margin: var(--space-2) 0; color: var(--color-muted); font-size: var(--text-14); font-weight: 600; line-height: var(--leading-1_4); text-align: center; }
+/* "Empty garden" tag: a little room inside its dashed border. */
+.island-empty { padding: 0 var(--space-1); text-align: center; }
+
+/* ---------- Layout tidy pass (yj approved, 3 Dec 2026). One layout for every phone width 360–430 px. ---------- */
+
+/* 1. Look: colours are tappable cards (pet on top, name below); accessories a 3-column grid of tiles. */
+.colours fieldset.field:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.colours fieldset.field:first-child > legend { grid-column: 1 / -1; }
+.colour-option { position: relative; display: block; }
+.colour-option input { position: absolute; opacity: 0; width: var(--size-1); height: var(--size-1); }
+.colour-option label { display: grid; justify-items: center; gap: var(--space-1); min-height: var(--tap); padding: var(--space-3) var(--space-2); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-sm); background: var(--surface); text-align: center; font-weight: 700; cursor: pointer; }
+.colour-option input:checked + label, .acc-option input:checked + label { border: var(--outline); background: var(--color-primary-soft); box-shadow: var(--shadow-pressed); }
+.colour-option input:focus-visible + label, .acc-option input:focus-visible + label { outline: var(--line-3) solid var(--color-secondary); outline-offset: var(--gap-2); }
+.acc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.acc-grid > legend { grid-column: 1 / -1; }
+.acc-option { position: relative; }
+.acc-option label { display: grid; justify-items: center; align-content: center; gap: var(--gap-2); min-height: var(--size-58); padding: var(--space-2) var(--gap-2); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--text-13); font-weight: 700; text-align: center; cursor: pointer; }
+.acc-option .acc-icon { font-size: var(--text-22); }
+.acc-option.locked label { opacity: 0.55; cursor: not-allowed; }
+.acc-option .lock-tag { font-size: var(--text-12); color: var(--color-muted); }
+
+/* 2. Settings: no empty band above a card's heading; the value sits next to its "›". */
+.set-card > .set-head:first-child, .set-card > legend.set-head { margin-top: 0; }
+.set-link > b { flex: 1; min-width: 0; }
+.set-link > .set-value { margin-right: var(--space-2); text-align: right; }
+
+/* 3. Reminders preview: Done and Later read as two small buttons, apart from the words. */
+.reminder-preview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.reminder-preview .pill { padding: var(--gap-2) var(--space-3); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-pill); background: var(--surface); font-size: var(--text-13); font-weight: 700; }
+
+/* 4. Your data: the words take the row, the button goes on the next line on the right. */
+.set-data .set-row { flex-wrap: wrap; }
+.set-data .set-row > .set-row-text { flex-basis: 100%; }
+.set-data .set-row > .btn { margin-left: auto; }
+
+/* 5, 6. Memory mode and Rest mode: the heading sits inside its box; the button keeps its distance below. */
+fieldset.set-card > legend.set-head { float: left; width: 100%; margin: 0 0 var(--space-2); padding: 0; }
+fieldset.set-card > legend.set-head + * { clear: both; }
+fieldset.set-card + .btn { margin-top: var(--space-4); }
+
+/* 7. Friend card: the name link in ink, not browser blue; the three actions stack evenly. */
+.friend-name a { color: var(--text); text-decoration: none; }
+.friend-name a:hover, .friend-name a:focus-visible { text-decoration: underline; }
+.friend-card .friend-actions { grid-template-columns: 1fr; gap: var(--space-2); }
+
+/* 8. Body: "BOBO noticed" cards keep a gap. */
+.noticed { display: grid; gap: var(--space-3); }
+
+/* 9. Profile: cards keep a gap; Settings row is gear + word on the left, "›" on the right; no odd indent. */
+.profile > .card + .card, .profile > .card + .settings-link { margin-top: var(--space-3); }
+.profile .settings-link { justify-content: flex-start; gap: var(--space-2); }
+.profile .settings-link::after { content: "›"; margin-left: auto; color: var(--color-muted); }
+.profile .code .btn-g { justify-content: flex-start; padding-left: 0; }
+
+/* 10. Memories filters: one row that scrolls sideways. */
+.memories .chips, .chips[aria-label] { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--space-1); scrollbar-width: none; }
+.chips[aria-label] .chip { flex: none; }
+
+/* 12. Page titles: smaller, and wrap to two lines instead of "…". */
+.topbar h1 { font-size: var(--text-17); line-height: var(--leading-1_25); white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* 13. Tutorial step 3: the six moods as a 3-column card, like the check-in page. */
+.tutorial-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); min-width: 0; margin: 0; padding: var(--space-3); border: var(--outline); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-pop); }
+
+/* 14. Memorial: no browser box inside the card; the flower count keeps its distance from the button. */
+fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
+.memorial .btn + .hint { margin-top: var(--space-2); }
+
+/* 15. Memory detail: the memory sits in a card; the mood line reads at body size. */
+.memory-detail > article { padding: var(--space-4); border: var(--outline); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-pop); }
+.memory-detail > article > :first-child { margin-top: 0; }
+.memory-detail .mood-tag { font-size: var(--text-15); }
+.memory-detail > .actions { margin-top: var(--space-4); }
+
+/* 16. Report "What this is based on": no big gap between the two lines. */
+.report section[aria-labelledby="report-based"] { gap: var(--space-2); }
+.report section[aria-labelledby="report-based"] p { margin: 0; }
+
+/* Memorial garden (yj approved, 3 Dec 2026): with a tomb, the stone shows a carved R.I.P.; the empty garden keeps the plain stone. */
+.memorial:has(> .stone)::before { background-image: var(--image-memorial-garden-rip); }
+
+/* ---------- Watch tidy pass (yj approved, 3 Dec 2026) ----------
+   Width stays 220 px (4-A); the screen gets a fixed height so the watch no longer jumps between tabs.
+   Long pages scroll inside the screen; short ones sit in the middle. */
+.watch .watch-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-3); }
+.watch .watch-tab { width: 100%; min-width: 0; padding: 0; }
+.watch .watch-screen { height: var(--size-300); overflow-y: auto; align-content: safe center; scrollbar-width: none; font-size: var(--text-14); }
+/* Face: always the dark screen (the stress-level background made it light green); everything centred; HP bar visible. */
+.watch-screen .watch-face { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: var(--gap-5); background: transparent; }
+.watch-screen .watch-face > .pet, .watch-screen .watch-face > img { grid-row: auto; }
+.watch-screen .watch-face p { margin: 0; }
+.watch-screen .hp-segs { width: 100%; box-sizing: border-box; }
+.watch-screen .hp-segs span { height: var(--size-8); }
+.watch-screen > .empty { margin: 0; text-align: center; }
+.watch-screen .watch-reminder { text-align: center; }
+/* Log: four tiles stay inside the screen. */
+.watch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.watch-screen .watch-log { min-width: 0; min-height: var(--size-56); padding: var(--gap-5) var(--gap-3); font-size: var(--text-13); }
+/* Activity: "Log it" / "Not me" on one line each. */
+.watch-screen .watch-actions .btn { white-space: nowrap; font-size: var(--text-13); }
+.watch-screen .watch-detected p { margin: 0 0 var(--space-2); }
+/* Friends: centred. */
+.watch-screen .watch-flower, .watch-screen .watch-nudges { text-align: center; }
+/* Clock: 12h as an outlined pill. */
+.watch-screen .flip-clock p { margin: 0; }
+.watch-screen .flip-clock + .btn { justify-self: center; width: auto; min-height: var(--tap); padding: 0 var(--space-4); border: var(--line-2) solid var(--color-canvas-night-text); border-radius: var(--radius-pill); color: var(--color-canvas-night-text); }
+/* Stickers: outlined cards on the dark screen; the chosen pack is filled peach. */
+.watch-packs { display: grid; gap: var(--gap-5); }
+.watch-packs .choice label { min-height: var(--tap); padding: var(--gap-5) var(--space-3); border: var(--line-2) solid var(--color-canvas-night-text); border-radius: var(--radius-card); background: transparent; color: var(--color-canvas-night-text); box-shadow: none; }
+.watch-packs .choice input:checked + label { border-color: var(--color-peach); background: var(--color-peach); color: var(--color-canvas-night); }
+.watch-packs .choice b { font-size: var(--text-14); }
+.watch-packs .choice small { display: block; color: inherit; font-size: var(--text-12); }
+.watch-screen .hint { margin: 0; font-size: var(--text-12); }
+
+/* S2 stork opening (STORK_ASSET_SPEC S-2, ported from first_run_preview_v5; yj approved, 3 Dec 2026).
+   The stage fills the screen under the top bar; sprites are placed by stork.js. Placeholder art (M8). */
+.view:has(> .stork-opening) {
+  padding: 0;
+  overflow: hidden;
+}
+.stork-opening,
+.stork-stage {
+  position: relative;
+  height: 100%;
+}
+.stork-stage {
+  overflow: hidden;
+  background: var(--color-stork-sky);
+}
+.stork-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+  image-rendering: pixelated;
+}
+.view .stork-sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+.view .stork-skip {
+  width: auto;
+  min-width: var(--size-96);
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 3;
+}
+.stork-caption {
+  position: absolute;
+  right: var(--space-5);
+  bottom: var(--size-60);
+  left: var(--space-5);
+  z-index: 2;
+  margin: 0;
+  padding: var(--gap-10) var(--gap-14);
+  border: var(--line-2) solid var(--color-canvas-ink);
+  border-radius: var(--radius-card);
+  background: var(--color-canvas-cream);
+  box-shadow: var(--shadow-pixel);
+  color: var(--color-canvas-ink);
+  font-size: var(--text-17);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+}
+.stork-caption:empty {
+  display: none;
+}
+.stork-end {
+  position: absolute;
+  right: 0;
+  bottom: var(--size-60);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: var(--gap-10);
+  padding: 0 var(--space-5);
+  text-align: center;
+  animation: stork-fade 0.8s ease both;
+}
+.stork-end[hidden] {
+  display: none;
+}
+.stork-end .stork-tagline {
+  color: var(--color-canvas-ink);
+  font-family: var(--font-heading);
+  font-size: var(--text-24);
+}
+.stork-story {
+  max-width: var(--size-320);
+  margin: 0;
+  padding: var(--gap-6) var(--gap-10);
+  border-radius: var(--radius-8);
+  background: var(--color-canvas-cream);
+  color: var(--color-canvas-ink);
+}
+@keyframes stork-fade {
+  from { opacity: 0; }
+}

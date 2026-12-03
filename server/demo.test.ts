@@ -225,7 +225,7 @@ describe("stress slider changes BOBO within 1 s", () => {
     expect(row).toEqual({ source: "demo", stress: 70 });
   });
 
-  test("the front-end store shows BOBO's new face (28 anxious) within 1 s of the slider", async () => {
+  test("the front-end store shows BOBO's new face (27 high, PRD F13) within 1 s of the slider", async () => {
     at(NOON);
     resetDemo(idOf("aina"));
     const cookie = await demoCookie("aina");
@@ -239,7 +239,7 @@ describe("stress slider changes BOBO within 1 s", () => {
     store.applyMe(r.body);
     const m = store.state.model!;
     expect(performance.now() - t0).toBeLessThan(1000);
-    expect(emoteFor({ hp: m.pet!.hp, status: m.pet!.status, stressLevel: m.stress_level })).toBe(28);
+    expect(emoteFor({ hp: m.pet!.hp, status: m.pet!.status, stressLevel: m.stress_level })).toBe(27);
   });
 
   test("stress value must be a whole number 0–100", async () => {

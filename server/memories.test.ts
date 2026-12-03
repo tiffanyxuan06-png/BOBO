@@ -10,6 +10,7 @@ process.env.DATABASE_URL = join(mkdtempSync(join(tmpdir(), "bobo-memories-test-"
 const { db } = await import("./db");
 const { handleApi } = await import("./api");
 const { TIMEOUTS } = await import("./chat");
+const APP_TIMEOUTS = { ...TIMEOUTS };
 const { FIXED, BACKUP_LABEL } = await import("./replies");
 if (!db.filename.startsWith(tmpdir())) throw new Error("memories.test.ts must run on a temp database");
 
@@ -50,6 +51,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   globalThis.fetch = realFetch;
+  Object.assign(TIMEOUTS, APP_TIMEOUTS); // restore, so the timeout test in chat.test.ts is never fooled
   setSystemTime();
 });
 

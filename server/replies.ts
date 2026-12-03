@@ -44,7 +44,7 @@ export const BACKUP_REPLIES: Record<Intent, string[]> = {
   ],
 };
 
-const INTENT_WORDS: [Intent, RegExp][] = [
+export const INTENT_WORDS: [Intent, RegExp][] = [
   ["celebration", /\b(passed|finished|won|got the|did it|yay|celebrat\w*|proud|lulus|berjaya)\b/],
   ["food", /\b(hungry|eat|ate|food|lunch|dinner|breakfast|snack|meal|drink|water|lapar|makan|minum)\b/],
   ["rest", /\b(tired|sleep\w*|rest|nap|exhausted|sleepy|penat|tidur|ngantuk|rehat)\b/],

@@ -1,7 +1,7 @@
 // POST /api/chat (TRD §6.2 with §6.3's safety net + risk check; PRD §10 decision table). No streaming.
 //
 //   settle → rate limit → (safety mode on?) → safety net → budget → context + RAG
-//   → risk check ∥ chat (20 s) → emote tag split → post-check (local word lists)
+//   → risk check (3 s) ∥ chat (4 s) → emote tag split → post-check (local word lists)
 //   A timed-out chat call → "waking", nothing saved; the app sends the same text again (cold start).
 //   Risk found → care mode: BOBO keeps comforting (comfortPrompt) with a help card until resume.
 //   → save both messages (kind, emote, safety_input, safety_output)
@@ -13,18 +13,19 @@ import { iso, localDate, now } from "./clock";
 import { aiAvailable, countChat } from "./budget";
 import { giveHpIn } from "./care";
 import { livingPet, petView, settle, withSettled } from "./hp";
-import { comfortPrompt, systemPrompt, splitEmoteTag, type EmoteTag } from "./prompts";
+import { comfortPrompt, composeSystem, systemPrompt, splitEmoteTag, type EmoteTag } from "./prompts";
 import { rankMemories, retrieve } from "./rag";
 import { activeReminderLine } from "./reminders";
-import { stressLevel } from "./body";
+import { addDays, dayView, loadProfile, stressLevel } from "./body";
+import { patternLines, pickVoice } from "./voice";
 import { BACKUP_LABEL, backupReply, checkCareReply, checkReply, FIXED } from "./replies";
 import { riskCheck } from "./risk_check";
 import { callModel, type Message } from "./runpod";
 import { safetyNetHit } from "./safety_net";
 import type { PublicUser } from "./auth";
 
-/** Per-call timeouts (PRD §10, TRD §6.2). risk matches chat: a shorter one could miss a crisis. Tests shorten them; the app uses these values. */
-export const TIMEOUTS = { risk: 20_000, chat: 20_000, care: 15_000 };
+/** Per-call timeouts (PRD / TRD 3 Dec note; yj 3 Dec: code follows the PRD). A risk check over 3 s does not block the reply: that message relies on the safety net and the post-check. Tests shorten them; the app uses these values. */
+export const TIMEOUTS = { risk: 3_000, chat: 4_000, care: 15_000 };
 const SHIELD_MS = 72 * 3600_000;
 export const TEXT_MAX = 1000; // TRD §12
 
@@ -69,7 +70,7 @@ const describeRisk = (c: Checked<boolean>) => `risk:${c.value === null ? c.statu
 
 // ---------- context (TRD §6.2 buildContext; PRD §10 step 2) ----------
 
-function buildContext(userId: number, text: string): { system: string; history: Message[] } {
+function buildContext(userId: number, text: string, voiceOn = false): { system: string; history: Message[] } {
   const p = db.query<{ is_demo: number; clock_offset_ms: number; timezone: string; memory_mode: string }, [number]>(
     "SELECT is_demo, clock_offset_ms, timezone, memory_mode FROM profiles WHERE id = ?",
   ).get(userId)!;
@@ -79,8 +80,8 @@ function buildContext(userId: number, text: string): { system: string; history: 
     "SELECT stress FROM body_signals WHERE profile_id = ? AND stress IS NOT NULL AND measured_at <= ? ORDER BY measured_at DESC LIMIT 1",
   ).get(userId, iso(t));
   const level = !stress ? "no data" : stressLevel(stress.stress);
-  const moods = db.query<{ mood: string; intensity: number }, [number, string]>(
-    "SELECT mood, intensity FROM moods WHERE profile_id = ? AND logged_at <= ? ORDER BY logged_at DESC LIMIT 3",
+  const moods = db.query<{ mood: string; intensity: number; logged_at: string }, [number, string]>(
+    "SELECT mood, intensity, logged_at FROM moods WHERE profile_id = ? AND logged_at <= ? ORDER BY logged_at DESC LIMIT 3",
   ).all(userId, iso(t));
   const day = localDate(t, p.timezone);
   const logsToday = db.query<{ type: string; logged_at: string }, [number, string, string]>(
@@ -112,7 +113,30 @@ function buildContext(userId: number, text: string): { system: string; history: 
     ...(passages.length ? passages.map((k) => `- ${k.heading}: ${k.text.replace(/\s+/g, " ")}`) : ["- none"]),
   ];
 
-  return { system: `${systemPrompt(pet?.name ?? "BOBO")}\n\n${lines.join("\n")}`, history: recentMessages(userId) };
+  const petName = pet?.name ?? "BOBO";
+  if (!voiceOn) return { system: composeSystem({ petName, contextLines: lines, voice: "none", patterns: [], voiceOn }), history: recentMessages(userId) };
+
+  // CHAT_VOICE on (prompt C1): one rule-picked voice module and up to 2 pattern lines, counted here with now(user).
+  const latest = moods[0];
+  const voice = pickVoice(text, {
+    checkin: latest ? { mood: latest.mood, intensity: latest.intensity, minutesAgo: (t - Date.parse(latest.logged_at)) / 60_000 } : null,
+    stressLevel: stress ? stressLevel(stress.stress) : "none",
+  });
+  const profile = loadProfile(userId)!;
+  const days = [0, 1, 2, 3].map((i) => dayView(profile, addDays(day, -i), t));
+  const top = (bars: { stress: number | null }[]) => {
+    const values = bars.filter((b) => b.stress != null).map((b) => b.stress!);
+    return values.length ? stressLevel(Math.max(...values)) : null;
+  };
+  const lastCheckins = db.query<{ mood: string }, [number, string]>(
+    "SELECT mood FROM moods WHERE profile_id = ? AND source = 'user' AND logged_at <= ? ORDER BY logged_at DESC LIMIT 5",
+  ).all(userId, iso(t)).map((m) => m.mood);
+  const patterns = patternLines({
+    t, timezone: p.timezone, mealToday: logsToday.includes("meal"),
+    sleepMinutes: days[0]!.summary.sleep_minutes, // the same "today" sleep figure Home shows
+    stressDays: days.map((d) => top(d.bars)), lastCheckins,
+  });
+  return { system: composeSystem({ petName, contextLines: lines, voice, patterns, voiceOn }), history: recentMessages(userId) };
 }
 
 function recentMessages(userId: number): Message[] {
@@ -295,7 +319,7 @@ export async function runChat(user: PublicUser, text: string, ip = "unknown", la
   } else if (net) outcome = { ...fixed("safety", FIXED.safety_script, "net"), care: "full" }; // no AI call at all
   else if (tooFast(user.id, ip)) return { status: 429, error: FIXED.slow_down };
   else {
-    outcome = await decide(text, buildContext(user.id, text), lastTry);
+    outcome = await decide(text, buildContext(user.id, text, process.env.CHAT_VOICE === "on"), lastTry);
     if (outcome.kind === "safety") outcome = await comfort(user.id, text, outcome.safetyInput, "small");
     if (outcome.kind === "waking") return { status: 200, body: { kind: "waking" } }; // cold start: nothing saved
   }

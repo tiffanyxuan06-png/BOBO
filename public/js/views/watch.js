@@ -57,7 +57,7 @@ export function mountWatch(container, { api, store, toast }) {
   // ---------- pages ----------
   function facePage(w) {
     const level = info?.stress?.level ?? "none";
-    const look = STRESS_LOOKS[level === "calm" ? "relaxed" : level] ?? STRESS_LOOKS.none; // the server has a "calm" band; the phone shows it as relaxed
+    const look = STRESS_LOOKS[level] ?? STRESS_LOOKS.none; // 5 levels, as the server (PRD F13)
     // HP and stars from the store (updated at once by phone or watch taps); 10 segments of 10 HP.
     const pet = store.state.model?.pet;
     const segs = pet ? Math.round(pet.hp / 10) : info?.hp_segments ?? 0;

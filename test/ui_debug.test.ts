@@ -184,6 +184,18 @@ test("B4: after welcoming a new BOBO the store knows it before Home opens", asyn
   expect(ctx.store.state.model.pet?.name).toBe("Nori");
 });
 
+
+test("S2 stork opening: reduced motion shows the still last frame with both story lines; Skip comes first", async () => {
+  at("/stork");
+  const ctx = context();
+  const root: any = renderStork(ctx);
+  expect(root.querySelector("button").textContent).toBe("Skip");
+  await settle();
+  expect(root.querySelector(".stork-end").hidden).toBe(false);
+  expect(root.querySelector(".stork-story").hidden).toBe(false);
+  expect(root.querySelector(".stork-bird").hidden).toBe(true);
+  expect(root.querySelector(".stork-box").src).toBe("/img/stork/box_open.png");
+});
 describe("Phase 3: values come from the account", () => {
   test("the check-in faces carry the pet's own name", async () => {
     at("/home/mood");

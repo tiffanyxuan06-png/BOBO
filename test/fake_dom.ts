@@ -21,6 +21,9 @@ export class FakeElement extends FakeNode {
   checked = false;
   value = "";
   scrollTop = 0;
+  style: Record<string, string> = {};
+  clientWidth = 0;
+  clientHeight = 0;
   constructor(public tag: string) { super(); }
   get className() { return this.attrs.class ?? ""; }
   set className(v: string) { this.attrs.class = v; }
@@ -128,6 +131,7 @@ export function installDom(path = "/home") {
     matchMedia: () => ({ matches: true }),
     location: { pathname, search: search && `?${search}` },
     requestAnimationFrame: (fn: () => void) => setTimeout(fn, 0),
+    cancelAnimationFrame: (id: any) => clearTimeout(id),
   };
   const g = globalThis as any;
   const before = Object.keys(fakes).map((k) => [k, Object.getOwnPropertyDescriptor(g, k)] as const);

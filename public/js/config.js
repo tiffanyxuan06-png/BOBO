@@ -3,7 +3,7 @@
 export const config = {
   toastMs: 3000, // App Flow §6
   hugMs: 1600, // the heart on BOBO after a friend's hug
-  storkMs: 1500, // S2 still images before the name form
+  storkOpeningMs: 9000, // S2 stork opening (Q7 storyboard, STORK_ASSET_SPEC S-2): 9 s, then the last frame holds
   musicVolume: 0.3,
   searchWaitMs: 300, // S11: search while typing
   faintTickMs: 30_000, // S21 countdown redraw

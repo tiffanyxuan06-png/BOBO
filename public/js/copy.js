@@ -781,7 +781,7 @@ export const copy = {
   garden: {
     title: (u) => `@${u}'s garden`,
     sceneLabel: (u) => `@${u}'s garden`,
-    petOf: (u, name) => `@${u}'s BOBO, ${name}`,
+    petOf: (u, name) => `${name} · @${u}`,
     noPet: "No BOBO in the garden right now.",
     today: (word) => `${word} today`,
     hug: "Send a hug",

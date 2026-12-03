@@ -171,7 +171,7 @@ export function renderChat(ctx) {
 
   // ---------- composer ----------
   const input = el("textarea", {
-    id: "chat-input", name: "text", rows: 2, maxlength: TEXT_LIMIT, autocomplete: "off",
+    id: "chat-input", name: "text", rows: 2, maxlength: TEXT_LIMIT, autocomplete: "off", placeholder: copy.chat.inputLabel,
     "aria-describedby": "chat-error",
   });
   const sendBtn = el("button", { class: "btn primary", type: "submit" }, copy.chat.send);
