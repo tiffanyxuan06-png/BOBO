@@ -230,15 +230,17 @@ describe("settings allow-list additions (C47–C51, C53)", () => {
     expect((await call("PATCH", "/api/settings", { watch_pack: "gold" }, u.cookie)).status).toBe(400);
   });
 
-  test("accessories unlock by level: party hat at once, glasses only from Lv 4", async () => {
+  test("accessories are gone (4 Dec 2026): not a setting, not in the settings answer, columns dropped", async () => {
     const u = await newUser();
-    expect((await call("PATCH", "/api/settings", { accessory: "party_hat" }, u.cookie)).status).toBe(200);
-    expect((await call("PATCH", "/api/settings", { accessory: "glasses" }, u.cookie)).status).toBe(403);
-    db.query("UPDATE profiles SET growth_points = 250 WHERE id = ?").run(u.id); // Lv 4
-    const r = await call("PATCH", "/api/settings", { accessory: "glasses" }, u.cookie);
-    expect(r.status).toBe(200);
-    expect(r.body.settings.accessory).toBe("glasses");
-    expect(r.body.settings.accessories.find((a: any) => a.id === "scarf")).toMatchObject({ level: 6, unlocked: false });
+    const r = await call("PATCH", "/api/settings", { accessory: "party_hat" }, u.cookie);
+    expect(r.status).toBe(400); // an unknown key is rejected, nothing saved
+    const me = (await call("GET", "/api/me", undefined, u.cookie)).body;
+    expect(me.settings).not.toHaveProperty("accessory");
+    expect(me.settings).not.toHaveProperty("accessories");
+    expect(me.growth).not.toHaveProperty("accessories");
+    const cols = (db.query("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
+    expect(cols).not.toContain("accessory");
+    expect(cols).not.toContain("unlocked_accessories");
   });
 });
 
@@ -545,6 +547,20 @@ describe("review fixes (3 Dec)", () => {
   test("the migration is safe to run again (a second process at boot)", async () => {
     const { migrate } = await import("./migrate");
     expect(() => migrate(db)).not.toThrow();
-    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(1);
+    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(2);
+  });
+
+  test("V2 drops the accessory columns from a database made before 4 Dec, keeping its rows", async () => {
+    const { Database } = await import("bun:sqlite");
+    const { migrate } = await import("./migrate");
+    const old = new Database(":memory:");
+    old.exec("CREATE TABLE profiles (id INTEGER PRIMARY KEY, accessory TEXT CHECK (accessory IN ('party_hat','glasses')), unlocked_accessories TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(unlocked_accessories)))");
+    old.exec("INSERT INTO profiles (id, accessory) VALUES (1, 'party_hat')");
+    old.exec("PRAGMA user_version = 1");
+    migrate(old);
+    const cols = (old.query("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
+    expect(cols).toEqual(["id"]);
+    expect((old.query("SELECT count(*) n FROM profiles").get() as any).n).toBe(1);
+    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(2);
   });
 });

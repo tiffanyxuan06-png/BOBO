@@ -3,9 +3,12 @@
 import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
-import { cardLines, deathText, lifeSpan } from "../memorial_rules.js";
+import { cardData, deathText, lifeSpan } from "../memorial_rules.js";
 import { openCrisisCard } from "./crisis.js";
-import { drawMemorialCard, loadFooterAssets, shareCard } from "./card.js";
+import { drawMemorialCard, loadFooterAssets, loadMemorialCardArt, shareCard } from "./card.js";
+import { assets } from "../assets.js";
+import { config } from "../config.js";
+import { petImage } from "./pet_figure.js";
 
 const tzOf = (store) => store.state.model?.settings?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 const errorText = (err) => (err?.status ? err.message : copy.errors.connect);
@@ -38,14 +41,58 @@ export function renderDeath({ store, state }) {
   return root;
 }
 
-// ---------- S22 Memorial garden (UI · C45; S23 merged in) ----------
-// The R.I.P. stone with the BOBO the owner chose, a lawn where flowers stay, "Who rests on the stone",
-// Send a flower (up to 8 a day across all tombs), Left by friends. The cause is never shown here.
+// ---------- S22 Memorial garden (UI · C45; S23 merged in): the canvas Memorial board ----------
+// The garden scene (R.I.P. stone with the BOBO the owner chose resting on it, falling petals, a butterfly and the
+// flowers on the lawn), "In memory of", Send a flower (up to 8 a day across all tombs), "Who rests on the stone"
+// (owner only), Left by friends. The cause is never shown here.
+const SVG_NS = "http://www.w3.org/2000/svg";
+const svgOf = (viewBox, cls, paths) => {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", viewBox);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", cls);
+  for (const [part, d] of paths) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("class", part);
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+};
+// The one-colour 12×12 flower (Send button, Left by friends): colour n of the 7 friend colours.
+const flowerSvg = (n) => {
+  const svg = svgOf(assets.flower.icon.viewBox, "px-flower", [["fill", assets.flower.icon.d]]);
+  svg.setAttribute("data-flower", String(n));
+  return svg;
+};
+// A planted flower: three stacked pictures (sprout, bud, bloom). A new one plays the three in 1.1 s; others show the bloom.
+function plantedFlower() {
+  const f = assets.flower;
+  return [
+    svgOf(f.viewBox, "bloom-stage q1", [["stem", f.sprout.stem]]),
+    svgOf(f.viewBox, "bloom-stage q2", [["stem", f.bud.stem], ["outline", f.bud.outline], ["petals", f.bud.petals]]),
+    svgOf(f.viewBox, "bloom-stage q3", [["stem", f.bloom.stem], ["outline", f.bloom.outline], ["petals", f.bloom.petals], ["centre", f.bloom.centre]]),
+  ];
+}
+// Lawn spot (0–63, from the server) → a place on the open lawn below the stone. The first 8 stand like the canvas
+// board: two staggered rows of four. Each later 8 sits a little beside and between the earlier ones.
+const spotStyle = (slot) => {
+  const lawn = config.memorialScene.lawn;
+  const spot = lawn.spots[slot % 8];
+  const layer = Math.floor(slot / 8) % 8;
+  const x = spot.x + lawn.shiftX[layer % lawn.shiftX.length];
+  const y = spot.y - lawn.shiftY[layer % lawn.shiftY.length];
+  return `left:${x}%;top:${y}%`;
+};
+const bloomColour = (slot) => (slot % 8) + 1; // the board's 8 petal colours, in lawn order
+
 export function renderMemorial({ api, store, state, toast }) {
   const root = el("div", { class: "memorial garden-memorial" });
   const friend = new URLSearchParams(location.search).get("user");
   const t = copy.memorial;
+  const scene = config.memorialScene;
   let g = null;
+  let planted = null; // the flower just sent: it grows in, once
 
   async function load() {
     root.replaceChildren(el("p", { class: "status", role: "status" }, t.loading));
@@ -61,34 +108,51 @@ export function renderMemorial({ api, store, state, toast }) {
     }
   }
 
+  function gardenScene(f) {
+    const art = assets.memorialScene;
+    return el("div", { class: "mg-scene", role: "img", "aria-label": t.sceneLabel(f.name, g.flowers.length) }, [
+      el("img", { class: "mg-art", src: art.src, alt: "", draggable: "false" }),
+      ...Array.from({ length: scene.petals }, (_, i) => el("img", {
+        class: "mg-petal", src: art.petal, alt: "", "aria-hidden": "true",
+        style: `left:${12 + i * 22}%;animation-delay:${(i * scene.petalGapS).toFixed(1)}s`,
+      })),
+      el("div", { class: "mg-drift", "aria-hidden": "true" }, el("div", { class: "mg-bfly", style: `background-image:url(${art.butterfly})` })),
+      ...g.flowers.map((fl) => {
+        const node = el("span", { class: `mg-flower bloom-${bloomColour(fl.slot)}${fl.slot === planted ? " grow" : ""}`, style: spotStyle(fl.slot) });
+        node.append(...plantedFlower());
+        return node;
+      }),
+      el("span", { class: "mg-rest", style: `left:${art.stone.x}%;top:${art.stone.y}%` },
+        petImage({ emote: 24, name: f.name, colour: f.colour, size: "small", still: true })),
+    ]);
+  }
+
   function draw() {
     const tz = tzOf(store);
     const model = store.state.model;
-    const welcome = g.owner && model && !model.pet ? el("a", { class: "btn primary", href: "/stork?new=1" }, t.welcome) : null;
+    const welcome = g.owner && model && !model.pet ? el("a", { class: "btn btn-s", href: "/stork?new=1" }, t.welcome) : null;
     if (!g.featured) {
       return root.replaceChildren(...[friend ? el("p", { class: "muted" }, t.friends(friend)) : null, el("p", { class: "empty" }, t.empty), welcome].filter(Boolean));
     }
     const f = g.featured;
     const error = el("p", { class: "form-error", role: "alert", hidden: true });
-    const limitNote = el("p", { class: "hint", role: "status" }, g.left_today ? t.leftToday(g.left_today) : t.limitReached);
 
-    // 64 lawn spots; each flower sits on its slot. Your own flowers are marked for screen readers too.
-    const lawn = el("div", { class: "lawn", role: "img", "aria-label": t.lawnLabel(f.name, g.flowers.length) },
-      Array.from({ length: 64 }, (_, i) => {
-        const fl = g.flowers.find((x) => x.slot === i);
-        return el("span", { class: `spot${fl ? " has" : ""}${fl?.mine ? " mine" : ""}`, "aria-hidden": "true" }, fl ? t.flowerIcon : "");
-      }));
-
-    const send = el("button", { class: "btn primary", type: "button", disabled: !g.left_today }, t.sendTo(f.name));
+    // Send a flower: one press plants one flower that stays. After 8 today the button says so and rests.
+    const send = g.left_today
+      ? el("button", { class: "btn btn-p mg-send", type: "button" }, [flowerSvg(1), t.sendTo(f.name)])
+      : el("button", { class: "btn btn-s mg-send", type: "button", disabled: true }, [flowerSvg(5), t.limitReached]);
     send.addEventListener("click", async () => {
       send.disabled = true;
       error.hidden = true;
       try {
         const r = await api.sendFlowers(f.id);
+        planted = r.slot;
         g = { ...g, left_today: r.left_today, sent_today: g.sent_today + 1, flowers: [...g.flowers, { id: -Date.now(), slot: r.slot, mine: true }] };
         g.memorials = g.memorials.map((m) => (m.id === f.id ? { ...m, flowers: r.flowers } : m));
+        g.featured = { ...f, flowers: r.flowers };
         toast?.(t.flowersSent);
         draw();
+        root.querySelector(".mg-send")?.focus({ preventScroll: true });
       } catch (err) {
         error.textContent = errorText(err);
         error.hidden = false;
@@ -96,29 +160,56 @@ export function renderMemorial({ api, store, state, toast }) {
       }
     });
 
-    // Who rests on the stone: the owner picks; visitors just see the list.
-    const rows = g.memorials.map((m) => {
-      const info = [el("b", {}, m.name), el("small", {}, t.lifeLine(lifeSpan(m, tz), m.days_lived, m.flowers))];
-      if (!g.owner) return el("li", { class: `stone-row${m.id === f.id ? " on" : ""}` }, info);
-      const id = `stone-${m.id}`;
-      const radio = el("input", { type: "radio", id, name: "featured", value: String(m.id), checked: m.id === f.id });
-      radio.addEventListener("change", async () => {
-        try {
-          await api.setFeatured(m.id);
-          await load();
-        } catch (err) {
-          error.textContent = errorText(err);
-          error.hidden = false;
-        }
+    // Who rests on the stone: the owner picks a tile (a radio group); visitors don't see the chooser.
+    let chooser = null;
+    if (g.owner) {
+      const tiles = g.memorials.map((m) => {
+        const id = `stone-${m.id}`;
+        const radio = el("input", { class: "mg-radio", type: "radio", id, name: "featured", value: String(m.id), checked: m.id === f.id });
+        radio.addEventListener("change", async () => {
+          try {
+            await api.setFeatured(m.id);
+            planted = null;
+            await load();
+            root.querySelector(`#${id}`)?.focus({ preventScroll: true });
+          } catch (err) {
+            error.textContent = errorText(err);
+            error.hidden = false;
+          }
+        });
+        return el("div", { class: "mg-tile-wrap" }, [
+          radio,
+          el("label", { for: id, class: "mg-tile" }, [
+            el("span", { class: "mg-check", "aria-hidden": "true" }, t.check),
+            petImage({ emote: 24, name: m.name, colour: m.colour, size: "small", still: true }),
+            el("span", { class: "mg-tile-name" }, m.name),
+          ]),
+        ]);
       });
-      return el("li", { class: "stone-row choice" }, [radio, el("label", { for: id }, info)]);
-    });
+      chooser = el("fieldset", { class: "card mg-chooser" }, [
+        el("legend", {}, el("span", { class: "lbl" }, t.whoRests)),
+        el("div", { class: "mg-tiles", role: "radiogroup", "aria-label": t.chooseStone }, tiles),
+        el("p", { class: "hint mg-life" }, [t.lifeLine(lifeSpan(f, tz), f.days_lived, null), " · ", el("span", { class: "mg-count" }, t.flowerCount(f.flowers))]),
+      ]);
+    }
 
-    const share = el("button", { class: "btn", type: "button" }, t.share);
+    const shown = Math.min(g.left_by_friends, scene.leftByShown);
+    const leftBy = el("section", { class: "card mg-left" }, [
+      el("p", { class: "lbl" }, t.leftBy),
+      g.left_by_friends
+        ? el("div", { class: "mg-left-row", role: "img", "aria-label": t.leftByLabel(g.left_by_friends) }, [
+            ...Array.from({ length: shown }, (_, i) => flowerSvg(i + 1)),
+            g.left_by_friends > shown ? el("span", { class: "hint mg-more", "aria-hidden": "true" }, t.more(g.left_by_friends - shown)) : null,
+          ])
+        : el("p", { class: "hint" }, t.noneYet),
+    ]);
+
+    const share = el("button", { class: "btn btn-s", type: "button" }, t.share);
     share.addEventListener("click", async () => {
       share.disabled = true;
       try {
-        const canvas = drawMemorialCard(cardLines(f, tz), await loadFooterAssets()); // never the cause (PRD F14)
+        const [footer, art] = await Promise.all([loadFooterAssets(), loadMemorialCardArt()]);
+        const canvas = drawMemorialCard(cardData(g.featured, tz), footer, art); // this BOBO's card; never the cause (PRD F14)
         const how = await shareCard(canvas, t.filename(f.name));
         toast?.(how === "shared" ? t.shared : t.saved);
       } catch (err) {
@@ -129,25 +220,20 @@ export function renderMemorial({ api, store, state, toast }) {
     });
 
     root.replaceChildren(...[
-      friend ? el("p", { class: "muted" }, t.friends(friend)) : null,
-      el("section", { class: "stone card", "aria-label": t.stoneLabel(f.name) }, [
-        el("p", { class: "rip", "aria-hidden": "true" }, t.rip),
-        el("h2", { class: "h" }, t.inMemory(f.name)),
-        el("p", { class: "muted" }, t.lifeLine(lifeSpan(f, tz), f.days_lived, null)),
+      friend ? el("p", { class: "muted mg-visiting" }, t.friends(friend)) : null,
+      gardenScene(f),
+      el("div", { class: "mg-memory" }, [
+        el("h2", { class: "mg-title" }, [t.inMemory(f.name), el("span", { class: "mg-heart", "aria-hidden": "true" }, t.heart)]),
+        g.owner ? null : el("p", { class: "hint mg-life" }, t.lifeLine(lifeSpan(f, tz), f.days_lived, f.flowers)),
+        el("p", { class: "hint" }, t.privacyNote),
       ]),
-      lawn,
-      el("p", { class: "hint" }, t.privacyNote),
-      send,
-      limitNote,
-      el("section", { class: "card", "aria-labelledby": "stone-who" }, [
-        el("h3", { class: "sec", id: "stone-who" }, t.whoRests),
-        el(g.owner ? "fieldset" : "div", { class: "stone-list" }, [
-          g.owner ? el("legend", { class: "visually-hidden" }, t.whoRests) : null,
-          el("ul", { class: "plain-list" }, rows),
-        ].filter(Boolean)),
+      el("div", { class: "mg-actions" }, [
+        send,
+        g.sent_today ? el("p", { class: "hint mg-today", role: "status" }, t.fromYou(g.sent_today)) : el("p", { class: "hint mg-today", role: "status" }),
       ]),
-      el("p", { class: "left-by" }, [el("b", {}, t.leftBy), ` ${t.flowerIcon} ${g.left_by_friends}`]),
-      el("p", { class: "hint" }, t.stayNote),
+      chooser,
+      leftBy,
+      el("p", { class: "hint mg-stay" }, t.stayNote),
       g.owner ? share : null,
       welcome,
       error,

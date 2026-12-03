@@ -119,6 +119,7 @@
   --color-blob-tired: #e8c9a0;
   --color-blob-stressed: #ff9f68;
   --color-blob-sad: #9cc7d9;
+  --color-blob-angry: #f2a39a;      /* check-in only: Home shows five moods */
   --color-blob-default: #f1e4d3;
   /* Body boards: stress scale and hourly bars (relaxed → high), care dots, stat icons */
   --color-level-relaxed: #ffc98a;
@@ -134,6 +135,27 @@
   --color-noticed: #fff4d6;
   --color-line-soft: #efe1d0;
   --color-sleep-top: #e08a5c;
+  /* Memorial board: flower colours (petals; the words carry the meaning), the stone tile fill */
+  --color-flower-1: #f27a6b;
+  --color-flower-2: #ffcf5c;
+  --color-flower-3: #f7c9c9;
+  --color-flower-4: #ff9f68;
+  --color-flower-5: #e8c9a0;
+  --color-flower-6: #b9d98a;
+  --color-flower-7: #f4a7a7;
+  /* S22 planted flowers (canvas Memorial board): 8 petal colours, orange centre, green stem; outline = canvas-ink */
+  --color-bloom-1: #ff9fb8;
+  --color-bloom-2: #ffe08a;
+  --color-bloom-3: #c9b6f2;
+  --color-bloom-4: #ffc9a8;
+  --color-bloom-5: #b9ddf2;
+  --color-bloom-6: #f7b6c8;
+  --color-bloom-7: #ffb38a;
+  --color-bloom-8: #d7f0a8;
+  --color-bloom-centre: #f2a65a;
+  --color-bloom-stem: #6fa84b;
+  --color-stone-tile: #fff6ea;
+  --color-ring-soft: #ffd9a8;
   --border-pixel: 3px solid var(--color-canvas-ink);
 
   /* Stress ring behind BOBO (PRD F13; prompt 2-C). Each level also has a word, never colour alone. */
@@ -143,7 +165,7 @@
   --color-ring-busy: #c26a00;     /* 51–75: orange */
   --color-ring-high: #c2477d;     /* 76–100: pink */
 
-  /* 7 colour unlocks: CSS hue-rotate on BOBO's PNG (PRD F02; test on day 2, may become accessories). */
+  /* 7 colour unlocks: CSS hue-rotate on BOBO's PNG (PRD F02). */
   --tint-1: 40deg;
   --tint-2: 90deg;
   --tint-3: 140deg;

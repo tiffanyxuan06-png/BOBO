@@ -29,7 +29,7 @@ This TRD says **how** BOBO is built. The PRD says **what** and **why**; when the
 | Memorial | Tomb grid, 1 flower / tomb / day, share card | Memorial garden; choose who rests on the stone; **up to 8 flowers / person / day**, flowers persist; no share card | 5.3, 10 |
 | Replay | 5-slide card with QR | **4-slide weekly recap player**, Save recap image; no QR / share link | 11 |
 | Memory mode | Ask before saving | `ask` (default "Only what I save") · `auto` ("Everything you share") · `off` ("Nothing") | 6.4 |
-| Look | 7 hue tints by login days | Honey, Cream, Cocoa, Peach, Mint + accessories by level (Glasses 4, Scarf 6, Bow 7) | 5.4 |
+| Look | 7 hue tints by login days | Honey, Cream, Cocoa, Peach, Mint (accessories removed 4 Dec 2026) | 5.4 |
 | Body | 7-day view | Day / Week / Month | 10 |
 | Profile / Settings | Me tab | Friends tab replaces More; Profile from avatar (no streak); Settings groups S14a–h; Devices S28 simulated | 10, 11 |
 | Watch | Pet, HP, reminder, hug | The 7 watch features + sticker packs (simulator) | 8, 11 |
@@ -190,7 +190,7 @@ function causeOfDeath(pet) {
 
 ### 5.4 Growth and colours (F02, F06)
 
-- **[UI · C51]** Accessories unlock by level: Party hat (from the start), Glasses (Lv 4), Scarf (Lv 6), Bow (Lv 7), Crown (Lv 7, the top level); colours Honey (default), Cream, Cocoa, Peach, Mint unlock together by the silent 14-login-day rule. `PATCH /api/settings { colour, accessory }` rejects locked ones with 403.
+- **[UI · C51]** Colours Honey (default), Cream, Cocoa, Peach, Mint unlock together by the silent 14-login-day rule; `PATCH /api/settings { colour }` rejects a locked one with 400. **Accessories were removed on 4 Dec 2026:** no `accessory` setting (the key is rejected like any unknown key), no `accessories` in `/api/me`, and migration V2 drops `profiles.accessory` and `profiles.unlocked_accessories` from older databases.
 - Points: quest done 10, mood check-in 5, log 2. Each award is written to `reward_events` first with `INSERT … ON CONFLICT DO NOTHING RETURNING id`; growth, HP or items are added **only if a row came back**, in the same transaction (NFR07). Flowers and the 3-a-day hug reward use the same pattern; the AI budget row is locked and updated in one statement.
 - Level thresholds: 30, 80, 150, 250, 400, 600, 850. Crossing a threshold adds the next of the 7 tints to `profiles.unlocked_colours` (no sound). Growth never decreases.
 - The demo seed sets growth to 70 (colour 1 already unlocked), so a quest during the demo unlocks the next colour live (at 80).
@@ -382,7 +382,7 @@ All routes are JSON, need a session (except auth and health), call `settle` wher
 | `POST /api/nudges` · `GET /api/nudges?since=` · `POST /api/nudges/:id/read` | Hugs, talk, hard-day | F07 |
 | `GET /api/replay?week=` · `PATCH /api/replay/hidden` | Replay data and hidden stats | F11 |
 | `GET /api/report` | My 7-day report: check-ins (user only) with that day's sleep, steps, workout, logs, saved memories and watch stress near each check-in; patterns after 5 check-in days. Rules only, never reads chats | F05, F13 |
-| `PATCH /api/settings` · `POST /api/rest-mode` | Settings from an allow-list only (timezone, quiet hours, reminders, memory mode, music, sound, reduced motion, colour / accessory choice); rest mode start / end (once a month, up to 3 days) | F12, F14 |
+| `PATCH /api/settings` · `POST /api/rest-mode` | Settings from an allow-list only (timezone, quiet hours, reminders, memory mode, music, sound, reduced motion, colour choice); rest mode start / end (once a month, up to 3 days) | F12, F14 |
 | `POST /api/safety/resume` | Leave safety mode by choice | F12 |
 | `DELETE /api/data?scope=chats\|memories\|memorial\|all` | Delete controls; `all` deletes every row the user owns, then the account | F12, NFR05 |
 | `POST /api/demo/stress` · `/fast-forward` · `/reset` | Demo only (`is_demo`), 403 otherwise | F15 |
@@ -402,12 +402,12 @@ All routes are JSON, need a session (except auth and health), call `settle` wher
 | `POST /api/memorials/:id/flowers` (changed) | Up to **8 flowers per person per day across all tombs**; each flower gets a lawn position; 429 with "8 flowers today. Come back tomorrow" | F14 |
 | `GET /api/recap?week=` | 4-slide weekly recap (week dates, mood word + 7-day strip + days checked in, memory titles, proud-of-you counts) | F11 |
 | `GET /api/data/export` | Your data: a JSON download of everything the user owns (no other users' data) | F12 |
-| `PATCH /api/settings` (extended allow-list) | adds `quiet_days`, `quiet_hugs_through`, `follow_focus` (simulated), `memory_mode: ask\|auto\|off`, `colour`, `accessory`, `watch_pack`, `sound`, `music`, `reduced_motion` | F03, F08, F14, F16 |
+| `PATCH /api/settings` (extended allow-list) | adds `quiet_days`, `quiet_hugs_through`, `follow_focus` (simulated), `memory_mode: ask\|auto\|off`, `colour`, `watch_pack`, `sound`, `music`, `reduced_motion` | F03, F08, F14, F16 |
 
 ## 11. Front end (F02, F09, F11, F13, NFR03–04)
 
 - **Navigation [UI · C24]:** 5 tabs (Home, Body, Chat, Memories, Friends); Profile from the Home avatar, Settings from Profile; top bar with Need help. **Look [UI · C23]:** screens copy the canvas (cream cards, cocoa text, honey accents, pixel sprites); new colours go into `public/css/tokens.css`. *Old:* 5 tabs (Home, Body, Chat, Memories, Me); top bar with Need help and 🔊. Desktop layout: phone frame + watch frame + (demo accounts only) Demo Controls panel.
-- **Pet:** the 32 emote PNGs (`assets/emotes/`), padded to one square size at build time so BOBO never jumps between states, drawn with `image-rendering: pixelated`. A small `emoteFor(state)` table maps each state to a file (PRD F02). Colour unlocks are CSS `hue-rotate()` on the image (fallback: accessory overlays). Stress levels add a coloured ring behind the image. Micro-animations are CSS transforms on the image (breathe, bounce on tap, celebrate hop) and a heart overlay for hugs. All are switched off under reduced motion.
+- **Pet:** the 32 emote PNGs (`assets/emotes/`), padded to one square size at build time so BOBO never jumps between states, drawn with `image-rendering: pixelated`. A small `emoteFor(state)` table maps each state to a file (PRD F02). Colour unlocks are CSS `hue-rotate()` on the image. Stress levels add a coloured ring behind the image. Micro-animations are CSS transforms on the image (breathe, bounce on tap, celebrate hop) and a heart overlay for hugs. All are switched off under reduced motion.
 - **HP bar:** shows the number; colour green 60–100, amber 21–59, red 0–20; revive stars under it.
 - **Body graphs:** inline SVG or canvas; 96 bars for the day; HRV 7-point line; tested at 360 px.
 - **Weekly recap (F11) [UI · C41]:** a 4-slide player (5 s per slide, progress bars, tap to pause, close); **Save recap** draws the current recap to a 1080 × 1920 canvas and downloads the PNG. No share link or QR. *Old:* **Cards (F11):** drawn on a canvas at 1080 × 1920 and 1080 × 1080. Hidden stats are skipped. Footer = URL, QR image, "Meet your own BOBO", intro line. The QR is a **static PNG generated once** from `APP_PUBLIC_URL` (placeholder image until the URL exists).

@@ -4,7 +4,7 @@ import { inQuietHours, iso, isTimeZone, localDate, localMonth } from "./clock";
 import { lastPet } from "./memorial";
 import { unreadNudges } from "./friends";
 import { livingPet, petView, withSettled, type Profile } from "./hp";
-import { ensureQuests, growthView, LEVELS, questsFor, REMINDER_TYPES } from "./care";
+import { ensureQuests, growthView, questsFor, REMINDER_TYPES } from "./care";
 import { dueReminders, REMINDER_DEFAULTS, reminderSettings } from "./reminders";
 import { stressCheckDue, stressLevel } from "./body";
 import type { PublicUser } from "./auth";
@@ -12,24 +12,17 @@ import type { PublicUser } from "./auth";
 type SettingsRow = {
   timezone: string; quiet_start: string; quiet_end: string; memory_mode: string;
   music_on: number; sfx_on: number; reduced_motion: number;
-  unlocked_colours: string; unlocked_accessories: string; daily_prompt_dismissed_on: string | null; is_demo: number;
+  unlocked_colours: string; daily_prompt_dismissed_on: string | null; is_demo: number;
   quiet_days: string; quiet_hugs_through: number; follow_focus: number; memory_everything: number;
-  accessory: string | null; watch_pack: string; growth_points: number;
+  watch_pack: string;
 };
 
-// Accessories unlock by level (UI · C51; settles U14). Crown is shown on the canvas without a level: it is the top
-// reward at the highest level (7). Bow replaces the canvas's "30-day streak" (no streaks, CLAUDE.md rule 1).
-export const ACCESSORIES = [
-  { id: "party_hat", level: 0 }, { id: "glasses", level: 4 }, { id: "scarf", level: 6 },
-  { id: "bow", level: 7 }, { id: "crown", level: 7 },
-] as const;
 export const WATCH_PACKS = ["everyday", "party", "cozy", "honest"] as const;
-export const levelOf = (points: number) => LEVELS.filter((l) => points >= l).length;
 const settingsRow = (id: number) =>
   db.query<SettingsRow, [number]>(
     `SELECT timezone, quiet_start, quiet_end, memory_mode, music_on, sfx_on, reduced_motion,
-            unlocked_colours, unlocked_accessories, daily_prompt_dismissed_on, is_demo,
-            quiet_days, quiet_hugs_through, follow_focus, memory_everything, accessory, watch_pack, growth_points
+            unlocked_colours, daily_prompt_dismissed_on, is_demo,
+            quiet_days, quiet_hugs_through, follow_focus, memory_everything, watch_pack
        FROM profiles WHERE id = ?`,
   ).get(id)!;
 
@@ -47,7 +40,6 @@ function settingsView(profileId: number) {
     // "Everything you share" is stored as ask + memory_everything (the v1.1 CHECK can't take a new value).
     memory_mode: s.memory_everything === 1 && s.memory_mode === "ask" ? "auto" : s.memory_mode,
     music_on: s.music_on === 1, sfx_on: s.sfx_on === 1, reduced_motion: s.reduced_motion === 1,
-    accessory: s.accessory, accessories: ACCESSORIES.map((a) => ({ ...a, unlocked: levelOf(s.growth_points) >= a.level })),
     watch_pack: s.watch_pack,
     reminders,
   };
@@ -120,7 +112,7 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const BOOLEAN_KEYS = ["music_on", "sfx_on", "reduced_motion"] as const;
 const BOOLEAN_KEYS_V2 = ["quiet_hugs_through", "follow_focus"] as const;
 const ALLOWED = new Set(["timezone", "quiet_start", "quiet_end", "memory_mode", ...BOOLEAN_KEYS, ...BOOLEAN_KEYS_V2,
-  "reminders", "colour", "quiet_days", "accessory", "watch_pack"]);
+  "reminders", "colour", "quiet_days", "watch_pack"]);
 
 type Bad = { status: 400 | 403 | 409; error: string; field?: string };
 
@@ -151,11 +143,6 @@ function validate(body: Record<string, unknown>, s: SettingsRow): Bad | null {
   if ("watch_pack" in body && !(WATCH_PACKS as readonly unknown[]).includes(body.watch_pack)) {
     return { status: 400, error: "Choose a sticker pack.", field: "watch_pack" };
   }
-  if ("accessory" in body && body.accessory !== null) {
-    const a = ACCESSORIES.find((x) => x.id === body.accessory);
-    if (!a) return { status: 400, error: "Choose an accessory.", field: "accessory" };
-    if (levelOf(s.growth_points) < a.level) return { status: 403, error: `This one unlocks at Lv ${a.level}.`, field: "accessory" };
-  }
   for (const key of [...BOOLEAN_KEYS, ...BOOLEAN_KEYS_V2]) {
     if (key in body && typeof body[key] !== "boolean") return { status: 400, error: "Choose on or off.", field: key };
   }
@@ -166,7 +153,7 @@ function validate(body: Record<string, unknown>, s: SettingsRow): Bad | null {
     if (!ok) return { status: 400, error: "Turn each reminder on or off.", field: "reminders" };
   }
   if ("colour" in body) {
-    const unlocked = ["ginger", ...JSON.parse(s.unlocked_colours), ...JSON.parse(s.unlocked_accessories)];
+    const unlocked = ["ginger", ...JSON.parse(s.unlocked_colours)];
     if (typeof body.colour !== "string" || !unlocked.includes(body.colour)) {
       return { status: 400, error: "That colour isn't unlocked yet.", field: "colour" };
     }
@@ -190,7 +177,6 @@ export function updateSettings(profileId: number, body: Record<string, unknown>)
       values.push(body.memory_mode === "auto" ? "ask" : (body.memory_mode as string), body.memory_mode === "auto" ? 1 : 0);
     }
     if ("quiet_days" in body) { sets.push("quiet_days = ?"); values.push(JSON.stringify([...(body.quiet_days as number[])].sort())); }
-    if ("accessory" in body) { sets.push("accessory = ?"); values.push(body.accessory as string); }
     for (const key of [...BOOLEAN_KEYS, ...BOOLEAN_KEYS_V2]) {
       if (key in body) { sets.push(`${key} = ?`); values.push(body[key] ? 1 : 0); }
     }

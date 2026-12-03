@@ -353,7 +353,7 @@ export function exportData(profileId: number) {
     account,
     settings: db.query(
       `SELECT timezone, quiet_start, quiet_end, quiet_days, quiet_hugs_through, memory_mode, memory_everything, music_on, sfx_on,
-              reduced_motion, accessory, watch_pack, display_name, avatar_letter, devices, growth_points, created_at
+              reduced_motion, watch_pack, display_name, avatar_letter, devices, growth_points, created_at
          FROM profiles WHERE id = ?`,
     ).get(profileId),
     pets: all("SELECT name, colour, hp, revives_left, status, born_at, died_at, cause, unlocked_items FROM pets WHERE profile_id = ?"),

@@ -1,7 +1,6 @@
 // S21 faint, S21b death, S22 Memorial, S23 tomb and the memorial card: rules with no DOM (prompt 4-C).
 // PRD F14 (tomb wording describes the pet, never the user; the cause is never on a card or shown to friends),
 // F11 (card footer); App Flow S21–S23, Journey 6, Journey 8, §4.
-import { ROOM_ITEMS } from "./home_rules.js";
 
 export const MEMORIAL_TEXT = {
   empty: "No tombs. Long may BOBO live 💛", // App Flow §4, S22 row
@@ -80,10 +79,10 @@ export const CARD_FOOTER = {
 };
 
 /**
- * The memorial card's lines. It NEVER shows the cause (PRD F14), and nothing private (no best memory, no
- * revives): name, life span, room items, flowers.
+ * What the memorial card shows, made for this BOBO: its name and colour (the card draws it resting on the stone),
+ * its life span and days, and the flowers it was given. It NEVER carries the cause (PRD F14), and nothing private
+ * (no best memory, no revives).
  */
-export function cardLines(m, tz) {
-  const items = (m.items ?? []).map((i) => ROOM_ITEMS[i]).filter(Boolean);
-  return [m.name, lifeSpan(m, tz), ...items, `🌸 ${m.flowers} ${m.flowers === 1 ? "flower" : "flowers"}`];
+export function cardData(m, tz) {
+  return { name: m.name, colour: m.colour ?? null, span: lifeSpan(m, tz), days: m.days_lived ?? null, flowers: m.flowers ?? 0 };
 }

@@ -1,11 +1,14 @@
 // S25 Onboarding tutorial (PRD v3.3 C26; App Flow Journey 1; TRD §7; UI · Onboard1–4).
 // Browser only: this file never imports the API client or the store, so it cannot write to the server.
 // 4 steps with Skip on each. Step 4 opens sign-up (S26), or Home for someone already signed in who replays it.
+// Someone signed in who replays it from Settings first watches the stork opening again (it played once, after
+// sign-up, on S2); Skip or "Continue" there moves on to step 1. The opening only draws pictures: nothing is saved.
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { MOODS } from "../pet.js";
 import { canSkip, CARE_GAINS, createTutorial, STEPS, TUTORIAL_PET } from "../tutorial_rules.js";
 import { petImage } from "./pet_figure.js";
+import { storkOpening } from "./stork_opening.js";
 
 // One tutorial at a time; cleared after sign-up (app.js calls clearTutorial) and when it ends.
 const tutorial = createTutorial();
@@ -86,7 +89,13 @@ export function renderTutorial(ctx) {
   }
 
   tutorial.clear(); // a refresh or a new visit always starts again from step 1 (App Flow §4)
-  draw();
+  if (state.user) {
+    // The replay's first part: the stork brings the box again, then the four steps.
+    const opening = storkOpening({ onDone: () => { root.classList.remove("stork-opening"); draw(); }, doneLabel: t.continue });
+    root.classList.add("stork-opening"); // full screen under the top bar, like S2
+    root.replaceChildren(el("p", { class: "tutorial-part tutorial-opening-label" }, [t.opening, " ", el("span", { class: "demo-badge" }, TUTORIAL_PET.label)]), opening.node);
+    ctx.onLeave(opening.stop);
+  } else draw();
   ctx.onLeave(() => tutorial.clear());
   return root;
 }

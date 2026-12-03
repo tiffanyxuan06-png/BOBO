@@ -16,6 +16,7 @@ import { renderColours } from "../public/js/views/colours.js";
 import { renderMemories } from "../public/js/views/memories.js";
 import { renderDeath, renderMemorial } from "../public/js/views/memorial.js";
 import { renderStork } from "../public/js/views/stork.js";
+import { renderTutorial } from "../public/js/views/tutorial.js";
 import { openCrisisCard } from "../public/js/views/crisis.js";
 import { installDom, settle } from "./fake_dom";
 
@@ -23,7 +24,7 @@ const ME = {
   user: { id: 7, username: "tester" }, has_pet: true, is_demo: false,
   settings: { timezone: "Asia/Kuala_Lumpur", quiet_start: "21:00", quiet_end: "06:30", memory_mode: "off", music_on: false, reminders: { water: false } },
   pet: { name: "Mochi", colour: "blue", hp: 64, revives_left: 2, status: "alive", items: [] },
-  growth: { points: 200, colours: ["red", "blue"], accessories: [] },
+  growth: { points: 200, colours: ["red", "blue"] },
   stress: { level: "none", value: null }, quests: [], nudges: [{ id: 1, type: "talk", from: "kai" }],
 };
 
@@ -125,6 +126,42 @@ describe("screens opened directly (empty store) show the account's own data", ()
     expect(root.textContent).toContain("24 Oct 2026 – 20 Nov 2026"); // 05:00 UTC is still the day before in Honolulu
     expect((normalizeMe(me as any).settings as any).timezone).toBe("Pacific/Honolulu");
   });
+
+  test("S22 Memorial board: scene, owner chooser, Left by friends, limit and no cause", async () => {
+    at("/memorial");
+    const tomb = (id: number, name: string) => ({ id, name, colour: "brown", born_at: "2026-03-12T04:00:00Z", died_at: "2026-04-30T04:00:00Z", cause: "neglect", best_memory: null, items: [], revives_used: 0, flowers: 14, days_lived: 49 });
+    const garden: any = {
+      owner: true, featured: tomb(1, "Kopi"), memorials: [tomb(1, "Kopi"), tomb(2, "Mochi")],
+      flowers: [{ id: 1, slot: 0, sent_on: "2026-12-04", mine: true }, { id: 2, slot: 9, sent_on: "2026-12-04", mine: false }],
+      left_by_friends: 10, sent_today: 2, left_today: 6, limit: 8,
+    };
+    let featured: number | null = null;
+    const root: any = renderMemorial(context({ memorialGarden: async () => garden, setFeatured: async (id: number) => { featured = id; return { ok: true }; } }));
+    await settle();
+    await settle();
+    const scene = root.querySelector(".mg-scene");
+    expect(scene.getAttribute("role")).toBe("img");
+    expect(scene.querySelectorAll(".mg-flower").length).toBe(2);
+    expect(root.textContent).toContain("In memory of Kopi");
+    expect(root.textContent).toContain("Send a flower to Kopi");
+    expect(root.textContent).toContain("+2 from you today");
+    expect(root.querySelector(".mg-chooser legend").textContent).toBe("Who rests on the stone");
+    expect(root.querySelectorAll(".mg-radio").length).toBe(2);
+    expect(root.querySelector(".mg-left-row").getAttribute("aria-label")).toBe("10 flowers left by friends");
+    expect(root.querySelector(".mg-more").textContent).toBe("+3");
+    expect(root.textContent).not.toContain("neglect"); // the cause is never shown (C45)
+    await root.querySelectorAll(".mg-radio")[1].fire("change");
+    await settle();
+    expect(featured).toBe(2);
+
+    garden.left_today = 0;
+    const full: any = renderMemorial(context({ memorialGarden: async () => garden }));
+    await settle();
+    await settle();
+    const send = full.querySelector(".mg-send");
+    expect(send.textContent).toContain("8 flowers today. Come back tomorrow");
+    expect(send.disabled).toBe(true);
+  });
 });
 
 test("B15: on Home, Not yet keeps its follow-up question while the store updates, and Close ends it", async () => {
@@ -196,6 +233,29 @@ test("S2 stork opening: reduced motion shows the still last frame with both stor
   expect(root.querySelector(".stork-bird").hidden).toBe(true);
   expect(root.querySelector(".stork-box").src).toBe("/img/stork/box_open.png");
 });
+test("S25 replay from Settings: a signed-in user sees the stork opening first, then Continue starts step 1", async () => {
+  at("/tutorial");
+  const ctx = context();
+  const root: any = renderTutorial(ctx);
+  expect(root.querySelector(".stork-stage")).toBeTruthy();
+  expect(root.querySelector("#tutorial-title")).toBeFalsy();
+  await settle();
+  const cont = root.querySelector(".stork-end button");
+  expect(cont.textContent).toBe("Continue");
+  await cont.fire("click");
+  expect(root.querySelector(".stork-stage")).toBeFalsy();
+  expect(root.querySelector("#tutorial-title").textContent).toBe("Hi~ I'm BOBO!");
+});
+
+test("S25 before sign-up has no stork (it plays on S2 after sign-up instead)", () => {
+  at("/tutorial");
+  const ctx = context();
+  ctx.state.user = null;
+  const root: any = renderTutorial(ctx);
+  expect(root.querySelector(".stork-stage")).toBeFalsy();
+  expect(root.querySelector("#tutorial-title").textContent).toBe("Hi~ I'm BOBO!");
+});
+
 describe("Phase 3: values come from the account", () => {
   test("the check-in faces carry the pet's own name", async () => {
     at("/home/mood");

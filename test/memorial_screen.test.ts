@@ -2,7 +2,7 @@
 // PRD F14, F11 (card footer); App Flow S21–S23, Journey 6, Journey 8, §4.
 import { describe, expect, test } from "bun:test";
 import {
-  CARE_TILES, CARD_FOOTER, cardLines, deathText, faintBannerTo, homeRedirect, lifeSpan, MEMORIAL_TEXT, reviveStatus, tombText,
+  CARE_TILES, CARD_FOOTER, cardData, deathText, faintBannerTo, homeRedirect, lifeSpan, MEMORIAL_TEXT, reviveStatus, tombText,
 } from "../public/js/memorial_rules.js";
 import { normalizeMe } from "../public/js/home_rules.js";
 
@@ -82,10 +82,11 @@ describe("S22 / S23 and the memorial card", () => {
   test("the share card NEVER shows the cause, even when the owner's data has it", () => {
     const owner = { name: "Kopi", born_at: "2026-11-20T04:00:00.000Z", died_at: "2026-11-27T04:00:00.000Z", cause: "loneliness",
       best_memory: "Private win", items: ["picnic_blanket"], flowers: 4, revives_used: 2 };
-    const lines = cardLines(owner, TZ);
-    const text = lines.join(" ").toLowerCase();
+    const data = cardData({ ...owner, colour: "blue", days_lived: 7 }, TZ);
+    const text = JSON.stringify(data).toLowerCase();
     for (const w of ["loneliness", "hunger", "exhaustion", "passed away from", "private win", "revive"]) expect(text).not.toContain(w);
-    expect(lines).toEqual(["Kopi", "20 Nov 2026 – 27 Nov 2026", "🧺 Picnic blanket", "🌸 4 flowers"]);
+    // Made for this BOBO: its name and colour (drawn resting on the stone), its dates and days, its flowers.
+    expect(data).toEqual({ name: "Kopi", colour: "blue", span: "20 Nov 2026 – 27 Nov 2026", days: 7, flowers: 4 });
   });
   test("the footer of every card (PRD F11): Meet your own BOBO + intro + a link; no user ids", () => {
     expect(CARD_FOOTER.meet).toBe("Meet your own BOBO");

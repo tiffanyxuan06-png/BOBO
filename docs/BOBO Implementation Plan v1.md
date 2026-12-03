@@ -162,7 +162,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [x] **BE** Growth points (quest 10, check-in 5, log 2) via `reward_events` **insert-then-reward** (E3); colour unlock at 30 / 80 / 150 / 250 / 400 / 600 / 850
 - [x] **BE** `GET /api/me` (pet settled, warnings, growth, colours, stress state)
 - [x] **BE** `POST /api/rest-mode` (start / end; once a month, up to 3 days; pauses HP and a fainted BOBO's revive countdown) (moved from Phase 5 so Phase 2 and 4 tests can use it)
-- [x] **BE** `PATCH /api/settings` (allow-listed fields only: timezone, quiet hours, reminders, memory mode, music, sound, reduced motion, colour / accessory) and `POST /api/daily-prompt/dismiss`
+- [x] **BE** `PATCH /api/settings` (allow-listed fields only: timezone, quiet hours, reminders, memory mode, music, sound, reduced motion, colour) and `POST /api/daily-prompt/dismiss`
 - [ ] **BE** Demo seed: 7 days of labelled watch data, logs, moods, memories, a past tomb, growth 70 (the next colour unlocks live at 80), Aina ↔ Jason friends; lazy nightly reset in one transaction
 - [ ] **BE** `/api/demo/stress` and `/api/demo/fast-forward`
 - [ ] **FE** S4 Home: status header (name, HP bar + number + stars, growth bar, 🔔, 👥, Need help), one banner slot, room with BOBO, 3 quest rows, **Check in** + **Log**, tab bar
@@ -172,7 +172,7 @@ Nov 29, 2026 · Build Mon 30 Nov – Tue 8 Dec 2026 · Submit by **Wed 9 Dec, 10
 - [ ] **FE** F13 stress looks with coloured rings (03 / 02 / 18 / 13 / 28); S27 Demo Controls panel (desktop, demo accounts only)
 - [ ] **FE** Optimistic UI so taps respond in under 100 ms
 - [ ] **FE** S3 Preferences after S2 (reminders, quiet hours, memory mode, music), saved through `PATCH /api/settings`
-- [ ] **FE** Me > Colours & accessories picker (unlocked items only, no sound)
+- [ ] **FE** Me > Colours picker (unlocked colours only, no sound; accessories removed 4 Dec 2026)
 - [ ] **FE** Basic S10 crisis card (Malaysian numbers, tap-to-call) behind **Need help**, so Need help works from Phase 2 (moved from Phase 3)
 - [ ] **FE** In S5, keep the hard-day nudge offer hidden until Phase 4 builds S19
 - [ ] **DS** Room items (picnic blanket, cozy bedroom), tombstone, faint art for Phase 4

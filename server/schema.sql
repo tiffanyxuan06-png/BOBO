@@ -15,7 +15,6 @@ CREATE TABLE IF NOT EXISTS profiles (
   safety_mode INTEGER NOT NULL DEFAULT 0 CHECK (safety_mode IN (0,1)),
   growth_points INTEGER NOT NULL DEFAULT 0 CHECK (growth_points >= 0),
   unlocked_colours TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(unlocked_colours)),
-  unlocked_accessories TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(unlocked_accessories)),
   stress_checks_on TEXT,
   stress_checks_count INTEGER NOT NULL DEFAULT 0 CHECK (stress_checks_count BETWEEN 0 AND 3),
   daily_prompt_dismissed_on TEXT,
@@ -121,7 +120,7 @@ CREATE TABLE IF NOT EXISTS quests (
 CREATE TABLE IF NOT EXISTS reward_events (
   id INTEGER PRIMARY KEY,
   profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
-  kind TEXT NOT NULL CHECK (kind IN ('growth','hp','room_item','colour','accessory')),
+  kind TEXT NOT NULL CHECK (kind IN ('growth','hp','room_item','colour')),
   ref_id TEXT NOT NULL, amount INTEGER,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   UNIQUE (profile_id, kind, ref_id)

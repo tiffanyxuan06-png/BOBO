@@ -193,7 +193,7 @@ body.home-screen #demo-badge { display: none; }
 /* ---------- Quick log ---------- */
 .log-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
 .log-tile { position: relative; }
-.log-tile .tile-input, .choice input[type="radio"], .acc-option input { position: absolute; opacity: 0; width: var(--size-1); height: var(--size-1); }
+.log-tile .tile-input, .choice input[type="radio"] { position: absolute; opacity: 0; width: var(--size-1); height: var(--size-1); }
 .log-tile label, .choice label { display: grid; justify-items: center; gap: var(--gap-3); min-height: var(--tap); padding: var(--space-3) var(--space-2); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; text-align: center; }
 .choice label { justify-items: start; text-align: left; }
 .log-tile .tile-input:checked + label, .choice input:checked + label { border-color: var(--color-canvas-rust); background: var(--color-primary-soft); box-shadow: var(--shadow-pressed); }
@@ -451,21 +451,14 @@ body.home-screen #demo-badge { display: none; }
 
 /* ---------- Layout tidy pass (yj approved, 3 Dec 2026). One layout for every phone width 360–430 px. ---------- */
 
-/* 1. Look: colours are tappable cards (pet on top, name below); accessories a 3-column grid of tiles. */
+/* 1. Look: colours are tappable cards (pet on top, name below). */
 .colours fieldset.field:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .colours fieldset.field:first-child > legend { grid-column: 1 / -1; }
 .colour-option { position: relative; display: block; }
 .colour-option input { position: absolute; opacity: 0; width: var(--size-1); height: var(--size-1); }
 .colour-option label { display: grid; justify-items: center; gap: var(--space-1); min-height: var(--tap); padding: var(--space-3) var(--space-2); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-sm); background: var(--surface); text-align: center; font-weight: 700; cursor: pointer; }
-.colour-option input:checked + label, .acc-option input:checked + label { border: var(--outline); background: var(--color-primary-soft); box-shadow: var(--shadow-pressed); }
-.colour-option input:focus-visible + label, .acc-option input:focus-visible + label { outline: var(--line-3) solid var(--color-secondary); outline-offset: var(--gap-2); }
-.acc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-.acc-grid > legend { grid-column: 1 / -1; }
-.acc-option { position: relative; }
-.acc-option label { display: grid; justify-items: center; align-content: center; gap: var(--gap-2); min-height: var(--size-58); padding: var(--space-2) var(--gap-2); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-sm); background: var(--surface); font-size: var(--text-13); font-weight: 700; text-align: center; cursor: pointer; }
-.acc-option .acc-icon { font-size: var(--text-22); }
-.acc-option.locked label { opacity: 0.55; cursor: not-allowed; }
-.acc-option .lock-tag { font-size: var(--text-12); color: var(--color-muted); }
+.colour-option input:checked + label { border: var(--outline); background: var(--color-primary-soft); box-shadow: var(--shadow-pressed); }
+.colour-option input:focus-visible + label { outline: var(--line-3) solid var(--color-secondary); outline-offset: var(--gap-2); }
 
 /* 2. Settings: no empty band above a card's heading; the value sits next to its "›". */
 .set-card > .set-head:first-child, .set-card > legend.set-head { margin-top: 0; }
@@ -654,3 +647,100 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
 @keyframes stork-fade {
   from { opacity: 0; }
 }
+
+/* ---------- S22 Memorial garden: the canvas Memorial board (UI · C45) ----------
+   The scene is the garden art with the R.I.P. stone; BOBO rests on it, petals fall, a butterfly drifts and the
+   flowers friends sent stand on the lawn. The old picture-above-the-page (app.css .memorial::before) is off here. */
+.garden-memorial { display: grid; gap: var(--space-3); }
+.garden-memorial::before, .garden-memorial:has(> .stone)::before { content: none; }
+.mg-scene { position: relative; overflow: hidden; aspect-ratio: 1170 / 990; border: var(--outline); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); background: var(--color-success-soft); }
+.mg-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.mg-petal { position: absolute; top: -4%; width: 10px; height: 10px; image-rendering: pixelated; animation: mg-fall 7s linear infinite; }
+.mg-drift { position: absolute; top: 22%; left: 8%; animation: mg-drift 14s ease-in-out infinite alternate; }
+.mg-bfly { width: 26px; height: 18px; background: 0 0 / 104px 18px no-repeat; image-rendering: pixelated; animation: mg-flap 0.6s steps(4) infinite; }
+.mg-flower { position: absolute; z-index: 3; width: 8.6%; aspect-ratio: 9 / 12; transform: translate(-50%, -100%); }
+.bloom-stage { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: crispEdges; transform-origin: 50% 100%; }
+.bloom-stage .stem { fill: var(--color-bloom-stem); }
+.bloom-stage .outline { fill: var(--color-canvas-ink); }
+.bloom-stage .centre { fill: var(--color-bloom-centre); }
+.mg-flower .q1, .mg-flower .q2 { opacity: 0; }
+.mg-flower.grow .q1 { animation: mg-q1 1.1s steps(1, end) both; }
+.mg-flower.grow .q2 { animation: mg-q2 1.1s steps(1, end) both; }
+.mg-flower.grow .q3 { animation: mg-q3 1.1s both; }
+.bloom-1 .petals { fill: var(--color-bloom-1); }
+.bloom-2 .petals { fill: var(--color-bloom-2); }
+.bloom-3 .petals { fill: var(--color-bloom-3); }
+.bloom-4 .petals { fill: var(--color-bloom-4); }
+.bloom-5 .petals { fill: var(--color-bloom-5); }
+.bloom-6 .petals { fill: var(--color-bloom-6); }
+.bloom-7 .petals { fill: var(--color-bloom-7); }
+.bloom-8 .petals { fill: var(--color-bloom-8); }
+.mg-rest { position: absolute; transform: translate(-50%, -50%); opacity: 0.92; }
+.mg-rest .pet-img { width: 52px; height: 52px; }
+.px-flower { width: 26px; height: 26px; shape-rendering: crispEdges; flex: none; fill: currentColor; }
+.px-flower[data-flower="1"] { color: var(--color-flower-1); }
+.px-flower[data-flower="2"] { color: var(--color-flower-2); }
+.px-flower[data-flower="3"] { color: var(--color-flower-3); }
+.px-flower[data-flower="4"] { color: var(--color-flower-4); }
+.px-flower[data-flower="5"] { color: var(--color-flower-5); }
+.px-flower[data-flower="6"] { color: var(--color-flower-6); }
+.px-flower[data-flower="7"] { color: var(--color-flower-7); }
+.mg-memory { display: grid; gap: var(--space-1); text-align: center; }
+.mg-title { margin: 0; font-size: var(--text-24); }
+.mg-heart { margin-left: var(--space-2); color: var(--color-primary); }
+.mg-actions { display: grid; gap: var(--space-2); }
+.mg-send { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; }
+.mg-send .px-flower, .mg-send .px-flower[data-flower] { width: 20px; height: 20px; color: inherit; }
+.mg-today { text-align: center; min-height: 1em; }
+.mg-chooser { display: grid; gap: var(--space-3); min-width: 0; margin: 0; }
+.mg-chooser legend { float: left; width: 100%; padding: 0; }
+.mg-chooser legend + * { clear: both; }
+.mg-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); }
+.mg-tile-wrap { position: relative; }
+.mg-radio { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.mg-tile { position: relative; display: grid; justify-items: center; gap: var(--space-1); min-height: var(--tap); padding: var(--space-2); border: var(--outline); border-radius: var(--radius); background: var(--color-stone-tile); cursor: pointer; }
+.mg-tile .pet-img { width: 54px; height: 54px; }
+.mg-tile-name { font-family: var(--font-heading); font-size: var(--text-14); }
+.mg-check { position: absolute; top: -8px; right: -8px; display: none; place-items: center; width: 24px; height: 24px; border: var(--outline); border-radius: 50%; background: var(--color-primary); color: var(--color-surface); font-size: var(--text-12); font-weight: 700; }
+.mg-radio:checked + .mg-tile { border-width: 4px; border-color: var(--color-primary); box-shadow: 0 0 0 4px var(--color-ring-soft); }
+.mg-radio:checked + .mg-tile .mg-check { display: grid; }
+.mg-radio:focus-visible + .mg-tile { outline: 3px solid var(--color-canvas-ink); outline-offset: 4px; }
+.mg-count { color: var(--color-primary); }
+.mg-left { display: grid; gap: var(--space-2); }
+.mg-left-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+.mg-more { font-size: var(--text-14); }
+.mg-stay { text-align: center; }
+@keyframes mg-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(24px, 2400%) rotate(200deg); opacity: 0; } }
+@keyframes mg-flap { to { background-position: -104px 0; } }
+@keyframes mg-drift { 0% { transform: translate(0, 0); } 50% { transform: translate(120px, -14px); } 100% { transform: translate(240px, 10px); } }
+@keyframes mg-q1 { 0%, 33% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes mg-q2 { 0%, 33% { opacity: 0; } 34%, 66% { opacity: 1; } 67%, 100% { opacity: 0; } }
+@keyframes mg-q3 { 0%, 66% { opacity: 0; transform: scale(0.85); } 67% { opacity: 1; transform: scale(1.15); } 80%, 100% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .mg-petal, .mg-drift, .mg-bfly, .mg-flower.grow .bloom-stage { animation: none; }
+  .mg-petal { display: none; }
+}
+[data-reduced-motion="true"] .mg-petal { display: none; }
+[data-reduced-motion="true"] .mg-drift, [data-reduced-motion="true"] .mg-bfly, [data-reduced-motion="true"] .mg-flower.grow .bloom-stage { animation: none; }
+
+/* S5 check-in tiles: each face in its mood's coloured square (Home's colours); the chosen tile takes a soft wash of
+   that colour, a rust border and the tick. */
+.blob-angry { background: var(--color-blob-angry); }
+.blob.blob-lg { width: 60px; height: 60px; }
+.blob.blob-lg .pet-img { width: 48px; height: 48px; }
+.mood-tile label { gap: var(--space-2); }
+.mood-tile .tile-input:checked + label { border-color: var(--color-canvas-rust); color: var(--color-canvas-ink); }
+.mood-tile[data-mood="happy"] .tile-input:checked + label { background: color-mix(in srgb, var(--color-blob-happy) 35%, var(--color-surface)); }
+.mood-tile[data-mood="calm"] .tile-input:checked + label { background: color-mix(in srgb, var(--color-blob-calm) 35%, var(--color-surface)); }
+.mood-tile[data-mood="tired"] .tile-input:checked + label { background: color-mix(in srgb, var(--color-blob-tired) 35%, var(--color-surface)); }
+.mood-tile[data-mood="stressed"] .tile-input:checked + label { background: color-mix(in srgb, var(--color-blob-stressed) 35%, var(--color-surface)); }
+.mood-tile[data-mood="sad"] .tile-input:checked + label { background: color-mix(in srgb, var(--color-blob-sad) 35%, var(--color-surface)); }
+.mood-tile[data-mood="angry"] .tile-input:checked + label { background: color-mix(in srgb, var(--color-blob-angry) 35%, var(--color-surface)); }
+
+/* S25 replay from Settings: the stork opening fills the screen first; its label sits over the sky, top left. */
+.tutorial.stork-opening > .stork-opening { height: 100%; }
+.tutorial-opening-label { position: absolute; top: var(--space-3); left: var(--space-3); z-index: 2; margin: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--color-surface); }
+
+/* S2 end frame: "Your life grows a little life." sits in the sky above BOBO (the other story lines are unchanged). */
+.stork-sky-line { position: absolute; top: 24%; right: var(--space-5); left: var(--space-5); z-index: 2; margin: 0; color: var(--color-canvas-ink); font-family: var(--font-heading); font-size: var(--text-24); text-align: center; animation: stork-fade 0.8s ease both; }
+.stork-sky-line[hidden] { display: none; }

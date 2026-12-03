@@ -159,10 +159,10 @@ export function revivePet(profileId: number) {
 export function welcomeNewPet(profileId: number, name: string, colour: string | null) {
   return withSettled(profileId, (p, t) => {
     if (livingPet(p.id)) return { status: 409 as const, error: "Your BOBO is still here." };
-    const unlocked = db.query<{ unlocked_colours: string; unlocked_accessories: string }, [number]>(
-      "SELECT unlocked_colours, unlocked_accessories FROM profiles WHERE id = ?",
+    const unlocked = db.query<{ unlocked_colours: string }, [number]>(
+      "SELECT unlocked_colours FROM profiles WHERE id = ?",
     ).get(p.id)!;
-    const allowed = ["ginger", ...JSON.parse(unlocked.unlocked_colours), ...JSON.parse(unlocked.unlocked_accessories)];
+    const allowed = ["ginger", ...JSON.parse(unlocked.unlocked_colours)];
     const pick = colour ?? "ginger";
     if (!allowed.includes(pick)) return { status: 400 as const, error: "That colour isn't unlocked yet.", field: "colour" };
     db.query("INSERT INTO pets (profile_id, name, colour, window_anchor, born_at) VALUES (?, ?, ?, ?, ?)")

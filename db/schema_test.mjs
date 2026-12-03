@@ -149,8 +149,9 @@ try {
 // Columns added 29 Nov
 const pc = all("PRAGMA table_info(profiles)").map((c) => c.name);
 const rc = all("PRAGMA table_info(reminders)").map((c) => c.name);
-ok("Profile tracking columns exist (stress checks, daily prompt, accessories, sign-in limit)",
-  ["stress_checks_on", "stress_checks_count", "daily_prompt_dismissed_on", "unlocked_accessories", "failed_signins", "locked_until"].every((c) => pc.includes(c)));
+ok("Profile tracking columns exist (stress checks, daily prompt, sign-in limit)",
+  ["stress_checks_on", "stress_checks_count", "daily_prompt_dismissed_on", "failed_signins", "locked_until"].every((c) => pc.includes(c)));
+ok("No accessory columns (accessories removed 4 Dec 2026)", !pc.includes("unlocked_accessories") && !pc.includes("accessory"));
 ok("reminders.last_response_at exists", rc.includes("last_response_at"));
 expectError("AI budget is a single row", "INSERT INTO ai_budget (id) VALUES (2)", [], /CHECK/i);
 ok("AI budget row seeded once", get("SELECT count(*) c FROM ai_budget").c === 1);

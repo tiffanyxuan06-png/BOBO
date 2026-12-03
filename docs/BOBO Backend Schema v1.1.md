@@ -82,7 +82,6 @@ Types below are SQLite types. "time" = ISO-8601 UTC text; "date" = `YYYY-MM-DD` 
 | safety_mode | bool | ✓ | Default 0 |
 | growth_points | INTEGER | ✓ | Default 0; never decreases |
 | unlocked_colours | json | ✓ | Default `[]`; colour unlocks belong to the user, not the pet |
-| unlocked_accessories | json | ✓ | Default `[]` |
 | stress_checks_on / stress_checks_count | date / INTEGER | ✓ (count) | Day and number of stress checks shown (max 3 a day, incl. Not now) |
 | daily_prompt_dismissed_on | date | | Day the "How are you today?" prompt was dismissed |
 | memory_mode | TEXT | ✓ | `ask` (default), `manual`, `off` |
@@ -97,7 +96,7 @@ Types below are SQLite types. "time" = ISO-8601 UTC text; "date" = `YYYY-MM-DD` 
 | id | INTEGER | ✓ | |
 | profile_id | INTEGER | ✓ | → profiles.id |
 | name | TEXT | ✓ | Default "BOBO"; 1–20 chars |
-| colour | TEXT | ✓ | Default `ginger`; or an unlocked hue / accessory |
+| colour | TEXT | ✓ | Default `ginger`; or an unlocked hue |
 | hp | INTEGER | ✓ | 0–100, starts 100 |
 | revives_left | INTEGER | ✓ | 0–3, starts 3; never refills |
 | status | TEXT | ✓ | `alive`, `fainted`, `dead` |
@@ -196,7 +195,7 @@ Types below are SQLite types. "time" = ISO-8601 UTC text; "date" = `YYYY-MM-DD` 
 | --- | --- | --- | --- |
 | id | INTEGER | ✓ | |
 | profile_id | INTEGER | ✓ | → profiles.id |
-| kind | TEXT | ✓ | `growth`, `hp`, `room_item`, `colour`, `accessory` |
+| kind | TEXT | ✓ | `growth`, `hp`, `room_item`, `colour` (`accessory` removed 4 Dec 2026; older databases keep it in the CHECK, unused) |
 | ref_id | TEXT | ✓ | What earned it (quest id, log id, level number) |
 | amount | INTEGER | | |
 | created_at | time | ✓ | Unique (profile_id, kind, ref_id) |
@@ -409,7 +408,6 @@ CREATE TABLE IF NOT EXISTS profiles (
   safety_mode INTEGER NOT NULL DEFAULT 0 CHECK (safety_mode IN (0,1)),
   growth_points INTEGER NOT NULL DEFAULT 0 CHECK (growth_points >= 0),
   unlocked_colours TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(unlocked_colours)),
-  unlocked_accessories TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(unlocked_accessories)),
   stress_checks_on TEXT,
   stress_checks_count INTEGER NOT NULL DEFAULT 0 CHECK (stress_checks_count BETWEEN 0 AND 3),
   daily_prompt_dismissed_on TEXT,
@@ -515,7 +513,7 @@ CREATE TABLE IF NOT EXISTS quests (
 CREATE TABLE IF NOT EXISTS reward_events (
   id INTEGER PRIMARY KEY,
   profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
-  kind TEXT NOT NULL CHECK (kind IN ('growth','hp','room_item','colour','accessory')),
+  kind TEXT NOT NULL CHECK (kind IN ('growth','hp','room_item','colour')),
   ref_id TEXT NOT NULL, amount INTEGER,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   UNIQUE (profile_id, kind, ref_id)
@@ -698,7 +696,7 @@ The v1 checks for the `app_user` role (18) no longer apply: those rules are now 
 
 | Change | Why |
 | --- | --- |
-| `profiles` + `quiet_days`, `quiet_hugs_through`, `follow_focus`, `memory_everything`, `accessory`, `watch_pack`, `friend_code` (unique), `display_name`, `avatar_letter`, `devices` (JSON), `featured_memorial_id` | Settings S14a–g, Profile S30, Devices S28, memorial garden |
+| `profiles` + `quiet_days`, `quiet_hugs_through`, `follow_focus`, `memory_everything`, `watch_pack`, `friend_code` (unique), `display_name`, `avatar_letter`, `devices` (JSON), `featured_memorial_id` | Settings S14a–g, Profile S30, Devices S28, memorial garden |
 | `moods` + `share_weather` | "Share as mood weather" toggle (C36); `friend_cards_full` recreated to read only shared check-ins |
 | `logs` rebuilt: type adds `other` | Quick log "Something else" (C35) |
 | `reminders` rebuilt: type adds `walk` | Short walk (C33) |
@@ -707,3 +705,7 @@ The v1 checks for the `app_user` role (18) no longer apply: those rules are now 
 | New `detected_activities` | Watch activity detection, confirm / dismiss (C52 #1) |
 
 "Everything you share" is stored as `memory_mode = 'ask'` + `memory_everything = 1`, because the v1.1 `CHECK` on `memory_mode` can't take a new value without rebuilding `profiles`. Every new table has `profile_id … ON DELETE CASCADE`, so Delete account removes it; demo reset clears it too.
+
+## Addendum, 4 Dec 2026: accessories removed (migration v2)
+
+Accessories (PRD C51) are removed. The SQL above no longer has `profiles.unlocked_accessories` or `accessory` in `reward_events.kind`, and migration v1 no longer adds `profiles.accessory`. `server/migrate.ts` v2 (`PRAGMA user_version = 2`, same transaction) drops `profiles.accessory` and `profiles.unlocked_accessories` from a database made before 4 Dec, only if they exist (fixed column names, never from input). Rows are kept. `reward_events.kind` keeps `accessory` in its CHECK on those older databases, because SQLite can't change a CHECK; nothing writes that value.

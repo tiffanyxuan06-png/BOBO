@@ -23,7 +23,11 @@ function moodTiles(name, onPick) {
     radio.addEventListener("change", () => onPick(m.id));
     return el("div", { class: "mood-tile", "data-mood": m.id }, [
       radio,
-      el("label", { for: id }, [petImage({ emote: m.emote, name, size: "small", still: true }), el("span", {}, m.label)]),
+      // The face sits in its mood's coloured square, the same colours as Home's mood row and week strip.
+      el("label", { for: id }, [
+        el("span", { class: `blob blob-lg blob-${m.id}`, "aria-hidden": "true" }, petImage({ emote: m.emote, name, size: "small", still: true })),
+        el("span", {}, m.label),
+      ]),
     ]);
   });
 }

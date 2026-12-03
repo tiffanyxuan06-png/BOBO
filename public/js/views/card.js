@@ -6,7 +6,7 @@ import { assets } from "../assets.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
 import { footerUrl } from "../replay_rules.js";
-import { TINTS as TINT_IDS } from "../pet.js";
+import { emoteSrc, TINTS as TINT_IDS } from "../pet.js";
 
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -88,29 +88,115 @@ export function drawFooter(ctx, w, h, assets = null) {
   ctx.fillText(footerUrl(assets?.url ?? null), pad, h - 26);
 }
 
-/** The memorial card (1080 × 1080): name, life span, room items, flowers. Never the cause (PRD F14). */
-export function drawMemorialCard(lines, assets = null) {
+// ---------- Memorial card (PRD F14 / F11; S22 Share memorial card) ----------
+//
+// Made for the BOBO it remembers: its garden with the R.I.P. stone, the BOBO itself resting on the stone in its
+// own colour, the flowers it was given planted on the lawn (the first 8, as in the garden), then "In memory of
+// {name}", its dates and days, and the flower count. Never the cause (PRD F14).
+
+/** The garden picture and the BOBO's resting face for the card (loaded once each). */
+export async function loadMemorialCardArt() {
+  const [garden, pet] = await Promise.all([loadEmote(assets.memorialScene.src), loadEmote(emoteSrc(config.card.memorialPetEmote))]);
+  return { garden, pet };
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// A pixel flower from assets.flower drawn at (x, y) = its bottom centre, `cell` px per pixel.
+function drawBloom(ctx, x, y, cell, colourVar) {
+  const f = assets.flower.bloom;
+  ctx.save();
+  ctx.translate(Math.round(x - 4.5 * cell), Math.round(y - 12 * cell));
+  ctx.scale(cell, cell);
+  for (const [d, fill] of [[f.stem, "--color-bloom-stem"], [f.outline, "--color-canvas-ink"], [f.petals, colourVar], [f.centre, "--color-bloom-centre"]]) {
+    ctx.fillStyle = token(fill);
+    ctx.fill(new Path2D(d));
+  }
+  ctx.restore();
+}
+
+/** The memorial card (1080 × 1080). `data` comes from memorial_rules.cardData(); `art` from loadMemorialCardArt(). */
+export function drawMemorialCard(data, footer = null, art = {}) {
   const { w, h } = config.card.memorial;
+  const m = config.card.memorialLayout;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = token("--color-surface");
+  ctx.fillStyle = token("--color-bg");
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = token("--color-ink");
+
+  // The garden: cover-cropped around the stone, in a rounded frame with the ink border and pixel shadow.
+  const box = { x: m.pad, y: m.pad, w: w - 2 * m.pad, h: m.sceneH };
+  ctx.fillStyle = token("--color-canvas-ink");
+  roundRect(ctx, box.x, box.y + m.shadow, box.w, box.h, m.radius);
+  ctx.fill();
+  ctx.save();
+  roundRect(ctx, box.x, box.y, box.w, box.h, m.radius);
+  ctx.clip();
+  ctx.fillStyle = token("--color-success-soft");
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+  const g = art.garden;
+  if (g) {
+    ctx.imageSmoothingEnabled = false; // pixel art stays pixelated
+    const iw = g.naturalWidth || g.width, ih = g.naturalHeight || g.height;
+    const sw = iw, sh = Math.min(ih, (iw * box.h) / box.w);
+    const sy = Math.max(0, Math.min(ih - sh, ih * (m.focusY / 100) - sh / 2));
+    ctx.drawImage(g, 0, sy, sw, sh, box.x, box.y, box.w, box.h);
+    const scale = box.w / sw;
+    const at = (px, py) => [box.x + (px / 100) * iw * scale, box.y + ((py / 100) * ih - sy) * scale];
+    // The flowers it was given, on the lawn spots the garden uses (the first 8).
+    const spots = config.memorialScene.lawn.spots;
+    const cell = (iw * scale * 0.086) / 9;
+    for (let i = 0; i < Math.min(data.flowers, spots.length); i++) {
+      const [fx, fy] = at(spots[i].x, spots[i].y);
+      drawBloom(ctx, fx, fy, cell, `--color-bloom-${(i % 8) + 1}`);
+    }
+    // The BOBO resting on the stone, in its own colour.
+    if (art.pet) {
+      const [px, py] = at(assets.memorialScene.stone.x, assets.memorialScene.stone.y);
+      const size = m.petSize;
+      const tint = TINT_IDS.indexOf(data.colour);
+      if (tint >= 0) ctx.filter = `hue-rotate(${token(`--tint-${tint + 1}`) || "0deg"})`;
+      ctx.drawImage(art.pet, px - size / 2, py - size / 2, size, size);
+      ctx.filter = "none";
+    }
+  }
+  ctx.restore();
+  ctx.strokeStyle = token("--color-canvas-ink");
+  ctx.lineWidth = m.border;
+  roundRect(ctx, box.x, box.y, box.w, box.h, m.radius);
+  ctx.stroke();
+
+  // The words, centred under the garden.
+  ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  ctx.font = `400 120px ${token("--font-body")}`;
-  ctx.fillText(copy.card.tomb, 72, 220);
-  const [name, span, ...rest] = lines;
-  ctx.font = `700 72px ${token("--font-heading")}`;
-  ctx.fillText(name, 72, 340);
+  let y = box.y + box.h + m.shadow + m.titleGap;
+  ctx.fillStyle = token("--color-canvas-ink");
+  ctx.font = `700 ${m.title}px ${token("--font-heading")}`;
+  ctx.fillText(copy.memorial.inMemory(data.name), w / 2, y);
+  y += m.lineGap;
   ctx.fillStyle = token("--color-muted");
-  ctx.font = `400 36px ${token("--font-body")}`;
-  ctx.fillText(span, 72, 400);
-  ctx.fillStyle = token("--color-ink");
-  ctx.font = `400 40px ${token("--font-body")}`;
-  rest.forEach((line, i) => ctx.fillText(line, 72, 500 + i * 60));
-  drawFooter(ctx, w, h, assets);
+  ctx.font = `600 ${m.body}px ${token("--font-body")}`;
+  ctx.fillText(copy.memorial.lifeLine(data.span, data.days ?? 0, null), w / 2, y);
+  y += m.lineGap;
+  ctx.fillStyle = token("--color-primary");
+  ctx.font = `800 ${m.body}px ${token("--font-body")}`;
+  const count = copy.card.flowersGiven(data.flowers);
+  const tw = ctx.measureText(count).width;
+  const icon = m.body * 1.1;
+  drawBloom(ctx, w / 2 - tw / 2 - icon * 0.45, y + m.body * 0.18, icon / 12, "--color-bloom-1");
+  ctx.fillText(count, w / 2 + icon * 0.45, y);
+  ctx.textAlign = "left";
+  drawFooter(ctx, w, h, footer);
   return canvas;
 }
 

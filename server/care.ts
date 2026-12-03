@@ -303,15 +303,14 @@ export function skipQuest(profileId: number, questId: number) {
 // ---------- Shared views ----------
 
 export function growthView(profileId: number) {
-  const row = db.query<{ growth_points: number; unlocked_colours: string; unlocked_accessories: string }, [number]>(
-    "SELECT growth_points, unlocked_colours, unlocked_accessories FROM profiles WHERE id = ?",
+  const row = db.query<{ growth_points: number; unlocked_colours: string }, [number]>(
+    "SELECT growth_points, unlocked_colours FROM profiles WHERE id = ?",
   ).get(profileId)!;
   return {
     points: row.growth_points,
     level: LEVELS.filter((l) => row.growth_points >= l).length,
     next_at: LEVELS.find((l) => row.growth_points < l) ?? null,
     colours: JSON.parse(row.unlocked_colours) as string[],
-    accessories: JSON.parse(row.unlocked_accessories) as string[],
   };
 }
 

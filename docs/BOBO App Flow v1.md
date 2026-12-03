@@ -24,7 +24,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 | --- | --- | --- | --- | --- |
 | S1 | Welcome | Visitor | "Your life grows a little life.", **Meet your BOBO**, **Try the demo first**, **Sign in** (top bar), AI notice + 18+, Need help now? | F12, F15 |
 | S1b | Demo accounts | Visitor | **Aina** / **Jason** (no sign-up), "demo" label | F15 |
-| S25 | Tutorial (4 steps) | Visitor (after Meet your BOBO) | Meet BOBO → How care works → First check-in → Create account; **Skip** on each | F15 |
+| S25 | Tutorial (4 steps) | Visitor (after Meet your BOBO); User (Settings › Replay the tutorial) | Meet BOBO → How care works → First check-in → Create account; **Skip** on each. A signed-in replay first plays the **stork opening** again (Skip or **Continue** → step 1; nothing saved) | F15, F02 |
 | S26 | Create account / Sign in | Visitor | Username, email, password, 18+, PDPA; Sign in with username + password | F12, F15 |
 | S2 | Stork opening | User (first BOBO, or after a death) | Stork flies in, camera zoom, flowers; **Name your BOBO** | F02, F15 |
 | S2b | Name your BOBO | User | Name (≤ 12), suggestions, **Start together** | F02 |
@@ -39,8 +39,8 @@ This document says, screen by screen and tap by tap, where every user can go and
 | S12 | Memory detail | User, Demo (own memories only) | Read, edit, delete | F08 |
 | S13 | Weekly recap player | User, Demo | 4 slides, pause / close, **Save recap**, **Watch again** | F11 |
 | S30 | Profile | User, Demo | Name, @username, Edit; check-ins · memories · friends (no streak); BOBO card; week moods; friend code + Copy; **Settings** | F18 |
-| S14 | Settings | User, Demo (some rows locked for Demo) | Care: Connected devices, Reminders, Quiet hours, Rest mode · BOBO: Colours & accessories, Music, sound & motion · Privacy: Memory mode, Your data · Help: Replay the tutorial, About · Sign out | F03, F08, F12, F14, F18 |
-| S14a–g | Settings pages | Same | a Reminders · b Quiet hours · c Rest mode · d Colours & accessories · e Music, sound & motion · f Memory mode · g Your data | same |
+| S14 | Settings | User, Demo (some rows locked for Demo) | Care: Connected devices, Reminders, Quiet hours, Rest mode · BOBO: Colours, Music, sound & motion · Privacy: Memory mode, Your data · Help: Replay the tutorial, About · Sign out | F03, F08, F12, F14, F18 |
+| S14a–g | Settings pages | Same | a Reminders · b Quiet hours · c Rest mode · d Colours · e Music, sound & motion · f Memory mode · g Your data | same |
 | S28 | Connected devices | User, Demo | Apple Watch / Apple Health (simulated), data toggles, Disconnect, Load demo week | F17 |
 | S15 | Watch simulator | User, Demo (desktop beside phone; toggle on mobile) | The 7 watch features; sticker packs | F09, F16 |
 | S16 | Body | User, Demo | **Day / Week / Month**, 5-level stress, HRV, sleep, steps, workouts | F13 |
@@ -188,7 +188,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 2. **Reminders (S14a):** turn types on/off, change times, **Add a reminder** (label + time); custom ones can be deleted.
 3. **Quiet hours (S14b):** start / end, days, **Let friends' hugs through**, **Follow phone's Focus** (simulated). "BOBO never loses energy during quiet hours."
 4. **Rest mode (S14c):** **1 day / 3 days / 7 days** → **Start resting**; **End rest** any time.
-5. **Colours & accessories (S14d):** Honey, Cream, Cocoa, Peach, Mint; accessories with their level; **Save look**.
+5. **Colours (S14d):** Honey, Cream, Cocoa, Peach, Mint (unlocked ones only). No accessories (removed 4 Dec 2026).
 6. **Memory mode (S14f):** **Only what I save** (default) · **Everything you share** · **Nothing**.
 7. **Your data (S14g):** **Export my data** (JSON download) · **Delete all memories** (confirm) · **Delete account** → "Are you sure you want to delete everything? This can't be undone." **No** (default, bigger) / **Yes, delete** (red) → everything deleted → signed out → **S1**.
 8. **Connected devices (S28):** Apple Watch / Apple Health (simulated), data toggles, **Disconnect**.
@@ -335,7 +335,7 @@ Follows the PRD §4 demo script (2 min 50 s): stage Aina's phone + watch + Demo 
 | --- | --- | --- | --- |
 | S14 | Reminders · quiet hours | Toggle each type, times, quiet hours | sub-page |
 | S14 | Memory mode | Ask before saving / I'll save myself / Off | sub-page |
-| S14 | Colours & accessories | Pick an unlocked colour, or wear an accessory (from sharing a card, or instead of colours if hue shifts are dropped on day 2); no sound | sub-page |
+| S14 | Colours | Pick an unlocked colour; no sound (accessories removed 4 Dec 2026) | sub-page |
 | S14 | Music | On / off | same page |
 | S14 | Rest mode | Pick 1–3 days; shows days left this month | sub-page |
 | S14 | Data sources / Load demo week | Shows sources; loads labelled demo week | sub-page |

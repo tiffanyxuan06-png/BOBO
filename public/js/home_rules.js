@@ -5,7 +5,7 @@ import { nudgeLine } from "./friends_rules.js";
 // ---------- /api/me → the Home model ----------
 //
 // The ONE place that knows the GET /api/me shape (server/me.ts buildMe, prompt 2-B):
-//   { user, has_pet, is_demo, settings, pet, growth: { points, level, next_at, colours, accessories },
+//   { user, has_pet, is_demo, settings, pet, growth: { points, level, next_at, colours },
 //     quests: [{ id, type, status }], stress: { level, value, measured_at }, daily_prompt_due }
 //   + reminders_due: [{ type, text, slot }] (4-A); nudges: unread talk / hard-day [{ id, type, from, created_at }] (4-D).
 export const SETTINGS_DEFAULTS = {
@@ -18,8 +18,6 @@ export const SETTINGS_DEFAULTS = {
   quiet_days: [0, 1, 2, 3, 4, 5, 6],
   quiet_hugs_through: true,
   follow_focus: false,
-  accessory: null,
-  accessories: [],
   watch_pack: "everyday",
   reminders: { meal: true, water: true, rest: true, sleep_winddown: true, checkin: true, walk: true },
 };
@@ -51,7 +49,6 @@ export function normalizeMe(me = {}) {
       unlocked: Array.isArray(me.growth?.colours) ? me.growth.colours : [],
       current: pet?.colour ?? DEFAULT_COLOUR,
     },
-    accessories: Array.isArray(me.growth?.accessories) ? me.growth.accessories : [],
     quests: Array.isArray(me.quests) ? me.quests.map((q) => ({ ...q, title: QUEST_INFO[q.type]?.title ?? q.type })) : [],
     reminders_due: Array.isArray(me.reminders_due) ? me.reminders_due : [],
     nudges: Array.isArray(me.nudges) ? me.nudges : [],
@@ -69,7 +66,7 @@ export function normalizeMe(me = {}) {
     rest: { active_until: me.rest?.active_until ?? null, used_this_month: !!me.rest?.used_this_month },
     settings: {
       ...SETTINGS_DEFAULTS,
-      ...pick(s, ["timezone", "quiet_start", "quiet_end", "memory_mode", "quiet_days", "accessory", "accessories", "watch_pack"]),
+      ...pick(s, ["timezone", "quiet_start", "quiet_end", "memory_mode", "quiet_days", "watch_pack"]),
       ...(s.quiet_hugs_through == null ? {} : { quiet_hugs_through: !!s.quiet_hugs_through }),
       ...(s.follow_focus == null ? {} : { follow_focus: !!s.follow_focus }),
       ...(s.music_on == null ? {} : { music_on: !!s.music_on }),
@@ -236,8 +233,6 @@ export function settingsPatch(field, value) {
       return Array.isArray(value) && value.every((d) => Number.isInteger(d) && d >= 0 && d <= 6) && new Set(value).size === value.length
         ? { quiet_days: [...value].sort() }
         : null;
-    case "accessory":
-      return value === null || (typeof value === "string" && value.length <= 20) ? { accessory: value } : null;
     case "watch_pack":
       return WATCH_PACKS.includes(value) ? { watch_pack: value } : null;
     default: {

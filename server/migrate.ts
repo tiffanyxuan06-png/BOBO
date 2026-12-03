@@ -12,7 +12,6 @@ const V1 = `
   ALTER TABLE profiles ADD COLUMN quiet_hugs_through INTEGER NOT NULL DEFAULT 1 CHECK (quiet_hugs_through IN (0,1));
   ALTER TABLE profiles ADD COLUMN follow_focus INTEGER NOT NULL DEFAULT 0 CHECK (follow_focus IN (0,1));
   ALTER TABLE profiles ADD COLUMN memory_everything INTEGER NOT NULL DEFAULT 0 CHECK (memory_everything IN (0,1));
-  ALTER TABLE profiles ADD COLUMN accessory TEXT CHECK (accessory IN ('party_hat','glasses','scarf','bow','crown'));
   ALTER TABLE profiles ADD COLUMN watch_pack TEXT NOT NULL DEFAULT 'everyday' CHECK (watch_pack IN ('everyday','party','cozy','honest'));
   ALTER TABLE profiles ADD COLUMN friend_code TEXT;
   ALTER TABLE profiles ADD COLUMN display_name TEXT CHECK (length(display_name) BETWEEN 1 AND 20);
@@ -114,12 +113,28 @@ const V1 = `
 
 const version = (db: Database) => (db.query("PRAGMA user_version").get() as { user_version: number }).user_version;
 
+// V2 (4 Dec 2026): accessories are removed from BOBO (PRD C51 withdrawn). A database made before today still has
+// the two accessory columns; drop them. A new database never had them (schema.sql and V1 no longer add them).
+// reward_events.kind keeps 'accessory' in its CHECK on old databases: SQLite can't change a CHECK, and nothing
+// writes that value any more.
+function dropAccessoryColumns(db: Database) {
+  const cols = (db.query("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
+  for (const col of ["accessory", "unlocked_accessories"]) {
+    if (cols.includes(col)) db.exec(`ALTER TABLE profiles DROP COLUMN ${col}`); // fixed names, never from input
+  }
+}
+
 export function migrate(db: Database): void {
-  if (version(db) >= 1) return; // fast path on every normal boot
+  if (version(db) >= 2) return; // fast path on every normal boot
   db.transaction(() => {
     // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
-    if (version(db) >= 1) return;
-    db.exec(V1);
-    db.exec("PRAGMA user_version = 1");
+    if (version(db) < 1) {
+      db.exec(V1);
+      db.exec("PRAGMA user_version = 1");
+    }
+    if (version(db) < 2) {
+      dropAccessoryColumns(db);
+      db.exec("PRAGMA user_version = 2");
+    }
   }).immediate();
 }
