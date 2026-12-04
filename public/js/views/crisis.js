@@ -56,12 +56,23 @@ function friendMessage() {
 
 function build({ fromChat, onClose }) {
   const answerArea = el("div", { class: "safety-answer", "aria-live": "polite" });
-  const showAnswer = (answer) => {
+  // 4 Dec: Yes → a warm line and the lines folded; No → 999 as the main button on top; Not sure → the list.
+  const showAnswer = (answer, btn) => {
+    for (const b of btn.parentElement.children) b.setAttribute("aria-pressed", String(b === btn));
+    if (answer === "Yes") {
+      answerArea.replaceChildren(
+        el("p", {}, copy.safety.glad),
+        el("details", { class: "safety-lines" }, [el("summary", {}, copy.safety.lines), crisisList(answer)]),
+      );
+      return;
+    }
     answerArea.replaceChildren(
       answer === "No" ? el("p", { class: "safety-danger" }, el("strong", {}, copy.safety.danger)) : el("p", {}, copy.safety.trusted),
       crisisList(answer),
     );
-    answerArea.querySelector(".crisis-call")?.focus();
+    const first = answerArea.querySelector(".crisis-call");
+    if (answer === "No") first?.classList.add("primary");
+    first?.focus();
   };
   const friendArea = el("div");
   const friendBtn = el("button", { class: "btn", type: "button", "aria-expanded": "false" }, copy.safety.friend);
@@ -78,7 +89,7 @@ function build({ fromChat, onClose }) {
     el("p", { id: "safety-intro" }, fromChat ? copy.safety.fromChat : copy.safety.fromHelp),
     el("h2", { id: "safety-title" }, copy.safety.question),
     el("div", { class: "safety-answers", role: "group", "aria-label": copy.safety.question },
-      copy.safety.answers.map((a) => el("button", { class: "btn", type: "button", onclick: () => showAnswer(a) }, a))),
+      copy.safety.answers.map((a) => el("button", { class: "btn", type: "button", "aria-pressed": "false", onclick: (e) => showAnswer(a, e.currentTarget) }, a))),
     answerArea,
     friendBtn,
     friendArea,

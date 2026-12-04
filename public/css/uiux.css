@@ -109,8 +109,6 @@ body.home-screen .help-btn .px-heart { width: var(--size-20); height: var(--size
 /* The header has room for the greeting only; on Home the demo label sits under Today's tiny things instead. */
 body.home-screen #demo-badge { display: none; }
 .home-tools .ib .count { top: var(--gap-6); right: var(--gap-6); }
-.home-tools .watch-toggle { display: none; }
-@media (max-width: 899px) { .home-tools .watch-toggle { display: grid; } }
 
 .home { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-2) var(--gap-20) 0; }
 .home > * { margin: 0; }
@@ -1016,9 +1014,6 @@ fieldset.set-card.look-swatches { padding: var(--space-3) var(--space-4) var(--s
 .memory-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; }
 .memory-search-row .memory-search { margin: 0; }
 .memory-search input { min-height: var(--size-52); border: 0; background: var(--color-white); box-shadow: var(--shadow-chip); }
-.memory-filter { width: var(--size-52); height: var(--size-52); border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-chip); }
-.memory-filter .px-icon { width: var(--size-20); height: var(--size-20); }
-.memory-filter[aria-pressed="true"] { background: var(--color-ink); color: var(--surface); }
 .memory-ask { justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
 .memories .chips .chip { border-radius: var(--radius-sm); }
 .memories .replay-banner.recap-card { position: relative; display: grid; align-content: start; gap: var(--space-2); min-height: var(--size-176); padding: var(--space-4); border: 0; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--color-peach-2), var(--color-honey)); overflow: hidden; }
@@ -1121,7 +1116,7 @@ a.icon-btn.add-link:hover, a.icon-btn.add-link:focus-visible { background: var(-
 .recap-bars.still li.now span { animation: none; width: 100%; }
 .recap-bars li.done, .recap-bars li.now { background: color-mix(in srgb, var(--color-white) 70%, transparent); }
 @keyframes recap-fill { from { width: 0; } to { width: 100%; } }
-.recap-row { display: flex; justify-content: space-between; }
+.recap-row { display: flex; justify-content: flex-end; } /* Pause only: the top bar back arrow closes (4 Dec) */
 .recap-top .ib.recap-btn { display: grid; place-items: center; width: var(--tap); min-width: var(--tap); height: var(--tap); padding: 0; border: var(--line-3) solid var(--color-ink); border-radius: var(--radius-sm); background: var(--color-white); color: var(--color-ink); box-shadow: var(--shadow-chip); }
 .recap-btn .px-icon { width: var(--size-20); height: var(--size-20); }
 .recap-body { flex: 1; min-height: var(--size-320); }
@@ -1145,7 +1140,7 @@ a.icon-btn.add-link:hover, a.icon-btn.add-link:focus-visible { background: var(-
 .recap .stat { display: grid; justify-items: center; padding: var(--space-2) var(--gap-2); border: var(--line-2_5) solid var(--color-ink); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-white) 85%, transparent); }
 .recap .stat b { font-family: var(--font-heading); font-size: var(--text-20); }
 .recap .stat span { color: var(--color-muted); font-size: var(--text-11); }
-.recap-end { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.recap-end { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); } /* stacks on small phones */
 .recap-end .btn { min-height: var(--size-48); }
 .recap-how { margin: 0; text-align: center; }
 
@@ -1156,8 +1151,8 @@ a.icon-btn.add-link:hover, a.icon-btn.add-link:focus-visible { background: var(-
 @media (min-width: 760px) {
   .watch:not([hidden]) { width: calc(var(--size-watch-w) + 2 * var(--space-3) + var(--space-2)); }
 }
-body.watch-open .watch:not([hidden]) { width: min(calc(var(--size-watch-w) + 2 * var(--space-3) + var(--space-2)), calc(100vw - 2 * var(--space-3))); }
-.watch .watch-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.watch-only .watch:not([hidden]) { width: calc(var(--size-watch-w) + 2 * var(--space-3) + var(--space-2)); } /* /watch (dual device) */
+.watch .watch-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* 4 screens (4 Dec) */
 
 .watch-device {
   position: relative;
@@ -1431,3 +1426,126 @@ body.watch-open .watch:not([hidden]) { width: min(calc(var(--size-watch-w) + 2 *
 [data-reduced-motion="true"] .w-sway,
 [data-reduced-motion="true"] .w-shake,
 [data-reduced-motion="true"] .w-breathe { animation: none; }
+
+/* Memories (4 Dec redesign): Ask BOBO beside the search box, + Add in the list header; labels stay on one line. */
+.memory-ask { min-height: var(--size-52); padding-inline: var(--space-3); white-space: nowrap; }
+.memory-list-head { align-items: center; }
+.memory-add { flex: none; width: auto; min-height: var(--tap); padding-inline: var(--space-4); white-space: nowrap; }
+.memory-from { margin: 0; font-size: var(--text-12); }
+
+/* Watch live stress (4 Dec): big score with a pulsing live dot, trend line of the last readings. */
+.w-live { display: flex; align-items: center; gap: var(--space-2); }
+.w-live-tag { display: flex; align-items: center; gap: var(--gap-3); margin: 0; font-size: var(--text-12); font-weight: 800; color: var(--color-level-high); }
+.w-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-level-high); animation: w-live-pulse 1.6s ease-in-out infinite; }
+.w-live-num { margin: 0; }
+.w-live-num b { font-family: var(--font-pixel); font-size: 2rem; line-height: 1; }
+.w-trend { display: block; width: 100%; height: 32px; color: var(--color-canvas-rust); }
+@keyframes w-live-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .w-live-dot { animation: none; } }
+
+/* Friends card (4 Dec): the @name stays on one line (ellipsis if long); "Visit garden ›" is a small body-font line under it. */
+.friend-name a { display: grid; min-width: 0; }
+.friend-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.friend-visit { font-family: var(--font-body); font-size: var(--text-12); font-weight: 700; color: var(--color-canvas-rust); }
+
+/* Sheets on the desktop demo (4 Dec): centred over the phone frame, not the whole window (app.js sets the vars). */
+.sheet.on-phone {
+  position: fixed;
+  inset: auto;
+  left: var(--phone-x);
+  top: var(--phone-y);
+  margin: 0;
+  width: min(calc(var(--phone-w) - var(--size-32)), 420px);
+  transform: translate(-50%, -50%);
+}
+
+/* Profile friend code (4 Dec): a calmer hint, and "Get a new code" with its warning on one row. */
+.profile .card.code .hint { margin: var(--space-2) 0 0; font-size: var(--text-14); line-height: 1.5; }
+.profile .code-new { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-3) var(--space-2); margin-top: var(--space-3); }
+.profile .code-new .btn { flex: none; width: auto; min-height: var(--tap); padding-inline: 0; font-family: var(--font-body); font-size: var(--text-14); font-weight: 800; }
+.profile .card.code .code-new .hint { margin: 0; font-size: var(--text-12); }
+
+/* Body week / month (4 Dec): one calendar. The mood face, with a small ✓ badge on days you cared for BOBO. */
+.day-face { position: relative; display: inline-grid; }
+.day-cared { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: 10px; font-weight: 800; line-height: 1; }
+.day-cared.inline { position: static; display: inline-grid; vertical-align: middle; }
+
+/* Reminders (4 Dec): the next one in full, the rest folded; a tap opens its buttons. */
+.reminder-more { padding: 0; }
+.reminder-more summary { min-height: var(--tap); padding: var(--space-3) var(--space-4); align-content: center; font-weight: 700; cursor: pointer; }
+.reminder-more[open] summary { border-bottom: var(--line-1) solid var(--line-strong); }
+.reminder-more > .card, .reminder-more > section { margin: 0; border: 0; box-shadow: none; }
+.reminder-more .reminder-text { display: none; } /* the summary already shows it */
+
+/* Watch (4 Dec): two actions side by side on the face (Done / Later, Log it / Not me). */
+.w-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-6); }
+
+/* ---------- Watch (design brief, 4 Dec): Home, Health, Check-in, Reminders in the canvas wireframe style ---------- */
+.w-home-top { display: flex; justify-content: space-between; align-items: center; }
+.w-home-top .w-date { margin: 0; font-size: var(--text-12); font-weight: 800; color: var(--color-canvas-rust); text-transform: uppercase; }
+.w-battery { display: flex; align-items: center; gap: var(--gap-3); margin: 0; font-size: var(--text-12); font-weight: 800; }
+.w-battery-ico { width: 18px; height: 9px; border: 2px solid currentColor; border-radius: 2px; background: linear-gradient(90deg, currentColor calc(var(--b) * 1%), transparent 0); }
+.w-home-clock { margin: 0; text-align: center; font-size: 2.25rem; line-height: 1; }
+.w-home-bobo { display: flex; align-items: center; gap: var(--space-2); }
+.w-home-bobo .w-m { margin: 0; }
+.w-home-bobo .w-m.low { color: var(--color-level-high); font-weight: 800; }
+.w-rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-6); margin: 0; padding: 0; list-style: none; }
+.w-ring { display: grid; place-items: center; align-content: center; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-canvas-cream) 72%, transparent 73%), conic-gradient(var(--ring) calc(var(--p) * 1%), color-mix(in srgb, var(--ring) 18%, transparent) 0); }
+.w-ring b { font-family: var(--font-pixel); font-size: var(--text-14); line-height: 1; }
+.w-ring small { font-size: 9px; font-weight: 800; color: var(--color-muted); }
+.w-ring.steps { --ring: var(--color-canvas-rust); }
+.w-ring.active { --ring: var(--color-level-calm, #6aa84f); }
+.w-ring.energy { --ring: var(--color-star, #e8a33a); }
+.w-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-6); }
+.w-metric { display: grid; padding: var(--gap-6) var(--space-2); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-card); background: var(--color-white); }
+.w-metric small { font-size: 10px; font-weight: 800; color: var(--color-muted); }
+.w-metric b { font-family: var(--font-pixel); font-size: var(--text-14); }
+.w-moods { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-6); }
+.w-mood { display: grid; justify-items: center; gap: 2px; min-height: var(--tap); padding: var(--gap-3); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-card); background: var(--color-white); font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; }
+.w-mood .pet { width: 30px; height: 30px; }
+.w-activity .w-live-num b { font-size: 1.5rem; }
+/* A real watch scrolls with the crown: the screen scrolls, no scrollbar. Four simulator tabs fit on one row. */
+.watch-device .watch-screen { overflow-y: auto; scrollbar-width: none; }
+.watch-device .watch-screen::-webkit-scrollbar { display: none; }
+.watch .watch-nav .watch-tab { padding: 0 2px; font-size: 11px; white-space: nowrap; }
+.watch .watch-nav { grid-template-columns: repeat(4, auto); gap: 4px; } /* tabs sized to their labels */
+
+/* Friend chat (4 Dec): the Chat button on a friend card shows their unread count. */
+.chat-link { position: relative; }
+.chat-link .count { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: 11px; font-weight: 800; }
+.friend-chat .chat-disclosure { margin: 0 0 var(--space-2); }
+
+/* /watch on a real smartwatch-sized screen (review, 4 Dec): no drawn watch case and no zoom; the watch content
+   fills the screen, tabs in a 2 × 2 grid, the "simulated" label and Need help stay (smaller). */
+@media (max-width: 260px) {
+  body.watch-only .stage { padding: 2px; gap: 2px; }
+  body.watch-only .phone { width: 100%; height: auto; flex: none; overflow: visible; } /* keeps the top bar (Need help) in view */
+  body.watch-only .topbar { min-height: 0; padding: 2px 4px; gap: 4px; }
+  body.watch-only .topbar .help-btn { padding: 2px 8px; font-size: 11px; margin-left: auto; }
+  body.watch-only #page-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still read out; the watch label shows it */
+  body.watch-only .watch:not([hidden]) { zoom: 1; width: 100%; box-sizing: border-box; padding: 2px; border: 0; box-shadow: none; background: none; }
+  body.watch-only .watch-label { margin: 0 0 2px; font-size: 11px; }
+  body.watch-only .watch .watch-nav { grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 2px; }
+  body.watch-only .watch .watch-nav .watch-tab { min-height: 32px; } /* 4 tabs × 32 px: a deliberate trade-off on a 198 px screen */
+  body.watch-only .watch-device { width: auto; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  body.watch-only .watch-crown, body.watch-only .watch-button { display: none; }
+  body.watch-only .watch .watch-device .watch-screen { width: auto; height: auto; min-height: 180px; border-radius: 14px; }
+}
+
+/* Watch Health = the wireframe info face (4 Dec): status icons + big time, stress card with slider, icon rings. */
+.w-info-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.w-statuses { display: flex; gap: 3px; }
+.w-status { display: grid; place-items: center; width: 24px; height: 24px; border: var(--line-2) solid var(--color-canvas-ink); border-radius: 50%; background: var(--color-white); opacity: 0.55; }
+.w-status.on { background: var(--color-level-calm); opacity: 1; }
+.w-status-art { width: 14px; height: auto; image-rendering: pixelated; }
+.w-info-row { display: flex; align-items: center; gap: var(--space-2); }
+.w-info-row b { font-family: var(--font-pixel); font-size: var(--text-14); }
+.w-info-row .w-live-dot { display: inline-block; vertical-align: middle; }
+.w-ring-icon { border: var(--line-2) solid var(--color-canvas-ink); box-sizing: border-box; }
+.w-ring-icon .w-ring-ico { line-height: 1; font-size: 12px; }
+.w-ring-icon b { font-size: var(--text-12); }
+.w-ring-art { width: 10px; height: auto; image-rendering: pixelated; }
+.w-ring.water { --ring: #6fb7e0; }
+.w-ring.energy { --ring: #e8746a; }
+.w-ring.steps { --ring: #79b85b; }

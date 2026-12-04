@@ -61,6 +61,9 @@ export const config = {
   watchTickMs: 30_000, // S15: watch face refresh
   // Canvas Watch boards (4 Dec 2026): BOBO's emote numbers on each watch screen (pet.js EMOTES), so the faces stay data.
   watch: {
+    stepGoal: 6_000, // Home ring: daily steps goal (watch brief, 4 Dec)
+    activeGoal: 30, // Home ring: active minutes goal
+    liveTickMs: 5_000, // the stress screen refreshes this often (live stress, 4 Dec); other screens every watchTickMs
     cheerMs: 4_000, // Watch 6: the after-Done / after-Later screen, then back to Up next
     lowHp: 20, // Watch 5: "needs care" look, the same line as pet.js emoteFor (HP 20% warning)
     emotes: { detected: 14, hug: 2, resting: 24, clockDay: 18, clockNight: 6, done: 16, later: 14, empty: 9 },

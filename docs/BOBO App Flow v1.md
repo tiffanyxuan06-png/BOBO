@@ -42,7 +42,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 | S14 | Settings | User, Demo (some rows locked for Demo) | Care: Connected devices, Reminders, Quiet hours, Rest mode · BOBO: Colours, Music, sound & motion · Privacy: Memory mode, Your data · Help: Replay the tutorial, About · Sign out | F03, F08, F12, F14, F18 |
 | S14a–g | Settings pages | Same | a Reminders · b Quiet hours · c Rest mode · d Colours · e Music, sound & motion · f Memory mode · g Your data | same |
 | S28 | Connected devices | User, Demo | Apple Watch / Apple Health (simulated), data toggles, Disconnect, Load demo week | F17 |
-| S15 | Watch simulator | User, Demo (desktop beside phone; toggle on mobile) | The 7 watch features; sticker packs | F09, F16 |
+| S15 | Watch simulator | User, Demo (desktop beside phone; alone at /watch on a second device, same account) | Home, Health, Check-in, Reminders (4 Dec watch brief) | F09 |
 | S16 | Body | User, Demo | **Day / Week / Month**, 5-level stress, HRV, sleep, steps, workouts | F13 |
 | S16r | My 7-day report (/body/report) | User, Demo | Headline, week strip, what showed up together, happier / harder check-ins, based on | F05, F13 |
 | S17 | Stress check (sheet) | User, Demo (when due) | "How do you feel?" slider / chips; Breathe with BOBO | F13 |
@@ -80,7 +80,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 
 1. **S1** → **Try the demo first** → **S1b**.
 2. **Aina** (or Jason) → signed in at once → **S4 Home** with the demo week loaded, every value labelled "demo".
-3. On a desktop the page shows the phone + **S15 watch**. On a phone the watch opens from a toggle.
+3. On a desktop the page shows the phone + **S15 watch**. For two devices, sign in as the same user on a second phone and open **/watch**; they stay in sync within about 2 s (4 Dec).
 4. To try friends: open a second browser window → **Jason** → hugs and cheers go between the two windows.
 5. Demo data resets the next day (first visit after midnight MYT). The tutorial is not shown.
 
@@ -196,7 +196,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 ### Journey 11: Need help (from any screen)
 
 1. Tap **♡ Need help** in the top bar → **S10** opens straight away. No AI call, nothing to type. BOBO shows **09 relieved**, still (no animation), music off.
-2. **Yes / No / Not sure** → crisis card; with **No**, 999 moves to the top.
+2. **Yes** → "I'm glad. I'm here if anything changes." with the help lines folded. **No** → Call 999 as the main button, other lines below. **Not sure** → the lines. The chosen answer stays highlighted (4 Dec).
 3. Tap a number → the phone dialler opens (tap-to-call).
 4. **Message a friend I trust** → BOBO helps write a short message the user sends **themselves** from their own app.
 5. Safety mode freezes HP (72 h shield) and stops music. **Back to BOBO** only appears after the user taps **I'm okay to continue**.
@@ -256,7 +256,6 @@ Follows the PRD §4 demo script (2 min 50 s): stage Aina's phone + watch + Demo 
 | S4 | + Check in | Opens mood check-in | S5 |
 | S4 | + Log | Opens quick log | S6 |
 | S4 | 👥 | Opens Care Circle | S18 |
-| S4 | ⌚ (mobile only) | Shows / hides the watch | S15 overlay |
 | S5 | Mood tile, intensity dots, tags | Selects them | same page |
 | S5 | Save | Saves the mood; pet reacts; +10 HP / +5 growth; low mood → shield + S19 | S4 (or S19) |
 | S6 | Meal / Water / Walk-exercise / Sleep / Rest / Study break | Saves a log; HP and growth update; matching quest completes | S4 |
@@ -264,8 +263,8 @@ Follows the PRD §4 demo script (2 min 50 s): stage Aina's phone + watch + Demo 
 | S7 | Not yet | Shows the follow-up question | S7 (follow-up) |
 | S7 | Remind me later ▾ | Snoozes 15 / 30 / 60 min | S4 |
 | S7 | Chat with BOBO | Opens chat with the reminder as context | S8 |
-| S15 | Done / Later | Same as S7, updates the phone instantly | same view |
-| S15 | Send hug (on a nudge) | Sends a hug | same view |
+| S15 | Done / Later | Same as S7, updates the phone instantly (same screen) or within ~2 s (second device) | same view |
+| S15 | Hug back (card on BOBO, when a nudge arrives) | Sends a hug | same view |
 
 ### Body and stress
 

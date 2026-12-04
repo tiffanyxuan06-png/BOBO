@@ -1,5 +1,5 @@
 // S29 Friend's garden (UI · C43; App Flow §1 "S29"): an accepted friend's BOBO and mood weather (only if they
-// shared it), Send a hug, Cheer up, Want to talk?, and their Memorial. Never their stress, heart rate, sleep,
+// shared it), Send a hug, Want to talk? (Cheer up dropped 4 Dec: same two actions as the friends list), and their Memorial. Never their stress, heart rate, sleep,
 // chats or memories (PDPA, CLAUDE.md rule 5). Data: GET /api/friends/:username/garden.
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
@@ -60,8 +60,7 @@ export function renderGarden(ctx, params) {
       ]),
       el("div", { class: "garden-actions" }, [
         el("button", { class: "btn btn-p hug-btn", type: "button", onclick: (e) => nudge(e.currentTarget, "hug", copy.careCircle.hugSent) }, t.hug),
-        el("button", { class: "btn btn-s", type: "button", onclick: (e) => nudge(e.currentTarget, "cheer", t.cheerSent) }, t.cheer),
-        el("button", { class: "btn btn-s", type: "button", onclick: (e) => nudge(e.currentTarget, "talk", copy.careCircle.talkSent) }, t.talk),
+        el("a", { class: "btn btn-s", href: `/friends/${encodeURIComponent(g.username)}/chat` }, copy.friendChat.open), // friend chat (4 Dec)
         g.memorials.length
           ? el("a", { class: "btn btn-s", href: `/memorial?user=${encodeURIComponent(g.username)}` }, t.memorial(g.memorials.length))
           : null,

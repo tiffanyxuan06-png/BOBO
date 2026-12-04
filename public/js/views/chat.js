@@ -30,7 +30,7 @@ export function resetChat() {
   convos.ask = fresh(null);
 }
 
-/** Memories' "Search, or ask BOBO…" box hands its words to Ask BOBO: they wait in the input until Send (yj, 4 Dec 2026). */
+/** Memories' Ask BOBO button hands the search box's words to Ask BOBO: they wait in the input until Send (yj, 4 Dec 2026). */
 export function askBoboWith(text, userId) {
   if (convos.ask.userId !== userId) convos.ask = fresh(userId);
   convos.ask.draft = text;

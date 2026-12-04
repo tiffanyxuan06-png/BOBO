@@ -107,6 +107,8 @@ function deleteOwned(profileId: number): void {
   for (const table of OWNED_TABLES) db.query(`DELETE FROM ${table} WHERE profile_id = ?`).run(profileId);
   db.query("DELETE FROM flowers WHERE from_profile_id = ?").run(profileId);
   db.query("DELETE FROM nudges WHERE from_profile_id = ?1 OR to_profile_id = ?1").run(profileId);
+  // Friend chat (review, 4 Dec): judges share the demo accounts, so one judge's chat never reaches the next.
+  db.query("DELETE FROM friend_messages WHERE from_id = ?1 OR to_id = ?1").run(profileId);
   db.query("DELETE FROM friendships WHERE requester_id = ?1 OR addressee_id = ?1").run(profileId);
   db.query("DELETE FROM pets WHERE profile_id = ?").run(profileId); // cascades hp_windows, memorials, their flowers
 }

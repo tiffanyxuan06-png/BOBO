@@ -9,6 +9,7 @@ import { inQuietHours, iso, localDate, now } from "./clock";
 import { randomInt } from "node:crypto";
 import { giveHpIn } from "./care";
 import { withSettled } from "./hp";
+import { safetyNetHit } from "./safety_net";
 
 const MAX_FRIENDS = 8;
 const HUG_HP = 10;
@@ -162,7 +163,55 @@ export function friendsView(viewerId: number) {
         ? "SELECT f.id, u.username FROM friendships f JOIN users u ON u.id = f.requester_id WHERE f.addressee_id = ? AND f.status = 'pending' ORDER BY f.id"
         : "SELECT f.id, u.username FROM friendships f JOIN users u ON u.id = f.addressee_id WHERE f.requester_id = ? AND f.status = 'pending' ORDER BY f.id",
     ).all(viewerId);
+  // Friend chat (4 Dec): unread messages from each friend, for the dot on their card.
+  const unread = new Map(db.query<{ username: string; n: number }, [number]>(
+    "SELECT u.username, count(*) AS n FROM friend_messages m JOIN users u ON u.id = m.from_id WHERE m.to_id = ? AND m.read_at IS NULL GROUP BY u.username",
+  ).all(viewerId).map((r) => [r.username, r.n]));
+  for (const f of friends) f.unread = unread.get(f.username as string) ?? 0;
   return { friends, incoming: pending("incoming"), outgoing: pending("outgoing"), max: MAX_FRIENDS };
+}
+
+// ---------- friend chat (4 Dec 2026, Tiffany) ----------
+// Text between two friends in the Care Circle. Only they can read it; BOBO's AI never reads it. Every message goes
+// through the same local crisis keyword net as BOBO chat: a hit returns safety: true so the sender's app opens Need
+// help; the message is still sent (the sender chose to reach a friend).
+
+export const FRIEND_TEXT_MAX = 500;
+const FRIEND_MSGS_PER_MIN = 20;
+const chatRecently = new Map<number, number[]>(); // one server process: memory is enough (like nudges)
+
+/** GET /api/friends/:username/messages: the last 100 messages with this friend, oldest first; marks theirs read. */
+export function friendMessages(viewerId: number, username: string) {
+  const viewer = who(viewerId)!;
+  const u = findByUsername(viewer, username);
+  if (!u || !isFriend(viewerId, u.id)) return fail(404, "That person isn't in your Care Circle.");
+  const rows = db.query<{ id: number; from_id: number; text: string; created_at: string }, [number, number, number, number]>(
+    `SELECT id, from_id, text, created_at FROM (
+       SELECT id, from_id, text, created_at FROM friend_messages
+        WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?) ORDER BY id DESC LIMIT 100
+     ) ORDER BY id`,
+  ).all(viewerId, u.id, u.id, viewerId);
+  db.query("UPDATE friend_messages SET read_at = ? WHERE from_id = ? AND to_id = ? AND read_at IS NULL").run(new Date().toISOString(), u.id, viewerId);
+  return { status: 200 as const, friend: u.username, messages: rows.map((r) => ({ id: r.id, mine: r.from_id === viewerId, text: r.text, created_at: r.created_at })) };
+}
+
+/** POST /api/friends/:username/messages { text }: 1–500 characters, friends only, 20 a minute. */
+export function sendFriendMessage(viewerId: number, username: string, text: unknown) {
+  const viewer = who(viewerId)!;
+  const u = findByUsername(viewer, username);
+  if (!u || !isFriend(viewerId, u.id)) return fail(404, "That person isn't in your Care Circle.");
+  const body = typeof text === "string" ? text.trim() : "";
+  if (!body) return fail(400, "Write a message first.", "text");
+  if (body.length > FRIEND_TEXT_MAX) return fail(400, `Keep it under ${FRIEND_TEXT_MAX} characters.`, "text");
+  const t = Date.now();
+  const times = (chatRecently.get(viewerId) ?? []).filter((x) => t - x < 60_000);
+  if (times.length >= FRIEND_MSGS_PER_MIN) return fail(429, "Slow down a little. Try again in a minute.");
+  times.push(t);
+  chatRecently.set(viewerId, times);
+  const row = db.query<{ id: number; created_at: string }, [number, number, string, string]>(
+    "INSERT INTO friend_messages (from_id, to_id, text, created_at) VALUES (?, ?, ?, ?) RETURNING id, created_at",
+  ).get(viewerId, u.id, body, new Date(t).toISOString())!;
+  return { status: 201 as const, message: { id: row.id, mine: true, text: body, created_at: row.created_at }, safety: safetyNetHit(body) };
 }
 
 // ---------- nudges ----------
@@ -230,6 +279,30 @@ const viewerNow = (id: number) => {
   const p = db.query<{ is_demo: number; clock_offset_ms: number }, [number]>("SELECT is_demo, clock_offset_ms FROM profiles WHERE id = ?").get(id)!;
   return now(p).getTime();
 };
+
+/**
+ * Dual device (4 Dec): a fingerprint of everything the phone and the watch show, returned with each nudge poll.
+ * When it changes, the other device reloads /api/me and /api/watch. Reads only (no settle); no user text.
+ * shortcut: time-only HP decay doesn't change it; each device's own refresh still shows that.
+ */
+export function syncRev(id: number): string {
+  const r = db.query<Record<string, unknown>, [number]>(
+    `SELECT
+       (SELECT id || ':' || hp || ':' || status || ':' || revives_left FROM pets WHERE profile_id = ?1 ORDER BY id DESC LIMIT 1) AS pet,
+       (SELECT count(*) || ':' || ifnull(max(id), 0) FROM logs WHERE profile_id = ?1) AS logs,
+       (SELECT count(*) || ':' || ifnull(max(id), 0) FROM moods WHERE profile_id = ?1) AS moods,
+       (SELECT ifnull(max(id), 0) FROM messages WHERE profile_id = ?1) AS msgs,
+       (SELECT count(*) || ':' || ifnull(max(updated_at), '') FROM memories WHERE profile_id = ?1) AS mems,
+       (SELECT ifnull(max(last_response_at), '') || ':' || ifnull(max(snooze_until), '') || ':' || sum(enabled) FROM reminders WHERE profile_id = ?1) AS rem,
+       (SELECT count(*) || ':' || ifnull(max(last_response_at), '') || ':' || ifnull(max(snooze_until), '') FROM custom_reminders WHERE profile_id = ?1) AS crem,
+       (SELECT group_concat(status) FROM quests WHERE profile_id = ?1) AS quests,
+       (SELECT group_concat(status) FROM detected_activities WHERE profile_id = ?1) AS det,
+       (SELECT ifnull(max(id), 0) FROM body_signals WHERE profile_id = ?1) AS sig,
+       (SELECT ifnull(max(id), 0) FROM friend_messages WHERE to_id = ?1 OR from_id = ?1) AS fchat,
+       (SELECT safety_mode || ':' || clock_offset_ms || ':' || ifnull(updated_at, '') FROM profiles WHERE id = ?1) AS prof`,
+  ).get(id)!;
+  return Bun.hash(Object.values(r).join("|")).toString(36);
+}
 
 /** GET /api/nudges?since=: nudges TO me after `since` (my clock), oldest first, and `now` for the next poll. */
 export function pollNudges(viewerId: number, since: string | null) {

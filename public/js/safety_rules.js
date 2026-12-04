@@ -10,6 +10,7 @@ export const SAFETY_TEXT = {
   answers: ["Yes", "No", "Not sure"],
   danger: "If you might be in danger right now, call 999.",
   trusted: "Reaching someone you trust can help. A friend, family member or counsellor.",
+  glad: "I'm glad. I'm here if anything changes.", // "Yes" (4 Dec): lines folded, not pushed at someone who is safe
   friend: "Message a friend I trust",
   friendHint: "Edit it if you like, then send it yourself from your own messaging app.",
   leave: "I'm okay to continue",

@@ -137,7 +137,7 @@ export function saveMemoryCard({ api, suggestion, onDone }) {
 export function renderMemories({ api, navigate, state }) {
   const filters = { q: "", mood: null, thisWeek: false };
 
-  const search = el("input", { id: "memory-search", type: "search", name: "q", autocomplete: "off", enterkeyhint: "send", maxlength: config.searchMax, placeholder: copy.memories.searchPlaceholder });
+  const search = el("input", { id: "memory-search", type: "search", name: "q", autocomplete: "off", enterkeyhint: "search", maxlength: config.searchMax, placeholder: copy.memories.searchPlaceholder });
   const chips = el("div", { class: "chips", role: "group", "aria-label": copy.memories.filters });
   const results = el("div", { class: "memory-results", "aria-live": "polite" });
 
@@ -151,6 +151,7 @@ export function renderMemories({ api, navigate, state }) {
   }
   function drawChips() {
     chips.replaceChildren(
+      chip(copy.memories.thisWeek, filters.thisWeek, () => { filters.thisWeek = !filters.thisWeek; drawChips(); load(); }),
       chip(copy.memories.all, !filters.mood, () => { filters.mood = null; drawChips(); load(); }),
       ...MOODS.map((m) => moodChip(m, filters.mood === m.id, () => {
         filters.mood = filters.mood === m.id ? null : m.id;
@@ -222,39 +223,45 @@ export function renderMemories({ api, navigate, state }) {
     banner.hidden = false;
   }, () => {});
 
-  // One box, two jobs (yj, 4 Dec 2026): typing filters the list; Enter, or the "Ask BOBO" button under it,
-  // takes the words to Ask BOBO (they wait in its input until Send). The filter button keeps "This week".
+  // 4 Dec: the box only searches (Enter searches now). Ask BOBO is its own button and takes any words typed
+  // with it (they wait in its input until Send). "This week" is a chip beside the moods.
   const ask = () => {
     const q = search.value.trim();
-    if (!q) return;
-    askBoboWith(q, state?.user?.id ?? null);
+    if (q) askBoboWith(q, state?.user?.id ?? null);
     navigate("/chat?mode=ask");
   };
-  const askBtn = el("button", { class: "btn btn-s memory-ask", type: "button", hidden: true, onclick: ask });
-  search.addEventListener("input", () => {
-    askBtn.hidden = !search.value.trim();
-    askBtn.textContent = copy.memories.askThis(search.value.trim());
-  });
-  const weekBtn = el("button", { class: "icon-btn memory-filter", type: "button", "aria-pressed": "false", "aria-label": copy.memories.weekFilter },
-    pxIcon(assets.icons.viewBox, assets.icons.filter));
-  weekBtn.addEventListener("click", () => {
-    filters.thisWeek = !filters.thisWeek;
-    weekBtn.setAttribute("aria-pressed", String(filters.thisWeek));
-    load();
+  const askBtn = el("button", { class: "btn memory-ask", type: "button", onclick: ask }, copy.memories.askBobo);
+
+  // + Add memory: the same form as Edit; POST /api/memories with no chat message behind it.
+  const addArea = el("div");
+  const addBtn = el("button", { class: "btn btn-s memory-add", type: "button", "aria-expanded": "false" }, copy.memories.add);
+  const closeAdd = () => { addArea.replaceChildren(); addBtn.setAttribute("aria-expanded", "false"); addBtn.focus(); };
+  addBtn.addEventListener("click", () => {
+    addBtn.setAttribute("aria-expanded", "true");
+    addArea.replaceChildren(el("section", { class: "memory-card", "aria-label": copy.memories.addTitle }, [
+      el("p", { class: "memory-q" }, copy.memories.addTitle),
+      memoryForm({
+        draft: { title: "", text: "", mood: null }, idPrefix: "add", submitLabel: copy.memories.save,
+        onSubmit: async (values) => { await api.saveMemory(values); closeAdd(); load(); },
+        onCancel: closeAdd,
+      }),
+    ]));
   });
 
   drawChips();
   load();
   return el("div", { class: "memories" }, [
-    // Canvas order: search (+ filter), mood chips, the week card, then the list.
-    el("form", { class: "memory-search-row", role: "search", novalidate: true, onsubmit: (e) => { e.preventDefault(); ask(); } }, [
+    // 4 Dec redesign: one row to find (search + Ask BOBO), chips, the week card, then the list with + Add in its header
+    // and one line on where memories come from. Labels never wrap.
+    el("form", { class: "memory-search-row", role: "search", novalidate: true, onsubmit: (e) => { e.preventDefault(); clearTimeout(typingTimer); filters.q = search.value; load(); } }, [
       el("div", { class: "field memory-search" }, [el("label", { for: "memory-search", class: "visually-hidden" }, copy.memories.search), pxIcon(assets.icons.viewBox, assets.icons.search), search]),
-      weekBtn,
+      askBtn,
     ]),
-    askBtn,
     chips,
     banner,
-    el("div", { class: "memory-list-head" }, [el("h2", { class: "set-head" }, copy.memories.recent), el("span", { class: "muted" }, copy.memories.newest)]),
+    el("div", { class: "memory-list-head" }, [el("h2", { class: "set-head" }, copy.memories.recent), addBtn]),
+    el("p", { class: "hint memory-from" }, copy.memories.from),
+    addArea,
     results,
   ]);
 }

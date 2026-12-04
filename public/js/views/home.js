@@ -167,24 +167,11 @@ export function renderHome(ctx) {
     );
 
     const remindersWaiting = model.reminders_due.length;
-    const watchOpen = document.body.classList.contains("watch-open");
     hpRow.replaceChildren(
       el(
         "a",
         { class: "ib", href: "/home/reminder", "data-key": "bell", "aria-label": copy.home.reminders(remindersWaiting) },
         [el("span", { "aria-hidden": "true" }, copy.home.bell), remindersWaiting ? el("span", { class: "count", "aria-hidden": "true" }, String(remindersWaiting)) : null],
-      ),
-      el(
-        "button",
-        {
-          class: "ib watch-toggle", type: "button", "data-key": "watch", "aria-controls": "watch",
-          "aria-expanded": String(watchOpen), "aria-label": copy.home.watchLabel,
-          onclick: (e) => {
-            const open = document.body.classList.toggle("watch-open");
-            e.currentTarget.setAttribute("aria-expanded", String(open));
-          },
-        },
-        el("span", { "aria-hidden": "true" }, copy.home.watch),
       ),
     );
   }

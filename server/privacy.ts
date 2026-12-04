@@ -39,7 +39,10 @@ export function deleteData(profileId: number, scope: DeleteScope): { ok: true } 
   return writeTx(() => {
     const p = db.query<{ is_demo: number }, [number]>("SELECT is_demo FROM profiles WHERE id = ?").get(profileId);
     if (!p) return { ok: false as const, reason: "no_profile" as const };
-    if (scope === "chats") db.query("DELETE FROM messages WHERE profile_id = ?").run(profileId);
+    if (scope === "chats") {
+      db.query("DELETE FROM messages WHERE profile_id = ?").run(profileId);
+      db.query("DELETE FROM friend_messages WHERE from_id = ?").run(profileId); // friend chat: the ones you sent (4 Dec)
+    }
     else if (scope === "memories") db.query("DELETE FROM memories WHERE profile_id = ?").run(profileId);
     else {
       if (p.is_demo === 1) return { ok: false as const, reason: "demo" as const };

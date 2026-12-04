@@ -374,3 +374,18 @@ describe("real account → 403 on every /api/demo/* route except load-week", () 
     expect((db.query("SELECT clock_offset_ms AS o FROM profiles WHERE id = ?").get(idOf("jason")) as any).o).toBe(0);
   });
 });
+
+describe("friend chat and the demo reset (review, 4 Dec)", () => {
+  test("a reset clears the demo account's friend chat, so one judge's messages never reach the next", async () => {
+    at(NOON);
+    resetDemo(idOf("aina"));
+    resetDemo(idOf("jason"));
+    const aina = await demoCookie("aina");
+    const jason = await demoCookie("jason");
+    expect((await call("POST", "/api/friends/jason/messages", { text: "hello from judge 1" }, aina)).status).toBe(201);
+    expect((await call("GET", "/api/friends/aina/messages", undefined, jason)).body.messages.length).toBe(1);
+    resetDemo(idOf("aina"));
+    resetDemo(idOf("jason"));
+    expect((await call("GET", "/api/friends/aina/messages", undefined, jason)).body.messages).toEqual([]);
+  });
+});

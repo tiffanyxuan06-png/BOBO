@@ -122,7 +122,8 @@ describe("the friends list = friend_cards_full only (no private fields)", () => 
     await call("POST", "/api/moods", { mood: "sad", intensity: 5, note: "private note" }, aina.cookie);
     db.query("INSERT INTO body_signals (profile_id, measured_at, stress, source) VALUES (?, ?, 91, 'demo')").run(aina.id, D0);
     const card = (await call("GET", "/api/friends", undefined, jason.cookie)).body.friends[0];
-    expect(Object.keys(card).sort()).toEqual(["colour", "last_check_in", "pet_name", "pet_status", "username", "vibe"]);
+    // unread counts MY unread messages from them (friend chat), nothing private about the friend.
+    expect(Object.keys(card).sort()).toEqual(["colour", "last_check_in", "pet_name", "pet_status", "unread", "username", "vibe"]);
     expect(card).toMatchObject({ username: aina.name, vibe: "rain", pet_status: "alive" });
     const text = JSON.stringify(card);
     for (const w of ["42", "private note", "91", "sad", "email", "intensity"]) expect(text).not.toContain(w);
@@ -214,7 +215,7 @@ describe("GET /api/nudges?since= (polling) and read marks", () => {
     const b = await newUser();
     await friends(a, b);
     const first = await call("GET", "/api/nudges", undefined, b.cookie);
-    expect(first.body).toEqual({ nudges: [], now: D0 });
+    expect(first.body).toEqual({ nudges: [], now: D0, rev: expect.any(String) });
     at(plus(1000));
     await call("POST", "/api/nudges", { to: b.name, type: "hug" }, a.cookie);
     const next = await call("GET", `/api/nudges?since=${encodeURIComponent(first.body.now)}`, undefined, b.cookie);
@@ -233,5 +234,60 @@ describe("GET /api/nudges?since= (polling) and read marks", () => {
     expect((await call("POST", `/api/nudges/${id}/read`, {}, a.cookie)).status).toBe(404);
     expect((await call("POST", `/api/nudges/${id}/read`, {}, b.cookie)).status).toBe(200);
     expect((await call("GET", "/api/me", undefined, b.cookie)).body.nudges).toEqual([]);
+  });
+});
+
+describe("dual device: GET /api/nudges returns rev (4 Dec; TRD §8)", () => {
+  test("rev stays the same with no change, changes after a log, and is per account", async () => {
+    const a = await newUser("dual");
+    const b = await newUser("dual");
+    const rev = async (u: U) => (await call("GET", "/api/nudges", undefined, u.cookie)).body.rev as string;
+    const first = await rev(a);
+    expect(typeof first).toBe("string");
+    expect(await rev(a)).toBe(first);
+    const otherBefore = await rev(b);
+    const log = await call("POST", "/api/logs", { type: "water", client_time: new Date().toISOString(), client_id: "dual-1" }, a.cookie);
+    expect(log.status).toBe(201);
+    expect(await rev(a)).not.toBe(first);
+    expect(await rev(b)).toBe(otherBefore); // another account's log never moves my rev
+  });
+});
+
+describe("friend chat (4 Dec 2026)", () => {
+  test("only friends can message; both see the thread in order; reading marks theirs read; unread shows on the card", async () => {
+    const a = await newUser("chat");
+    const b = await newUser("chat");
+    const c = await newUser("chat");
+    await friends(a, b);
+    expect((await call("POST", `/api/friends/${c.name}/messages`, { text: "hi" }, a.cookie)).status).toBe(404); // not a friend
+    const sent = await call("POST", `/api/friends/${b.name}/messages`, { text: "  hey, free to talk later?  " }, a.cookie);
+    expect(sent.status).toBe(201);
+    expect(sent.body).toMatchObject({ message: { mine: true, text: "hey, free to talk later?" }, safety: false });
+    await call("POST", `/api/friends/${a.name}/messages`, { text: "yes!" }, b.cookie);
+    expect((await call("GET", "/api/friends", undefined, a.cookie)).body.friends.find((f: any) => f.username === b.name).unread).toBe(1);
+    const thread = await call("GET", `/api/friends/${b.name}/messages`, undefined, a.cookie);
+    expect(thread.body.messages.map((m: any) => [m.mine, m.text])).toEqual([[true, "hey, free to talk later?"], [false, "yes!"]]);
+    expect((await call("GET", "/api/friends", undefined, a.cookie)).body.friends.find((f: any) => f.username === b.name).unread).toBe(0);
+    expect((await call("GET", `/api/friends/${a.name}/messages`, undefined, c.cookie)).status).toBe(404); // nobody else reads it
+  });
+  test("empty or too long → 400; a crisis keyword still sends and returns safety: true", async () => {
+    const a = await newUser("chat");
+    const b = await newUser("chat");
+    await friends(a, b);
+    expect((await call("POST", `/api/friends/${b.name}/messages`, { text: "   " }, a.cookie)).status).toBe(400);
+    expect((await call("POST", `/api/friends/${b.name}/messages`, { text: "x".repeat(501) }, a.cookie)).status).toBe(400);
+    const r = await call("POST", `/api/friends/${b.name}/messages`, { text: "I want to kill myself" }, a.cookie);
+    expect(r.status).toBe(201);
+    expect(r.body.safety).toBe(true);
+  });
+  test("Delete chat history removes the messages you sent", async () => {
+    const a = await newUser("chat");
+    const b = await newUser("chat");
+    await friends(a, b);
+    await call("POST", `/api/friends/${b.name}/messages`, { text: "mine" }, a.cookie);
+    await call("POST", `/api/friends/${a.name}/messages`, { text: "theirs" }, b.cookie);
+    expect((await call("DELETE", "/api/data?scope=chats", {}, a.cookie)).status).toBe(200);
+    const left = (await call("GET", `/api/friends/${a.name}/messages`, undefined, b.cookie)).body.messages.map((m: any) => m.text);
+    expect(left).toEqual(["theirs"]);
   });
 });

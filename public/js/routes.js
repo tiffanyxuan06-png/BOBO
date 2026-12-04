@@ -58,6 +58,12 @@ export const routes = [
     view: "home",
   },
   {
+    path: "/watch", // S15 alone on a second device, same account (dual device, 4 Dec)
+    group: "home",
+    tabbar: false,
+    view: "watchOnly",
+  },
+  {
     path: "/home/mood",
     tab: "home",
     group: "home",
@@ -94,12 +100,6 @@ export const routes = [
     view: "report",
   },
   {
-    path: "/body/stress",
-    tab: "body",
-    group: "body",
-    back: "/body",
-  },
-  {
     path: "/body/faint", // S21
     view: "faint",
     tab: "body",
@@ -120,13 +120,6 @@ export const routes = [
     tab: "chat",
     group: "chat",
     view: "chat",
-  },
-  {
-    path: "/chat/safety", // S10 (it opens over any screen; this page is for Demo Controls' screen list)
-    tab: "chat",
-    group: "chat",
-    back: "/chat",
-    view: "safety",
   },
 
   // ---------- Memories tab ----------
@@ -182,6 +175,15 @@ export const routes = [
     group: "friends",
     back: "/friends",
     view: "nudgeInbox",
+  },
+  {
+    path: "/friends/:username/chat", // friend chat (4 Dec 2026): text between two friends
+    sample: "/friends/jason/chat",
+    tab: "friends",
+    group: "friends",
+    back: "/friends",
+    tabbar: false,
+    view: "friendChat",
   },
   {
     path: "/friends/:username", // S29 friend's garden

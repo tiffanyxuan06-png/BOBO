@@ -200,8 +200,24 @@ export function watchState(profileId: number) {
         "SELECT stress, hrv, measured_at FROM body_signals WHERE profile_id = ? AND stress IS NOT NULL AND measured_at <= ? ORDER BY measured_at DESC LIMIT 1",
       ).get(profileId, iso(t))
     : null;
+  // Live stress (4 Dec): the last 12 readings up to now, oldest first, for the watch's trend line.
+  const recent = latest
+    ? db.query<{ stress: number }, [number, string]>(
+        "SELECT stress FROM body_signals WHERE profile_id = ? AND stress IS NOT NULL AND measured_at <= ? ORDER BY measured_at DESC LIMIT 12",
+      ).all(profileId, iso(t)).map((r) => r.stress).reverse()
+    : [];
   const today = d.connected ? dayView(p, localDate(t, c.timezone), t).summary : null;
-  const full = db.query<{ id: number; is_demo: number; clock_offset_ms: number; timezone: string; quiet_start: string; quiet_end: string; quiet_days: string; rest_from: string | null; rest_to: string | null }, [number]>(
+  // Active minutes (review, 4 Dec): the watch's workouts plus activities timed by hand on the watch (Start / Stop
+  // saves an exercise log whose value is the minutes). Phone exercise logs carry no minutes, so they add nothing.
+  const day = localDate(t, c.timezone);
+  const manual = db.query<{ value: string | null; logged_at: string }, [number, string, string]>(
+    "SELECT value, logged_at FROM logs WHERE profile_id = ? AND type = 'exercise' AND logged_at > ? AND logged_at <= ?",
+  ).all(profileId, iso(t - 2 * DAY), iso(t))
+    .filter((l) => localDate(Date.parse(l.logged_at), c.timezone) === day && /^\d{1,3}$/.test(l.value ?? ""))
+    .reduce((sum, l) => sum + Number(l.value), 0);
+  const watchMinutes = today && d.workouts ? today.workout_minutes : null;
+  const activeMinutes = watchMinutes == null && !manual ? null : (watchMinutes ?? 0) + manual;
+  const full =db.query<{ id: number; is_demo: number; clock_offset_ms: number; timezone: string; quiet_start: string; quiet_end: string; quiet_days: string; rest_from: string | null; rest_to: string | null }, [number]>(
     "SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end, quiet_days, rest_from, rest_to FROM profiles WHERE id = ?",
   ).get(profileId)!;
   const prefs = db.query<{ watch_pack: string; watch_clock_24h: number; watch_night_look: number }, [number]>(
@@ -216,14 +232,14 @@ export function watchState(profileId: number) {
     hp_segments: pet ? Math.round(pet.hp / 10) : 0,
     revives_left: pet?.revives_left ?? 0,
     level: growthView(profileId).level,
-    stress: { level: stressLevel(latest?.stress ?? null), value: latest?.stress ?? null, hrv: latest?.hrv ?? null, measured_at: latest?.measured_at ?? null },
+    stress: { level: stressLevel(latest?.stress ?? null), value: latest?.stress ?? null, hrv: latest?.hrv ?? null, measured_at: latest?.measured_at ?? null, recent },
     next_reminder: dueReminders(full, t)[0] ?? null,
     today: {
       steps: today && d.steps ? today.steps : null,
       sleep_minutes: today && d.sleep ? today.sleep_minutes : null,
-      workout_minutes: today && d.workouts ? today.workout_minutes : null,
+      workout_minutes: activeMinutes,
     },
-    logs_today: logsToday(profileId, t, c.timezone, today && d.workouts ? today.workout_minutes : null),
+    logs_today: logsToday(profileId, t, c.timezone, activeMinutes),
     friend: newestNudge(profileId),
     clock: { h24: prefs.watch_clock_24h === 1, night_look: prefs.watch_night_look === 1 },
     pack: prefs.watch_pack,

@@ -88,7 +88,7 @@ Run these first on Mon 30 Nov. Each item has a fallback, so a "no" never blocks 
                                                                                  └─ guard: Qwen3Guard-0.6B (16 GB, not used since 3 Dec)
 ```
 
-- **One page holds phone and watch.** The watch simulator is a second view of the same front-end store, so phone ↔ watch updates are instant (F09).
+- **Phone and watch share one page on a desktop** (one store, instant). **On two devices** the watch runs alone at /watch with the same account; both sync through the 2 s poll (section 8) (4 Dec).
 - **Jason is a separate browser window** (another account). Hugs and nudges reach him by polling (section 8).
 - **The tutorial runs only in the browser** with a local fake pet. It never calls write routes, so it can't leak into real data (F15, NFR09).
 - **The server owns all rules** (HP, rewards, limits, safety, demo checks). The front end only displays them.
@@ -327,7 +327,7 @@ if (est_spend_usd >= AI_KILL_AT_USD) { enabled = false; auto_killed_at = now(); 
 
 ## 8. Care Circle and watch sync (F07, F09, NFR08)
 
-- **Watch ↔ phone:** both views read and write the same front-end store, so changes are instant.
+- **Watch ↔ phone:** on one page they share the store (instant). Across devices (4 Dec), `GET /api/nudges` also returns `rev` (a hash of the pet, logs, moods, messages, memories, reminders, quests, detections and safety mode; reads only). When `rev` changes the app reloads `/api/me` and the watch reloads `/api/watch`, so a change on one device shows on the other within about 2 s (3 s with network). Time-only HP decay doesn't move `rev`; each device's own refresh shows it.
 - **Between accounts:** the front end polls `GET /api/nudges?since=<ts>` every 2 s while the tab is visible (every 30 s when hidden). A hug arrives within 3 s. If Santai offers realtime, use it behind the same `onNudge` handler.
 - **Hug:** `POST /api/nudges { to, type: 'hug' }` checks the friendship is accepted, saves the nudge, and gives the friend +10 HP within their daily limit of 3 hug rewards.
 - **Hard-day nudge:** only sent by `POST /api/nudges { type: 'hard_day', to: [...] }` after the user taps a friend in S19. **No server code sends nudges on its own** (no trigger from stress or AI).
@@ -394,6 +394,7 @@ All routes are JSON, need a session (except auth and health), call `settle` wher
 | `DELETE /api/logs/:id` | Undo a log within 10 s of saving; reverses its HP / growth through `reward_events` in one transaction | F01 |
 | `GET /api/body?range=day\|week\|month&date=` | Day / Week / Month views; month = daily averages, gaps stay gaps; each Week / Month day also has `cared` (a care log or a check-in that day) | F13 |
 | `GET /api/watch` | Watch simulator state (see §8) | F09 |
+| `GET /api/friends/:username/messages` · `POST /api/friends/:username/messages { text }` | Friend chat (4 Dec): friends only, 1–500 chars, 20/min; GET marks theirs read; POST returns `safety: true` on a crisis keyword (Need help opens for the sender). Table `friend_messages` (migration V5) | F07, F12 |
 | `GET /api/detected` · `POST /api/detected/:id { action: confirm\|dismiss }` | Detected workouts / sleep from watch data; confirm saves the log | F01, F09 |
 | `GET /api/devices` · `PATCH /api/devices` · `POST /api/devices/disconnect` | Simulated Apple Watch / Apple Health status and data toggles; disconnect stops demo data being read (rows kept until deleted) | F17 |
 | `GET /api/profile` · `PATCH /api/profile` · `POST /api/me/friend-code` | Profile card (no streak), name / avatar letter, friend code | F18, F07 |
@@ -463,7 +464,7 @@ Test types: **U** = unit test on engines (run with a fake `now`), **A** = API te
 | F07 (P1) | Me-time receives nothing | Me-time on → send nudge → nothing shown | A |
 | F08 | Unconfirmed memories never saved | Trigger "Save this?" → Not now → no memory row | A |
 | F08 | Delete removes from search and AI | Delete a memory → search and Ask BOBO never return it | A + E |
-| F09 | Watch ↔ phone instant | Tap Done on the watch → phone updates; and back | M |
+| F09 | Watch ↔ phone | Tap Done on the watch → phone updates (same page instantly; second device ≤ 3 s); and back | M |
 | F10 | Unlocks kept; listed after death | Unlock both items → die → tomb lists them | A |
 | F11 | Renders from real data; every stat can be hidden | Generate Replay for the seed week; hide each stat → absent from PNG | M |
 | F11 | QR opens the app; Share / Download on a phone | Scan the QR with a phone; share on Android and iOS; download fallback | M |

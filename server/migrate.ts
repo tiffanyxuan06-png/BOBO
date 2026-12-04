@@ -138,8 +138,23 @@ const V4 = `
   ALTER TABLE profiles ADD COLUMN watch_night_look INTEGER NOT NULL DEFAULT 1 CHECK (watch_night_look IN (0,1));
 `;
 
+// V5 (4 Dec 2026, Tiffany): friend chat. Text between two friends in the Care Circle; only those two can read it.
+// Deleting either account removes its messages (ON DELETE CASCADE); "Delete chat history" removes the ones you sent.
+const V5 = `
+  CREATE TABLE friend_messages (
+    id INTEGER PRIMARY KEY,
+    from_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    to_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    text TEXT NOT NULL CHECK (length(text) BETWEEN 1 AND 500),
+    created_at TEXT NOT NULL,
+    read_at TEXT
+  );
+  CREATE INDEX friend_messages_to ON friend_messages(to_id, read_at);
+  CREATE INDEX friend_messages_pair ON friend_messages(from_id, to_id, id);
+`;
+
 export function migrate(db: Database): void {
-  if (version(db) >= 4) return; // fast path on every normal boot
+  if (version(db) >= 5) return; // fast path on every normal boot
   db.transaction(() => {
     // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
     if (version(db) < 1) {
@@ -157,6 +172,10 @@ export function migrate(db: Database): void {
     if (version(db) < 4) {
       db.exec(V4);
       db.exec("PRAGMA user_version = 4");
+    }
+    if (version(db) < 5) {
+      db.exec(V5);
+      db.exec("PRAGMA user_version = 5");
     }
   }).immediate();
 }

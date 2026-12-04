@@ -7,11 +7,13 @@ import { POLL_MS } from "./friends_rules.js";
 export function createNudgePoller({
   api,
   onNudges,
+  onChange = () => {}, // dual device (4 Dec): the account's data changed (maybe on the other device)
   visible = () => globalThis.document?.visibilityState !== "hidden",
   setTimer = (fn, ms) => setTimeout(fn, ms),
   clearTimer = (id) => clearTimeout(id),
 }) {
   let cursor = null;
+  let rev = null;
   let timer = null;
   let stopped = false;
 
@@ -22,6 +24,10 @@ export function createNudgePoller({
       if (stopped) return;
       cursor = r.now;
       if (r.nudges.length) onNudges(r.nudges);
+      if (r.rev && r.rev !== rev) {
+        if (rev !== null) onChange();
+        rev = r.rev;
+      }
     } catch {
       /* offline or a hiccup: same cursor next time */
     }

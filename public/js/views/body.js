@@ -239,20 +239,18 @@ export function renderBody({ api, store, state, onLeave, toast }) {
     const stress = mean(nums("avg_stress"));
     const sleep = nums("sleep_minutes");
 
-    const caredCard = el("section", { class: "cared-card", "aria-labelledby": "cared-title" }, [
-      el("h2", { class: "sec", id: "cared-title" }, rangeText.caredTitle),
-      el("ol", { class: `day-dots${month ? " month" : ""}` }, days.map((d) => el("li", { "aria-label": rangeText.caredDay(d.date, d.cared) }, [
-        el("span", { class: `dot${d.cared ? " on" : ""}`, "aria-hidden": "true" }, d.cared ? rangeText.caredMark : ""),
-        el("span", { class: "dot-day", "aria-hidden": "true" }, label(d)),
-      ]))),
-    ]);
-
+    // 4 Dec: one calendar, not two ("Days you cared for BOBO" + "How you felt" repeated the same days): the mood face
+    // from that day's check-in, and a ✓ badge on days you cared for BOBO.
     const feltCard = el("section", { class: "card", "aria-labelledby": "felt-week" }, [
       el("h2", { class: "sec", id: "felt-week" }, rangeText.feltTitle),
-      el("ol", { class: `day-dots${month ? " month" : ""}` }, days.map((d) => el("li", { "aria-label": rangeText.dayLabel(d.date, d.mood ? moodLabel(d.mood) : null, null, null) }, [
-        d.mood ? moodBlob(d.mood, "blob-sm") : el("span", { class: "blob-empty blob-sm", "aria-hidden": "true" }),
+      el("ol", { class: `day-dots${month ? " month" : ""}` }, days.map((d) => el("li", { "aria-label": `${rangeText.dayLabel(d.date, d.mood ? moodLabel(d.mood) : null, null, null)}${d.cared ? `, ${rangeText.caredShort}` : ""}` }, [
+        el("span", { class: "day-face" }, [
+          d.mood ? moodBlob(d.mood, "blob-sm") : el("span", { class: "blob-empty blob-sm", "aria-hidden": "true" }),
+          d.cared ? el("span", { class: "day-cared", "aria-hidden": "true" }, rangeText.caredMark) : null,
+        ]),
         el("span", { class: "dot-day hint", "aria-hidden": "true" }, label(d)),
       ]))),
+      el("p", { class: "hint" }, [el("span", { class: "day-cared inline", "aria-hidden": "true" }, rangeText.caredMark), ` ${rangeText.caredLegend}`]),
       missing ? el("p", { class: "hint" }, rangeText.noCheckins(missing)) : null,
     ]);
 
@@ -293,7 +291,6 @@ export function renderBody({ api, store, state, onLeave, toast }) {
 
     return [
       nav,
-      caredCard,
       feltCard,
       sleepCard ?? null,
       el("div", { class: "stat-pair" }, [

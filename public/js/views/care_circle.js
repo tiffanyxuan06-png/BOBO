@@ -115,7 +115,7 @@ export function renderCareCircle({ api, store, toast, state }) {
       petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? undefined, colour: f.colour ?? undefined, size: "small" }),
       el("div", { class: "friend-info" }, [
         el("p", { class: "friend-name" }, [
-          el("a", { href: `/friends/${encodeURIComponent(f.username)}`, "aria-label": copy.careCircle.visitGardenLabel(f.username) }, [el("strong", {}, copy.careCircle.at(f.username)), copy.careCircle.visitGarden]),
+          el("a", { href: `/friends/${encodeURIComponent(f.username)}`, "aria-label": copy.careCircle.visitGardenLabel(f.username) }, [el("strong", {}, copy.careCircle.at(f.username)), el("span", { class: "friend-visit" }, copy.careCircle.visitGarden)]), // name on one line, "Visit garden" under it (4 Dec)
         ]),
         el("p", { class: "muted" }, lastCheckInText(f.last_check_in, Date.now() + offset)),
       ]),
@@ -123,7 +123,11 @@ export function renderCareCircle({ api, store, toast, state }) {
       el("span", { class: "vibe-chip" }, [el("span", { "aria-hidden": "true" }, `${vibe.icon} `), vibe.word]),
       el("div", { class: "actions friend-actions" }, [
         el("button", { class: "btn hug-btn", type: "button", onclick: (e) => act(e.currentTarget, () => api.sendNudge(f.username, "hug"), copy.careCircle.hugSent) }, [pixelHeart(), copy.careCircle.hug]),
-        el("button", { class: "btn", type: "button", onclick: (e) => act(e.currentTarget, () => api.sendNudge(f.username, "talk"), copy.careCircle.talkSent) }, [el("span", { "aria-hidden": "true" }, copy.careCircle.talkIcon), copy.careCircle.talk]),
+        // Friend chat (4 Dec): "Want to talk?" now opens a real chat with this friend; the dot counts their unread messages.
+        el("a", { class: "btn chat-link", href: `/friends/${encodeURIComponent(f.username)}/chat`, "aria-label": copy.friendChat.openLabel(f.username, f.unread) }, [
+          el("span", { "aria-hidden": "true" }, copy.careCircle.talkIcon), copy.friendChat.open,
+          f.unread ? el("span", { class: "count", "aria-hidden": "true" }, String(f.unread)) : null,
+        ]),
       ]),
     ]);
   }

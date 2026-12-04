@@ -96,3 +96,14 @@ describe("Me settings rows go through the allow-list", () => {
     expect(settingsPatch("safety_mode", false)).toBeNull();
   });
 });
+
+describe("Need help answers (4 Dec, PRD change log E3)", () => {
+  const src = readFileSync(join(import.meta.dir, "../public/js/views/crisis.js"), "utf8");
+  test("Yes gets a warm line and the lines folded; the answer is marked pressed; No makes 999 the main button", () => {
+    expect(SAFETY_TEXT.glad).toBe("I'm glad. I'm here if anything changes.");
+    expect(src).toContain('answer === "Yes"');
+    expect(src).toContain('"details", { class: "safety-lines" }');
+    expect(src).toContain('"aria-pressed"');
+    expect(src).toContain('if (answer === "No") first?.classList.add("primary")');
+  });
+});

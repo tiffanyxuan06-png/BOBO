@@ -21,6 +21,20 @@ Still open: who yj is and the pending designs listed in `design-previews/APPROVA
 
 > **UI/UX alignment, 3 Dec 2026 (C23–C53, decided by the requesting user).** The approved UI/UX canvas *"UX Audit & Wireframe Redesign"* (Design artifact, 39 boards: phone Phases 1–6 and Apple Watch Phase 7) is now the **top authority for screens, flows, wording and feature behaviour**. Where any older line in this PRD, the TRD or the App Flow conflicts with the canvas, **the canvas wins** and the change is listed below. **One exception:** the canvas's visible "streak" items are dropped and the no-streak rule (D14, C16) stays. The Apple Watch and Apple Health stay an on-screen simulator with labelled demo data (D1, D4). Safety, crisis, privacy (PDPA), AI-budget and transactional-HP rules are **not** relaxed by the canvas. Lines below that still say otherwise are superseded by this change log.
 
+### Change log 4 Dec 2026 (Tiffany; grill rounds, all recommended answers)
+
+| # | Change | Where |
+| --- | --- | --- |
+| E1 | **Dual device.** The watch runs alone at **/watch** on a second device signed in to the same account; the desktop demo keeps phone + watch side by side. No ⌚ toggle on the phone. Sync across devices within about 2 s (rev on the 2 s poll). | F09, S15, TRD §8 |
+| E2 | **Watch = 4 screens:** BOBO (face; a detected workout and a friend's hug appear as cards), Log, Up next, Breathe. Dial, Activity, Friends, Clock and Sticker packs are no longer watch screens (packs were only visible on their own screen). | F09, F16, S15 |
+| E3 | **Need help:** Yes → "I'm glad. I'm here if anything changes." with the help lines folded; No → Call 999 as the main button on top; Not sure → the lines. The chosen answer is highlighted. Opening Need help still starts safety mode (unchanged). | §12, S10 |
+| E4 | **Memories:** the box only searches, by word ("what did I do with Mei" finds "Teh tarik with Mei"); **Ask BOBO** and **+ Add memory** are buttons; "This week" is a chip; a line says memories come from chats or can be added. Recap: one way out (back arrow), Watch again only on the last slide. | F08, S11, S13 |
+| E9 | **Review fixes (4 Dec):** watch "Active" minutes now add activities timed on the watch (Start / Stop) to the watch's workouts; /watch on a real smartwatch-sized screen (< 260 px) drops the drawn case and zoom so the content fills the screen (Need help and "simulated" stay); the demo reset also clears friend chat (judges share the demo accounts); the friend chat page is titled "Friend chat" (BOBO chat is "Chat"). | F07, F09 |
+| E7 | **Friend chat:** "Want to talk?" becomes **Chat** (friend card with an unread count, and the friend's garden) → /friends/:username/chat. Text only, 1–500 characters, friends only, 20 a minute; only the two friends can read it and BOBO's AI never does. Each message goes through the crisis keyword net: a hit still sends and opens Need help for the sender. "Delete chat history" also removes the friend messages you sent; deleting an account removes all its messages. Table friend_messages (migration V5). | F07, F12, S18, S29 |
+| E8 | **App flow clean-up:** Profile keeps only the top-bar gear for Settings; the placeholder pages /body/stress and /chat/safety are removed (Life Replay stays); "Cheer up" is dropped from the friend's garden (same actions as the friend card); Reminders shows the next one in full and the rest folded; Body week / month is one calendar (mood face + ✓ on days you cared for BOBO); the missing "Want to talk?" toast is fixed; sheets on the desktop demo open over the phone. | S4, S7, S18, S29, S30, Body |
+| E6 | **Watch = Home · Health · Check-in · Reminders** (watch design brief; replaces E2's 4 tabs): Home (time, date, battery if shared, BOBO's reaction, rings: steps toward 6,000, active minutes, energy) · Health (live stress as an estimate, steps, active min, kcal est., sleep, detected activity with ≈ distance / kcal, Start / Stop activity) · Check-in (6 BOBO mood faces) · Reminders (Done / Later with BOBO's reaction). Quick things on the wrist, details on the phone; heart rate is not shown (no data); calories and distance are labelled estimates from steps. | F09 |
+| E5 | **Live stress on the watch (now on Health):** big score with a live dot, trend line of the last 12 readings, "Updated hh:mm"; refreshes every 5 s while open, and a new reading on any device shows within about 2 s. The phone's stress check-in sheet is not shown on /watch. | F09, F13 |
+
 ### Change log v3.3 → UI/UX alignment (C23–C53)
 
 | # | Area | Before (v3.3) | Now (follows the canvas) |
@@ -273,7 +287,7 @@ Closing line: ***Your life grows a little life.***
 | F06 | Quests and rewards | 1 | P0 | 3 daily quests, skip anytime, no duplicate rewards |
 | F07 | BOBO Friends / Care Circle | 3 | **P0-lite** / P1 rest | Friends tab with island, friend's garden, hug, **Cheer up**, "Want to talk?", hard-day nudge, memorial flowers, add by username **or friend code** (max 8). P1: Together / Me-time, per-friend settings. No invite links or QR for friends **[UI · C42–C44]** |
 | F08 | Life memory and mood journal | 1 | P0 | Mood check-in with share-as-weather toggle, memory mode (Everything / Only what I save / Nothing), timeline, Ask BOBO **[UI · C36, C40, C50]** |
-| F09 | Watch simulator (7 watch features) | 1, 3 | P0 | Activity detection, stress-reactive BOBO, BOBO complication, quick logging, animated BOBO with HP and revive stars, smart reminders, pixel flip clock; friend hug and memorial flower; labelled simulated **[UI · C52]** |
+| F09 | Watch simulator (4 sections) | 1, 3 | P0 | Home (time, date, battery if shared, BOBO's reaction, rings: steps toward 6,000, active minutes, energy) · Health (live stress as an estimate, steps, active min, kcal est., sleep, detected activity with ≈ distance / kcal, Start / Stop activity) · Check-in (6 BOBO mood faces) · Reminders (Done / Later with BOBO's reaction); beside the phone on desktop or alone at /watch on a second device; labelled simulated **[UI · C52 · 4 Dec E1, E6]** |
 | F10 | Pet room | 1 | P0 | One room, 2 unlocks |
 | F11 | Weekly recap (Life Replay) | 2 | P0 (star) | 4-slide recap player from Memories, Save recap, Watch again **[UI · C41]** |
 | F12 | Safety and privacy | Trust | P0 | AI notice, safety mode, crisis card, delete controls, PDPA, 18+ |
@@ -411,7 +425,7 @@ Users pick their mood by tapping a BOBO face. Still 6 moods: "crying" is Sad at 
 
 ### F09 — Watch simulator: the 7 watch features (P0) **[UI · C52]**
 
-On-screen Apple Watch beside the phone (desktop) or as a toggle (mobile), labelled **"simulated"**. It uses the phone app's look (cream screen, brown-outlined cards, Pixelify Sans, rust buttons) inside a dark watch case. It reads and writes the **same state** as the phone: every action on the watch updates the phone at once and the other way round. Data comes from the labelled demo watch week and manual logs (D1, D4); there is no native watchOS or HealthKit.
+On-screen Apple Watch, labelled **"simulated"**: beside the phone on a desktop, or alone at **/watch** on a second device signed in to the same account (no toggle on the phone) **[4 Dec E1]**. Four sections from the watch design brief **[4 Dec E6]**: Home (time, date, battery if shared, BOBO's reaction, rings: steps toward 6,000, active minutes, energy) · Health (live stress as an estimate, steps, active min, kcal est., sleep, detected activity with ≈ distance / kcal, Start / Stop activity) · Check-in (6 BOBO mood faces) · Reminders (Done / Later with BOBO's reaction). No heart rate (the watch data has none). Clock, Friends (hug + memorial), Dial and Sticker packs are on the phone. The table below keeps the original 7 features for reference. It uses the phone app's look (cream screen, brown-outlined cards, Pixelify Sans, rust buttons) inside a dark watch case. It reads and writes the **same state** as the phone: every action on the watch updates the phone at once on one screen, and within about 2 s across two devices, and the other way round. Data comes from the labelled demo watch week and manual logs (D1, D4); there is no native watchOS or HealthKit.
 
 | # | Feature | Watch screens (canvas) | Rules |
 | --- | --- | --- | --- |
@@ -686,7 +700,7 @@ Tutorial data is labelled, kept apart from real data and deleted when the tutori
 | S12 | Memory detail | Memories | Text, mood (you / AI), date, Edit, Delete | F08 |
 | S13 | Weekly recap player | Memories | 4 slides, progress bars, pause/close, Save recap, Watch again **[UI · C41]** | F11 |
 | S14 | Settings | Profile → Settings | **[UI · C47]** Care (Connected devices S28, Reminders S14a, Quiet hours S14b, Rest mode S14c) · BOBO (Colours S14d, Music, sound & motion S14e) · Privacy (Memory mode S14f, Your data S14g) · Help (Replay the tutorial, About BOBO S24) · Sign out | F03, F08, F12, F14, F18 |
-| S15 | Watch simulator | Overlay / Devices | The 7 watch features, sticker packs **[UI · C52]** | F09, F16 |
+| S15 | Watch simulator | Beside the phone (desktop) / /watch (second device) | Home, Health, Check-in, Reminders **[UI · C52 · 4 Dec E1, E6]** | F09 |
 | S16 | Body | Body tab | **Day / Week / Month**, 5-level stress bar, HRV, sleep, steps, workouts, calmest / busiest, source labels, How do I feel today? **[UI · C37]** | F13 |
 | S17 | Stress check | Sheet | "How do you feel?" slider + chips, Breathe with BOBO | F13 |
 | S18 | Friends | Friends tab | Island with both pets, n of 8, friends list, Add friend (username or **friend code**), requests Accept / Decline, Memorial garden **[UI · C42, C44]** | F07 |
@@ -883,7 +897,7 @@ Based on California's companion chatbot law SB 243 ([Skadden](https://www.skadde
 
 1. Stop playful tone and background music; BOBO shows **09 relieved** with no animation. HP is frozen (hard-time shield).
 2. "I'm really glad you told me. Are you safe right now?" with Yes / No / Not sure.
-3. Show the crisis card with tap-to-call; if "No", put 999 first.
+3. Show the crisis card with tap-to-call; if "No", put 999 first as the main button. If "Yes": "I'm glad. I'm here if anything changes." with the help lines folded (one tap to open) **[4 Dec E3]**.
 4. Suggest contacting a trusted person; offer to help the user write a message to a friend, which they send themselves.
 5. Stay available; normal chat resumes only when the user chooses.
 

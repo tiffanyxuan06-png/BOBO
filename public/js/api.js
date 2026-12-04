@@ -117,6 +117,9 @@ export const api = {
   newFriendCode: () => request("POST", "/api/me/friend-code", {}),
   friendByCode: (code) => request("POST", "/api/friends/request", { code }),
   friendGarden: (username) => request("GET", `/api/friends/${encodeURIComponent(username)}/garden`),
+  // Friend chat (4 Dec): only the two friends read it.
+  friendMessages: (username) => request("GET", `/api/friends/${encodeURIComponent(username)}/messages`),
+  sendFriendMessage: (username, text) => request("POST", `/api/friends/${encodeURIComponent(username)}/messages`, { text }),
   memorialGarden: (user) =>
     request("GET", user ? `/api/memorials/garden?user=${encodeURIComponent(user)}` : "/api/memorials/garden"),
   setFeatured: (featured_id) => request("PATCH", "/api/memorials/garden", { featured_id }),

@@ -3,8 +3,7 @@
 // friends); the BOBO card with its level bar; this week's mood faces; the friend code (text only: no link or QR,
 // C44) with Copy and New code; Settings (also the gear in the top bar). Data: GET /api/profile.
 import { copy } from "../copy.js";
-import { assets } from "../assets.js";
-import { el, pxIcon } from "../dom.js";
+import { el } from "../dom.js";
 import { MOODS } from "../pet.js";
 import { petImage } from "./pet_figure.js";
 
@@ -79,9 +78,11 @@ export function renderProfile(ctx) {
           el("button", { class: "btn chip", type: "button", onclick: copyCode }, t.copy),
         ]),
         el("p", { class: "hint" }, t.codeHint),
-        el("button", { class: "btn btn-g", type: "button", onclick: newCode }, t.newCode),
+        el("div", { class: "code-new" }, [
+          el("button", { class: "btn btn-g", type: "button", "aria-describedby": "code-new-note", onclick: newCode }, t.newCode),
+          el("span", { class: "hint", id: "code-new-note" }, t.newCodeNote),
+        ]),
       ]),
-      el("a", { class: "btn btn-s settings-link", href: "/settings" }, [pxIcon(assets.icons.viewBox, assets.icons.gear), t.settings]),
     ].filter(Boolean));
   }
 

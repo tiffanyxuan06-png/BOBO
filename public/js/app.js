@@ -34,6 +34,7 @@ import { renderProfile } from "./views/profile.js";
 import { renderSettings, renderSetData, renderSetMemory, renderSetQuiet, renderSetReminders, renderSetSound } from "./views/settings.js";
 import { renderDevices } from "./views/devices.js";
 import { renderGarden } from "./views/garden.js";
+import { renderFriendChat } from "./views/friend_chat.js";
 import { renderRecap } from "./views/recap.js";
 import { renderStork } from "./views/stork.js";
 import { renderDemoLogin, renderWelcome } from "./views/welcome.js";
@@ -102,7 +103,8 @@ store.subscribe((s) => {
     if (to) queueMicrotask(() => navigate(to, { replace: to === "/death" }));
   }
   // S17: the server says a check is due (TRD §5.6) → the sheet opens over whatever screen is showing.
-  if (state.user && s.model?.stress_check_due && !stressCheckBusy()) openStressCheck({ api, store, toast, navigate });
+  // Not on /watch (dual device): the phone asks; the watch shows the live score and Breathe.
+  if (state.user && s.model?.stress_check_due && !stressCheckBusy() && location.pathname !== "/watch") openStressCheck({ api, store, toast, navigate });
   // Silent colour unlock → a dot on the Home avatar and Settings › Look (D21: no sound); drawn by those views.
   // BOBO's own reduced-motion setting, on top of the phone's (CSS handles both).
   document.documentElement.dataset.reducedMotion = String(!!s.model?.settings.reduced_motion);
@@ -123,6 +125,25 @@ mountDemoPanel(els.demoPanel, { api, store, toast });
 
 // S15 watch: one store with the phone, so an action on either updates both at once (PRD F09).
 mountWatch(els.watch, { api, store, toast });
+
+// Desktop (phone + Demo Controls + watch side by side): a modal sheet lives in the browser's top layer and would centre
+// in the whole window, half off the phone. When one opens on a wide screen, centre it over the phone instead (4 Dec).
+// shortcut: placed when it opens; resizing the window while a sheet is open doesn't move it.
+if (globalThis.MutationObserver) {
+  new MutationObserver((records) => {
+    for (const { target: d } of records) {
+      if (d.tagName !== "DIALOG" || !d.open || !d.classList.contains("sheet")) continue;
+      const phone = document.querySelector(".phone")?.getBoundingClientRect();
+      const wide = innerWidth >= 600 && phone?.width && !document.body.classList.contains("watch-only");
+      d.classList.toggle("on-phone", !!wide);
+      if (wide) {
+        d.style.setProperty("--phone-x", `${phone.left + phone.width / 2}px`);
+        d.style.setProperty("--phone-y", `${phone.top + phone.height / 2}px`);
+        d.style.setProperty("--phone-w", `${phone.width}px`);
+      }
+    }
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+}
 
 // Queued offline logs go out as soon as the network is back (App Flow decision 3).
 window.addEventListener("online", () => {
@@ -220,6 +241,11 @@ function syncPoller() {
         }
         store.load({ userId: state.user?.id }); // HP, the banner and the watch update from the server
       },
+      // Dual device (4 Dec, TRD §8): a log, check-in or reply on the other device → reload here within ~2 s.
+      onChange: () => {
+        store.load({ userId: state.user?.id });
+        document.dispatchEvent(new CustomEvent("bobo:sync"));
+      },
     });
     poller.start();
   } else if (!state.user && poller) {
@@ -262,6 +288,7 @@ function paint(screen, content, focus) {
   els.demoBadge.hidden = !(state.user && state.is_demo);
   els.demoPanel.hidden = !showDemoPanel(state);
   els.watch.hidden = !showWatch(state);
+  document.body.classList.toggle("watch-only", screen.view === "watchOnly"); // /watch: the watch alone (dual device)
   els.tabbar.hidden = !screen.tabbar;
   for (const tab of els.tabbar.querySelectorAll("[data-tab]")) {
     if (tab.dataset.tab === screen.tab) tab.setAttribute("aria-current", "page");
@@ -276,6 +303,9 @@ function paint(screen, content, focus) {
 
 function buildView(route, params = {}) {
   switch (route.view) {
+    case "watchOnly":
+      store.load({ userId: state.user?.id }); // only Home loads the model otherwise; the watch draws from it
+      return el("div"); // the watch is the #watch aside; CSS shows it alone (body.watch-only)
     case "welcome":
       return renderWelcome(ctx);
     case "demoLogin":
@@ -302,6 +332,8 @@ function buildView(route, params = {}) {
       return renderDevices(ctx);
     case "garden":
       return renderGarden(ctx, params);
+    case "friendChat":
+      return renderFriendChat(ctx, params);
     case "recap":
       return renderRecap(ctx);
     case "home":
@@ -342,14 +374,6 @@ function buildView(route, params = {}) {
       return renderRestMode(ctx);
     case "about":
       return renderAbout();
-    case "safety": {
-      // The S10 page in Demo Controls' screen list: S10 itself opens over any screen.
-      queueMicrotask(openHelp);
-      return el("div", { class: "status" }, [
-        el("p", {}, copy.safety.page),
-        el("button", { class: "btn primary", type: "button", onclick: openHelp }, copy.safety.open),
-      ]);
-    }
     case "demo":
       return state.is_demo ? demoView(route) : notFoundView(); // demo accounts only
     default:

@@ -66,7 +66,6 @@ export function renderRecap(ctx) {
     bars.style.setProperty("--recap-ms", `${config.recapSlideMs}ms`);
     if (paused || still()) bars.classList.add("still");
     const pauseBtn = el("button", { class: "ib recap-btn", type: "button", "aria-label": paused ? t.play : t.pause, "aria-pressed": String(paused), onclick: () => { paused = !paused; draw(index); schedule(); } }, icon(paused ? "play" : "pause"));
-    const close = el("button", { class: "ib recap-btn", type: "button", "aria-label": t.close, onclick: () => navigate("/memories") }, icon("close"));
     const stage = el("div", { class: `recap-stage recap-${slides[i].kind}`, "aria-live": "polite" }, slide(slides[i]));
     // Tap zones: left half back, right half on (buttons, so a keyboard can use them too).
     // A tap moves; a hold (longer than config.recapHoldMs) only pauses, and letting go resumes without skipping.
@@ -84,11 +83,12 @@ export function renderRecap(ctx) {
       zone.addEventListener("pointercancel", () => { downAt = 0; schedule(); });
     }
     root.replaceChildren(...[
-      el("div", { class: "recap-top" }, [bars, el("div", { class: "recap-row" }, [close, pauseBtn])]),
+      el("div", { class: "recap-top" }, [bars, el("div", { class: "recap-row" }, [pauseBtn])]),
       el("div", { class: "recap-body" }, [stage, ended ? null : back, ended ? null : next]),
       el("div", { class: "recap-end" }, [
         el("button", { class: "btn primary", type: "button", onclick: save }, t.save),
-        el("button", { class: "btn btn-s", type: "button", onclick: () => show(0) }, t.again),
+        // 4 Dec: one way out (the top bar's back arrow); Watch again only once the last slide is on screen.
+        ended || i === slides.length - 1 ? el("button", { class: "btn btn-s", type: "button", onclick: () => show(0) }, t.again) : null,
       ]),
       el("p", { class: "hint recap-how" }, t.howTo),
     ]);

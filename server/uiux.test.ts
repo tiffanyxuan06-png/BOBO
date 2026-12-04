@@ -602,7 +602,7 @@ describe("review fixes (3 Dec)", () => {
   test("the migration is safe to run again (a second process at boot)", async () => {
     const { migrate } = await import("./migrate");
     expect(() => migrate(db)).not.toThrow();
-    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(4); // V4: watch clock settings (4 Dec)
+    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(5); // V5: friend chat (4 Dec)
   });
 
   test("V2 drops the accessory columns from a database made before 4 Dec, keeping its rows", async () => {
@@ -616,6 +616,20 @@ describe("review fixes (3 Dec)", () => {
     const cols = (old.query("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
     expect(cols).toEqual(["id", "haptics_on", "petals_on", "watch_clock_24h", "watch_night_look"]); // accessory columns gone; V3 and V4 add the switches
     expect((old.query("SELECT count(*) n FROM profiles").get() as any).n).toBe(1);
-    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(4);
+    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(5);
+  });
+});
+
+describe("watch active minutes (review, 4 Dec)", () => {
+  test("an activity timed on the watch (exercise log with minutes) counts; a phone exercise log without minutes adds nothing", async () => {
+    const u = await newUser();
+    const log = (value: string | null, n: number) => call("POST", "/api/logs", { type: "exercise", value, client_time: new Date().toISOString(), client_id: `am-${n}` }, u.cookie);
+    expect((await call("GET", "/api/watch", undefined, u.cookie)).body.today.workout_minutes).toBeNull();
+    expect((await log(null, 1)).status).toBe(201);
+    expect((await call("GET", "/api/watch", undefined, u.cookie)).body.today.workout_minutes).toBeNull();
+    expect((await log("12", 2)).status).toBe(201);
+    const w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
+    expect(w.today.workout_minutes).toBe(12);
+    expect(w.logs_today.exercise).toEqual({ count: 2, minutes: 12 });
   });
 });

@@ -139,3 +139,37 @@ describe("Done on the watch updates the phone instantly, and back (PRD F09)", ()
     expect(r.follow_up.question).toBe("Busy or not hungry?");
   });
 });
+
+import { readFileSync as readSrc } from "node:fs";
+import { join as joinPath } from "node:path";
+import { createNudgePoller } from "../public/js/nudges.js";
+import { routes } from "../public/js/routes.js";
+
+test("calories and distance are estimates from steps", async () => {
+  const { estimates } = await import("../public/js/views/watch.js");
+  expect(estimates(5000)).toEqual({ kcal: 200, km: 3.8 });
+});
+
+describe("dual device + 4 watch screens (4 Dec, PRD change log E1–E2, E6)", () => {
+  const root = joinPath(import.meta.dir, "..");
+  test("/watch is a signed-in route without the tab bar; Home has no ⌚ toggle", () => {
+    const r = routes.find((x) => x.path === "/watch")!;
+    expect(r).toMatchObject({ view: "watchOnly", tabbar: false });
+    expect(r.access ?? "private").toBe("private");
+    expect(readSrc(joinPath(root, "public/js/views/home.js"), "utf8")).not.toContain("watch-toggle");
+  });
+  test("the watch has exactly Home, Health, Check-in, Reminders (watch design brief)", () => {
+    expect(readSrc(joinPath(root, "public/js/views/watch.js"), "utf8")).toContain('const PAGES = ["face", "health", "checkin", "remind"];');
+  });
+  test("the poller calls onChange when rev changes, not on the first poll or an unchanged rev", async () => {
+    const revs = ["a", "a", "b"];
+    let i = 0;
+    let changes = 0;
+    const poller = createNudgePoller({
+      api: { nudges: async () => ({ nudges: [], now: "T", rev: revs[i++] }) },
+      onNudges: () => {}, onChange: () => { changes++; }, visible: () => true, setTimer: () => 0, clearTimer: () => {},
+    });
+    await poller.tick(); await poller.tick(); expect(changes).toBe(0);
+    await poller.tick(); expect(changes).toBe(1);
+  });
+});

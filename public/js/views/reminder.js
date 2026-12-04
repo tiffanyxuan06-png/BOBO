@@ -117,8 +117,14 @@ export function renderReminder({ store, navigate, toast, state }) {
     const m = store.state.model;
     if (!m) return root.replaceChildren(loadStatus({ store, state }, draw));
     const due = m.reminders_due;
+    // 4 Dec: the next reminder with its buttons; the others as a short list, each opening its own buttons on a tap.
+    const [next, ...rest] = due;
     root.replaceChildren(...(due.length
-      ? due.map((r) => reminderCard(r, { store, navigate, toast }))
+      ? [
+          reminderCard(next, { store, navigate, toast }),
+          rest.length ? el("h2", { class: "sec" }, copy.reminder.alsoWaiting(rest.length)) : null,
+          ...rest.map((r) => el("details", { class: "card reminder-more" }, [el("summary", {}, r.text), reminderCard(r, { store, navigate, toast })])),
+        ].filter(Boolean)
       : [el("p", { class: "empty" }, copy.reminder.none), el("a", { class: "btn", href: "/home" }, copy.reminder.backHome)]));
   }
 

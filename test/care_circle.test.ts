@@ -104,3 +104,16 @@ describe("S19 opens only when the server offers it; nothing is sent on its own",
     expect(calls).toEqual(["mood:sad:5", "mood:sad:2"]); // no nudge call anywhere
   });
 });
+
+import { readFileSync as readFc } from "node:fs";
+import { join as joinFc } from "node:path";
+import { findRoute as findFc } from "../public/js/routes.js";
+describe("friend chat (4 Dec 2026)", () => {
+  test("/friends/:username/chat is a route; the friend card's Chat opens it (no more talk nudge from the card)", () => {
+    expect(findFc("/friends/jason/chat")?.route.view).toBe("friendChat");
+    expect(findFc("/friends/jason")?.route.view).toBe("garden");
+    const card = readFc(joinFc(import.meta.dir, "../public/js/views/care_circle.js"), "utf8");
+    expect(card).toContain("/chat`");
+    expect(card).not.toContain('api.sendNudge(f.username, "talk")');
+  });
+});

@@ -104,6 +104,7 @@ export function renderDevices(ctx) {
     root.replaceChildren(...[
       el("p", { class: "intro" }, t.intro),
       watch,
+      el("p", { class: "hint" }, [t.secondDevice, " ", el("a", { href: "/watch" }, t.openWatch)]), // dual device (4 Dec)
       reads,
       others,
       el("p", { class: "hint" }, t.privacy),

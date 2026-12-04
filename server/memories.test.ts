@@ -303,3 +303,15 @@ describe("POST /api/ask: answers only from saved memories", () => {
     expect((await call("POST", "/api/ask", { text: "x".repeat(1001) }, u.cookie)).status).toBe(400);
   });
 });
+
+// 4 Dec: Memories search matches any word, not the whole phrase.
+const { searchWords } = await import("./memories");
+describe("searchWords (4 Dec: search by word)", () => {
+  test("question words drop out; the names stay", () => {
+    expect(searchWords("what did I do with Mei last week")).toEqual(["mei"]);
+    expect(searchWords("Teh tarik, Mei!")).toEqual(["teh", "tarik", "mei"]);
+  });
+  test("only question words → [] (the whole phrase is searched instead)", () => {
+    expect(searchWords("what did I do")).toEqual([]);
+  });
+});

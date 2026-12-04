@@ -112,7 +112,15 @@ export function weekRange(day: string): [string, string] {
   return [monday.toISOString().slice(0, 10), sunday.toISOString().slice(0, 10)];
 }
 
-/** List or search (S11): word in title or text (any case, literal), mood, and the week of a date. Newest first. */
+// Question words around a search ("what did I do with Mei last week" → mei).
+const STOP = new Set("a an and the i me my we you to of in on at for with did do does was were is are be what when where who how why which that this last week day today yesterday about".split(" "));
+
+/** The search words in q: letters / numbers, 2+ characters, no question words. [] → search the whole phrase. */
+export function searchWords(q: string): string[] {
+  return [...new Set(q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2 && !STOP.has(w)))].slice(0, 8);
+}
+
+/** List or search (S11): any search word in title or text (any case, literal), mood, and the week of a date. Newest first. */
 export function searchMemories(profileId: number, f: { q?: string | null; mood?: string | null; week?: string | null }):
   { ok: true; memories: MemoryRow[] } | Fail {
   const where = ["profile_id = ?"];
@@ -121,9 +129,14 @@ export function searchMemories(profileId: number, f: { q?: string | null; mood?:
   if (q) {
     if (q.length > 100) return bad("Search for something shorter.", "q");
     // LIKE with an escape character, so "%" and "_" in the search are plain letters.
-    const pattern = `%${q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    where.push("(lower(title) LIKE ? ESCAPE '\\' OR lower(text) LIKE ? ESCAPE '\\')");
-    args.push(pattern, pattern);
+    // A memory matches any search word (4 Dec: "what did I do with Mei" finds "Teh tarik with Mei").
+    const words = searchWords(q);
+    const terms = words.length ? words : [q.toLowerCase()];
+    where.push(`(${terms.map(() => "lower(title) LIKE ? ESCAPE '\\' OR lower(text) LIKE ? ESCAPE '\\'").join(" OR ")})`);
+    for (const term of terms) {
+      const pattern = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      args.push(pattern, pattern);
+    }
   }
   if (f.mood) {
     if (!(MOODS as readonly string[]).includes(f.mood)) return bad("Choose a mood from the list.", "mood");

@@ -188,7 +188,8 @@ describe("Body and report screens", () => {
     await settle();
     await root.querySelector("#range-week").fire("click");
     await settle();
-    expect(root.querySelectorAll(".day-dots .dot.on").length).toBe(3);
+    expect(root.querySelectorAll(".day-dots .day-cared").length).toBe(3); // one calendar: ✓ badges on cared days (4 Dec)
+    expect(root.querySelectorAll(".day-dots").length).toBe(1);
     expect(root.textContent).toContain("24 Nov – 30 Nov");
     expect(root.textContent).toContain("4 days without a check-in. That's okay.");
     expect(root.textContent).toContain("46–52");

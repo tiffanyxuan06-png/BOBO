@@ -18,7 +18,7 @@ import {
 } from "./auth";
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 import { getMemorial, listMemorials, revivePet, sendFlowers, welcomeNewPet } from "./memorial";
-import { acceptFriend, declineFriend, friendsView, markNudgeRead, pollNudges, requestFriend, searchUser, sendNudge } from "./friends";
+import { acceptFriend, declineFriend, friendsView, markNudgeRead, pollNudges, requestFriend, searchUser, sendNudge, syncRev, friendMessages, sendFriendMessage } from "./friends";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 import { buildReport } from "./report";
@@ -663,7 +663,8 @@ async function postNudge(req: Request): Promise<Response> {
 function getNudges(req: Request, url: URL): Response {
   const user = requireUser(req);
   if (user instanceof Response) return user;
-  return reply(pollNudges(user.id, url.searchParams.get("since")));
+  const r = pollNudges(user.id, url.searchParams.get("since"));
+  return reply("error" in r && r.error ? r : { ...r, rev: syncRev(user.id) }); // rev: dual-device sync (TRD §8)
 }
 
 async function readNudge(req: Request, id: number): Promise<Response> {
@@ -868,6 +869,10 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
   if (logId && req.method === "DELETE") return signedPost(req, (uid) => undoLog(uid, Number(logId[1])) as Out | null);
   const detected = /^\/api\/detected\/(\d{1,12})$/.exec(url.pathname);
   if (detected && req.method === "POST") return signedPost(req, (uid, body) => actOnDetected(uid, Number(detected[1]), body.action));
+  // Friend chat (4 Dec): GET the messages with a friend, POST { text } to send one.
+  const chat = /^\/api\/friends\/([A-Za-z0-9_]{1,20})\/messages$/.exec(url.pathname);
+  if (chat && req.method === "GET") return signedGet(req, (uid) => friendMessages(uid, chat[1]));
+  if (chat && req.method === "POST") return signedPost(req, (uid, body) => sendFriendMessage(uid, chat[1], body.text));
   const garden = /^\/api\/friends\/([A-Za-z0-9_]{1,20})\/garden$/.exec(url.pathname);
   if (garden && req.method === "GET") return signedGet(req, (uid) => friendGarden(uid, garden[1]));
   const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);

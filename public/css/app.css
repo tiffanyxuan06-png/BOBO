@@ -1789,22 +1789,10 @@ legend {
   margin-top: 0;
 }
 
-/* The watch: on phones it is an overlay opened by ⌚ on Home; on desktop it sits beside the phone. */
+/* The watch (S15): beside the phone on desktop (>= 760px); alone at /watch on a second device (dual device, 4 Dec).
+   There is no overlay on phones any more. */
 .watch {
   display: none;
-}
-body.watch-open .watch:not([hidden]) {
-  display: block;
-  position: fixed;
-  right: var(--space-3);
-  bottom: calc(var(--tabbar-h) + var(--space-3));
-  z-index: 20;
-  width: min(var(--size-220), calc(100vw - 2 * var(--space-3)));
-  padding: var(--space-3);
-  border: var(--line-1) solid var(--line-strong);
-  border-radius: var(--radius-28);
-  background: var(--surface);
-  box-shadow: var(--shadow-float);
 }
 @media (min-width: 760px) {
   .watch:not([hidden]) {
@@ -1816,8 +1804,36 @@ body.watch-open .watch:not([hidden]) {
     border-radius: var(--radius-28);
     background: var(--surface);
   }
-  .watch-toggle {
-    display: none;
+}
+/* /watch: only the top bar (title + Need help, which must be on every screen) and the watch, centred and larger. */
+body.watch-only .stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+}
+body.watch-only .phone {
+  width: min(390px, 100%);
+  height: auto;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+body.watch-only .phone > :not(.topbar),
+body.watch-only .demo-panel {
+  display: none;
+}
+body.watch-only .watch:not([hidden]) {
+  display: block;
+  padding: var(--space-3);
+  border-radius: var(--radius-28);
+  background: var(--surface);
+  zoom: 1.25; /* 268 px × 1.25 fits a 375 px phone; width: uiux.css (the canvas watch body) */
+}
+@media (min-width: 600px) {
+  body.watch-only .watch:not([hidden]) {
+    zoom: 1.8;
   }
 }
 .watch-label {
@@ -2295,6 +2311,46 @@ body.watch-open .watch:not([hidden]) {
 }
 .safety-screen::backdrop {
   background: var(--surface);
+}
+/* Content flows from the top; the notice and "I'm okay to continue" sit together at the bottom, in thumb reach.
+   [open] only: a display value on the bare class would show a closed dialog. */
+.safety-screen[open] {
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin; /* kept visible: it shows the crisis lines continue below */
+  scrollbar-color: var(--line-strong) transparent;
+}
+.safety-screen > .hint {
+  margin-top: auto;
+  padding-top: var(--space-5);
+}
+.safety-answers .btn {
+  padding-inline: var(--space-2); /* "Not sure" on one line like Yes / No */
+}
+.safety-answers .btn[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.safety-lines summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+/* Desktop: the dialog sits in the top layer, outside .phone, so it takes the phone frame itself (same box as .phone above). */
+@media (min-width: 600px) {
+  .safety-screen {
+    width: 390px;
+    height: min(844px, 100% - 2 * var(--space-5));
+    max-height: none;
+    margin: auto;
+    border: var(--line-10) solid var(--text);
+    border-radius: var(--radius-46);
+    box-shadow: var(--shadow-phone);
+  }
+  .safety-screen::backdrop {
+    background: var(--color-dot);
+  }
 }
 .safety-screen .pet {
   margin: 0 auto;
@@ -3019,7 +3075,7 @@ body.watch-open .watch:not([hidden]) {
 }
 
 /* S15 watch (labelled simulation, no approved design): ink frame like the phone, tokens only. */
-body.watch-open .watch:not([hidden]) {
+body.watch-only .watch:not([hidden]) {
   border: var(--outline);
   box-shadow: var(--shadow-pop);
 }
