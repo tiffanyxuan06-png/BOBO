@@ -416,3 +416,50 @@ describe("B2: Need help when signed out makes no server call", () => {
     });
   }
 });
+
+describe("flowers sync between the phone garden and the watch at once (no refresh)", () => {
+  const tomb = { id: 1, name: "Kopi", colour: "brown", born_at: "2026-03-12T04:00:00Z", died_at: "2026-04-30T04:00:00Z", cause: null, best_memory: null, items: [], revives_used: 0, flowers: 1, days_lived: 49 };
+  const gardenWith = (slots: number[]) => ({ owner: true, featured: { ...tomb, flowers: slots.length }, memorials: [{ ...tomb, flowers: slots.length }], flowers: slots.map((slot, i) => ({ id: i + 1, slot, mine: true })), left_by_friends: 0, sent_today: slots.length, left_today: 8 - slots.length, limit: 8 });
+
+  test("a flower sent on the watch grows in the open phone garden straight away", async () => {
+    at("/memorial");
+    let server = gardenWith([0]);
+    const root: any = renderMemorial(context({ memorialGarden: async () => server }));
+    await settle();
+    await settle();
+    expect(root.querySelectorAll(".mg-flower").length).toBe(1);
+    server = gardenWith([0, 1]); // the watch sent one
+    document.dispatchEvent(new CustomEvent("bobo:flowers", { detail: { from: "watch" } }));
+    await settle();
+    const flowers = root.querySelectorAll(".mg-flower");
+    expect(flowers.length).toBe(2);
+    expect(flowers.filter((f: any) => f.className.includes("grow")).length).toBe(1); // only the new one grows
+  });
+
+  test("a flower sent on the phone tells the watch, which shows the new count from the server", async () => {
+    at("/memorial");
+    let server = gardenWith([0]);
+    const heard: any[] = [];
+    document.addEventListener("bobo:flowers", (e: any) => heard.push(e.detail));
+    const ctx = context({
+      memorialGarden: async () => server,
+      sendFlowers: async () => { server = gardenWith([0, 1]); return { slot: 1, flowers: 2, left_today: 6 }; },
+      watch: async () => ({ stress: { level: "none" } }),
+    });
+    await ctx.store.load({ userId: 7 });
+    const box: any = new FakeElement("aside");
+    const stop = mountWatch(box, ctx);
+    await settle();
+    await box.querySelector("#watch-tab-friends").fire("click");
+    await settle();
+    expect(box.querySelector(".w-scene.garden .w-name").textContent).toBe("Kopi · 1 flower");
+    const root: any = renderMemorial(ctx);
+    await settle();
+    await settle();
+    await root.querySelector(".mg-send").fire("click");
+    await settle();
+    expect(heard).toContainEqual({ from: "phone" });
+    expect(box.querySelector(".w-scene.garden .w-name").textContent).toBe("Kopi · 2 flowers");
+    stop();
+  });
+});

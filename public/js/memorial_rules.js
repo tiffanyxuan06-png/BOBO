@@ -97,3 +97,20 @@ export const CARD_FOOTER = {
 export function cardData(m, tz) {
   return { name: m.name, colour: m.colour ?? null, span: lifeSpan(m, tz), days: m.days_lived ?? null, flowers: m.flowers ?? 0 };
 }
+
+// Phone and watch in step (team, 4 Dec 2026): after a flower is sent, the sender announces it on the page and the
+// other side reloads its garden from the server. detail.from is "phone" or "watch", so nobody reloads for its own.
+export const FLOWERS_SENT = "bobo:flowers";
+
+/** Lawn spots of flowers in `after` that were not in `before` (counted, since spots repeat after 64): they grow in. */
+export function newFlowerSlots(before, after) {
+  const seen = new Map();
+  for (const f of before) seen.set(f.slot, (seen.get(f.slot) ?? 0) + 1);
+  const grow = [];
+  for (const f of after) {
+    const left = seen.get(f.slot) ?? 0;
+    if (left) seen.set(f.slot, left - 1);
+    else grow.push(f.slot);
+  }
+  return grow;
+}

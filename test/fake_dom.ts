@@ -132,9 +132,11 @@ export class FakeElement extends FakeNode {
 export function installDom(path = "/home") {
   const body = new FakeElement("body");
   const [pathname, search = ""] = path.split("?");
+  // Page-wide events (document.addEventListener / dispatchEvent), e.g. "bobo:flowers" between the phone and the watch.
+  const listeners: Record<string, Handler[]> = {};
   const fakes: Record<string, unknown> = {
     Node: FakeNode,
-    CustomEvent: class {},
+    CustomEvent: class { type: string; detail: unknown; constructor(type: string, init?: { detail?: unknown }) { this.type = type; this.detail = init?.detail; } },
     document: {
       body,
       documentElement: new FakeElement("html"),
@@ -143,9 +145,9 @@ export function installDom(path = "/home") {
       getElementById: (id: string) => body.querySelector(`#${id}`),
       createDocumentFragment: () => new FakeElement("fragment"),
       querySelector: (s: string) => body.querySelector(s),
-      addEventListener() {},
-      removeEventListener() {},
-      dispatchEvent() {},
+      addEventListener(type: string, fn: Handler) { (listeners[type] ??= []).push(fn); },
+      removeEventListener(type: string, fn: Handler) { listeners[type] = (listeners[type] ?? []).filter((f) => f !== fn); },
+      dispatchEvent(e: { type: string }) { for (const fn of [...(listeners[e.type] ?? [])]) fn(e); return true; },
     },
     window: { addEventListener() {}, removeEventListener() {} },
     matchMedia: () => ({ matches: true }),

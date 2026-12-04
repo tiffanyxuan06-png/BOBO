@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   CARE_TILES, CARD_FOOTER, cardData, deathSeen, deathText, faintBannerTo, homeRedirect, markDeathSeen, lifeSpan, MEMORIAL_TEXT, reviveStatus, tombText,
+  newFlowerSlots,
 } from "../public/js/memorial_rules.js";
 import { normalizeMe } from "../public/js/home_rules.js";
 
@@ -103,5 +104,16 @@ describe("S22 / S23 and the memorial card", () => {
   test("the footer of every card (PRD F11): Meet your own BOBO + intro + a link; no user ids", () => {
     expect(CARD_FOOTER.meet).toBe("Meet your own BOBO");
     expect(CARD_FOOTER.intro).toBe("Meet BOBO, your virtual companion for everyday care, emotional check-ins and little moments of connection.");
+  });
+});
+
+describe("phone and watch stay in step on flowers (no refresh needed)", () => {
+  test("the flowers that are new since the last look are the ones that grow in", () => {
+    const before = [{ slot: 0 }, { slot: 3 }];
+    expect(newFlowerSlots(before, [{ slot: 0 }, { slot: 3 }, { slot: 5 }])).toEqual([5]);
+    expect(newFlowerSlots(before, before)).toEqual([]);
+    expect(newFlowerSlots([], [{ slot: 1 }])).toEqual([1]);
+    // After 64 flowers the lawn spots repeat: a second flower on spot 0 is still new.
+    expect(newFlowerSlots([{ slot: 0 }], [{ slot: 0 }, { slot: 0 }])).toEqual([0]);
   });
 });

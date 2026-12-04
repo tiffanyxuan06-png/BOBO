@@ -17,6 +17,7 @@ import { el, tabKeys } from "../dom.js";
 import { settingsPatch } from "../home_rules.js";
 import { breathePhase } from "../body_rules.js";
 import { nudgeLine } from "../friends_rules.js";
+import { FLOWERS_SENT } from "../memorial_rules.js";
 import { STRESS_LOOKS } from "../pet.js";
 import { WATCH_LATER_MINUTES, watchModel } from "../reminder_rules.js";
 import { petImage } from "./pet_figure.js";
@@ -437,6 +438,7 @@ export function mountWatch(container, { api, store, toast }) {
       parts.push(btn(t().sendFlower, (e) => act(e.currentTarget, async () => {
         try {
           await api.sendFlowers(g.id);
+          document.dispatchEvent(new CustomEvent(FLOWERS_SENT, { detail: { from: "watch" } })); // the phone garden reloads
           garden = await api.memorialGarden();
           return { ok: true };
         } catch (err) {
@@ -609,9 +611,20 @@ export function mountWatch(container, { api, store, toast }) {
     if (focusedId) document.getElementById(focusedId)?.focus();
   }
 
+  // A flower sent on the phone: reload the watch garden from the server now, not at the next 30 s tick.
+  async function heard(e) {
+    if (e.detail?.from === "watch" || (page !== "friends" && !garden)) return;
+    const next = await api.memorialGarden().catch(() => garden);
+    if (JSON.stringify(next) !== JSON.stringify(garden)) {
+      garden = next;
+      draw();
+    }
+  }
+  document.addEventListener(FLOWERS_SENT, heard);
+
   store.subscribe(draw);
   draw();
   refresh();
   tick = setInterval(refresh, config.watchTickMs);
-  return () => { clearInterval(tick); clearInterval(breathe?.timer); clearTimeout(undo?.timer); clearTimeout(cheer?.timer); };
+  return () => { document.removeEventListener(FLOWERS_SENT, heard); clearInterval(tick); clearInterval(breathe?.timer); clearTimeout(undo?.timer); clearTimeout(cheer?.timer); };
 }

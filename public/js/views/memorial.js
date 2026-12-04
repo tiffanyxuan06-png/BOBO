@@ -3,7 +3,7 @@
 import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
-import { cardData, deathText, lifeSpan, markDeathSeen } from "../memorial_rules.js";
+import { FLOWERS_SENT, cardData, deathText, lifeSpan, markDeathSeen, newFlowerSlots } from "../memorial_rules.js";
 import { openCrisisCard } from "./crisis.js";
 import { drawMemorialCard, loadFooterAssets, loadMemorialCardArt, shareCard } from "./card.js";
 import { assets } from "../assets.js";
@@ -90,13 +90,13 @@ const spotStyle = (slot) => {
 };
 const bloomColour = (slot) => (slot % 8) + 1; // the board's 8 petal colours, in lawn order
 
-export function renderMemorial({ api, store, state, toast }) {
+export function renderMemorial({ api, store, state, toast, onLeave }) {
   const root = el("div", { class: "memorial garden-memorial" });
   const friend = new URLSearchParams(location.search).get("user");
   const t = copy.memorial;
   const scene = config.memorialScene;
   let g = null;
-  let planted = null; // the flower just sent: it grows in, once
+  let planted = new Set(); // lawn spots of the flowers just sent (here or on the watch): they grow in, once
 
   async function load() {
     root.replaceChildren(el("p", { class: "status", role: "status" }, t.loading));
@@ -122,7 +122,7 @@ export function renderMemorial({ api, store, state, toast }) {
       })),
       el("div", { class: "mg-drift", "aria-hidden": "true" }, el("div", { class: "mg-bfly", style: `background-image:url(${art.butterfly})` })),
       ...g.flowers.map((fl) => {
-        const node = el("span", { class: `mg-flower bloom-${bloomColour(fl.slot)}${fl.slot === planted ? " grow" : ""}`, style: spotStyle(fl.slot) });
+        const node = el("span", { class: `mg-flower bloom-${bloomColour(fl.slot)}${planted.has(fl.slot) ? " grow" : ""}`, style: spotStyle(fl.slot) });
         node.append(...plantedFlower());
         return node;
       }),
@@ -150,7 +150,8 @@ export function renderMemorial({ api, store, state, toast }) {
       error.hidden = true;
       try {
         const r = await api.sendFlowers(f.id);
-        planted = r.slot;
+        document.dispatchEvent(new CustomEvent(FLOWERS_SENT, { detail: { from: "phone" } })); // the watch reloads
+        planted = new Set([r.slot]);
         g = { ...g, left_today: r.left_today, sent_today: g.sent_today + 1, flowers: [...g.flowers, { id: -Date.now(), slot: r.slot, mine: true }] };
         g.memorials = g.memorials.map((m) => (m.id === f.id ? { ...m, flowers: r.flowers } : m));
         g.featured = { ...f, flowers: r.flowers };
@@ -173,7 +174,7 @@ export function renderMemorial({ api, store, state, toast }) {
         radio.addEventListener("change", async () => {
           try {
             await api.setFeatured(m.id);
-            planted = null;
+            planted = new Set();
             await load();
             root.querySelector(`#${id}`)?.focus({ preventScroll: true });
           } catch (err) {
@@ -243,6 +244,20 @@ export function renderMemorial({ api, store, state, toast }) {
       error,
     ].filter(Boolean));
   }
+  // A flower sent on the watch: reload this garden from the server (no loading screen) and grow the new ones in.
+  async function heard(e) {
+    if (e.detail?.from === "phone" || !g) return;
+    try {
+      const next = await api.memorialGarden(friend);
+      planted = new Set(newFlowerSlots(g.flowers, next.flowers));
+      g = next;
+      draw();
+    } catch {
+      // Keep what is shown; the next visit loads it again.
+    }
+  }
+  document.addEventListener(FLOWERS_SENT, heard);
+  onLeave?.(() => document.removeEventListener(FLOWERS_SENT, heard));
   load();
   return root;
 }
