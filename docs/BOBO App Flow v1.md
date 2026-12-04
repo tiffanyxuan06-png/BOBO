@@ -42,7 +42,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 | S14 | Settings | User, Demo (some rows locked for Demo) | Care: Connected devices, Reminders, Quiet hours, Rest mode · BOBO: Colours, Music, sound & motion · Privacy: Memory mode, Your data · Help: Replay the tutorial, About · Sign out | F03, F08, F12, F14, F18 |
 | S14a–g | Settings pages | Same | a Reminders · b Quiet hours · c Rest mode · d Colours · e Music, sound & motion · f Memory mode · g Your data | same |
 | S28 | Connected devices | User, Demo | Apple Watch / Apple Health (simulated), data toggles, Disconnect, Load demo week | F17 |
-| S15 | Watch simulator | User, Demo (desktop beside phone; alone at /watch on a second device, same account) | Home, Health, Stress, Activity, Check-in, Reminders; a back arrow to Home on each (5 Dec team picture) | F09 |
+| S15 | Watch simulator | User, Demo (desktop beside phone; alone at /watch on a second device, same account) | Home, Health, Stress, Activity, Check-in, Reminders; a back arrow to Home on each (5 Dec team picture). Reminders also lists today's one-time reminders (Later today). At a reminder's time a pop-up (Done / Later / Close) opens over any screen with a short vibration **[PRD E12]** | F09 |
 | S16 | Body | User, Demo | **Day / Week / Month**, 5-level stress, HRV, sleep, steps, workouts | F13 |
 | S16r | My 7-day report (/body/report) | User, Demo | Headline, week strip, what showed up together, happier / harder check-ins, based on | F05, F13 |
 | S17 | Stress check (sheet) | User, Demo (when due) | "How do you feel?" slider / chips; Breathe with BOBO | F13 |

@@ -251,6 +251,21 @@ describe("dual device: GET /api/nudges returns rev (4 Dec; TRD §8)", () => {
     expect(await rev(a)).not.toBe(first);
     expect(await rev(b)).toBe(otherBefore); // another account's log never moves my rev
   });
+  test("rev changes when one of your one-time reminders reaches its time, so phone and watch both show it (5 Dec)", async () => {
+    const a = await newUser("dual");
+    const tz = (db.query("SELECT timezone FROM profiles WHERE id = ?").get(a.id) as any).timezone;
+    const when = new Date(Date.now() + 2 * 3_600_000);
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(when).map((x) => [x.type, x.value]));
+    const add = await call("POST", "/api/reminders", { label: "Stretch", date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }, a.cookie);
+    expect(add.status).toBe(201);
+    const rev = async () => (await call("GET", "/api/nudges", undefined, a.cookie)).body.rev as string;
+    const before = await rev();
+    at(new Date(Date.parse(add.body.reminder.remind_at) - 60_000).toISOString());
+    expect(await rev()).toBe(before); // not yet
+    at(new Date(Date.parse(add.body.reminder.remind_at) + 1_000).toISOString());
+    expect(await rev()).not.toBe(before); // its time came: every device reloads
+    setSystemTime();
+  });
 });
 
 describe("friend chat (4 Dec 2026)", () => {

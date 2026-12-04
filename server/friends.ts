@@ -286,7 +286,9 @@ const viewerNow = (id: number) => {
  * shortcut: time-only HP decay doesn't change it; each device's own refresh still shows that.
  */
 export function syncRev(id: number): string {
-  const r = db.query<Record<string, unknown>, [number]>(
+  // Time alone moves one thing: a one-time reminder reaching its time (5 Dec), so the phone and watch both show it.
+  const t = iso(viewerNow(id));
+  const r = db.query<Record<string, unknown>, [number, string]>(
     `SELECT
        (SELECT id || ':' || hp || ':' || status || ':' || revives_left FROM pets WHERE profile_id = ?1 ORDER BY id DESC LIMIT 1) AS pet,
        (SELECT count(*) || ':' || ifnull(max(id), 0) FROM logs WHERE profile_id = ?1) AS logs,
@@ -294,13 +296,13 @@ export function syncRev(id: number): string {
        (SELECT ifnull(max(id), 0) FROM messages WHERE profile_id = ?1) AS msgs,
        (SELECT count(*) || ':' || ifnull(max(updated_at), '') FROM memories WHERE profile_id = ?1) AS mems,
        (SELECT ifnull(max(last_response_at), '') || ':' || ifnull(max(snooze_until), '') || ':' || sum(enabled) FROM reminders WHERE profile_id = ?1) AS rem,
-       (SELECT count(*) || ':' || ifnull(max(id), 0) || ':' || ifnull(max(closed_at), '') || ':' || ifnull(max(snooze_until), '') FROM custom_reminders WHERE profile_id = ?1) AS crem,
+       (SELECT count(*) || ':' || ifnull(max(id), 0) || ':' || ifnull(max(closed_at), '') || ':' || ifnull(max(snooze_until), '') || ':' || ifnull(sum(remind_at <= ?2 AND closed_at IS NULL), 0) FROM custom_reminders WHERE profile_id = ?1) AS crem,
        (SELECT group_concat(status) FROM quests WHERE profile_id = ?1) AS quests,
        (SELECT group_concat(status) FROM detected_activities WHERE profile_id = ?1) AS det,
        (SELECT ifnull(max(id), 0) FROM body_signals WHERE profile_id = ?1) AS sig,
        (SELECT ifnull(max(id), 0) FROM friend_messages WHERE to_id = ?1 OR from_id = ?1) AS fchat,
        (SELECT safety_mode || ':' || clock_offset_ms || ':' || ifnull(updated_at, '') FROM profiles WHERE id = ?1) AS prof`,
-  ).get(id)!;
+  ).get(id, t)!;
   return Bun.hash(Object.values(r).join("|")).toString(36);
 }
 

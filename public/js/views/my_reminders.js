@@ -3,6 +3,7 @@
 // watch with Done / Not yet / Later. Once answered, or when its day ends, it moves to Past reminders under the 🔔.
 // Data: GET /api/reminders (custom.upcoming), POST /api/reminders, DELETE /api/reminders/custom/:id. Own rows only.
 // Built once per Home visit and kept across Home's redraws, so a half-typed reminder is never wiped.
+import { config } from "../config.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { addDays, dayWord, localDay, localHm, nextHour } from "../reminder_rules.js";
@@ -130,12 +131,20 @@ export function myReminders({ api, store, toast }) {
   // In sync with the watch and a second device: reload when a reminder is answered or becomes due anywhere.
   const dueKey = () => (store.state.model?.reminders_due ?? []).filter((r) => r.type === "custom").map((r) => r.id).join(",");
   let lastKey = dueKey();
+  // "Today" / "Tomorrow" follow BOBO's clock: redraw when its day changes (demo fast-forward, or midnight passing).
+  let lastDay = localDay(nowMs(), tz());
+  const dayCheck = () => {
+    const day = localDay(nowMs(), tz());
+    if (day !== lastDay) { lastDay = day; draw(); }
+  };
   const unsubscribe = store.subscribe(() => {
     const k = dueKey();
-    if (k !== lastKey) { lastKey = k; load(); }
+    if (k !== lastKey) { lastKey = k; lastDay = localDay(nowMs(), tz()); load(); }
+    else dayCheck();
   });
+  const dayTimer = setInterval(dayCheck, config.dayCheckMs); // midnight passing with nothing else changing
   const onSync = () => load();
   document.addEventListener("bobo:sync", onSync);
   load();
-  return { node, stop: () => { unsubscribe(); document.removeEventListener("bobo:sync", onSync); } };
+  return { node, stop: () => { unsubscribe(); clearInterval(dayTimer); document.removeEventListener("bobo:sync", onSync); } };
 }

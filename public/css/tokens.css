@@ -58,7 +58,10 @@
   --color-heart: #d9534f;         /* ♥ and the low-HP bar */
   --color-hp: #5fae54;            /* HP bar fill */
   --color-hp-track: #f3e6d8;
-  --color-star: #e8b54a;          /* revive stars (decorative; the words are in the label) */
+  --color-star: #e8b54a;
+  --color-bell: #f4b740;          /* Home bell, the same gold as before (pixel art, 5 Dec 2026) */
+  --color-bell-edge: #b97a12;     /* its darker gold outline */
+  --color-bell-shine: #ffe39a;    /* its light stripe */          /* revive stars (decorative; the words are in the label) */
   --color-badge: #c9483b;         /* count badge on 🔔 (white text 4.9:1) */
   --color-level-bg: #eee8fa;      /* "LV 1" pill */
   --color-level: #4b3f7a;
@@ -181,6 +184,7 @@
   --color-watch-card-line: #ecd3bd;
   --color-watch-water: #5aa6d6;
   --color-watch-sage: #6f9a4f;
+  --color-watch-scrim: rgba(59, 36, 24, 0.72); /* behind the one-time reminder pop-up on the watch */
   --size-watch-w: 236px;
   --size-watch-h: 284px;
   --size-screen-w: 206px;

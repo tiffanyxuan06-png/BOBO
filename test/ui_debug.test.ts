@@ -166,6 +166,26 @@ describe("screens opened directly (empty store) show the account's own data", ()
 });
 
 
+test("Home bell is pixel art in three gold layers (edge, gold, shine), not an emoji", async () => {
+  at("/home");
+  const bar: any = new FakeElement("header");
+  bar.setAttribute("class", "topbar");
+  const help: any = new FakeElement("button");
+  help.setAttribute("class", "help-btn");
+  help.before = (n: any) => bar.append(n); // the fake DOM has no before(); order does not matter here
+  bar.append(help);
+  (globalThis.document as any).body.append(bar);
+  renderHome(context({ me: async () => ME }));
+  await settle();
+  const bell = bar.querySelectorAll("a").find((a: any) => a.getAttribute("data-key") === "bell");
+  const svg = bell.querySelector(".px-bell");
+  expect(svg.getAttribute("aria-hidden")).toBe("true");
+  expect(svg.querySelectorAll("path").map((p: any) => p.getAttribute("class"))).toEqual(["px-bell-edge", "px-bell-gold", "px-bell-shine"]);
+  expect(bell.textContent).not.toContain("\u{1F514}");
+  expect(bell.getAttribute("aria-label")).toBeTruthy();
+  bar.remove();
+});
+
 test("after a death, Home shows the calm rests card with Visit Memorial and Welcome a new BOBO (yj, 4 Dec 2026)", async () => {
   at("/home");
   const me: any = { ...ME, pet: null, last_pet: { name: "Kopi", status: "dead", memorial_id: 3 } };
@@ -268,6 +288,77 @@ test("Watch Activity: Quick Log saves the same log as the phone; water drops fol
   expect(logs[0]).toMatchObject({ type: "water" });
   expect(box.querySelector("#watch-log-water").className).toContain("on");
   stop();
+});
+test("Watch Reminders lists today's one-time reminders set on the phone (Later today)", async () => {
+  at("/home");
+  const ctx = context({ watch: async () => ({ stress: { level: "none" }, now: "2026-11-30T04:45:00Z",
+    reminders_today: [{ id: 4, label: "Call mum", time: "17:30", remind_at: "2026-11-30T09:30:00Z", due: false }] }) });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  await box.querySelector("#watch-tab-remind").fire("click");
+  await settle();
+  const today = box.querySelector(".w-later");
+  expect(today.textContent).toContain("Later today");
+  expect(today.textContent).toContain("17:30");
+  expect(today.textContent).toContain("Call mum");
+  // BOBO stays above the list; only the list scrolls.
+  const rest = box.querySelector(".w-rest");
+  expect(rest.className).toContain("w-rest-list");
+  expect(rest.querySelector(".w-bobo")).toBeTruthy();
+  expect(today.querySelector(".w-later-list").getAttribute("tabindex")).toBe("0");
+  stop();
+});
+test("Watch Reminders with nothing waiting and nothing later: BOBO rests in the middle", async () => {
+  at("/home");
+  const ctx = context({ watch: async () => ({ stress: { level: "none" }, now: "2026-11-30T04:45:00Z", reminders_today: [] }) });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  await box.querySelector("#watch-tab-remind").fire("click");
+  await settle();
+  const rest = box.querySelector(".w-rest");
+  expect(rest.className).not.toContain("w-rest-list");
+  expect(rest.querySelector(".w-bobo")).toBeTruthy();
+  expect(box.querySelector(".w-later")).toBeFalsy();
+  stop();
+});
+test("Watch: when a one-time reminder's time comes it pops up on any screen with a short buzz, once", async () => {
+  at("/home");
+  let due = false;
+  const replies: any[] = [];
+  const buzz: any[] = [];
+  Object.defineProperty(globalThis.navigator, "vibrate", { value: (p: any) => { buzz.push(p); return true; }, configurable: true });
+  const ctx = context({
+    watch: async () => ({ stress: { level: "none" }, now: "2026-11-30T09:30:05Z", reminders_today: [{ id: 4, label: "Call mum", time: "17:30", remind_at: "2026-11-30T09:30:00Z", due }] }),
+    respondCustom: async (id: number, reply: string) => { replies.push([id, reply]); due = false; return { reminder: { id, reply } }; },
+  });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  await box.querySelector("#watch-tab-health").fire("click"); // the person is on another screen
+  await settle();
+  expect(box.querySelector(".w-alert")).toBeNull();
+  due = true;
+  (globalThis as any).document.dispatchEvent({ type: "bobo:sync" }); // the time came (or the phone changed something)
+  await settle();
+  const alert = box.querySelector(".w-alert");
+  expect(alert.textContent).toContain("Call mum");
+  expect(alert.textContent).toContain("17:30");
+  expect(buzz.length).toBe(1);
+  expect(box.querySelector("#watch-tab-health").getAttribute("aria-selected")).toBe("true"); // it didn't move you
+  await alert.querySelectorAll("button").find((b: any) => b.textContent === "Done").fire("click");
+  await settle();
+  expect(replies).toEqual([[4, "done"]]);
+  expect(box.querySelector(".w-alert")).toBeNull();
+  (globalThis as any).document.dispatchEvent({ type: "bobo:sync" });
+  await settle();
+  expect(buzz.length).toBe(1); // once per reminder
+  stop();
+  delete (globalThis.navigator as any).vibrate;
 });
 test("Watch: a redraw keeps where you scrolled on the same screen; a new screen starts at the top", async () => {
   at("/home");

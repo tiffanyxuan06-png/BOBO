@@ -290,6 +290,18 @@ function customState(c: CustomRow, t: number, timeZone: string): CustomState {
   return t < dayEnd(last, timeZone) ? "due" : "past";
 }
 
+/**
+ * GET /api/watch → reminders_today: your one-time reminders for today (upcoming and due), soonest first.
+ * One set for a later day appears on the watch on its own date (team decision, 5 Dec 2026).
+ */
+export function customToday(profileId: number, t: number, timeZone: string) {
+  const today = localDate(t, timeZone);
+  return customRows(profileId)
+    .map((c) => ({ c, state: customState(c, t, timeZone) }))
+    .filter(({ c, state }) => state === "due" || (state === "upcoming" && localDate(Date.parse(c.remind_at!), timeZone) === today))
+    .map(({ c, state }) => ({ id: c.id, label: c.label, time: c.time, remind_at: c.remind_at, due: state === "due" }));
+}
+
 /** GET /api/reminders → custom: upcoming (soonest first, due ones included) and history (newest first). */
 export function customReminderList(profileId: number) {
   const p = loadProfile(profileId);

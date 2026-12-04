@@ -8,7 +8,7 @@ import { iso, localDate, now } from "./clock";
 import { addDays, dayView, loadProfile as bodyProfile, stressLevel } from "./body";
 import { createLog, growthView, LEVELS } from "./care";
 import { petView, settle } from "./hp";
-import { dueReminders, reminderSettings } from "./reminders";
+import { customToday, dueReminders, reminderSettings } from "./reminders";
 import { friendCode } from "./friends";
 
 const MIN = 60_000;
@@ -239,6 +239,7 @@ export function watchState(profileId: number) {
     level: growthView(profileId).level,
     stress: { level: stressLevel(latest?.stress ?? null), value: latest?.stress ?? null, hrv: latest?.hrv ?? null, measured_at: latest?.measured_at ?? null, recent, hrv_week: hrvWeek },
     next_reminder: dueReminders(full, t)[0] ?? null,
+    reminders_today: customToday(profileId, t, c.timezone), // your one-time reminders for today (5 Dec)
     today: {
       steps: today && d.steps ? today.steps : null,
       kcal_est: today && d.steps && today.steps != null ? Math.round(today.steps * KCAL_PER_STEP) : null,

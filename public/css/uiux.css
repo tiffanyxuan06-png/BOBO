@@ -109,6 +109,11 @@ body.home-screen .help-btn .px-heart { width: var(--size-20); height: var(--size
 /* The header has room for the greeting only; on Home the demo label sits under Today's tiny things instead. */
 body.home-screen #demo-badge { display: none; }
 .home-tools .ib .count { top: var(--gap-6); right: var(--gap-6); }
+/* Home bell: pixel art in its gold (edge, gold, shine), crisp at any size. */
+.px-bell { display: block; width: var(--size-24); height: var(--size-24); shape-rendering: crispEdges; }
+.px-bell .px-bell-edge { fill: var(--color-bell-edge); }
+.px-bell .px-bell-gold { fill: var(--color-bell); }
+.px-bell .px-bell-shine { fill: var(--color-bell-shine); }
 
 .home { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-2) var(--gap-20) 0; }
 .home > * { margin: 0; }
@@ -762,7 +767,7 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
 
 /* ---------- Canvas Profile board (yj, 4 Dec 2026): peach head card with four numbers, BOBO card, mood faces ---------- */
 .gear-link { margin-left: 0; border: var(--outline); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); }
-.gear-link svg { width: var(--size-20); height: var(--size-20); fill: currentColor; stroke: none; }
+.gear-link svg { width: var(--size-24); height: var(--size-24); fill: currentColor; stroke: none; shape-rendering: crispEdges; }
 .px-icon { display: block; width: var(--size-20); height: var(--size-20); fill: currentColor; flex: none; shape-rendering: crispEdges; }
 .profile { display: flex; flex-direction: column; gap: var(--space-4); }
 .profile > .card + .card, .profile > .card + .settings-link { margin-top: 0; }
@@ -1689,3 +1694,43 @@ body.watch-only .watch:not([hidden]) { width: calc(var(--size-watch-w) + 2 * var
 .past-reminder { opacity: 0.85; }
 .my-reminders .sec-row .my-rem-add { flex: none; width: auto; padding-inline: var(--space-4); }
 .my-rem-when input { padding-inline: var(--space-2); font-size: var(--text-14); }
+
+/* ── Watch: one-time reminder pop-up over any screen + today's list (5 Dec 2026) ── */
+.watch-device .w-alert {
+  position: absolute;
+  top: calc((var(--size-watch-h) - var(--size-screen-h)) / 2 - var(--line-3));
+  left: calc((var(--size-watch-w) - var(--size-screen-w)) / 2 - var(--line-3));
+  width: var(--size-screen-w);
+  height: var(--size-screen-h);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap-6);
+  padding: var(--space-4) var(--gap-14);
+  border-radius: var(--radius-screen);
+  background: var(--color-watch-scrim);
+  backdrop-filter: blur(var(--gap-3));
+  z-index: 3;
+}
+.watch-device .w-alert > p, .watch-device .w-alert > .w-pair { padding: var(--gap-6) var(--space-3); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-md); background: var(--color-watch-card); box-shadow: var(--shadow-chip); margin: 0; text-align: center; }
+.watch-device .w-alert > p.w-m { padding: var(--space-1) var(--space-2); align-self: center; }
+.watch-device .w-alert > .w-pair { padding: var(--gap-6); }
+.watch-device .w-alert .w-h { overflow-wrap: anywhere; }
+.watch-device .w-alert-close { align-self: center; min-height: var(--tap); padding: 0 var(--space-3); border: 0; background: transparent; color: var(--color-white); font-family: var(--font-pixel); font-size: var(--text-13); cursor: pointer; }
+@keyframes w-buzz { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(calc(-1 * var(--gap-3))); } 40%, 80% { transform: translateX(var(--gap-3)); } }
+.watch-device.w-buzz { animation: w-buzz 0.15s linear 4; }
+@media (prefers-reduced-motion: reduce) { .watch-device.w-buzz { animation: none; } }
+/* Reminders with nothing waiting: the title stays on top, BOBO rests in the middle of what is left.
+   With later reminders BOBO moves up and only the list scrolls, with its own scrollbar on the right. */
+.watch .watch-device .w-page-remind:has(> .w-rest) { justify-content: flex-start; overflow-y: hidden; }
+.watch-device .watch-screen > .w-rest { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--gap-6); }
+.watch-device .watch-screen > .w-rest-list { justify-content: flex-start; }
+.w-later { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--gap-6) var(--gap-3) var(--gap-6) var(--space-2); border: var(--line-2) solid var(--color-watch-card-line); border-radius: var(--radius-md); background: var(--color-watch-card); }
+.w-rest .w-later { align-self: stretch; flex: 1 1 auto; min-height: 0; }
+.w-later-list { display: grid; align-content: start; gap: var(--gap-2); min-height: 0; margin: 0; padding: 0 var(--gap-5) 0 0; list-style: none; font-size: var(--text-12); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--color-canvas-rust) var(--color-watch-card-line); }
+.w-later-list::-webkit-scrollbar { width: var(--gap-5); }
+.w-later-list::-webkit-scrollbar-track { border-radius: var(--radius-md); background: var(--color-watch-card-line); }
+.w-later-list::-webkit-scrollbar-thumb { border-radius: var(--radius-md); background: var(--color-canvas-rust); }
+.w-later-list:focus-visible { outline: var(--line-2) solid var(--color-canvas-rust); outline-offset: var(--gap-2); }
+.w-later-list b { font-family: var(--font-pixel); }

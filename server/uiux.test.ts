@@ -145,6 +145,22 @@ describe("reminders (C32–C34)", () => {
     expect(count("SELECT count(*) AS n FROM custom_reminders WHERE profile_id = ?", u.id)).toBe(0);
   });
 
+  test("the watch gets today's one-time reminders only; another day's shows up on its date", async () => {
+    const u = await newUser(); // now: 12:45 on 30 Nov
+    const today = (await call("POST", "/api/reminders", { label: "Call mum", date: "2026-11-30", time: "17:30" }, u.cookie)).body.reminder.id;
+    const later = (await call("POST", "/api/reminders", { label: "Dentist", date: "2026-12-01", time: "09:00" }, u.cookie)).body.reminder.id;
+    let w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
+    expect(w.reminders_today).toEqual([{ id: today, label: "Call mum", time: "17:30", remind_at: local("17:30"), due: false }]);
+    at(local("17:31"));
+    w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
+    expect(w.reminders_today).toEqual([expect.objectContaining({ id: today, due: true })]);
+    await call("POST", `/api/reminders/custom/${today}/respond`, { reply: "done" }, u.cookie);
+    expect((await call("GET", "/api/watch", undefined, u.cookie)).body.reminders_today).toEqual([]); // answered → gone
+    at(local("00:05", "2026-12-01"));
+    w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
+    expect(w.reminders_today).toEqual([expect.objectContaining({ id: later, label: "Dentist", time: "09:00", due: false })]);
+  });
+
   test("your own reminder still comes at its time in quiet hours (you chose it); BOBO's nudges stay quiet", async () => {
     const u = await newUser(); // quiet hours 23:00–08:00 by default
     const id = (await call("POST", "/api/reminders", { label: "Take pill", date: "2026-11-30", time: "23:30" }, u.cookie)).body.reminder.id;

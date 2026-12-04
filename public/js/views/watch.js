@@ -27,6 +27,8 @@ const t = () => copy.watch;
 const W = () => config.watch;
 const RISING = new Set(["busy", "high"]);
 const LIVE = new Set(["face", "health", "stress"]);
+// Your one-time reminders that already popped up on this page, so each buzzes once (kept across Home redraws).
+const alerted = new Set();
 const PAGES = ["face", "health", "stress", "activity", "checkin", "remind"];
 
 
@@ -42,6 +44,9 @@ export function mountWatch(container, { api, store, toast }) {
   let battery = null; // { level } when navigator.getBattery exists
   let tick = null;
   let breathe = null; // { start, timer } while Breathe with BOBO runs on the watch
+  let alert = null; // the one-time reminder popping up over any screen: { id, label, time }
+  let alarm = null; // timer for the next one-time reminder today
+  let buzzing = null; // timer while the watch frame shakes
 
   const say = (text) => { status.textContent = text; };
   const model = () => store.state.model;
@@ -69,7 +74,50 @@ export function mountWatch(container, { api, store, toast }) {
       // The watch keeps its last face when a refresh fails; the phone shows the error states.
     }
     // Redraw only when something changed, so a keyboard user's focus isn't thrown away.
-    if (JSON.stringify([info, detected]) !== before) draw();
+    const popped = checkAlerts();
+    if (popped || JSON.stringify([info, detected]) !== before) draw();
+    scheduleAlarm();
+  }
+
+  // One-time reminders (team decision, 5 Dec 2026): set on the phone for today, they're on the watch at once.
+  // When one's time comes it pops up over whatever screen is open, with a small, short buzz, once.
+  function checkAlerts() {
+    const fresh = (info?.reminders_today ?? []).find((r) => r.due && !alerted.has(r.id));
+    if (!fresh) return false;
+    alerted.add(fresh.id);
+    alert = { id: fresh.id, label: fresh.label, time: fresh.time };
+    globalThis.navigator?.vibrate?.(W().alertVibrate);
+    clearTimeout(buzzing?.timer);
+    buzzing = { timer: setTimeout(() => { buzzing = null; draw(); }, W().alertBuzzMs) };
+    say(`${t().alertHead}: ${fresh.label}`);
+    return true;
+  }
+  function scheduleAlarm() {
+    clearTimeout(alarm);
+    const now = info?.now ? Date.parse(info.now) : null;
+    const next = (info?.reminders_today ?? []).filter((r) => !r.due && now != null && Date.parse(r.remind_at) > now)
+      .map((r) => Date.parse(r.remind_at) - now)
+      .sort((a, b) => a - b)[0];
+    if (next != null) alarm = setTimeout(refresh, Math.min(next + W().alertLeadMs, W().maxTimerMs));
+  }
+  async function answerAlert(button, reply) {
+    const a = alert;
+    const res = await act(button, () => store.respondReminder("custom", reply, reply === "later" ? WATCH_LATER_MINUTES : undefined, a.id), reply === "later" ? t().snoozed : t().done);
+    if (res?.error) return draw();
+    alert = null;
+    await refresh();
+    draw();
+  }
+  function alertCard() {
+    return el("div", { class: "w-alert", role: "alertdialog", "aria-labelledby": "w-alert-title", "aria-describedby": "w-alert-time" }, [
+      el("p", { class: "w-m", id: "w-alert-time" }, [t().alertHead, " · ", t().alertTime(alert.time)]),
+      el("p", { class: "w-h", id: "w-alert-title" }, alert.label),
+      el("div", { class: "w-pair" }, [
+        btn(t().done, (e) => answerAlert(e.currentTarget, "done")),
+        btn(t().later, (e) => answerAlert(e.currentTarget, "later"), true),
+      ]),
+      el("button", { class: "w-alert-close", type: "button", "aria-label": t().alertCloseLabel, onclick: () => { alert = null; draw(); } }, t().alertClose),
+    ]);
   }
 
   async function act(button, fn, done = t().done) {
@@ -409,7 +457,13 @@ export function mountWatch(container, { api, store, toast }) {
     }
     const due = model()?.reminders_due ?? [];
     const r = w.reminder;
-    if (!r) return [head(t().heads.reminders), bobo(w, W().emotes.empty, "w-bobo w-big w-bob"), el("p", { class: "w-note" }, t().allDone)];
+    if (!r) {
+      // Nothing waiting: BOBO rests in the middle; with later reminders BOBO stays on top and only the list scrolls.
+      const list = todayList();
+      return [head(t().heads.reminders), el("div", { class: `w-rest${list ? " w-rest-list" : ""}` }, [
+        bobo(w, W().emotes.empty, "w-bobo w-big w-bob"), el("p", { class: "w-note" }, t().allDone), list,
+      ].filter(Boolean))];
+    }
     const art = W().reminderArt[r.type];
     return [
       head(t().heads.reminders),
@@ -435,7 +489,17 @@ export function mountWatch(container, { api, store, toast }) {
         }, true),
       ]),
       due.length > 1 ? el("p", { class: "w-hint" }, t().moreWaiting(due.length - 1)) : null,
+      todayList(),
     ].filter(Boolean);
+  }
+  /** Today's one-time reminders still to come, set on the phone (another day's appears on its date). */
+  function todayList() {
+    const later = (info?.reminders_today ?? []).filter((x) => !x.due);
+    if (!later.length) return null;
+    return el("section", { class: "w-later", "aria-labelledby": "w-later-title" }, [
+      el("p", { class: "w-m", id: "w-later-title" }, t().laterToday),
+      el("ul", { class: "w-later-list", tabindex: "0", "aria-labelledby": "w-later-title" }, later.map((x) => el("li", {}, [el("b", {}, x.time), " ", x.label]))),
+    ]);
   }
 
   function draw() {
@@ -459,7 +523,9 @@ export function mountWatch(container, { api, store, toast }) {
     const focusedId = container.contains(document.activeElement) ? document.activeElement.id : null;
     // Redraws (timer, sync, a log) rebuild the screen: keep the scroll on the same page, start a new page at the top.
     const old = container.querySelector?.("#watch-page");
-    const scrollTop = old && old.className.includes(`w-page-${page}`) ? old.scrollTop : 0;
+    const same = old && old.className.includes(`w-page-${page}`);
+    const scrollTop = same ? old.scrollTop : 0;
+    const listTop = same ? old.querySelector?.(".w-later-list")?.scrollTop ?? 0 : 0;
     const pages = { face: facePage, health: healthPage, stress: stressPage, activity: activityPage, checkin: checkinPage, remind: remindPage };
     const nav = el("div", { class: "watch-nav", role: "tablist", "aria-label": t().pagesLabel }, PAGES.map((id) => el("button", {
       class: "watch-tab", type: "button", role: "tab", id: `watch-tab-${id}`, "aria-controls": "watch-page", "aria-selected": String(id === page), tabindex: id === page ? "0" : "-1",
@@ -469,14 +535,17 @@ export function mountWatch(container, { api, store, toast }) {
     container.replaceChildren(
       el("h2", { class: "watch-label", id: "watch-title" }, [t().title, el("span", { class: "demo-badge" }, w.label)]),
       nav,
-      el("div", { class: "watch-device" }, [
+      el("div", { class: `watch-device${buzzing ? " w-buzz" : ""}` }, [
         el("span", { class: "watch-crown", "aria-hidden": "true" }),
         el("span", { class: "watch-button", "aria-hidden": "true" }),
         el("div", { class: `watch-screen w-page-${page}`, id: "watch-page", role: "tabpanel", "aria-labelledby": `watch-tab-${page}` }, pages[page](w)),
-      ]),
+        alert ? alertCard() : null,
+      ].filter(Boolean)),
       status,
     );
     if (scrollTop) container.querySelector("#watch-page").scrollTop = scrollTop;
+    const list = listTop ? container.querySelector(".w-later-list") : null;
+    if (list) list.scrollTop = listTop;
     if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
   }
 
@@ -492,5 +561,5 @@ export function mountWatch(container, { api, store, toast }) {
     if (LIVE.has(page) && !breathe) refresh().then(draw);
     else if (++ticks % Math.round(config.watchTickMs / W().liveTickMs) === 0) refresh();
   }, W().liveTickMs);
-  return () => { document.removeEventListener("bobo:sync", refresh); clearInterval(tick); clearInterval(breathe?.timer); clearInterval(activity?.timer); clearTimeout(cheer?.timer); clearTimeout(checked?.timer); clearTimeout(logged?.timer); };
+  return () => { document.removeEventListener("bobo:sync", refresh); clearInterval(tick); clearInterval(breathe?.timer); clearInterval(activity?.timer); clearTimeout(cheer?.timer); clearTimeout(checked?.timer); clearTimeout(logged?.timer); clearTimeout(alarm); clearTimeout(buzzing?.timer); };
 }

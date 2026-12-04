@@ -16,7 +16,7 @@ BOBO is organised around three pillars plus a trust layer (full specs in [`docs/
 - **Health and lifestyle data:** quick logs (meals, water, rest and more) and mood check-ins, plus a labelled demo week of watch data.
 - **Stress-reactive pet and Body tab:** stress looks driven by the watch stress score, a 1-tap stress check after a sustained high score, a stress timeline, HRV trend, Week / Month views and a 7-day report (rules only, no AI).
 - **Reminder-to-Chat:** meal, water and rest reminders with quick replies; respects quiet hours.
-- **Your own reminders:** add a one-time reminder (what, date, time) on Home under the mood check-in. At that time it shows on the phone 🔔 and the watch; once answered or the day ends it is kept under Past reminders on the 🔔 page. (Settings › Reminders now only sets BOBO's built-in reminders.)
+- **Your own reminders:** add a one-time reminder (what, date, time) on Home under the mood check-in. At that time it shows on the phone 🔔 and the watch; once answered or the day ends it is kept under Past reminders on the 🔔 page. Today's reminders are on the watch right away (another day's appears on its date), and at its time the watch pops it up over any screen with a short vibration. (Settings › Reminders now only sets BOBO's built-in reminders.)
 - **AI chat companion:** BOBO replies with a real AI model, uses a small knowledge base and your saved memories, and every reply passes safety checks before it is shown.
 - **Memories and mood journal:** BOBO asks before saving anything; search, "+ Add memory", timeline, memory detail and "Ask BOBO".
 - **Quests and pet room:** daily quests (skip anytime) and room unlocks.
@@ -136,7 +136,7 @@ public/              Browser app (served as is)
   js/routes.js       Every screen in one table
   js/app.js          Router, sign-in guards, screen rendering
   js/api.js          All calls to the server
-  js/assets.js       Every picture and sound the app uses, in one place
+  js/assets.js       Every picture and sound the app uses, in one place (pixel icons such as the Home bell and Settings gear too)
   js/config.js       Sizes, timings and other tunable numbers
   js/copy.js         Every word on screen
   js/views/          One file per screen

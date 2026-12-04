@@ -8,7 +8,7 @@ import { myReminders } from "./my_reminders.js";
 import { assets } from "../assets.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
-import { el } from "../dom.js";
+import { el, pxArt } from "../dom.js";
 import { hpBand, pickBanner, questTarget, reviveStars } from "../home_rules.js";
 import { emoteFor, frameAt, growthLevel, MOODS, reactionLength, STRESS_LOOKS } from "../pet.js";
 import { petImage, setEmote } from "./pet_figure.js";
@@ -174,7 +174,7 @@ export function renderHome(ctx) {
       el(
         "a",
         { class: "ib", href: "/home/reminder", "data-key": "bell", "aria-label": copy.home.reminders(remindersWaiting) },
-        [el("span", { "aria-hidden": "true" }, copy.home.bell), remindersWaiting ? el("span", { class: "count", "aria-hidden": "true" }, String(remindersWaiting)) : null],
+        [pxArt(assets.bell.viewBox, assets.bell.layers, "px-bell"), remindersWaiting ? el("span", { class: "count", "aria-hidden": "true" }, String(remindersWaiting)) : null],
       ),
     );
   }

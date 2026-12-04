@@ -37,3 +37,20 @@ export function pxIcon(viewBox, d, cls = "px-icon") {
   svg.append(path);
   return svg;
 }
+
+/** A pixel picture in several colours: each layer is one path with its own class (coloured in CSS). Hidden from screen readers. */
+export function pxArt(viewBox, layers, cls = "px-art") {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", viewBox);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", cls);
+  svg.setAttribute("shape-rendering", "crispEdges");
+  for (const layer of layers) {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", layer.d);
+    path.setAttribute("class", layer.cls);
+    svg.append(path);
+  }
+  return svg;
+}

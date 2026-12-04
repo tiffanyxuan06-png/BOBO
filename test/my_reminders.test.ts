@@ -35,3 +35,22 @@ test("Home reminders form uses the server's limits: letters, how far ahead, and 
   expect(node.querySelector(".my-rem-full").hidden).toBe(false);
   stop();
 });
+
+test("Home reminders follow BOBO's clock: after a fast-forward the same reminder reads Today, not its date", async () => {
+  installDom();
+  const subs: any[] = [];
+  const remindAt = "2026-12-14T18:00:00Z"; // 02:00 on Tue 15 Dec in KL
+  const store: any = {
+    state: { model: { settings: { timezone: KL }, reminders_due: [], clock_offset_ms: Date.parse("2026-12-12T17:00:00Z") - Date.now() } }, // BOBO: 13 Dec
+    subscribe: (fn: any) => { subs.push(fn); return () => {}; },
+  };
+  const api: any = { reminders: async () => ({ custom: { upcoming: [{ id: 2, label: "Dentist", remind_at: remindAt, due: false }], history: [], limits: { label_max: 30, days_ahead: 30, max_active: 6 } } }) };
+  const { node, stop } = myReminders({ api, store });
+  await settle();
+  expect(node.querySelector(".my-rem").textContent).toContain("15 Dec");
+  store.state.model = { ...store.state.model, clock_offset_ms: Date.parse("2026-12-14T17:42:00Z") - Date.now() }; // +2 days
+  subs.forEach((fn) => fn());
+  await settle();
+  expect(node.querySelector(".my-rem").textContent).toContain("Today");
+  stop();
+});

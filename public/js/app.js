@@ -1,7 +1,8 @@
 import { copy } from "./copy.js";
 import { config } from "./config.js";
 import { api } from "./api.js";
-import { el } from "./dom.js";
+import { el, pxIcon } from "./dom.js";
+import { assets } from "./assets.js";
 import { findRoute, groups, redirectFor, routes } from "./routes.js";
 import { createStore } from "./store.js";
 import { renderAuth } from "./views/auth.js";
@@ -63,6 +64,8 @@ const els = {
   demoPanel: document.getElementById("demo-panel"),
   watch: document.getElementById("watch"),
 };
+// The top-bar gear to Settings: one pixel drawing, from assets (shared with nothing else on the page).
+els.gear?.replaceChildren(pxIcon(assets.gear.viewBox, assets.gear.d));
 
 // ---------- Need help: the crisis card on every screen, signed in or not, with no server call ----------
 // Only when the server said nobody is signed in is the shield call left out; if unsure, it is still made.

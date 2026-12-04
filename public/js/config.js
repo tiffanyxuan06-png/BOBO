@@ -76,10 +76,15 @@ export const config = {
     stars: 3, // every BOBO starts with three revives (PRD F10); the HP card shows this many star slots
     logIcons: { meal: "wBowl", water: "wDrop", rest: "wBed", exercise: "wShoe" }, // Activity: Quick Log tile icons (assets.icons)
     loggedMs: 1_500, // Activity: how long a Quick Log tile stays highlighted after a tap
+    alertVibrate: [120, 60, 120], // one-time reminder pop-up: a small, short buzz (ms on, off, on) where the device can vibrate
+    alertBuzzMs: 700, // ...and the watch frame shakes this long (the simulator's buzz)
+    alertLeadMs: 500, // wake this long after a reminder's time, so the server already counts it as due
+    maxTimerMs: 2_147_483_647, // setTimeout's longest wait
     // Sticker packs (UI · WatchPacks / WatchPacks2): the face for great, good, okay, low, and the pack's icon.
     packEmotes: { everyday: [16, 18, 9, 23], party: [16, 20, 14, 2], cozy: [13, 12, 10, 6], honest: [1, 3, 28, 25] },
     packIcons: { everyday: 18, party: 16, cozy: 13, honest: 1 },
   },
+  dayCheckMs: 60_000, // Home reminders: how often to check whether BOBO's day has changed (Today / Tomorrow wording)
   exportFile: "bobo-my-data.json", // S14g download name
   // Addresses from before the sync (Me tab, Preferences) → where they live now.
   movedRoutes: {

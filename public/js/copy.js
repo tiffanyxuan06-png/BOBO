@@ -241,7 +241,6 @@ export const copy = {
     heart: "♥",
     level: (n) => `LV ${n}`,
     growthLabel: (level, points, next) => `Growth level ${level}, ${next == null ? `${points} points` : `${points} of ${next} points`}`,
-    bell: "🔔",
     reminders: (n) => (n ? `Reminders, ${n} waiting` : "Reminders"),
     greeting: (hour) => (hour < 12 ? "Good morning," : hour < 18 ? "Good afternoon," : "Good evening,"),
     profileLabel: (dot) => `Your profile${dot ? ", new colour unlocked" : ""}`,
@@ -464,6 +463,12 @@ export const copy = {
     checkinSynced: "It's on your phone too.",
     allDone: "All done for now",
     moreWaiting: (n) => `${n} more waiting on your phone`,
+    // Your one-time reminders on the watch (5 Dec 2026): today's list, and the pop-up when the time comes.
+    laterToday: "Later today",
+    alertHead: "Reminder",
+    alertTime: (time) => `It's ${time}`,
+    alertClose: "Close",
+    alertCloseLabel: "Close the reminder. It stays in Reminders.",
     live: "Live",
     trendLabel: (n) => `Stress trend, last ${n} readings`,
     pages: { face: "Home", health: "Health", stress: "Stress", activity: "Activity", checkin: "Check-in", remind: "Reminders" }, // team picture + brief (4 Dec)
