@@ -189,8 +189,9 @@ body.home-screen #demo-badge { display: none; }
 .watch-undo { position: static; }
 
 /* ---------- Quick log ---------- */
-.log-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
-.log-tile { position: relative; }
+.log-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--space-2); }
+.log-tile { position: relative; display: grid; }
+.log-tile label { height: 100%; box-sizing: border-box; align-content: center; }
 .log-tile .tile-input, .choice input[type="radio"] { position: absolute; opacity: 0; width: var(--size-1); height: var(--size-1); }
 .log-tile label, .choice label { display: grid; justify-items: center; gap: var(--gap-3); min-height: var(--tap); padding: var(--space-3) var(--space-2); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; text-align: center; }
 .choice label { justify-items: start; text-align: left; }
@@ -1549,3 +1550,142 @@ body.watch-only .watch:not([hidden]) { width: calc(var(--size-watch-w) + 2 * var
 .w-ring.water { --ring: #6fb7e0; }
 .w-ring.energy { --ring: #e8746a; }
 .w-ring.steps { --ring: #79b85b; }
+
+/* ---------- Watch screens redesign (team picture, 4 Dec 2026): Home, Health Overview, Stress, Activity ----------
+   Soft cream cards with a thin warm line, small pixel icons, a back arrow + title + time on every screen but Home,
+   and BOBO in a peach meadow on Home. Six simulator tabs in a 3 × 2 grid. Tokens only. */
+.watch .watch-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-3); }
+.watch .watch-nav .watch-tab { min-height: var(--tap); padding: 0 var(--gap-2); font-size: var(--text-11); }
+.watch .watch-device .watch-screen { justify-content: flex-start; gap: var(--gap-6); padding: var(--gap-10) var(--gap-10) var(--space-4); }
+
+.w-i { width: var(--size-14); height: var(--size-14); }
+.w-i-rose { color: var(--color-heart); }
+.w-i-rust { color: var(--color-canvas-rust); }
+.w-i-ink { color: var(--color-ink); }
+.w-i-sky { color: var(--color-watch-water); }
+.w-i-sage { color: var(--color-watch-sage); }
+.w-spark { width: var(--size-11); height: var(--size-11); color: var(--color-watch-star); }
+
+/* Header: back arrow · title · time */
+.watch-device .w-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--gap-3); padding: 0; }
+.w-back { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: calc(-1 * var(--gap-6)) 0 calc(-1 * var(--gap-6)) calc(-1 * var(--gap-6)); padding: 0; border: 0; background: none; color: var(--color-ink); cursor: pointer; }
+.w-back .w-i { box-sizing: content-box; width: var(--size-14); height: var(--size-14); padding: var(--gap-7); border-radius: 50%; background: var(--color-primary-soft); }
+.w-back:focus-visible { outline: var(--line-3) solid var(--color-secondary); outline-offset: calc(-1 * var(--gap-3)); border-radius: 50%; }
+.watch-device .w-title { display: flex; align-items: center; gap: var(--gap-3); min-width: 0; overflow: hidden; color: var(--color-ink); font-size: var(--text-12); white-space: nowrap; }
+.watch-device .w-head .w-time { font-size: var(--text-11); }
+.w-sub-head { display: flex; align-items: center; gap: var(--gap-3); font-family: var(--font-pixel); font-size: var(--text-14); }
+
+/* Cards: the picture's soft cream cards */
+.watch-device .w-card { border: var(--line-2) solid var(--color-watch-card-line); border-radius: var(--radius-card); background: var(--color-watch-card); box-shadow: none; padding: var(--gap-6) var(--gap-9); }
+
+/* Home */
+.watch-device .w-home-top { justify-content: center; position: relative; }
+.watch-device .w-home-top .w-date { color: var(--color-muted); text-transform: none; font-family: var(--font-pixel); font-size: var(--text-14); }
+.watch-device .w-home-top .w-battery { position: absolute; right: 0; font-size: var(--text-11); }
+.watch-device .w-home-clock { display: flex; align-items: center; justify-content: center; gap: var(--gap-6); }
+.w-home-clock .w-clock { font-family: var(--font-pixel); font-size: var(--text-40); font-weight: 700; line-height: 1; }
+.w-meadow { display: grid; place-items: end center; height: var(--size-72); margin: 0 calc(-1 * var(--gap-10)); padding-bottom: var(--gap-3);
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 100%, var(--color-watch-grass) 98%, transparent 100%),
+    linear-gradient(180deg, transparent 55%, var(--color-watch-hill) 56%, var(--color-watch-hill) 70%, var(--color-watch-grass) 71%),
+    var(--color-watch-sky); }
+.w-meadow .w-bobo.w-big .pet-small { width: var(--size-60); height: var(--size-60); }
+.watch-device .w-m.low { color: var(--color-watch-low); }
+.w-pills { display: grid; gap: var(--gap-5); }
+.w-pill-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-5); }
+.w-pill { display: flex; align-items: center; justify-content: center; gap: var(--gap-5); min-height: var(--size-28); padding: 0 var(--gap-6); border: var(--line-2) solid var(--color-watch-card-line); border-radius: var(--radius-pill); background: var(--color-watch-card); font-size: var(--text-12); font-weight: 800; white-space: nowrap; }
+.w-pill-mid { justify-self: center; min-width: 60%; }
+.w-hp { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--gap-6); padding: var(--gap-5) var(--gap-9); border: var(--line-2) solid var(--color-watch-card-line); border-radius: var(--radius-card); background: var(--color-watch-card); }
+.w-hp-heart { width: var(--size-20); height: var(--size-20); }
+.w-hp-mid { display: grid; gap: var(--gap-2); }
+.w-hp-text { font-family: var(--font-pixel); font-size: var(--text-12); }
+.w-hp-bar { display: block; height: var(--size-8); border: var(--line-1) solid var(--color-canvas-ink); border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--color-canvas-rust) var(--hp), var(--color-hp-track) 0); }
+.w-hp.low .w-hp-bar { background: linear-gradient(90deg, var(--color-watch-low) var(--hp), var(--color-hp-track) 0); }
+.w-hp .w-stars { font-size: var(--text-14); }
+
+/* Health Overview */
+.w-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-5); }
+.w-stat { display: grid; gap: var(--gap-1); padding: var(--gap-5) var(--gap-7); border: var(--line-2) solid var(--color-watch-card-line); border-radius: var(--radius-card); background: var(--color-watch-card); }
+.w-tile-head { display: flex; align-items: center; gap: var(--gap-3); font-size: var(--text-11); font-weight: 800; }
+.w-tile-num { display: flex; align-items: baseline; gap: var(--gap-2); white-space: nowrap; }
+.w-tile-num b { font-family: var(--font-pixel); font-size: var(--text-16); line-height: 1.1; }
+.w-tile-num small { font-size: var(--text-11); color: var(--color-muted); }
+.w-tile-sub { color: var(--color-muted); font-size: var(--text-11); }
+.w-chart-card { position: relative; padding-bottom: var(--gap-10); overflow: hidden; }
+.w-chart-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--gap-5); padding-right: var(--size-24); } /* room for BOBO peeking */
+.w-chart { display: block; width: 100%; height: auto; }
+.w-chart-grid { stroke: var(--color-watch-card-line); stroke-width: 1; }
+.w-chart-line { fill: none; stroke: var(--color-canvas-rust); stroke-width: 1.5; }
+.w-chart-dot { fill: var(--color-canvas-rust); }
+.w-bubble { max-width: var(--size-72); padding: var(--gap-3) var(--gap-6); border-radius: var(--radius-md); background: var(--color-honey); font-size: var(--text-11); font-weight: 800; line-height: 1.25; }
+.w-peek { position: absolute; right: calc(-1 * var(--gap-3)); bottom: calc(-1 * var(--gap-14)); opacity: 0.95; }
+.w-chart-card > .w-m { padding-right: var(--size-40); }
+
+/* Stress */
+.w-level { display: flex; align-items: center; justify-content: center; gap: var(--gap-6); align-self: center; padding: var(--gap-3) var(--gap-14); border-radius: var(--radius-pill); background: var(--color-level-steady); font-family: var(--font-pixel); font-size: var(--text-18); font-weight: 700; }
+.w-level.lv-relaxed { background: var(--color-level-relaxed); }
+.w-level.lv-calm { background: var(--color-level-calm); }
+.w-level.lv-busy { background: var(--color-level-busy); }
+.w-level.lv-high { background: var(--color-level-high); }
+.w-level.lv-none { background: var(--color-primary-soft); font-size: var(--text-13); }
+.watch-device .w-split { grid-template-columns: 1fr 1fr; gap: 0; padding: var(--gap-6) 0; }
+.w-split-cell { display: grid; gap: var(--gap-1); padding: 0 var(--gap-7); }
+.w-split-cell + .w-split-cell { border-left: var(--line-2) solid var(--color-watch-card-line); }
+.w-tip { display: flex; align-items: center; justify-content: center; gap: var(--gap-5); padding: var(--gap-5) var(--gap-9); border-radius: var(--radius-pill); background: var(--color-honey); font-size: var(--text-11); font-weight: 800; text-align: center; }
+.w-halo { display: grid; place-items: center; padding: var(--gap-6) 0; border-radius: 50%;
+  background: radial-gradient(circle, var(--color-primary-soft) 30%, transparent 31%, transparent 40%, var(--color-primary-soft) 41%, transparent 43%, transparent 55%, var(--color-primary-soft) 56%, transparent 58%); }
+
+/* Activity */
+.watch-device .w-detected { grid-template-columns: 1fr; }
+.w-detect-row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--gap-7); }
+.w-detect-ico { width: var(--size-24); height: var(--size-24); }
+.w-detect-title { font-family: var(--font-pixel); font-size: var(--text-13); }
+.watch-device .w-detected .w-btn, .watch-device .w-activity .w-btn { font-size: var(--text-13); border-radius: var(--radius-pill); }
+.w-logs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-3); }
+.w-log { display: grid; justify-items: center; gap: var(--gap-2); min-height: var(--tap); padding: var(--gap-5) 0; border: var(--line-2) solid var(--color-watch-card-line); border-radius: var(--radius-md); background: var(--color-watch-card); color: var(--color-ink); font: inherit; font-size: var(--text-11); font-weight: 800; cursor: pointer; }
+.w-log .w-i { width: var(--size-20); height: var(--size-20); }
+.w-log.on { background: var(--color-canvas-rust); border-color: var(--color-canvas-rust); color: var(--color-white); }
+.w-log:focus-visible { outline: var(--line-3) solid var(--color-secondary); outline-offset: var(--gap-2); }
+.w-log:disabled { opacity: 0.55; cursor: not-allowed; }
+.w-water-line, .w-foot-cell { display: flex; align-items: center; gap: var(--gap-5); font-size: var(--text-12); font-weight: 800; white-space: nowrap; }
+.w-drops { display: flex; flex-wrap: wrap; gap: var(--gap-2); }
+.w-drop, .w-drop-on { width: var(--size-11); height: var(--size-11); }
+.w-drop { color: var(--color-watch-card-line); }
+.w-drop-on { color: var(--color-canvas-rust); }
+.watch-device .w-foot { grid-template-columns: 1fr 1fr; gap: var(--gap-5); }
+.w-foot-cell + .w-foot-cell { padding-left: var(--gap-6); border-left: var(--line-2) solid var(--color-watch-card-line); }
+
+@media (max-width: 260px) {
+  body.watch-only .watch .watch-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Watch Check-in (5 Dec): each face sits in the phone's mood colour square (blob-<mood>), sized for the watch. */
+.w-mood .w-mood-blob { width: var(--size-32); height: var(--size-32); border-width: var(--line-2); border-radius: var(--radius-6); box-shadow: 0 var(--gap-2) 0 var(--color-canvas-ink); }
+.w-mood .w-mood-blob .pet { width: 100%; height: 100%; }
+
+/* Chat (5 Dec fix): the header stays pinned while the log scrolls, so it needs a solid background or the messages
+   show through it. Same wall colour as the page, pinned flush to the top, with a soft fade under it. */
+.view .chat-header {
+  top: calc(-1 * var(--gap-20));
+  margin-top: calc(-1 * var(--gap-20));
+  padding-top: calc(var(--gap-20) + var(--space-1));
+  background: var(--color-canvas-wall-top);
+  box-shadow: 0 var(--gap-10) var(--gap-10) calc(-1 * var(--gap-6)) var(--color-canvas-wall-top);
+  z-index: 2;
+}
+
+/* ── One-time reminders (5 Dec 2026): Home "Your reminders" card + 🔔 Past reminders ── */
+.my-reminders { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.my-rem-form { display: grid; gap: var(--space-3); }
+.my-rem-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.my-rem-list, .past-reminders { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.my-rem, .past-reminder { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: var(--line-2) solid var(--color-line); border-radius: var(--radius-sm); background: var(--surface); }
+.my-rem.due { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.my-rem-text, .past-reminder > div { display: grid; gap: var(--space-1); min-width: 0; }
+.my-rem-text b, .past-reminder b { overflow-wrap: anywhere; }
+.my-rem-now { margin-left: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-white); font-size: var(--text-11); font-weight: 800; }
+.my-rem-remove, .past-reminder .btn { flex: none; min-height: var(--tap); }
+.past-section { display: grid; gap: var(--space-2); margin-top: var(--space-5); }
+.past-reminder { opacity: 0.85; }
+.my-reminders .sec-row .my-rem-add { flex: none; width: auto; padding-inline: var(--space-4); }
+.my-rem-when input { padding-inline: var(--space-2); font-size: var(--text-14); }

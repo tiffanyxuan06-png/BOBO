@@ -31,7 +31,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 | S4 | Home | User, Demo | Avatar (→ S30), BOBO in the cottage, energy bar + revive stars, growth, one reminder card, quests, **Check in**, **Log** | F02, F06, F10, F14 |
 | S5 | Mood check-in | User, Demo | 6 moods, intensity, note, **Share as mood weather** toggle | F08 |
 | S6 | Quick log | User, Demo | Meal, Water, Exercise, Rest, Study break, Something else; When; Undo | F01 |
-| S7 | Reminder card | User, Demo | Typed **Done** / **Not yet** / **Later** (watch: Done / Later) | F03 |
+| S7 | Reminder card | User, Demo | Typed **Done** / **Not yet** / **Later** (watch: Done / Later). Below the cards: **Past reminders** (your answered or passed one-time reminders, each with Remove) **[PRD E11]** | F03 |
 | S8 | Chat | User, Demo | Talk to BOBO; quick replies; backup label | F04 |
 | S9 | Save memory card + Ask BOBO | User, Demo | Save / Edit / Not now; answers from saved memories | F08 |
 | S10 | Safety mode | User, Demo (also from **Need help**) | "Are you safe right now?", crisis lines, message a friend | F12 |
@@ -42,7 +42,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 | S14 | Settings | User, Demo (some rows locked for Demo) | Care: Connected devices, Reminders, Quiet hours, Rest mode · BOBO: Colours, Music, sound & motion · Privacy: Memory mode, Your data · Help: Replay the tutorial, About · Sign out | F03, F08, F12, F14, F18 |
 | S14a–g | Settings pages | Same | a Reminders · b Quiet hours · c Rest mode · d Colours · e Music, sound & motion · f Memory mode · g Your data | same |
 | S28 | Connected devices | User, Demo | Apple Watch / Apple Health (simulated), data toggles, Disconnect, Load demo week | F17 |
-| S15 | Watch simulator | User, Demo (desktop beside phone; alone at /watch on a second device, same account) | Home, Health, Check-in, Reminders (4 Dec watch brief) | F09 |
+| S15 | Watch simulator | User, Demo (desktop beside phone; alone at /watch on a second device, same account) | Home, Health, Stress, Activity, Check-in, Reminders; a back arrow to Home on each (5 Dec team picture) | F09 |
 | S16 | Body | User, Demo | **Day / Week / Month**, 5-level stress, HRV, sleep, steps, workouts | F13 |
 | S16r | My 7-day report (/body/report) | User, Demo | Headline, week strip, what showed up together, happier / harder check-ins, based on | F05, F13 |
 | S17 | Stress check (sheet) | User, Demo (when due) | "How do you feel?" slider / chips; Breathe with BOBO | F13 |
@@ -185,7 +185,8 @@ This document says, screen by screen and tap by tap, where every user can go and
 ### Journey 10: Profile, settings and your data [UI]
 
 1. Home **avatar** → **S30 Profile** → **Settings** → **S14**; each row opens its own page (S14a–g, S28, S24).
-2. **Reminders (S14a):** turn types on/off, change times, **Add a reminder** (label + time); custom ones can be deleted.
+2. **Reminders (S14a):** turn BOBO's reminder types on/off and change their times. Your own reminders are no longer here: they're added on Home **[PRD E11]**.
+   - **Your reminders (Home S4, under How are you feeling?):** **+ Add** opens label · date · time · Save / Cancel; each waiting one shows its day and time with Remove, and **Now** when it's due. At its time it is also a due card on S7 and the watch Reminders tab; once answered or at the end of that day it moves to S7 Past reminders. Errors: past time, more than 30 days ahead, 6 already waiting, empty label.
 3. **Quiet hours (S14b):** start / end, days, **Let friends' hugs through**, **Follow phone's Focus** (simulated). "BOBO never loses energy during quiet hours."
 4. **Rest mode (S14c):** **1 day / 3 days / 7 days** → **Start resting**; **End rest** any time.
 5. **Colours (S14d):** Honey, Cream, Cocoa, Peach, Mint (unlocked ones only). No accessories (removed 4 Dec 2026).

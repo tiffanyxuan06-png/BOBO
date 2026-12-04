@@ -87,3 +87,21 @@ export function isTimeZone(timeZone: string): boolean {
 }
 
 export const iso = (ms: number) => new Date(ms).toISOString();
+
+// ---------- local time → UTC (works for any IANA zone, including ones with daylight saving) ----------
+
+function offsetMs(t: number, timeZone: string): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      .formatToParts(t)
+      .map((x) => [x.type, x.value]),
+  );
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(t / 1000) * 1000;
+}
+
+/** UTC ms for local `date` ("YYYY-MM-DD") + `minutes` after local midnight, in `timeZone`. */
+export function localToUtc(date: string, minutes: number, timeZone: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  const guess = Date.UTC(y, m - 1, d, 0, minutes);
+  return guess - offsetMs(guess - offsetMs(guess, timeZone), timeZone);
+}

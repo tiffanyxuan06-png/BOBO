@@ -25,7 +25,7 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
 
   async function reply(card, kind, minutes) {
     busy(card, true);
-    const r = await store.respondReminder(reminder.type, kind, minutes);
+    const r = await store.respondReminder(reminder.type, kind, minutes, reminder.id ?? null);
     busy(card, false);
     if (r?.error) return showError(card, r.error);
     if (kind === "later") {
@@ -103,15 +103,37 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
       el("button", { class: "btn", type: "button", onclick: () => reply(c, "not_yet") }, copy.reminder.notYet),
       laterBtn,
       laterMenu,
-      labels.chat === false ? null : el("button", { class: "btn", type: "button", onclick: () => reply(c, "chat") }, copy.reminder.chat),
+      // Your own reminders have no Chat reply (the server takes Done / Not yet / Later for them).
+      labels.chat === false || reminder.type === "custom" ? null : el("button", { class: "btn", type: "button", onclick: () => reply(c, "chat") }, copy.reminder.chat),
     ]),
     el("p", { class: "form-error", role: "alert", hidden: true }),
   );
   return c;
 }
 
-export function renderReminder({ store, navigate, toast, state }) {
+export function renderReminder({ api, store, navigate, toast, state }) {
   const root = el("div", { class: "reminders" });
+  // Past reminders (one-time, 5 Dec): answered ones and ones whose day ended, newest first. Kept across redraws.
+  const pastList = el("ul", { class: "list past-reminders", "aria-labelledby": "past-title" });
+  const pastNone = el("p", { class: "hint" }, copy.reminder.pastNone);
+  const past = el("section", { class: "past-section", "aria-labelledby": "past-title" }, [
+    el("h2", { class: "sec", id: "past-title" }, copy.reminder.pastTitle), pastList, pastNone,
+  ]);
+  const tz = () => store.state.model?.settings?.timezone;
+  const when = (iso) => copy.reminder.pastWhen(Date.parse(iso), tz());
+  async function loadPast() {
+    let history = [];
+    try { history = (await api.reminders()).custom?.history ?? []; } catch { /* the waiting ones above still work */ }
+    pastList.replaceChildren(...history.map((h) => el("li", { class: `past-reminder outcome-${h.outcome}` }, [
+      el("div", {}, [el("b", {}, h.label), el("small", { class: "hint" }, copy.reminder.pastLine(when(h.remind_at), copy.reminder.outcomes[h.outcome] ?? h.outcome))]),
+      el("button", { class: "btn btn-g", type: "button", "aria-label": copy.reminder.removeLabel(h.label), onclick: async (e) => {
+        e.currentTarget.disabled = true;
+        try { await api.deleteCustomReminder(h.id); } catch (err) { toast?.(err?.status ? err.message : copy.errors.connect); }
+        loadPast();
+      } }, copy.reminder.remove),
+    ])));
+    pastNone.hidden = history.length > 0;
+  }
 
   function draw() {
     const m = store.state.model;
@@ -125,11 +147,12 @@ export function renderReminder({ store, navigate, toast, state }) {
           rest.length ? el("h2", { class: "sec" }, copy.reminder.alsoWaiting(rest.length)) : null,
           ...rest.map((r) => el("details", { class: "card reminder-more" }, [el("summary", {}, r.text), reminderCard(r, { store, navigate, toast })])),
         ].filter(Boolean)
-      : [el("p", { class: "empty" }, copy.reminder.none), el("a", { class: "btn", href: "/home" }, copy.reminder.backHome)]));
+      : [el("p", { class: "empty" }, copy.reminder.none), el("a", { class: "btn", href: "/home" }, copy.reminder.backHome)]), past);
   }
 
   // Draw once from the store; a reply re-renders by navigating, so an open follow-up isn't redrawn away.
   if (!store.state.model) store.load({ userId: state.user?.id }).then(draw);
   draw();
+  loadPast();
   return root;
 }

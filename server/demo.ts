@@ -12,7 +12,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { db, writeTx } from "./db";
-import { iso, localDate } from "./clock";
+import { iso, localDate, localToUtc } from "./clock";
 import { COLOURS, LEVELS } from "./care";
 
 const MINUTE = 60_000;
@@ -36,24 +36,6 @@ let cached: Seed | null = null;
 export function loadSeed(): Seed {
   cached ??= JSON.parse(readFileSync(join(import.meta.dir, "..", "seed", "demo.json"), "utf8")) as Seed;
   return cached;
-}
-
-// ---------- local time → UTC (works for any IANA zone, including ones with daylight saving) ----------
-
-function offsetMs(t: number, timeZone: string): number {
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
-      .formatToParts(t)
-      .map((x) => [x.type, x.value]),
-  );
-  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(t / 1000) * 1000;
-}
-
-/** UTC ms for local `date` ("YYYY-MM-DD") + `minutes` after local midnight, in `timeZone`. */
-function localToUtc(date: string, minutes: number, timeZone: string): number {
-  const [y, m, d] = date.split("-").map(Number);
-  const guess = Date.UTC(y, m - 1, d, 0, minutes);
-  return guess - offsetMs(guess - offsetMs(guess, timeZone), timeZone);
 }
 
 const toMinutes = (hhmm: string) => {

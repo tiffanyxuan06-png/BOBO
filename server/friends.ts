@@ -294,7 +294,7 @@ export function syncRev(id: number): string {
        (SELECT ifnull(max(id), 0) FROM messages WHERE profile_id = ?1) AS msgs,
        (SELECT count(*) || ':' || ifnull(max(updated_at), '') FROM memories WHERE profile_id = ?1) AS mems,
        (SELECT ifnull(max(last_response_at), '') || ':' || ifnull(max(snooze_until), '') || ':' || sum(enabled) FROM reminders WHERE profile_id = ?1) AS rem,
-       (SELECT count(*) || ':' || ifnull(max(last_response_at), '') || ':' || ifnull(max(snooze_until), '') FROM custom_reminders WHERE profile_id = ?1) AS crem,
+       (SELECT count(*) || ':' || ifnull(max(id), 0) || ':' || ifnull(max(closed_at), '') || ':' || ifnull(max(snooze_until), '') FROM custom_reminders WHERE profile_id = ?1) AS crem,
        (SELECT group_concat(status) FROM quests WHERE profile_id = ?1) AS quests,
        (SELECT group_concat(status) FROM detected_activities WHERE profile_id = ?1) AS det,
        (SELECT ifnull(max(id), 0) FROM body_signals WHERE profile_id = ?1) AS sig,

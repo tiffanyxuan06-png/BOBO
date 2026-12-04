@@ -16,10 +16,11 @@ BOBO is organised around three pillars plus a trust layer (full specs in [`docs/
 - **Health and lifestyle data:** quick logs (meals, water, rest and more) and mood check-ins, plus a labelled demo week of watch data.
 - **Stress-reactive pet and Body tab:** stress looks driven by the watch stress score, a 1-tap stress check after a sustained high score, a stress timeline, HRV trend, Week / Month views and a 7-day report (rules only, no AI).
 - **Reminder-to-Chat:** meal, water and rest reminders with quick replies; respects quiet hours.
+- **Your own reminders:** add a one-time reminder (what, date, time) on Home under the mood check-in. At that time it shows on the phone 🔔 and the watch; once answered or the day ends it is kept under Past reminders on the 🔔 page. (Settings › Reminders now only sets BOBO's built-in reminders.)
 - **AI chat companion:** BOBO replies with a real AI model, uses a small knowledge base and your saved memories, and every reply passes safety checks before it is shown.
-- **Memories and mood journal:** BOBO asks before saving anything; timeline, memory detail and "Ask BOBO".
+- **Memories and mood journal:** BOBO asks before saving anything; search, "+ Add memory", timeline, memory detail and "Ask BOBO".
 - **Quests and pet room:** daily quests (skip anytime) and room unlocks.
-- **Watch simulator:** a simulated watch beside the phone on desktop, with nine screens (BOBO, stress, dial, log, activity, up next, friends, clock, stickers).
+- **Watch simulator:** a simulated watch with six screens (Home, Health, Stress, Activity, Check-in, Reminders). It sits beside the phone on desktop, or opens alone at `/watch` on a second device signed in to the same account; the two stay in sync within about 2 seconds.
 - **Music and sound effects:** a soft background loop, gentle UI sounds and a sound for sending flowers; a sad piano track plays in the memorial garden and after BOBO dies, until a new BOBO starts. Everything can be turned off and stays silent in safety mode.
 
 ### 2. Your week, worth sharing
@@ -30,7 +31,7 @@ BOBO is organised around three pillars plus a trust layer (full specs in [`docs/
 
 ### 3. Care for each other
 
-- **Friends:** find friends by exact username, send hugs, choose to send a hard-day nudge, and visit friends' gardens. Friends only ever see a limited card (never HP, stress, chats or memories).
+- **Friends:** find friends by exact username, send hugs, choose to send a hard-day nudge, chat with a friend, and visit friends' gardens. Friends only ever see a limited card (never HP, stress, chats or memories).
 
 ### Trust layer
 
@@ -163,11 +164,11 @@ CLAUDE.md, AGENTS.md Rules for AI coding agents working on this repo
 | --- | --- |
 | Signed out | Welcome, Demo Login, Sign up / Sign in |
 | First run | Stork delivery and name, Onboarding tutorial |
-| Home | Home, Mood check-in, Quick log, Reminders |
-| Body | Body, Report, Stress check, Faint and revive, Death screen |
-| Chat | Chat, Safety mode |
+| Home | Home, Watch (on a second device), Mood check-in, Quick log, Reminders |
+| Body | Body, Report, Faint and revive, Death screen |
+| Chat | Chat, Safety mode (opens over any screen) |
 | Memories | Memories, Memory, Your week with BOBO, Life Replay |
-| Friends | Friends, Friend's garden, Friend nudge, Memorial garden |
+| Friends | Friends, Friend's garden, Friend chat, Friend nudge, Memorial garden |
 | You and Settings | You, Settings, Devices, Reminders, Quiet hours, Rest mode, Look, Sound & motion, Memory mode, Your data, About BOBO, Demo Controls |
 
 Routes live in [`public/js/routes.js`](public/js/routes.js). Every screen, button and empty / error state is described in [`docs/BOBO App Flow v1.md`](docs/BOBO%20App%20Flow%20v1.md).

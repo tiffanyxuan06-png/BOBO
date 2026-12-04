@@ -172,6 +172,15 @@
   --color-watch-night-tile: #5a3a2a;
   --color-watch-night-text: #ffe07a;
   --color-watch-star: #f2a65a;
+  /* Watch screens redesign (team picture, 4 Dec 2026): the peach meadow behind BOBO, cards, icons. */
+  --color-watch-sky: #fde6d4;
+  --color-watch-hill: #f6cba8;
+  --color-watch-grass: #c8cf8f;
+  --color-watch-grass-dark: #9fb06a;
+  --color-watch-card: rgba(255, 251, 243, 0.94);
+  --color-watch-card-line: #ecd3bd;
+  --color-watch-water: #5aa6d6;
+  --color-watch-sage: #6f9a4f;
   --size-watch-w: 236px;
   --size-watch-h: 284px;
   --size-screen-w: 206px;

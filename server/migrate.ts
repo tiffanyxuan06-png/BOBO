@@ -4,6 +4,7 @@
 // PRAGMA user_version, inside one transaction. SQLite can't change a CHECK, so three tables that nothing
 // references (logs, reminders, flowers) are rebuilt with the same name, rows and indexes.
 import type { Database } from "bun:sqlite";
+import { localDate, localMinutes, localToUtc } from "./clock";
 
 const DEVICES_DEFAULT = '{"connected":true,"sleep":true,"heart":true,"steps":true,"workouts":true}';
 
@@ -153,8 +154,32 @@ const V5 = `
   CREATE INDEX friend_messages_pair ON friend_messages(from_id, to_id, id);
 `;
 
+// V6 (5 Dec 2026, team decision): your own reminders are one-time. Each has a date and time (remind_at, UTC); it is
+// due from then until answered or the end of that local day, then kept as history (closed_at + outcome, or "passed").
+// Existing daily ones become one-time at their next time (local, by the account's own clock and time zone).
+function oneTimeReminders(db: Database): void {
+  if (!db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'custom_reminders'").get()) return; // a partial test database
+  db.exec(`
+    ALTER TABLE custom_reminders ADD COLUMN remind_at TEXT;
+    ALTER TABLE custom_reminders ADD COLUMN closed_at TEXT;
+    ALTER TABLE custom_reminders ADD COLUMN outcome TEXT CHECK (outcome IN ('done','not_yet'));
+  `);
+  const rows = db.query("SELECT c.id, c.time, p.timezone, p.clock_offset_ms FROM custom_reminders c JOIN profiles p ON p.id = c.profile_id")
+    .all() as { id: number; time: string; timezone: string; clock_offset_ms: number }[];
+  for (const r of rows) {
+    const t = Date.now() + (r.clock_offset_ms ?? 0);
+    const [h, m] = r.time.split(":").map(Number);
+    const mins = h * 60 + m;
+    const today = localDate(t, r.timezone);
+    const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    const at = mins > localMinutes(t, r.timezone) ? localToUtc(today, mins, r.timezone) : localToUtc(tomorrow, mins, r.timezone);
+    db.query("UPDATE custom_reminders SET remind_at = ?, last_response = NULL, last_response_at = NULL, snooze_until = NULL WHERE id = ?").run(new Date(at).toISOString(), r.id);
+  }
+  db.exec("CREATE INDEX custom_reminders_at ON custom_reminders (profile_id, closed_at, remind_at)");
+}
+
 export function migrate(db: Database): void {
-  if (version(db) >= 5) return; // fast path on every normal boot
+  if (version(db) >= 6) return; // fast path on every normal boot
   db.transaction(() => {
     // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
     if (version(db) < 1) {
@@ -176,6 +201,10 @@ export function migrate(db: Database): void {
     if (version(db) < 5) {
       db.exec(V5);
       db.exec("PRAGMA user_version = 5");
+    }
+    if (version(db) < 6) {
+      oneTimeReminders(db);
+      db.exec("PRAGMA user_version = 6");
     }
   }).immediate();
 }

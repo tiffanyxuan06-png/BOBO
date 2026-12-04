@@ -121,37 +121,84 @@ describe("reminders (C32–C34)", () => {
     expect(me.reminders_due).toEqual([]);
   });
 
-  test("custom reminders: add, due at their time, answer, delete", async () => {
+  // One-time reminders (team decision, 5 Dec 2026): added on Home with a date and time; due at that time until
+  // answered or the end of that local day; then kept as history under the 🔔. Now is 12:45 local on 30 Nov.
+  test("one-time reminder: upcoming → due at its time on phone and watch → Done moves it to history", async () => {
     const u = await newUser();
-    const add = await call("POST", "/api/reminders", { label: "Take vitamins", time: "12:40" }, u.cookie);
+    const add = await call("POST", "/api/reminders", { label: "Take vitamins", date: "2026-11-30", time: "13:00" }, u.cookie);
     expect(add.status).toBe(201);
     const id = add.body.reminder.id;
+    let list = (await call("GET", "/api/reminders", undefined, u.cookie)).body.custom;
+    expect(list.upcoming).toEqual([expect.objectContaining({ id, label: "Take vitamins", due: false })]);
+    expect((await call("GET", "/api/me", undefined, u.cookie)).body.reminders_due.find((x: any) => x.type === "custom")).toBeUndefined();
+    at(local("13:05"));
     const me = (await call("GET", "/api/me", undefined, u.cookie)).body;
-    expect(me.reminders_due.find((x: any) => x.type === "custom")).toMatchObject({ id, text: "Take vitamins" });
+    expect(me.reminders_due.find((x: any) => x.type === "custom")).toMatchObject({ id, text: "Take vitamins", slot: "13:00" });
+    expect((await call("GET", "/api/watch", undefined, u.cookie)).body.next_reminder).toMatchObject({ type: "custom", id });
     expect((await call("POST", `/api/reminders/custom/${id}/respond`, { reply: "done" }, u.cookie)).status).toBe(200);
-    const after = (await call("GET", "/api/me", undefined, u.cookie)).body;
-    expect(after.reminders_due.find((x: any) => x.type === "custom")).toBeUndefined();
-    expect((await call("DELETE", `/api/reminders/custom/${id}`, {}, u.cookie)).status).toBe(200);
+    expect((await call("GET", "/api/me", undefined, u.cookie)).body.reminders_due.find((x: any) => x.type === "custom")).toBeUndefined();
+    list = (await call("GET", "/api/reminders", undefined, u.cookie)).body.custom;
+    expect(list.upcoming).toEqual([]);
+    expect(list.history).toEqual([expect.objectContaining({ id, label: "Take vitamins", outcome: "done" })]);
+    expect((await call("POST", `/api/reminders/custom/${id}/respond`, { reply: "done" }, u.cookie)).status).toBe(409); // once only
+    expect((await call("DELETE", `/api/reminders/custom/${id}`, {}, u.cookie)).status).toBe(200); // clear it from history
     expect(count("SELECT count(*) AS n FROM custom_reminders WHERE profile_id = ?", u.id)).toBe(0);
   });
 
-  test("custom reminder validation and ownership", async () => {
-    const u = await newUser();
-    const other = await newUser();
-    expect((await call("POST", "/api/reminders", { label: "", time: "12:00" }, u.cookie)).status).toBe(400);
-    expect((await call("POST", "/api/reminders", { label: "x".repeat(31), time: "12:00" }, u.cookie)).status).toBe(400);
-    expect((await call("POST", "/api/reminders", { label: "Tea", time: "25:00" }, u.cookie)).status).toBe(400);
-    const id = (await call("POST", "/api/reminders", { label: "Tea", time: "16:00" }, u.cookie)).body.reminder.id;
-    expect((await call("DELETE", `/api/reminders/custom/${id}`, {}, other.cookie)).status).toBe(404);
+  test("your own reminder still comes at its time in quiet hours (you chose it); BOBO's nudges stay quiet", async () => {
+    const u = await newUser(); // quiet hours 23:00–08:00 by default
+    const id = (await call("POST", "/api/reminders", { label: "Take pill", date: "2026-11-30", time: "23:30" }, u.cookie)).body.reminder.id;
+    at(local("23:35"));
+    const due = (await call("GET", "/api/me", undefined, u.cookie)).body.reminders_due;
+    expect(due.map((x: any) => x.id ?? x.type)).toEqual([id]);
+    expect((await call("GET", "/api/watch", undefined, u.cookie)).body.next_reminder).toMatchObject({ type: "custom", id });
   });
 
-  test("GET /api/reminders lists the fixed types and custom ones", async () => {
+  test("unanswered, it stays due that day, then moves to history as passed; Later snoozes it", async () => {
     const u = await newUser();
-    await call("POST", "/api/reminders", { label: "Tea", time: "16:00" }, u.cookie);
+    const id = (await call("POST", "/api/reminders", { label: "Call mum", date: "2026-11-30", time: "13:00" }, u.cookie)).body.reminder.id;
+    at(local("13:10"));
+    expect((await call("POST", `/api/reminders/custom/${id}/respond`, { reply: "later" }, u.cookie)).status).toBe(200);
+    expect((await call("GET", "/api/me", undefined, u.cookie)).body.reminders_due.find((x: any) => x.id === id)).toBeUndefined();
+    at(local("13:45"));
+    expect((await call("GET", "/api/me", undefined, u.cookie)).body.reminders_due.find((x: any) => x.id === id)).toBeDefined();
+    at(local("23:59"));
+    expect((await call("GET", "/api/reminders", undefined, u.cookie)).body.custom.upcoming[0]).toMatchObject({ id, due: true });
+    at(local("00:01", "2026-12-01"));
+    const list = (await call("GET", "/api/reminders", undefined, u.cookie)).body.custom;
+    expect(list.upcoming).toEqual([]);
+    expect(list.history).toEqual([expect.objectContaining({ id, outcome: "passed" })]);
+    expect((await call("GET", "/api/me", undefined, u.cookie)).body.reminders_due.find((x: any) => x.id === id)).toBeUndefined();
+  });
+
+  test("validation: a name, a real date, a time not yet passed, within 30 days, up to 6 at a time; own rows only", async () => {
+    const u = await newUser();
+    const other = await newUser();
+    const post = (b: any) => call("POST", "/api/reminders", b, u.cookie);
+    expect((await post({ label: "", date: "2026-11-30", time: "13:00" })).status).toBe(400);
+    expect((await post({ label: "x".repeat(31), date: "2026-11-30", time: "13:00" })).status).toBe(400);
+    expect((await post({ label: "Tea", date: "2026-11-30", time: "25:00" })).status).toBe(400);
+    expect((await post({ label: "Tea", date: "30/11", time: "13:00" })).status).toBe(400);
+    expect((await post({ label: "Tea", time: "13:00" })).body.field).toBe("date");
+    expect((await post({ label: "Tea", date: "2026-11-30", time: "12:00" })).body.field).toBe("time"); // already passed
+    expect((await post({ label: "Tea", date: "2027-02-01", time: "12:00" })).body.field).toBe("date"); // too far ahead
+    for (let i = 0; i < 6; i++) expect((await post({ label: `Tea ${i}`, date: "2026-12-01", time: "09:00" })).status).toBe(201);
+    expect((await post({ label: "One more", date: "2026-12-01", time: "09:00" })).status).toBe(409);
+    const id = (await call("GET", "/api/reminders", undefined, u.cookie)).body.custom.upcoming[0].id;
+    expect((await call("DELETE", `/api/reminders/custom/${id}`, {}, other.cookie)).status).toBe(404);
+    expect((await call("POST", `/api/reminders/custom/${id}/respond`, { reply: "done" }, other.cookie)).status).toBe(404);
+  });
+
+  test("GET /api/reminders lists the fixed types and your one-time reminders", async () => {
+    const u = await newUser();
+    await call("POST", "/api/reminders", { label: "Tea", date: "2026-11-30", time: "16:00" }, u.cookie);
     const r = await call("GET", "/api/reminders", undefined, u.cookie);
     expect(r.status).toBe(200);
     expect(Object.keys(r.body.reminders)).toEqual(expect.arrayContaining(["meal", "water", "checkin", "sleep_winddown", "walk"]));
-    expect(r.body.custom).toEqual([expect.objectContaining({ label: "Tea", time: "16:00", enabled: true })]);
+    expect(r.body.custom.upcoming).toEqual([expect.objectContaining({ label: "Tea", remind_at: local("16:00"), due: false })]);
+    expect(r.body.custom.history).toEqual([]);
+    // The phone's form takes its limits from here, so phone and server never disagree.
+    expect(r.body.custom.limits).toEqual({ label_max: 30, days_ahead: 30, max_active: 6 });
   });
 });
 
@@ -411,6 +458,7 @@ describe("watch simulator state (C52)", () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ simulated: true, hp: 76, hp_segments: 8, revives_left: 3, stress: { level: "high" }, pack: "everyday" });
     expect(r.body.today.steps).toBe(900);
+    expect(r.body.today.kcal_est).toBe(36); // the server estimates calories from steps; the watch only shows it
     expect(r.body.next_reminder).toMatchObject({ type: "meal" });
   });
 
@@ -492,6 +540,21 @@ describe("detected activity (C52 #1)", () => {
 });
 
 describe("devices (C38, simulated)", () => {
+  // Watch screens redesign (team picture, 4 Dec 2026): Health draws HRV over the last 7 days (one average a day).
+  test("HRV week: 7 days ending today, each day's average or null; none when heart data is off", async () => {
+    const u = await newUser();
+    signal(u, local("09:00", "2026-11-28"), { stress: 30, hrv: 50 });
+    signal(u, local("10:00", "2026-11-30"), { stress: 40, hrv: 40 });
+    signal(u, local("11:00", "2026-11-30"), { stress: 40, hrv: 44 });
+    const w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
+    expect(w.stress.hrv_week.length).toBe(7);
+    expect(w.stress.hrv_week.at(-1)).toEqual({ date: "2026-11-30", hrv: 42 });
+    expect(w.stress.hrv_week.at(-3)).toEqual({ date: "2026-11-28", hrv: 50 });
+    expect(w.stress.hrv_week.at(-2).hrv).toBeNull();
+    await call("PATCH", "/api/devices", { data: { heart: false } }, u.cookie);
+    expect((await call("GET", "/api/watch", undefined, u.cookie)).body.stress.hrv_week).toEqual([]);
+  });
+
   test("toggles and disconnect are saved; disconnected watch shows no readings", async () => {
     const u = await newUser();
     signal(u, local("12:30"), { stress: 40, steps: 100 });
@@ -503,6 +566,7 @@ describe("devices (C38, simulated)", () => {
     const w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
     expect(w.stress.level).toBe("none");
     expect(w.today.steps).toBeNull();
+    expect(w.today.kcal_est).toBeNull();
   });
 });
 
@@ -602,7 +666,7 @@ describe("review fixes (3 Dec)", () => {
   test("the migration is safe to run again (a second process at boot)", async () => {
     const { migrate } = await import("./migrate");
     expect(() => migrate(db)).not.toThrow();
-    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(5); // V5: friend chat (4 Dec)
+    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(6); // V6: one-time reminders (5 Dec)
   });
 
   test("V2 drops the accessory columns from a database made before 4 Dec, keeping its rows", async () => {
@@ -616,7 +680,22 @@ describe("review fixes (3 Dec)", () => {
     const cols = (old.query("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
     expect(cols).toEqual(["id", "haptics_on", "petals_on", "watch_clock_24h", "watch_night_look"]); // accessory columns gone; V3 and V4 add the switches
     expect((old.query("SELECT count(*) n FROM profiles").get() as any).n).toBe(1);
-    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(5);
+    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(6);
+  });
+
+  test("V6 turns an old daily reminder into a one-time reminder at its next time", async () => {
+    const { Database } = await import("bun:sqlite");
+    const { migrate } = await import("./migrate");
+    const old = new Database(":memory:");
+    old.exec("CREATE TABLE profiles (id INTEGER PRIMARY KEY, timezone TEXT NOT NULL, clock_offset_ms INTEGER NOT NULL DEFAULT 0)");
+    old.exec("CREATE TABLE custom_reminders (id INTEGER PRIMARY KEY, profile_id INTEGER, label TEXT, time TEXT, enabled INTEGER DEFAULT 1, snooze_until TEXT, last_response TEXT, last_response_at TEXT)");
+    old.exec("INSERT INTO profiles VALUES (1, 'Asia/Kuala_Lumpur', 0)");
+    old.exec("INSERT INTO custom_reminders (id, profile_id, label, time) VALUES (1, 1, 'Tea', '16:00'), (2, 1, 'Pills', '09:00')");
+    old.exec("PRAGMA user_version = 5");
+    migrate(old);
+    const rows = old.query("SELECT id, remind_at FROM custom_reminders ORDER BY id").all() as any[];
+    expect(rows[0].remind_at).toBe(local("16:00")); // later today
+    expect(rows[1].remind_at).toBe(local("09:00", "2026-12-01")); // 09:00 has passed: tomorrow
   });
 });
 

@@ -4,6 +4,7 @@
 // Today's tiny things as three coloured tiles, the mood row and "Log something else". The room art and its
 // hotspots are Concept F's. Every control calls the same store functions as before (no second reward path);
 // the server still decides HP, quests and unlocks.
+import { myReminders } from "./my_reminders.js";
 import { assets } from "../assets.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
@@ -38,6 +39,7 @@ function timeOfDay(model) {
 
 export function renderHome(ctx) {
   const { store, onLeave } = ctx;
+  const mine = myReminders(ctx); // Home: your one-time reminders (team decision, 5 Dec 2026)
   const root = el("div", { class: "home" });
   let petLine = ""; // the one cheerful line after tapping BOBO
   let reactionTimer = null;
@@ -130,6 +132,7 @@ export function renderHome(ctx) {
       dialogue(model),
       ...today(model),
       ...feelRow(model),
+      mine.node, // your one-time reminders (5 Dec), the same node across redraws
       el("a", { class: "btn btn-s log-more", href: "/home/log", "data-key": "log" }, [el("span", { class: "log-plus", "aria-hidden": "true" }, copy.home.addGlassIcon), copy.home.logMore]),
     );
     return frag;
@@ -528,6 +531,7 @@ export function renderHome(ctx) {
   const unsubscribe = store.subscribe(draw);
   onLeave(() => {
     unsubscribe();
+    mine.stop();
     clearTimeout(reactionTimer);
     window.removeEventListener("resize", onResize);
     document.removeEventListener("pointermove", onPointerMove);

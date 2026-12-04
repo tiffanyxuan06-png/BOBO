@@ -720,3 +720,16 @@ The canvas Watch 7 board (flip clock) has a settings card: 12h / 24h and the bed
 | `profiles` + `watch_night_look INTEGER NOT NULL DEFAULT 1 CHECK (watch_night_look IN (0,1))` | Watch 7: the dark bedtime look during the user's own quiet hours |
 
 Both are owner-only settings: read in `GET /api/me` and `GET /api/watch` (`clock: { h24, night_look }`), written only through `PATCH /api/settings` (booleans, allow-list). Demo reset sets both back to 1. Nothing else reads them; friends never see them.
+
+## Addendum, 5 Dec 2026: one-time reminders (migration v6)
+
+Your own reminders become one-time (PRD E11): added on Home with a date and time, due once, then kept as history. `server/migrate.ts` v6 (`PRAGMA user_version = 6`, same transaction as v1–v5) changes `custom_reminders`:
+
+| Change | Why |
+| --- | --- |
+| + `remind_at TEXT` (UTC ISO) | When it's due: the user's local date + time, converted with the profile's time zone |
+| + `closed_at TEXT` | When it was answered with Done / Not yet (null while waiting) |
+| + `outcome TEXT CHECK (outcome IN ('done','not_yet'))` | Shown in Past reminders; an unanswered one past its day reads as "passed" (worked out, not stored) |
+| + index `custom_reminders_at (profile_id, closed_at, remind_at)` | Listing upcoming and history per user |
+
+Existing rows (daily `time` only) get `remind_at` = their next occurrence in the user's own clock, and their old response and snooze are cleared. `time` stays (the local time shown on the card). Owner-only: every read and write goes through `/api/reminders` with `profile_id` from the session; delete is `WHERE id = ? AND profile_id = ?`. Friends never see these rows. The watch-sync fingerprint (`rev`) includes the count, newest id, newest `closed_at` and newest `snooze_until`, so an answer on one device shows on the other.

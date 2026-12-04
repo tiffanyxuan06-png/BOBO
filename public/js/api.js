@@ -126,8 +126,7 @@ export const api = {
   recap: (week) => request("GET", week ? `/api/recap?week=${encodeURIComponent(week)}` : "/api/recap"),
   reminders: () => request("GET", "/api/reminders"),
   patchReminder: (type, patch) => request("PATCH", `/api/reminders/${encodeURIComponent(type)}`, patch),
-  addReminder: (label, time) => request("POST", "/api/reminders", { label, time }),
-  patchCustomReminder: (id, patch) => request("PATCH", `/api/reminders/custom/${encodeURIComponent(id)}`, patch),
+  addReminder: (label, date, time) => request("POST", "/api/reminders", { label, date, time }), // one-time (5 Dec)
   deleteCustomReminder: (id) => request("DELETE", `/api/reminders/custom/${encodeURIComponent(id)}`, {}),
-  respondCustom: (id, reply) => request("POST", `/api/reminders/custom/${encodeURIComponent(id)}/respond`, { reply }),
+  respondCustom: (id, reply, minutes) => request("POST", `/api/reminders/custom/${encodeURIComponent(id)}/respond`, minutes ? { reply, minutes } : { reply }),
 };

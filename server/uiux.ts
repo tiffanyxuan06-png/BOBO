@@ -21,6 +21,7 @@ const clock = (id: number) =>
 
 // ---------- Devices (C38, simulated) ----------
 
+const KCAL_PER_STEP = 0.04; // watch Activity "≈ kcal est.": a rough estimate from steps, shown as an estimate
 type Devices = { connected: boolean; sleep: boolean; heart: boolean; steps: boolean; workouts: boolean };
 const DATA_KEYS = ["sleep", "heart", "steps", "workouts"] as const;
 
@@ -207,6 +208,10 @@ export function watchState(profileId: number) {
       ).all(profileId, iso(t)).map((r) => r.stress).reverse()
     : [];
   const today = d.connected ? dayView(p, localDate(t, c.timezone), t).summary : null;
+  // Watch Health (team picture, 4 Dec 2026): HRV over the 7 days ending today, each day's average (null = no reading).
+  const hrvWeek = d.connected && d.heart
+    ? Array.from({ length: 7 }, (_, i) => addDays(localDate(t, c.timezone), i - 6)).map((date) => ({ date, hrv: dayView(p, date, t).hrv }))
+    : [];
   // Active minutes (review, 4 Dec): the watch's workouts plus activities timed by hand on the watch (Start / Stop
   // saves an exercise log whose value is the minutes). Phone exercise logs carry no minutes, so they add nothing.
   const day = localDate(t, c.timezone);
@@ -232,10 +237,11 @@ export function watchState(profileId: number) {
     hp_segments: pet ? Math.round(pet.hp / 10) : 0,
     revives_left: pet?.revives_left ?? 0,
     level: growthView(profileId).level,
-    stress: { level: stressLevel(latest?.stress ?? null), value: latest?.stress ?? null, hrv: latest?.hrv ?? null, measured_at: latest?.measured_at ?? null, recent },
+    stress: { level: stressLevel(latest?.stress ?? null), value: latest?.stress ?? null, hrv: latest?.hrv ?? null, measured_at: latest?.measured_at ?? null, recent, hrv_week: hrvWeek },
     next_reminder: dueReminders(full, t)[0] ?? null,
     today: {
       steps: today && d.steps ? today.steps : null,
+      kcal_est: today && d.steps && today.steps != null ? Math.round(today.steps * KCAL_PER_STEP) : null,
       sleep_minutes: today && d.sleep ? today.sleep_minutes : null,
       workout_minutes: activeMinutes,
     },
@@ -440,7 +446,7 @@ export function exportData(profileId: number) {
     memories: all("SELECT title, text, mood, memory_date, created_at FROM memories WHERE profile_id = ? ORDER BY memory_date"),
     messages: all("SELECT sender, text, kind, created_at FROM messages WHERE profile_id = ? ORDER BY created_at"),
     reminders: all("SELECT type, enabled, times FROM reminders WHERE profile_id = ?"),
-    custom_reminders: all("SELECT label, time, enabled FROM custom_reminders WHERE profile_id = ?"),
+    custom_reminders: all("SELECT label, remind_at, closed_at, outcome FROM custom_reminders WHERE profile_id = ?"),
     body_signals: all("SELECT measured_at, stress, hrv, sleep_block, steps, workout, source FROM body_signals WHERE profile_id = ? ORDER BY measured_at"),
     friends: all(
       `SELECT u.username FROM friendships f JOIN users u ON u.id = CASE WHEN f.requester_id = ?1 THEN f.addressee_id ELSE f.requester_id END

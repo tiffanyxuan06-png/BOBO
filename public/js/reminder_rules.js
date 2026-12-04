@@ -43,7 +43,27 @@ export function watchModel(model) {
     hp: pet.hp,
     hpText: `${pet.hp}%`,
     status: pet.status,
-    reminder: reminder && { type: reminder.type, text: reminder.text },
+    reminder: reminder && { type: reminder.type, text: reminder.text, ...(reminder.id != null ? { id: reminder.id } : {}) },
     nudges: (model.nudges ?? []).map((n) => ({ id: n.id, from: n.from ?? null, text: nudgeLine(n) })),
   };
 }
+
+// ---------- Your own one-time reminders (Home, 5 Dec 2026): dates and times in the user's own time zone ----------
+const parts = (ms, timeZone) => Object.fromEntries(
+  new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+    .formatToParts(ms).map((x) => [x.type, x.value]),
+);
+/** "YYYY-MM-DD" of `ms` in `timeZone`. */
+export const localDay = (ms, timeZone) => { const p = parts(ms, timeZone); return `${p.year}-${p.month}-${p.day}`; };
+/** "HH:MM" of `ms` in `timeZone`. */
+export const localHm = (ms, timeZone) => { const p = parts(ms, timeZone); return `${p.hour}:${p.minute}`; };
+/** A "YYYY-MM-DD" date `n` days after `day`. */
+export const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+/** The form's starting date and time: the next full hour (tomorrow if that crosses midnight). */
+export function nextHour(ms, timeZone) {
+  const [h] = localHm(ms, timeZone).split(":").map(Number);
+  const day = localDay(ms, timeZone);
+  return h >= 23 ? { date: addDays(day, 1), time: "00:00" } : { date: day, time: `${String(h + 1).padStart(2, "0")}:00` };
+}
+/** "today" / "tomorrow" / null for a reminder's local day, compared with today's. */
+export const dayWord = (day, today) => (day === today ? "today" : day === addDays(today, 1) ? "tomorrow" : null);

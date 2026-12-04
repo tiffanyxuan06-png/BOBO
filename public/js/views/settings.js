@@ -113,7 +113,7 @@ function settingsPage(ctx, cls, build) {
 export function renderSettings(ctx) {
   const { api, store, state, signOutBlock } = ctx;
   const root = el("div", { class: "settings" });
-  const extra = { devices: null, customOn: null };
+  const extra = { devices: null };
 
   // Canvas Me board: each row has a coloured 36 px icon tile; the group name sits above its card.
   const ICON_TONE = { devices: "water", reminders: "meal", quiet: "rest", rest: "water", look: "rose", sound: "calm", memory: "rest", data: "busy", tutorial: "water", about: "meal", demo: "meal" };
@@ -138,7 +138,7 @@ export function renderSettings(ctx) {
     root.replaceChildren(...[
       group(t.groups.care, [
         row("devices", "/settings/devices", t.rows.devices, extra.devices == null ? null : extra.devices ? t.watch : t.off),
-        row("reminders", "/settings/reminders", t.rows.reminders, t.remindersOn(builtOn + (extra.customOn ?? 0))),
+        row("reminders", "/settings/reminders", t.rows.reminders, t.remindersOn(builtOn)),
         row("quiet", "/settings/quiet", t.rows.quiet, quietOn ? t.range(s.quiet_start, s.quiet_end) : t.off),
         row("rest", "/settings/rest", t.rows.rest, m.rest.active_until ? t.on : t.off),
       ]),
@@ -164,7 +164,6 @@ export function renderSettings(ctx) {
   store.load({ userId: state.user?.id });
   // Values that live outside /api/me: the simulated watch and the user's own reminders.
   api.devices().then((d) => { extra.devices = !!d.connected; draw(); }).catch(() => {});
-  api.reminders().then((r) => { extra.customOn = (r.custom ?? []).filter((c) => c.enabled).length; draw(); }).catch(() => {});
   return root;
 }
 
@@ -216,38 +215,9 @@ export function renderSetReminders(ctx) {
         onChange: (on, revert) => run(() => api.patchReminder(type, { enabled: on }), revert),
       });
     });
-    const custom = (data.custom ?? []).map((c) => el("div", { class: "set-row custom-reminder" }, [
-      switchRow({
-        name: `custom-${c.id}`, label: c.label, hint: c.time, checked: c.enabled,
-        onChange: (on, revert) => run(() => api.patchCustomReminder(c.id, { enabled: on }), revert),
-      }),
-      el("button", {
-        class: "btn btn-g", type: "button", "aria-label": t.deleteReminder(c.label),
-        onclick: () => run(() => api.deleteCustomReminder(c.id)),
-      }, t.remove),
-    ]));
-
-    // Add a reminder: a short label and a time (server: up to 6, 30 characters).
-    const label = el("input", { id: "new-reminder-label", name: "label", maxlength: 30, required: true, autocomplete: "off" });
-    const time = el("input", { id: "new-reminder-time", name: "time", type: "time", value: t.defaultTime, required: true });
-    const add = el("form", { class: "form add-reminder", novalidate: true }, [
-      el("h2", { class: "set-head" }, t.add),
-      el("div", { class: "field" }, [el("label", { for: "new-reminder-label" }, t.addLabel), label]),
-      el("div", { class: "field" }, [el("label", { for: "new-reminder-time" }, t.addTime), time]),
-      el("button", { class: "btn primary", type: "submit" }, t.addButton),
-    ]);
-    add.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!label.value.trim()) {
-        error.textContent = t.addEmpty;
-        error.hidden = false;
-        return label.focus();
-      }
-      run(() => api.addReminder(label.value.trim(), time.value));
-    });
-
+    // Your own reminders moved to Home as one-time reminders (team decision, 5 Dec 2026); this page keeps BOBO's own.
     root.replaceChildren(
-      card(t.nudgesFor, [...built, ...custom]),
+      card(t.nudgesFor, built),
       card(t.lookTitle, [
         // Canvas SetReminders board (yj, 4 Dec 2026): a small reminder card with BOBO and the two buttons it really has.
         el("div", { class: "reminder-preview", "aria-hidden": "true" }, [
@@ -257,7 +227,6 @@ export function renderSetReminders(ctx) {
         ]),
         el("p", { class: "hint" }, t.sameWords),
       ]),
-      el("section", { class: "set-card" }, add),
       status,
       error,
     );

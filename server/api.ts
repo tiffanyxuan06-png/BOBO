@@ -1,7 +1,7 @@
 import {
   actOnDetected, bodyRange, disconnectDevices, exportData, getDevices, listDetected, patchDevices, patchProfile, profileView, recap, watchState,
 } from "./uiux";
-import { addCustomReminder, customReminderList, deleteCustomReminder, reminderSettings, respondToCustom, updateCustomReminder } from "./reminders";
+import { addCustomReminder, customReminderList, deleteCustomReminder, reminderSettings, respondToCustom } from "./reminders";
 import { undoLog } from "./care";
 import { friendGarden, regenerateFriendCode } from "./friends";
 import { memorialGarden, setFeatured } from "./memorial";
@@ -813,7 +813,6 @@ async function customReminderRoute(req: Request, id: number, respond: boolean): 
       return respondToCustom(uid, id, body.reply as "done" | "not_yet" | "later", (body.minutes as number | undefined) ?? 30);
     });
   }
-  if (!respond && req.method === "PATCH") return signedPost(req, (uid, body) => updateCustomReminder(uid, id, body));
   if (!respond && req.method === "DELETE") return signedPost(req, (uid) => deleteCustomReminder(uid, id));
   return fail(404, "Not found.");
 }

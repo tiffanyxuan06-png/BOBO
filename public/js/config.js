@@ -71,6 +71,11 @@ export const config = {
     logArt: { meal: "bowl", water: "cup", rest: "moon" },
     reminderArt: { meal: "bowl", water: "cup", rest: "moon", sleep_winddown: "moon" },
     reminderEmote: 10,
+    hrvBandPct: 15, // Health: today's HRV within ±15% of the 7-day average reads "Within your usual range" (team picture, 4 Dec)
+    chart: { w: 120, h: 40, pad: 4 }, // Health: the HRV 7-day line's box (SVG units)
+    stars: 3, // every BOBO starts with three revives (PRD F10); the HP card shows this many star slots
+    logIcons: { meal: "wBowl", water: "wDrop", rest: "wBed", exercise: "wShoe" }, // Activity: Quick Log tile icons (assets.icons)
+    loggedMs: 1_500, // Activity: how long a Quick Log tile stays highlighted after a tap
     // Sticker packs (UI · WatchPacks / WatchPacks2): the face for great, good, okay, low, and the pack's icon.
     packEmotes: { everyday: [16, 18, 9, 23], party: [16, 20, 14, 2], cozy: [13, 12, 10, 6], honest: [1, 3, 28, 25] },
     packIcons: { everyday: 18, party: 16, cozy: 13, honest: 1 },

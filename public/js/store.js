@@ -195,14 +195,16 @@ export function createStore({
    * S7 / S15 reminder reply (prompt 4-A). The reminder leaves the phone AND the watch at once (one store),
    * then the server's answer (log, HP, quest) arrives through /api/me. A failure puts the reminder back.
    */
-  async function respondReminder(type, reply, minutes) {
+  // Your own one-time reminders (type "custom") are answered by id; the others by type.
+  async function respondReminder(type, reply, minutes, id = null) {
     const prev = state.model;
-    if (prev) state.model = { ...prev, reminders_due: prev.reminders_due.filter((r) => r.type !== type) };
+    const same = (r) => (type === "custom" ? r.type === "custom" && r.id === id : r.type === type);
+    if (prev) state.model = { ...prev, reminders_due: prev.reminders_due.filter((r) => !same(r)) };
     const logType = { meal: "meal", water: "water", rest: "rest", sleep_winddown: "sleep" }[type];
     if (reply === "done" && logType) react(logReaction(logType), { bounce: true });
     emit();
     try {
-      const r = await api.respondReminder(type, reply, minutes);
+      const r = type === "custom" ? await api.respondCustom(id, reply, minutes) : await api.respondReminder(type, reply, minutes);
       await refresh();
       return r;
     } catch (err) {
