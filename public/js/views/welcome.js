@@ -4,26 +4,24 @@ import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { petImage } from "./pet_figure.js";
 
-// S1: the AI notice is visible before anything else (App Flow Journey 1, step 1).
-// Layout from first_run_preview_v5 welcome(): centred, BOBO greeting (32), title, story, two chunky buttons.
-export function renderWelcome() {
-  return el("div", { class: "welcome" }, [
-    el("p", { class: "notice", role: "note" }, [
-      el("strong", {}, copy.welcome.disclosure),
-      copy.welcome.disclosureMore,
-    ]),
+// Canvas Main board (yj, 4 Dec 2026), value first: Sign in at the top right, BOBO waving, the tagline, one line on
+// what BOBO is, "Meet your BOBO" and "Try the demo first", and the AI notice (not a therapist, 18+) with
+// "Need help now?" in small type at the bottom. The notice is on the first screen, before any sign-up.
+export function renderWelcome({ openHelp } = {}) {
+  return el("div", { class: "welcome welcome-v2" }, [
+    el("a", { class: "btn btn-g welcome-signin", href: "/auth?mode=signin" }, copy.welcome.signIn),
     el("div", { class: "welcome-hero" }, petImage({ emote: 32 })),
-    el("h2", {}, copy.welcome.tagline),
-    el("p", { class: "welcome-story" }, copy.welcome.story),
-    el("p", {}, copy.welcome.intro),
+    el("h2", { class: "h" }, copy.welcome.tagline),
+    el("p", { class: "muted" }, copy.welcome.intro),
     el("div", { class: "actions" }, [
-      // Start → S25 tutorial (Part 1 mandatory, Part 2 skippable) → S26 sign-up (App Flow Journey 1).
-      el("a", { class: "btn primary", href: "/tutorial" }, "Start"),
-      el("a", { class: "btn", href: "/demo-login" }, copy.welcome.demo),
+      // Meet your BOBO → S25 tutorial (4 steps, Skip on each) → S26 sign-up → S2 stork (App Flow Journey 1).
+      el("a", { class: "btn primary", href: "/tutorial" }, copy.welcome.start),
+      el("a", { class: "btn btn-g", href: "/demo-login" }, copy.welcome.demo),
     ]),
-    el("p", { class: "center" }, [
-      copy.welcome.haveAccount,
-      el("a", { class: "link-btn", href: "/auth?mode=signin" }, copy.welcome.signIn),
+    el("p", { class: "welcome-notice", role: "note" }, [
+      copy.welcome.disclosure,
+      " ",
+      el("button", { class: "link-btn", type: "button", onclick: () => openHelp?.() }, copy.welcome.helpNow),
     ]),
   ]);
 }

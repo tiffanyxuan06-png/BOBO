@@ -23,7 +23,7 @@ import { renderBody } from "./views/body.js";
 import { renderReport } from "./views/report.js";
 import { renderFaint } from "./views/faint.js";
 import { renderDeath, renderMemorial } from "./views/memorial.js";
-import { faintBannerTo, homeRedirect } from "./memorial_rules.js";
+import { deathSeen, faintBannerTo, homeRedirect } from "./memorial_rules.js";
 import { renderCareCircle, renderNudgeInbox } from "./views/care_circle.js";
 import { createNudgePoller } from "./nudges.js";
 import { hugToast } from "./friends_rules.js";
@@ -51,6 +51,8 @@ const store = createStore({ api });
 const els = {
   title: document.getElementById("page-title"),
   back: document.getElementById("back-btn"),
+  gear: document.getElementById("gear-link"),
+  add: document.getElementById("add-link"),
   view: document.getElementById("view"),
   tabbar: document.getElementById("tabbar"),
   demoBadge: document.getElementById("demo-badge"),
@@ -93,7 +95,7 @@ store.subscribe((s) => {
   // 4-C (App Flow §4, Journey 6): on Home, a dead BOBO → S21b; a fainted one → S21 once per app open.
   // Never in quiet hours (PRD F14). Home itself shows a calm note then.
   if (state.user && s.model && location.pathname === "/home") {
-    const to = homeRedirect(s.model) ?? faintBannerTo(s.model, { shownThisVisit: faintShownThisVisit });
+    const to = homeRedirect(s.model, deathSeen(state.user.id)) ?? faintBannerTo(s.model, { shownThisVisit: faintShownThisVisit });
     if (to === "/body/faint") faintShownThisVisit = true;
     if (to) queueMicrotask(() => navigate(to, { replace: to === "/death" }));
   }
@@ -102,6 +104,10 @@ store.subscribe((s) => {
   // Silent colour unlock → a dot on the Home avatar and Settings › Look (D21: no sound); drawn by those views.
   // BOBO's own reduced-motion setting, on top of the phone's (CSS handles both).
   document.documentElement.dataset.reducedMotion = String(!!s.model?.settings.reduced_motion);
+  document.documentElement.dataset.sfx = String(s.model?.settings.sfx_on !== false); // stork wing sound (stork_opening.js)
+  // Settings › Sound & motion, saved on the account (PATCH /api/settings): petals hide through CSS, haptics gate buzz().
+  document.documentElement.dataset.petals = String(s.model?.settings.petals_on !== false);
+  document.documentElement.dataset.haptics = String(s.model?.settings.haptics_on !== false);
   // The lazy nightly demo reset ran (App Flow §4): say so once per reset.
   if (!s.model?.demo_refreshed) demoRefreshShown = false;
   else if (!demoRefreshShown) {
@@ -168,7 +174,14 @@ function signedOut() {
   navigate("/welcome", { replace: true });
 }
 
-const ctx = { state, api, store, navigate, afterSignIn, onLeave, toast, signOutBlock, signedOut };
+const ctx = { state, api, store, navigate, afterSignIn, onLeave, toast, signOutBlock, signedOut, openHelp };
+
+// Haptics: a little buzz when a button, link-button, chip or switch is tapped, if the account has it on
+// (Android; iPhone Safari has no vibrate).
+document.addEventListener("click", (event) => {
+  if (document.documentElement.dataset.haptics === "false") return;
+  if (event.target.closest?.("button, a.btn, .chip, [role=switch]")) navigator.vibrate?.(10);
+}, { capture: true });
 
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href]");
@@ -240,6 +253,9 @@ function paint(screen, content, focus) {
 
   els.back.hidden = !screen.back;
   if (screen.back) els.back.dataset.to = screen.back;
+  els.gear.hidden = !screen.gear;
+  els.add.hidden = !screen.add;
+  els.add.setAttribute("aria-label", copy.careCircle.addFriend);
 
   els.demoBadge.hidden = !(state.user && state.is_demo);
   els.demoPanel.hidden = !showDemoPanel(state);
@@ -258,7 +274,7 @@ function paint(screen, content, focus) {
 function buildView(route, params = {}) {
   switch (route.view) {
     case "welcome":
-      return renderWelcome();
+      return renderWelcome(ctx);
     case "demoLogin":
       return renderDemoLogin(ctx);
     case "auth":

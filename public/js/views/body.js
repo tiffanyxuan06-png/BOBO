@@ -209,19 +209,20 @@ export function renderBody({ api, store, state, onLeave, toast }) {
     loadRange(r);
   }
 
-  async function loadRange(r) {
+  async function loadRange(r, date, focusId) {
     const mine = ++asked;
     root.setAttribute("aria-busy", "true");
     root.replaceChildren(el("p", { class: "status", role: "status" }, text.loading));
     try {
-      const data = await api.bodyRange(r);
+      const data = await api.bodyRange(r, date);
       if (mine !== asked) return;
       root.replaceChildren(...rangeView(data).filter(Boolean));
+      if (focusId) root.querySelector(`#${focusId}`)?.focus({ preventScroll: true });
     } catch {
       if (mine !== asked) return;
       root.replaceChildren(el("div", { class: "status", role: "alert" }, [
         el("p", {}, text.error),
-        el("button", { class: "btn", type: "button", onclick: () => loadRange(r) }, copy.errors.retry),
+        el("button", { class: "btn", type: "button", onclick: () => loadRange(r, date) }, copy.errors.retry),
       ]));
     } finally {
       if (mine === asked) root.removeAttribute("aria-busy");
@@ -281,8 +282,17 @@ export function renderBody({ api, store, state, onLeave, toast }) {
       ]);
     }
 
+    // ‹ › step one span (7 or 30 days); never past today, never more than bodyRangeBackDays back.
+    const step = days.length;
+    const go = (n) => { const to = shiftDay(data.date, n * step); loadRange(data.range, to > data.today ? data.today : to, n < 0 ? "day-prev" : "day-next"); };
+    const nav = el("nav", { class: "day-nav", "aria-label": rangeText.spans[data.range] }, [
+      el("button", { class: "ib", type: "button", id: "day-prev", "aria-label": rangeText.earlier[data.range], disabled: shiftDay(data.date, -step) < shiftDay(data.today, -config.bodyRangeBackDays), onclick: () => go(-1) }, el("span", { "aria-hidden": "true" }, text.previous)),
+      el("p", { class: "day-title range-title", "aria-live": "polite" }, rangeText.span(days[0].date, days.at(-1).date)),
+      el("button", { class: "ib", type: "button", id: "day-next", "aria-label": rangeText.later[data.range], disabled: data.date >= data.today, onclick: () => go(1) }, el("span", { "aria-hidden": "true" }, text.next)),
+    ]);
+
     return [
-      el("p", { class: "day-title range-title" }, rangeText.span(days[0].date, days.at(-1).date)),
+      nav,
       caredCard,
       feltCard,
       sleepCard ?? null,

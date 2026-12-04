@@ -36,11 +36,13 @@ export const config = {
   // UI/UX sync (3 Dec)
   undoMs: 10_000, // S6: the server takes a log back for 10 s
   bodyRanges: ["day", "week", "month"], // S16 tabs (UI · C34)
+  bodyRangeBackDays: 90, // how far ‹ can step back on Week / Month (canvas BodyWeek arrows, yj 4 Dec)
   memorialScene: { petals: 4, petalGapS: 1.4, flowerSlots: 64, lawn: { spots: [{ x: 32, y: 85 }, { x: 43, y: 85 }, { x: 57, y: 85 }, { x: 67, y: 85 }, { x: 27, y: 92 }, { x: 39, y: 92 }, { x: 61, y: 92 }, { x: 72, y: 92 }], shiftX: [0, 5, -5, 2.5, -2.5, 7, -7, 0], shiftY: [0, 2, 1, 3, 0.5, 2.5, 1.5, 3.5] }, leftByShown: 7 }, // S22: falling petals, sent flowers on the open lawn below the stone (% of the scene), flowers drawn in Left by friends
   hourChart: { height: 90, min: 6 }, // S16 Day: stress through the day, one bar an hour (px)
   recapHoldMs: 300, // S13: a press longer than this is a hold (pause), not a tap
   logWhen: [0, 30, 60, 180], // S6 "When": minutes ago (the server accepts up to 72 h)
   recapSlideMs: 5000, // S13: each slide plays this long
+  recapEmotes: { week: 16, proud: 20 }, // canvas Recap board: party hat on the first slide, heart eyes on the last
   friendSpots: 8, // S18: Care Circle size
   quietDays: [1, 2, 3, 4, 5, 6, 0], // S14b: Mon first; 0 = Sunday on the server
   watchTickMs: 30_000, // S15: watch face refresh

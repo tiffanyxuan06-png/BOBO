@@ -744,3 +744,385 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
 /* S2 end frame: "Your life grows a little life." sits in the sky above BOBO (the other story lines are unchanged). */
 .stork-sky-line { position: absolute; top: 24%; right: var(--space-5); left: var(--space-5); z-index: 2; margin: 0; color: var(--color-canvas-ink); font-family: var(--font-heading); font-size: var(--text-24); text-align: center; animation: stork-fade 0.8s ease both; }
 .stork-sky-line[hidden] { display: none; }
+
+/* After a death (yj, 4 Dec 2026): "Welcome a new BOBO" is peach so it stands apart from the white mood buttons;
+   the watch shows a reminder to welcome one on the phone (no tabs, no buttons). */
+.btn.welcome-btn {
+  border-color: var(--color-canvas-ink);
+  background: var(--color-peach);
+  color: var(--color-canvas-ink);
+}
+.watch .watch-rests {
+  display: grid;
+  justify-items: center;
+  gap: var(--gap-10);
+  text-align: center;
+}
+.watch-rests p { margin: 0; }
+.watch-rests-ask { font-weight: 800; }
+
+/* ---------- Canvas Profile board (yj, 4 Dec 2026): peach head card with four numbers, BOBO card, mood faces ---------- */
+.gear-link { margin-left: 0; border: var(--outline); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); }
+.gear-link svg { width: var(--size-20); height: var(--size-20); fill: currentColor; stroke: none; }
+.px-icon { display: block; width: var(--size-20); height: var(--size-20); fill: currentColor; flex: none; shape-rendering: crispEdges; }
+.profile { display: flex; flex-direction: column; gap: var(--space-4); }
+.profile > .card + .card, .profile > .card + .settings-link { margin-top: 0; }
+.profile-head.card { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap-14); background: linear-gradient(135deg, var(--color-cared-bg), var(--color-peach-2)); }
+.profile-who { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.profile-who .who { flex: 1; min-width: 0; }
+.profile-who .who .h { margin: 0; overflow-wrap: anywhere; }
+.profile-who .who .muted { margin: 0; color: var(--color-tile-text); overflow-wrap: anywhere; }
+.profile-who > .btn.chip { flex: none; width: auto; min-height: var(--tap); padding: 0 var(--space-4); }
+.profile-head .avatar { flex: none; width: var(--size-60); height: var(--size-60); background: var(--color-canvas-cream); }
+.profile-head .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-6); margin: 0; }
+.profile-head .stat { gap: var(--gap-2); padding: var(--space-2) var(--gap-3); border-width: var(--line-2); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-canvas-cream) 85%, transparent); }
+.profile-head .stat b { font-size: var(--text-20); line-height: 1; }
+.profile-head .stat span { font-size: var(--text-11); line-height: var(--leading-1_25); overflow-wrap: anywhere; }
+.bobo-card { display: flex; align-items: center; gap: var(--gap-14); }
+.bobo-card > .pet { flex: none; display: block; width: var(--size-96); height: var(--size-96); }
+.bobo-card > .pet .pet-img { width: 100%; height: 100%; }
+.bobo-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gap-6); }
+.bobo-card-text .h { margin: 0; font-size: var(--text-22); overflow-wrap: anywhere; }
+.bobo-card-text .h .muted { font-family: var(--font-body); font-size: var(--text-14); }
+.bobo-card-text .hint { margin: 0; font-size: var(--text-12); }
+.level-bar { display: block; height: var(--size-14); overflow: hidden; border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-6); background: var(--color-hp-track); }
+.level-bar > span { display: block; height: 100%; background: var(--color-hp); }
+.profile .week-moods { gap: var(--gap-3); }
+.profile .week-moods li { gap: var(--gap-3); }
+.profile .week-moods .hint { margin: 0; font-size: var(--text-11); }
+.profile .settings-link { justify-content: center; gap: var(--space-2); border-bottom: 0; }
+.profile .settings-link::after { content: none; }
+
+/* ---------- Canvas Me board: Settings rows with a 36 px coloured icon tile; group names above the cards ---------- */
+.settings { display: flex; flex-direction: column; gap: var(--space-4); }
+.set-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.set-group-name { margin: 0; padding-left: var(--gap-6); font-family: var(--font-pixel); font-size: var(--text-13); font-weight: 400; color: var(--color-muted); }
+.set-group .set-list.set-card { margin: 0; padding: 0; overflow: hidden; list-style: none; }
+.set-group .set-link { gap: var(--space-3); min-height: var(--size-60); padding: 0 var(--space-4); }
+.set-group .set-link > b { font-size: var(--text-15); font-weight: 700; overflow-wrap: anywhere; }
+.set-group .set-value { color: var(--color-muted); font-weight: 700; font-size: var(--text-13); }
+.set-icon { display: grid; place-items: center; flex: none; width: var(--size-36); height: var(--size-36); border-radius: var(--radius-sm); }
+.set-icon img { width: auto; height: var(--size-19); image-rendering: pixelated; }
+.tone-water { background: var(--color-tile-water); color: var(--color-tile-water-ink); }
+.tone-meal { background: var(--color-tile-meal); color: var(--color-tile-meal-ink); }
+.tone-rest { background: var(--color-tile-rest); color: var(--color-tile-rest-ink); }
+.tone-rose { background: var(--color-flower-3); color: var(--color-rose-ink); }
+.tone-calm { background: var(--color-calm-bg); color: var(--color-tile-done); }
+.tone-busy { background: var(--color-busy-bg); color: var(--color-busy-ink); }
+.settings .btn.danger { border: 0; background: transparent; box-shadow: none; color: var(--color-canvas-help); }
+.profile .blob-empty.blob-sm { border-radius: var(--radius-8); }
+.profile .code .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.profile code.friend-code { padding: 0; background: transparent; color: var(--text); font-family: var(--font-pixel); font-size: var(--text-22); letter-spacing: var(--track-2px); overflow-wrap: anywhere; }
+.profile .code .row > .btn { flex: none; width: auto; min-height: var(--tap); padding: 0 var(--space-4); }
+/* Settings › Sound & motion › Falling petals off (account setting petals_on, set on <html> by app.js): the memorial's petals are not drawn. */
+:root[data-petals="false"] .mg-petal { display: none; }
+.set-sound .stork-again { margin-top: var(--space-4); }
+
+/* ---------- Canvas Intro board (yj, 4 Dec 2026): Sound chip top left, Skip top right, story card at the top,
+   "Name your BOBO" + "or tap anywhere" at the bottom ---------- */
+.view .stork-sound, .view .stork-skip { position: absolute; top: var(--space-3); z-index: 3; width: auto; min-width: 0; min-height: var(--tap); padding: 0 var(--space-4); background: color-mix(in srgb, var(--color-surface) 90%, transparent); }
+.view .stork-sound, .view .stork-sound[aria-pressed="true"] { left: var(--space-3); right: auto; color: var(--color-canvas-ink); }
+.view .stork-skip { right: var(--space-3); }
+.stork-caption { top: calc(var(--space-3) + var(--tap) + var(--space-3)); right: var(--space-5); bottom: auto; left: var(--space-5); display: grid; place-items: center; align-content: center; gap: var(--gap-6); min-height: var(--size-96); padding: var(--gap-14); border-width: var(--line-3); background: color-mix(in srgb, var(--color-canvas-cream) 94%, transparent); font-family: var(--font-pixel); font-size: var(--text-20); font-weight: 400; line-height: 1.3; opacity: 1; animation: stork-fade 0.5s ease both; }
+.stork-caption[hidden] { display: none; }
+.stork-end-card h2 { margin: 0; font-size: var(--text-30); }
+.stork-end-card p { margin: 0; font-family: var(--font-body); font-size: var(--text-15); }
+.stork-end { bottom: var(--space-6); gap: var(--gap-6); }
+.stork-end .btn.primary { width: 100%; }
+.stork-end .hint { margin: 0; color: var(--color-canvas-ink); }
+.stork-stage:has(.stork-end:not([hidden])) { cursor: pointer; }
+/* The tutorial replay keeps its "demo" label: centred under the chips, with the story card a little lower. */
+.tutorial .tutorial-opening-label { top: calc(var(--space-3) + var(--tap) + var(--space-2)); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.tutorial .stork-caption { top: calc(var(--space-3) + var(--tap) + var(--space-2) + var(--size-48)); }
+
+/* ---------- Canvas onboarding (yj, 4 Dec 2026): Main (Welcome), Onboard1–4, sign-up as step 4, NameBobo ---------- */
+.welcome-v2 { position: relative; min-height: 100%; justify-content: center; gap: var(--space-3); padding-top: var(--size-48); }
+.welcome-v2 .welcome-signin { position: absolute; top: 0; right: 0; width: auto; min-height: var(--tap); padding: 0 var(--space-3); }
+.welcome-v2 h2 { max-width: var(--size-300); margin: 0; font-size: var(--text-30); line-height: 1.15; }
+.welcome-v2 > p.muted { max-width: var(--size-320); margin: 0; color: var(--text); font-size: var(--text-15); line-height: 1.45; }
+.welcome-v2 .actions { margin: var(--space-4) 0 0; }
+.welcome-v2 .actions .btn-g { min-height: var(--tap); }
+.welcome-v2 .welcome-notice { max-width: var(--size-320); margin: var(--space-2) 0 0; color: var(--color-muted); font-size: var(--text-12); line-height: 1.4; }
+.welcome-v2 .welcome-notice .link-btn { display: inline-flex; align-items: center; vertical-align: middle; min-height: var(--tap); padding: 0 var(--gap-3); font-size: inherit; text-decoration: underline; }
+
+.tut-progress { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-6); min-width: 0; }
+.tut-progress span { height: var(--gap-6); border-radius: var(--radius-pill); background: var(--color-canvas-track); }
+.tut-progress span.on { background: var(--color-canvas-rust); }
+.tutorial-top { gap: var(--space-3); min-height: var(--tap); }
+.tutorial-top .btn-g { flex: none; width: auto; min-height: var(--tap); padding: 0 var(--space-2); }
+.tutorial { min-height: 100%; grid-template-rows: auto 1fr auto; }
+.tutorial .tutorial-scene:not(.tut-meet) { justify-items: stretch; align-content: start; gap: var(--space-3); text-align: left; }
+.tutorial .tutorial-scene h2 { margin: 0; font-size: var(--text-30); line-height: 1.2; }
+.tutorial .tutorial-scene > p.muted { margin: 0; }
+.tut-meet { align-content: start; justify-items: start; text-align: left; }
+.tut-meet h2.h.muted { color: var(--color-muted); font-size: var(--text-20); }
+.tut-meet .tut-say { margin: 0; font-size: var(--text-24); line-height: 1.4; }
+.tut-hero { justify-self: center; align-self: center; margin-top: var(--space-6); }
+.tut-actions { display: flex; flex-direction: row; gap: var(--space-3); }
+.tut-actions .btn.primary { flex: 1; }
+.tut-back { flex: none; width: var(--size-56); min-height: var(--size-56); padding: 0; font-size: var(--text-24); }
+.tut-energy { display: flex; align-items: center; gap: var(--space-3); }
+.tut-energy > .pet { flex: none; width: var(--size-56); height: var(--size-56); }
+.tut-energy > .pet .pet-img { width: 100%; height: 100%; }
+.tut-energy-text { flex: 1; min-width: 0; display: grid; gap: var(--gap-6); }
+.tut-energy-text .row { display: flex; justify-content: space-between; align-items: baseline; margin: 0; }
+.tut-gains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tut-gains li { display: grid; gap: var(--gap-3); padding: var(--space-3); border-radius: var(--radius-bar); background: var(--color-tile-meal); }
+.tut-gains li[data-type="water"] { background: var(--color-tile-water); }
+.tut-gains li[data-type="rest"] { background: var(--color-tile-rest); }
+.tut-gains .hint { margin: 0; }
+.try-it { background: var(--color-noticed); }
+.try-it .row { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); text-align: left; }
+.try-it .lbl { font-size: var(--text-12); }
+.try-it .try-q { font-weight: 800; }
+.tut-note { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-noticed); font-size: var(--text-13); }
+.tut-note .tile-icon { flex: none; }
+.tut-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); margin: 0; padding: 0; border: 0; }
+.tut-mood { display: grid; justify-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-family: var(--font-pixel); font-size: var(--text-13); cursor: pointer; }
+.tut-mood .blob { width: var(--size-96); height: var(--size-96); border-radius: var(--radius-sm); }
+.tut-mood .blob .pet-img { width: 80%; height: 80%; }
+.tut-mood[aria-pressed="true"] .blob { outline: var(--line-3) solid var(--color-ring-soft); outline-offset: var(--gap-2); }
+.tut-mood[aria-pressed="true"] .tut-mood-name { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-canvas-rust); color: var(--color-white); }
+
+.auth { display: grid; gap: var(--space-3); }
+.auth > h2 { margin: 0; font-size: var(--text-30); }
+.auth > p.muted { margin: 0; }
+.auth-checks { display: grid; gap: var(--space-2); }
+.auth-checks .field { margin: 0; }
+.auth-switch { margin: 0; text-align: center; font-size: var(--text-13); }
+.auth-switch .link-btn { min-height: var(--tap); text-decoration: underline; }
+
+.stork-name { gap: var(--space-3); }
+.stork-name > .pet { margin-top: var(--space-4); }
+.stork-name > h2 { margin: 0; font-size: var(--text-24); }
+.stork-name > p.muted { margin: 0; }
+.stork-name .name-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stork-name .name-chips .chip { width: 100%; min-height: var(--tap); padding: 0 var(--gap-6); }
+.auth-checks { gap: 0; padding: var(--gap-6) var(--space-3); }
+.auth-checks .field + .field { border-top: var(--line-1) dashed var(--color-line-dash); }
+.auth-checks .check { align-items: center; min-height: var(--tap); padding: var(--space-2) 0; border: 0; background: transparent; }
+.auth-checks .check:has(input[aria-invalid="true"]) { color: var(--danger); }
+.auth-checks .hint { margin: 0 0 var(--space-2) calc(var(--size-20) + var(--space-3)); }
+
+/* ---------- Canvas Watch boards (yj, 4 Dec 2026): stress gauge, "Stress is rising" + Breathe, Dial page ---------- */
+.watch .watch-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.watch .watch-tab { font-size: var(--text-11); }
+.watch-gauge { display: grid; gap: var(--gap-3); width: 100%; }
+.gauge-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap-2); }
+.gauge-bar span { height: var(--gap-6); border-radius: var(--radius-pill); opacity: 0.45; }
+.gauge-bar span.on { opacity: 1; outline: var(--line-2) solid var(--color-canvas-night-text); }
+.gauge-bar .lv-relaxed { background: var(--color-level-relaxed); }
+.gauge-bar .lv-calm { background: var(--color-level-calm); }
+.gauge-bar .lv-steady { background: var(--color-level-steady); }
+.gauge-bar .lv-busy { background: var(--color-level-busy); }
+.gauge-bar .lv-high { background: var(--color-level-high); }
+.watch-alert { display: grid; gap: var(--gap-3); padding: var(--space-2); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-level-high) 25%, transparent); }
+.watch-alert p { margin: 0; }
+.watch-alert-title { font-family: var(--font-pixel); font-size: var(--text-15); }
+.watch-breathe { display: grid; justify-items: center; gap: var(--gap-5); text-align: center; }
+.watch-breathe p { margin: 0; }
+.watch-dial { display: grid; gap: var(--gap-5); }
+.watch-dial p { margin: 0; }
+.dial-date { color: var(--color-peach); font-size: var(--text-12); font-weight: 800; text-align: right; }
+.dial-time { font-family: var(--font-pixel); font-size: var(--text-40); line-height: 1; text-align: right; }
+.dial-card { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: var(--line-2) solid var(--color-peach); border-radius: var(--radius-sm); }
+.dial-card > .pet { flex: none; width: var(--size-32); height: var(--size-32); }
+.dial-card > .pet .pet-img { width: 100%; height: 100%; }
+.dial-card > div { flex: 1; min-width: 0; display: grid; gap: var(--gap-3); font-size: var(--text-12); }
+.dial-circles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.dial-circle { display: grid; place-items: center; aspect-ratio: 1; border: var(--line-2) solid var(--color-peach); border-radius: var(--radius-pill); font-size: var(--text-12); font-weight: 800; }
+
+/* Rest mode (canvas SetRest, yj 4 Dec 2026): sleepy BOBO, centred question, radio rows in one card. */
+.rest-mode .intro { display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+.rest-mode .intro .pet { width: var(--size-96); height: var(--size-96); }
+.rest-mode .intro .h { margin: 0; }
+.rest-mode .intro p { margin: 0; color: var(--color-muted); }
+.rest-mode fieldset.set-card { padding: var(--space-3) var(--space-4); }
+.rest-mode .choice { margin: 0; border-top: var(--line-1) dashed var(--color-line); }
+.rest-mode .choice:first-of-type { border-top: 0; }
+.rest-mode .choice label { grid-template-columns: auto 1fr; column-gap: var(--space-3); row-gap: 0; align-items: center; padding: var(--space-3) 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.rest-mode .choice label::before { content: ""; grid-row: span 2; width: var(--size-20); height: var(--size-20); border: var(--line-2) solid var(--color-ink); border-radius: 50%; background: var(--surface); }
+.rest-mode .choice input:checked + label { background: transparent; box-shadow: none; }
+.rest-mode .choice input:checked + label::before { background: radial-gradient(circle, var(--color-canvas-rust) 45%, var(--surface) 50%); }
+.rest-mode .form > .hint { text-align: center; }
+/* Look (canvas SetLook, yj 4 Dec 2026): big preview card, round swatches, Save look. */
+.look-preview.card { display: grid; place-items: center; min-height: var(--size-176); margin-bottom: var(--space-4); background: radial-gradient(circle, var(--surface) 30%, var(--color-peach-2) 100%); }
+.look-swatches .look-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.look-swatches .colour-option input { position: absolute; opacity: 0; width: var(--size-1); height: var(--size-1); }
+.look-swatches .colour-option label { display: grid; place-items: center; width: var(--size-48); height: var(--size-48); border: var(--line-2) solid var(--color-ink); border-radius: 50%; background: var(--surface); overflow: hidden; cursor: pointer; }
+.look-swatches .colour-option label .pet-img { width: var(--size-36); height: var(--size-36); }
+.look-swatches .colour-option input:checked + label { outline: var(--line-3) solid var(--color-canvas-rust); outline-offset: var(--gap-2); }
+.look-swatches .colour-option input:focus-visible + label { outline: var(--line-3) solid var(--color-secondary); outline-offset: var(--gap-2); }
+.colours .form > .btn { width: 100%; }
+.look-swatches .look-row { grid-column: 1 / -1; width: 100%; }
+.look-swatches .colour-option label .pet { width: 100%; height: 100%; place-items: center; }
+
+/* Memories (canvas Memories board, yj 4 Dec 2026): search with a magnifier, mood-coloured chips, mood tiles, arrow circles. */
+.memory-search { position: relative; }
+.memory-search .px-icon { position: absolute; left: var(--space-3); top: 50%; width: var(--size-14); height: var(--size-14); transform: translateY(-50%); pointer-events: none; }
+.memory-search input { padding-left: calc(var(--space-3) * 2 + var(--size-14)); border-radius: var(--radius-pill); }
+.memories .chips .chip { min-height: var(--tap); padding: 0 var(--space-3); font-size: var(--text-14); }
+.memories .chips .chip[data-mood="happy"] { background: color-mix(in srgb, var(--color-blob-happy) 45%, var(--surface)); }
+.memories .chips .chip[data-mood="calm"] { background: color-mix(in srgb, var(--color-blob-calm) 45%, var(--surface)); }
+.memories .chips .chip[data-mood="tired"] { background: color-mix(in srgb, var(--color-blob-tired) 45%, var(--surface)); }
+.memories .chips .chip[data-mood="stressed"] { background: color-mix(in srgb, var(--color-blob-stressed) 45%, var(--surface)); }
+.memories .chips .chip[data-mood="sad"] { background: color-mix(in srgb, var(--color-blob-sad) 45%, var(--surface)); }
+.memories .chips .chip[data-mood="angry"] { background: color-mix(in srgb, var(--color-blob-angry) 45%, var(--surface)); }
+.memories .chips .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--surface); }
+.memory-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); }
+.memory-list-head .set-head { margin: 0; }
+.memory-list-head .muted { font-size: var(--text-12); }
+.memory-item .memory-tile.blob { width: var(--size-48); height: var(--size-48); }
+.memory-item .memory-tile .pet, .memory-item .memory-tile .pet-img { width: var(--size-36); height: var(--size-36); margin: auto; }
+.memory-arrow { display: grid; place-items: center; flex: none; width: var(--size-28); height: var(--size-28); border-radius: 50%; background: var(--color-peach-2); color: var(--color-ink); font-weight: 800; }
+.list a.memory-item::after { content: none; }
+.memory-arrow { font-size: var(--text-15); line-height: 1; }
+
+/* Chat (canvas Chat board, yj 4 Dec 2026): Today divider, small quick-reply chips in one scrolling row, pill composer. */
+.chat-day { justify-self: center; align-self: center; list-style: none; color: var(--color-muted); font-size: var(--text-12); text-align: center; }
+.quick-replies { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--space-1); scrollbar-width: none; }
+.quick-replies .chip { flex: none; min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-14); box-shadow: var(--shadow-chip); }
+.chat-composer { align-items: end; }
+.chat-composer textarea { min-height: var(--tap); border-radius: var(--radius-card); resize: none; }
+.chat-composer .btn.primary { min-width: 0; min-height: var(--tap); border-radius: var(--radius-pill); }
+
+/* Body empty state: the three buttons had no space between them (button shift fix, 4 Dec 2026). */
+.body-tab .empty-state { display: grid; gap: var(--space-3); }
+.body-tab .empty-state > p { margin: 0; }
+
+/* Reminders preview (canvas SetReminders): BOBO + the line, then Done (rust) and Later side by side. */
+.reminder-preview { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); padding: var(--space-3); border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-card); background: var(--surface); }
+.reminder-preview-line { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.reminder-preview-line .pet, .reminder-preview-line .pet-img { width: var(--size-32); height: var(--size-32); }
+.reminder-preview .pill { display: grid; place-items: center; min-height: var(--size-36); border-color: var(--color-ink); border-radius: var(--radius-sm); font-size: var(--text-14); }
+.reminder-preview .pill-done { background: var(--color-canvas-rust); color: var(--surface); }
+/* Quiet hours (canvas SetQuiet): BOBO beside the intro, the energy note in a dashed box. */
+.quiet-intro { display: flex; align-items: center; gap: var(--space-3); }
+.quiet-intro .pet, .quiet-intro .pet-img { flex: none; width: var(--size-56); height: var(--size-56); }
+.quiet-intro .intro { margin: 0; }
+.quiet-note { padding: var(--space-3); border: var(--line-2) dashed var(--color-canvas-dash); border-radius: var(--radius-card); text-align: center; }
+.set-card > .add-reminder > :first-child { margin-top: 0; }
+/* Quiet hours days: at 360 px seven 44 px circles do not fit, so each chip fills its column (no overlap, still 44 px tall). */
+.day-chips .day-chip { width: 100%; min-width: 0; height: var(--tap); padding: 0; aspect-ratio: auto; }
+fieldset.set-card.look-swatches { padding: var(--space-3) var(--space-4) var(--space-4); }
+/* Password eye (canvas Onboard4): the field and a Show / Hide chip on one row. */
+.pw-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; }
+.pw-row .pw-eye { min-height: var(--tap); padding: 0 var(--space-3); }
+.chat-ai-note { margin: 0; color: var(--color-muted); font-size: var(--text-11); }
+/* Memories, round 2 (yj, 4 Dec 2026, from the HTML screenshot): search + filter row, All chip, big week card, flat rows. */
+.memory-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; }
+.memory-search-row .memory-search { margin: 0; }
+.memory-search input { min-height: var(--size-52); border: 0; background: var(--color-white); box-shadow: var(--shadow-chip); }
+.memory-filter { width: var(--size-52); height: var(--size-52); border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-chip); }
+.memory-filter .px-icon { width: var(--size-20); height: var(--size-20); }
+.memory-filter[aria-pressed="true"] { background: var(--color-ink); color: var(--surface); }
+.memory-ask { justify-self: start; max-width: 100%; overflow-wrap: anywhere; }
+.memories .chips .chip { border-radius: var(--radius-sm); }
+.memories .replay-banner.recap-card { position: relative; display: grid; align-content: start; gap: var(--space-2); min-height: var(--size-176); padding: var(--space-4); border: 0; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--color-peach-2), var(--color-honey)); overflow: hidden; }
+.memories .recap-card .pill { justify-self: start; }
+.memories .recap-card b { max-width: 60%; font-family: var(--font-heading); font-size: var(--text-24); line-height: 1.15; }
+.memories .recap-card .pet { position: absolute; right: var(--space-3); bottom: 0; width: var(--size-96); height: var(--size-96); }
+.memories .recap-card .pet .pet-img { width: 100%; height: 100%; }
+.recap-play { position: absolute; top: var(--space-4); right: var(--space-4); display: grid; place-items: center; width: var(--size-48); height: var(--size-48); border: var(--line-2) solid var(--color-ink); border-radius: 50%; background: var(--color-white); color: var(--color-canvas-rust); font-size: 0; box-shadow: var(--shadow-chip); }
+.recap-play::before { content: ""; border-left: var(--size-14) solid currentColor; border-top: var(--size-8) solid transparent; border-bottom: var(--size-8) solid transparent; margin-left: var(--gap-2); }
+.memories .list a.memory-item { padding: var(--space-3); border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-chip); }
+.memories .list { display: grid; gap: var(--space-3); padding: 0 0 var(--space-1); list-style: none; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.memory-item .memory-tile.blob { width: var(--size-56); height: var(--size-56); border: 0; box-shadow: none; border-radius: var(--radius-card); }
+.memory-item .memory-tile .pet { width: var(--size-36); height: var(--size-36); border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-6); background: var(--tile, var(--color-blob-default)); overflow: hidden; }
+.memories .mood-tag { font-size: var(--text-14); }
+.memory-item .memory-tile.blob-happy { --tile: var(--color-blob-happy); background: color-mix(in srgb, var(--color-blob-happy) 45%, var(--surface)); }
+.memory-item .memory-tile.blob-calm { --tile: var(--color-blob-calm); background: color-mix(in srgb, var(--color-blob-calm) 45%, var(--surface)); }
+.memory-item .memory-tile.blob-tired { --tile: var(--color-blob-tired); background: color-mix(in srgb, var(--color-blob-tired) 45%, var(--surface)); }
+.memory-item .memory-tile.blob-stressed { --tile: var(--color-blob-stressed); background: color-mix(in srgb, var(--color-blob-stressed) 45%, var(--surface)); }
+.memory-item .memory-tile.blob-sad { --tile: var(--color-blob-sad); background: color-mix(in srgb, var(--color-blob-sad) 45%, var(--surface)); }
+.memory-item .memory-tile.blob-angry { --tile: var(--color-blob-angry); background: color-mix(in srgb, var(--color-blob-angry) 45%, var(--surface)); }
+.memories .list > li { border: 0; }
+.memory-arrow { width: var(--size-36); height: var(--size-36); font-size: var(--text-20); }
+.memories .recap-card .pill { padding: var(--gap-2) var(--space-3); border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-sm); background: var(--color-white); font-family: var(--font-pixel); font-size: var(--text-12); box-shadow: var(--shadow-chip); }
+/* Chat, round 2 (yj, 4 Dec 2026: follow the HTML Chat board). Open header, soft bubbles, pill composer, round send. */
+.chat-header { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: var(--space-1) 0; }
+.chat-header .pet-small { width: var(--size-48); height: var(--size-48); }
+.chat-name { font-size: var(--text-22); }
+.chat-disclosure, .chat-ai-note { font-size: var(--text-12); font-weight: 600; color: var(--color-muted); }
+.chat-day { font-weight: 700; }
+.msg { border: 0; font-size: var(--text-15); font-weight: 400; padding: var(--space-3) var(--space-4); }
+.msg.bobo { border-radius: var(--size-22) var(--size-22) var(--size-22) var(--radius-6); background: var(--color-white); box-shadow: 0 var(--line-2) var(--space-2) color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.msg.user { border: 0; border-radius: var(--size-22) var(--size-22) var(--radius-6) var(--size-22); background: var(--color-canvas-rust); color: var(--color-white); }
+.msg.bobo[data-kind="backup"] { border: var(--line-2) dashed var(--color-ink); }
+.quick-replies .chip { min-height: var(--size-40); border: var(--line-2_5) solid var(--color-canvas-ink); border-radius: var(--radius-10); background: var(--surface); font-family: var(--font-pixel); font-size: var(--text-14); font-weight: 700; box-shadow: var(--shadow-chip); }
+.chat-composer { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: var(--gap-5) var(--gap-5) var(--gap-5) var(--space-5); border-radius: var(--radius-pill); background: var(--color-white); box-shadow: 0 var(--space-1) var(--space-4) color-mix(in srgb, var(--color-canvas-ink) 8%, transparent); }
+.chat-composer textarea { min-height: var(--tap); padding: var(--space-3) 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-weight: 600; resize: none; }
+.chat-composer textarea:focus-visible { outline: none; }
+.chat-composer:focus-within { outline: var(--line-3) solid var(--color-secondary); outline-offset: var(--gap-2); }
+.chat-composer .btn.chat-send { display: grid; place-items: center; width: var(--size-48); height: var(--size-48); min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--color-canvas-rust); color: var(--color-white); box-shadow: none; }
+.chat-send .px-icon { width: var(--size-20); height: var(--size-20); }
+.chat-composer .field-error { padding: 0 var(--space-3); }
+/* Quiet hours, round 2 (yj, 4 Dec 2026: follow the HTML SetQuiet board). From / Until as rows with a time chip on
+   the right; day chips are rounded squares in the pixel font. Targets stay 44 px tall (CLAUDE.md rule 11). */
+.set-quiet .intro, .quiet-intro .intro { font-size: var(--text-15); font-weight: 600; color: var(--text); }
+.set-quiet .time-pair { display: grid; grid-template-columns: 1fr; gap: 0; }
+.set-quiet .time-pair .field { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-58); margin: 0; border-top: var(--line-1) dashed var(--color-line); }
+.set-quiet .time-pair label { font-size: var(--text-15); font-weight: 800; }
+.set-quiet .time-pair input[type="time"] { width: auto; min-height: var(--tap); padding: 0 var(--space-3); border: var(--line-2_5) solid var(--color-canvas-ink); border-radius: var(--radius-10); background: var(--surface); box-shadow: var(--shadow-chip); font-family: var(--font-pixel); font-size: var(--text-14); font-weight: 700; }
+.set-quiet .day-chips .day-chip { border-width: var(--line-2_5); border-radius: var(--radius-10); font-family: var(--font-pixel); font-size: var(--text-14); box-shadow: var(--shadow-chip); }
+.set-quiet fieldset.field legend { font-size: var(--text-15); font-weight: 800; }
+.set-quiet .time-pair label { margin: 0; }
+.set-quiet .time-pair .field > * { margin-block: 0; }
+/* Friends (yj, 4 Dec 2026: follow the canvas Friends board). */
+.add-link { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: var(--line-2_5) solid var(--color-canvas-ink); border-radius: var(--radius-10); background: var(--color-canvas-rust); color: var(--color-white); box-shadow: var(--shadow-chip); }
+.add-link[hidden] { display: none; }
+.add-link svg { width: var(--size-20); height: var(--size-20); fill: currentColor; }
+.cc-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.cc-head h2 { margin: 0; }
+.care-circle .friend-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); }
+.care-circle .friend-card .friend-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; }
+.care-circle .friend-card .friend-actions .btn { width: 100%; min-height: var(--tap); }
+.care-circle .friend-card .friend-actions .btn:not(.hug-btn) { background: var(--color-peach-2); }
+.care-circle .friend-card .hug-btn { background: var(--color-canvas-rust); color: var(--color-white); }
+.vibe-chip { align-self: start; padding: var(--gap-2) var(--space-2); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-sm); background: var(--color-honey); font-family: var(--font-pixel); font-size: var(--text-12); white-space: nowrap; }
+.cc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); padding: var(--space-3) var(--space-4); border: var(--line-2) dashed var(--color-canvas-dash); border-radius: var(--size-24); color: var(--text); text-decoration: none; }
+.cc-row.cc-memorial { border-style: solid; border-color: var(--color-canvas-ink); background: var(--surface); box-shadow: var(--shadow-chip); }
+.cc-arrow { display: grid; place-items: center; flex: none; width: var(--size-28); height: var(--size-28); border-radius: 50%; background: var(--color-peach-2); font-weight: 800; }
+a.icon-btn.add-link:hover, a.icon-btn.add-link:focus-visible { background: var(--color-canvas-rust); color: var(--color-white); }
+
+/* ---------- Weekly recap: canvas Recap board (yj, 4 Dec 2026) ---------- */
+.recap { display: flex; flex-direction: column; gap: var(--space-3); min-height: 70vh; padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-lg); background: linear-gradient(180deg, var(--color-peach-2), var(--color-honey)); color: var(--text); }
+.recap .lbl { color: var(--color-canvas-rust); font-family: var(--font-pixel); }
+.recap .hint, .recap .muted { color: var(--color-muted); }
+.recap .h { margin: 0; font-family: var(--font-heading); font-size: var(--text-30); line-height: 1.15; }
+.recap-top { display: grid; gap: var(--space-3); }
+.recap-bars { gap: var(--gap-5); }
+.recap-bars li { height: var(--size-8); overflow: hidden; border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-4); background: color-mix(in srgb, var(--color-white) 70%, transparent); }
+.recap-bars li span { display: block; width: 0; height: 100%; background: var(--color-ink); }
+.recap-bars li.done span { width: 100%; }
+.recap-bars li.now span { animation: recap-fill var(--recap-ms) linear forwards; }
+.recap-bars.still li.now span { animation: none; width: 100%; }
+.recap-bars li.done, .recap-bars li.now { background: color-mix(in srgb, var(--color-white) 70%, transparent); }
+@keyframes recap-fill { from { width: 0; } to { width: 100%; } }
+.recap-row { display: flex; justify-content: space-between; }
+.recap-top .ib.recap-btn { display: grid; place-items: center; width: var(--tap); min-width: var(--tap); height: var(--tap); padding: 0; border: var(--line-3) solid var(--color-ink); border-radius: var(--radius-sm); background: var(--color-white); color: var(--color-ink); box-shadow: var(--shadow-chip); }
+.recap-btn .px-icon { width: var(--size-20); height: var(--size-20); }
+.recap-body { flex: 1; min-height: var(--size-320); }
+.recap-stage { justify-items: center; align-content: center; gap: var(--space-3); width: 100%; padding: 0 var(--space-2); box-sizing: border-box; }
+.recap-stage p { margin: 0; }
+.recap-stage .pet { width: var(--size-170); height: var(--size-170); }
+.recap-stage .pet .pet-img { width: 100%; height: 100%; }
+.recap-mood > .pet { width: var(--size-96); height: var(--size-96); }
+.recap .mood-strip { display: flex; justify-content: center; gap: var(--gap-5); list-style: none; margin: 0; padding: 0; }
+.recap .mood-strip li { display: grid; justify-items: center; gap: var(--gap-2); }
+.recap .mood-strip .blob, .recap .mood-strip .blob-empty { width: var(--size-36); height: var(--size-36); border-radius: var(--radius-8); }
+.recap .mood-strip .blob { border-width: var(--line-2); }
+.recap .mood-strip .blob .pet { width: 100%; height: 100%; }
+.recap .day-letter { font-size: var(--text-12); font-weight: 700; }
+.recap-memories { display: grid; gap: var(--space-2); width: 100%; list-style: none; margin: 0; padding: 0; }
+.recap-memories li.card { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); text-align: left; }
+.recap-memories .blob { width: var(--size-40); height: var(--size-40); border-radius: var(--radius-8); }
+.recap-memories .blob .pet { width: 100%; height: 100%; }
+.recap-memories strong, .recap-memories small { display: block; }
+.recap .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); width: 100%; list-style: none; margin: 0; padding: 0; }
+.recap .stat { display: grid; justify-items: center; padding: var(--space-2) var(--gap-2); border: var(--line-2_5) solid var(--color-ink); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-white) 85%, transparent); }
+.recap .stat b { font-family: var(--font-heading); font-size: var(--text-20); }
+.recap .stat span { color: var(--color-muted); font-size: var(--text-11); }
+.recap-end { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.recap-end .btn { min-height: var(--size-48); }
+.recap-how { margin: 0; text-align: center; }

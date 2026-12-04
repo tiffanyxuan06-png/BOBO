@@ -2,7 +2,7 @@
 import { FEEL_MS } from "./pet.js";
 
 // F12: "AI disclosure in onboarding, the chat header and when asked."
-export const CHAT_DISCLOSURE = "BOBO is an AI, not a therapist."; // PRD v3.3 C39 header; wording from the Chat canvas (yj, 3 Dec 2026)
+export const CHAT_DISCLOSURE = "BOBO's here to share a quiet moment."; // PRD v3.3 C39 header; warmer wording chosen by yj, 4 Dec 2026 (was "BOBO is an AI, not a therapist.")
 
 // Empty state (App Flow §4): "BOBO says hi and offers 3 quick replies".
 export const GREETING = "Hi! I'm here. How was your day?";

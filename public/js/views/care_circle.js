@@ -110,20 +110,20 @@ export function renderCareCircle({ api, store, toast, state }) {
   function friendCard(f) {
     const vibe = vibeOf(f.vibe);
     const offset = store.state.model?.clock_offset_ms ?? 0;
-    // Garden board (V8 board 2) info card + actions: Hug (rose), Want to talk?, Visit Memorial (cream).
+    // Canvas Friends board: Send a hug and Want to talk? side by side. The friend's Memorial is on their garden page.
     return el("li", { class: "friend-card" }, [
       petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? undefined, colour: f.colour ?? undefined, size: "small" }),
       el("div", { class: "friend-info" }, [
         el("p", { class: "friend-name" }, [
           el("a", { href: `/friends/${encodeURIComponent(f.username)}`, "aria-label": copy.careCircle.visitGardenLabel(f.username) }, [el("strong", {}, copy.careCircle.at(f.username)), copy.careCircle.visitGarden]),
         ]),
-        el("p", { class: "muted" }, [el("span", { "aria-hidden": "true" }, `${vibe.icon} `), vibe.word, copy.careCircle.separator, lastCheckInText(f.last_check_in, Date.now() + offset)]),
-        el("span", { class: "shared-tag" }, copy.careCircle.shared),
+        el("p", { class: "muted" }, lastCheckInText(f.last_check_in, Date.now() + offset)),
       ]),
+      // Canvas Friends board (yj, 4 Dec 2026): the mood weather sits in a chip on the right.
+      el("span", { class: "vibe-chip" }, [el("span", { "aria-hidden": "true" }, `${vibe.icon} `), vibe.word]),
       el("div", { class: "actions friend-actions" }, [
         el("button", { class: "btn hug-btn", type: "button", onclick: (e) => act(e.currentTarget, () => api.sendNudge(f.username, "hug"), copy.careCircle.hugSent) }, [pixelHeart(), copy.careCircle.hug]),
         el("button", { class: "btn", type: "button", onclick: (e) => act(e.currentTarget, () => api.sendNudge(f.username, "talk"), copy.careCircle.talkSent) }, [el("span", { "aria-hidden": "true" }, copy.careCircle.talkIcon), copy.careCircle.talk]),
-        el("a", { class: "btn memorial-btn", href: `/memorial?user=${encodeURIComponent(f.username)}` }, copy.careCircle.memorial),
       ]),
     ]);
   }
@@ -143,8 +143,6 @@ export function renderCareCircle({ api, store, toast, state }) {
       if (!store.state.model) return root.replaceChildren(loadStatus({ store, state }, draw));
     const nudges = store.state.model.nudges;
       list.replaceChildren(...[
-        // V8 pixel sub-line under the "Care Circle" title (count only, from the existing friends list).
-        el("p", { class: "cc-subline" }, copy.careCircle.count(v.friends.length, v.max)),
         // V8 letter: the newest waiting nudge opens S20 (existing inbox). Shows only the nudge line.
         nudges.length ? el("a", { class: "cc-letter", href: "/friends/nudge" }, [
           el("span", { class: "cc-letter-icon", "aria-hidden": "true" }),
@@ -155,12 +153,12 @@ export function renderCareCircle({ api, store, toast, state }) {
         v.friends.length ? islandStrip(v.friends) : null,
         el("p", { class: "cc-note" }, copy.careCircle.privacy),
         el("section", { "aria-labelledby": "friends-h" }, [
-          el("h2", { id: "friends-h" }, copy.careCircle.heading(v.friends.length, v.max)),
+          el("div", { class: "cc-head" }, [el("h2", { id: "friends-h" }, copy.careCircle.circle), el("span", { class: "muted" }, copy.careCircle.circleCount(v.friends.length, v.max))]),
           v.friends.length ? el("ul", { class: "list-plain" }, v.friends.map(friendCard)) : el("p", { class: "empty" }, copy.careCircle.empty),
         ]),
         v.outgoing.length ? el("p", { class: "muted" }, copy.careCircle.waiting(v.outgoing.map((o) => copy.careCircle.at(o.username)))) : null,
-        v.friends.length < v.max ? el("p", { class: "muted" }, copy.careCircle.openSpots(v.max - v.friends.length)) : null,
-        el("a", { class: "btn memorial-btn", href: "/memorial" }, copy.careCircle.ownMemorial),
+        v.friends.length < v.max ? el("a", { class: "cc-row cc-invite", href: "/friends?add=1" }, [el("span", {}, copy.careCircle.openSpots(v.max - v.friends.length)), el("span", { class: "cc-arrow", "aria-hidden": "true" }, copy.careCircle.rowArrow)]) : null,
+        el("a", { class: "cc-row cc-memorial", href: "/memorial" }, [el("b", {}, copy.careCircle.ownMemorial), el("span", { class: "cc-arrow", "aria-hidden": "true" }, copy.careCircle.rowArrow)]),
       ].filter(Boolean));
     } catch {
       list.replaceChildren(el("div", { class: "status", role: "alert" }, [el("p", {}, copy.careCircle.error), el("button", { class: "btn", type: "button", onclick: load }, copy.errors.retry)]));
@@ -171,8 +169,11 @@ export function renderCareCircle({ api, store, toast, state }) {
 
   list.replaceChildren(el("p", { class: "status", role: "status" }, copy.careCircle.loading));
   load();
+  // The "+" in the top bar (and the open-spots row) opens Add a friend with /friends?add=1; otherwise it stays folded.
+  const adding = new URLSearchParams(location.search).get("add") === "1";
+  if (adding) queueMicrotask(() => input.focus());
   root.append(
-    el("form", { class: "form friend-search", novalidate: true, onsubmit: search }, [
+    el("form", { class: "form friend-search", novalidate: true, onsubmit: search, hidden: !adding }, [
       el("div", { class: "field" }, [el("label", { for: "friend-search" }, copy.careCircle.searchLabel), input, searchError]),
       el("button", { class: "btn", type: "submit" }, copy.careCircle.search),
     ]),

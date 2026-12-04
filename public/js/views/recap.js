@@ -4,14 +4,19 @@
 // Data: GET /api/recap (own data only; never chat text, notes or a "missed" mark).
 import { config } from "../config.js";
 import { copy } from "../copy.js";
-import { el } from "../dom.js";
+import { assets } from "../assets.js";
+import { el, pxIcon } from "../dom.js";
+import { shortMemoryDate } from "../memory_rules.js";
 import { MOODS } from "../pet.js";
 import { downloadCard, drawReplayCard, loadFooterAssets } from "./card.js";
+import { petImage } from "./pet_figure.js";
 
 const t = copy.recap;
+const icon = (name) => pxIcon(assets.icons.viewBox, assets.icons[name]);
 
 export function renderRecap(ctx) {
   const { api, onLeave, navigate } = ctx;
+  const bobo = (emote, size = "small") => petImage({ emote, name: ctx.store?.state.model?.pet?.name, colour: ctx.store?.state.model?.pet?.colour, size, still: true });
   const root = el("div", { class: "recap" });
   let data = null;
   let index = 0;
@@ -56,10 +61,14 @@ export function renderRecap(ctx) {
 
   function draw(i) {
     const slides = data.slides;
-    const bars = el("ol", { class: "recap-bars", "aria-hidden": "true" }, slides.map((_, k) => el("li", { class: k < i || (k === i && ended) ? "done" : k === i ? "now" : "" })));
-    const pauseBtn = el("button", { class: "ib", type: "button", "aria-pressed": String(paused), onclick: () => { paused = !paused; draw(index); schedule(); } }, paused ? t.play : t.pause);
-    const close = el("button", { class: "ib", type: "button", "aria-label": t.close, onclick: () => navigate("/memories") }, t.closeIcon);
-    const stage = el("div", { class: "recap-stage", "aria-live": "polite" }, slide(slides[i]));
+    // Canvas Recap board (yj, 4 Dec 2026): ink-edged bars (the current one fills over the slide's time),
+    // Close and Pause as square pixel buttons, the slide in the middle, Save / Watch again always at the bottom.
+    const bars = el("ol", { class: "recap-bars", "aria-hidden": "true" }, slides.map((_, k) => el("li", { class: k < i || (k === i && ended) ? "done" : k === i ? "now" : "" }, el("span", {}))));
+    bars.style.setProperty("--recap-ms", `${config.recapSlideMs}ms`);
+    if (paused || still()) bars.classList.add("still");
+    const pauseBtn = el("button", { class: "ib recap-btn", type: "button", "aria-label": paused ? t.play : t.pause, "aria-pressed": String(paused), onclick: () => { paused = !paused; draw(index); schedule(); } }, icon(paused ? "play" : "pause"));
+    const close = el("button", { class: "ib recap-btn", type: "button", "aria-label": t.close, onclick: () => navigate("/memories") }, icon("close"));
+    const stage = el("div", { class: `recap-stage recap-${slides[i].kind}`, "aria-live": "polite" }, slide(slides[i]));
     // Tap zones: left half back, right half on (buttons, so a keyboard can use them too).
     // A tap moves; a hold (longer than config.recapHoldMs) only pauses, and letting go resumes without skipping.
     let downAt = 0;
@@ -76,39 +85,52 @@ export function renderRecap(ctx) {
       zone.addEventListener("pointercancel", () => { downAt = 0; schedule(); });
     }
     root.replaceChildren(...[
-      el("div", { class: "recap-top" }, [bars, el("div", { class: "row" }, [pauseBtn, close])]),
+      el("div", { class: "recap-top" }, [bars, el("div", { class: "recap-row" }, [close, pauseBtn])]),
       el("div", { class: "recap-body" }, [stage, ended ? null : back, ended ? null : next]),
-      ended
-        ? el("div", { class: "actions recap-end" }, [
-            el("button", { class: "btn primary", type: "button", onclick: save }, t.save),
-            el("button", { class: "btn", type: "button", onclick: () => show(0) }, t.again),
-          ])
-        : el("p", { class: "hint" }, t.howTo),
-    ].filter(Boolean));
+      el("div", { class: "recap-end" }, [
+        el("button", { class: "btn primary", type: "button", onclick: save }, t.save),
+        el("button", { class: "btn btn-s", type: "button", onclick: () => show(0) }, t.again),
+      ]),
+      el("p", { class: "hint recap-how" }, t.howTo),
+    ]);
   }
 
   function slide(s) {
     switch (s.kind) {
       case "week":
-        return [el("p", { class: "lbl" }, t.ready), el("h2", { class: "h" }, t.weekTitle), el("p", {}, t.range(s.start, s.end))];
-      case "mood":
+        return [bobo(config.recapEmotes.week, "large"), el("h2", { class: "h" }, t.weekTitle), el("p", { class: "muted" }, t.range(s.start, s.end))];
+      case "mood": {
+        const top = MOODS.find((m) => m.label === s.word);
         return [
           el("p", { class: "lbl" }, t.moodLabel),
           el("h2", { class: "h" }, s.word ? t.mostly(s.word) : t.noMood),
-          el("ol", { class: "mood-strip" }, s.strip.map((d) => el("li", { class: d.mood ? `mood-${d.mood}` : "empty", "aria-label": d.mood ? t.dayMood(d.date, moodWord(d.mood)) : t.dayNone(d.date) }, [
-            el("span", { "aria-hidden": "true" }, t.dayLetter(d.date)),
-            el("i", { "aria-hidden": "true" }, d.mood ? copy.profile.moodIcon[d.mood] : ""),
+          el("ol", { class: "mood-strip" }, s.strip.map((d) => el("li", { "aria-label": d.mood ? t.dayMood(d.date, moodWord(d.mood)) : t.dayNone(d.date) }, [
+            d.mood
+              ? el("span", { class: `blob blob-${d.mood}`, "aria-hidden": "true" }, bobo(moodEmote(d.mood)))
+              : el("span", { class: "blob-empty", "aria-hidden": "true" }),
+            el("span", { class: "day-letter", "aria-hidden": "true" }, t.dayLetter(d.date)),
           ]))),
-          el("p", {}, t.checked(s.days_checked)),
-        ];
+          el("p", { class: "muted" }, t.checked(s.days_checked)),
+          top ? bobo(top.emote, "large") : null,
+        ].filter(Boolean);
+      }
       case "memories":
         return [
           el("p", { class: "lbl" }, t.saved),
           el("h2", { class: "h" }, t.memories(s.count)),
-          s.titles.length ? el("ul", { class: "plain-list" }, s.titles.map((x) => el("li", {}, x))) : el("p", { class: "muted" }, t.noMemories),
+          (s.items ?? []).length
+            ? el("ul", { class: "recap-memories" }, s.items.map((m) => {
+                const mood = MOODS.find((x) => x.id === m.mood);
+                return el("li", { class: "card" }, [
+                  el("span", { class: `blob blob-${m.mood ?? "none"}`, "aria-hidden": "true" }, mood ? bobo(mood.emote) : null),
+                  el("span", {}, [el("strong", {}, m.title), el("small", { class: "hint" }, copy.memories.rowLine(shortMemoryDate(m.memory_date), mood ? { label: mood.label, source: m.mood_source === "ai" ? "ai" : "user" } : null))]),
+                ]);
+              }))
+            : el("p", { class: "muted" }, t.noMemories),
         ];
       case "proud":
         return [
+          bobo(config.recapEmotes.proud, "large"),
           el("h2", { class: "h" }, t.proud),
           el("ul", { class: "stats" }, [
             el("li", { class: "stat" }, [el("b", {}, String(s.checkins)), el("span", {}, t.checkins(s.checkins))]),
@@ -142,3 +164,4 @@ export function renderRecap(ctx) {
 }
 
 const moodWord = (id) => MOODS.find((m) => m.id === id)?.label ?? id;
+const moodEmote = (id) => MOODS.find((m) => m.id === id)?.emote ?? 18;

@@ -16,6 +16,7 @@ import { renderColours } from "../public/js/views/colours.js";
 import { renderMemories } from "../public/js/views/memories.js";
 import { renderDeath, renderMemorial } from "../public/js/views/memorial.js";
 import { renderStork } from "../public/js/views/stork.js";
+import { mountWatch } from "../public/js/views/watch.js";
 import { renderTutorial } from "../public/js/views/tutorial.js";
 import { openCrisisCard } from "../public/js/views/crisis.js";
 import { installDom, settle } from "./fake_dom";
@@ -164,6 +165,48 @@ describe("screens opened directly (empty store) show the account's own data", ()
   });
 });
 
+
+test("after a death, Home shows the calm rests card with Visit Memorial and Welcome a new BOBO (yj, 4 Dec 2026)", async () => {
+  at("/home");
+  const me: any = { ...ME, pet: null, last_pet: { name: "Kopi", status: "dead", memorial_id: 3 } };
+  const root: any = renderHome(context({ me: async () => me }));
+  await settle();
+  expect(root.querySelector(".rests-card h2").textContent).toBe("Kopi rests in your Memorial.");
+  expect(root.querySelectorAll(".rests-card a").map((a: any) => a.getAttribute("href"))).toEqual(["/memorial", "/stork?new=1"]);
+});
+
+test("after a death the watch reminds the person to welcome a new BOBO on the phone, with no buttons", async () => {
+  at("/home");
+  const dead: any = { ...ME, pet: null, last_pet: { name: "Kopi", status: "dead", memorial_id: 3 } };
+  const ctx = context({ me: async () => dead });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  expect(box.querySelector(".watch-rests").textContent).toContain("Kopi rests in your Memorial.");
+  expect(box.querySelector(".watch-rests").textContent).toContain("Welcome a new BOBO on your phone");
+  expect(box.querySelectorAll("button").length).toBe(0);
+  stop();
+});
+test("canvas B6: busy stress shows Stress is rising with Breathe with BOBO, and the Dial page shows the complication", async () => {
+  at("/home");
+  const ctx = context({ watch: async () => ({ stress: { level: "busy", hrv: 24 }, level: 2, steps: 4210 }) });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  expect(box.querySelector(".watch-alert").textContent).toContain("Stress is rising");
+  expect(box.querySelectorAll(".gauge-bar span").length).toBe(5);
+  const breathe = box.querySelectorAll(".watch-alert button")[0];
+  expect(breathe.textContent).toBe("Breathe with BOBO");
+  await breathe.fire("click");
+  await settle();
+  expect(box.querySelector(".watch-breathe")).not.toBeNull();
+  const dial = box.querySelectorAll("button").find((b: any) => b.textContent === "Dial");
+  await dial.fire("click");
+  await settle();
+  expect(box.querySelector(".watch-dial")).not.toBeNull();
+  stop();
+});
 test("B15: on Home, Not yet keeps its follow-up question while the store updates, and Close ends it", async () => {
   at("/home");
   const due = { type: "meal", text: "🍙 Have you eaten yet?", slot: "12:30" };
@@ -232,6 +275,14 @@ test("S2 stork opening: reduced motion shows the still last frame with both stor
   expect(root.querySelector(".stork-story").hidden).toBe(false);
   expect(root.querySelector(".stork-bird").hidden).toBe(true);
   expect(root.querySelector(".stork-box").src).toBe("/img/stork/box_open.png");
+  // Canvas Intro board: "Meet Your BOBO" card, "Name your BOBO" + "or tap anywhere", and a Sound chip.
+  expect(root.querySelector(".stork-end-card h2").textContent).toBe("Meet Your BOBO");
+  expect(root.querySelector(".stork-end .btn.primary").textContent).toBe("Name your BOBO");
+  const sound = root.querySelector(".stork-sound");
+  expect(sound.getAttribute("aria-pressed")).toBe("true");
+  await sound.fire("click");
+  expect(sound.getAttribute("aria-pressed")).toBe("false");
+  expect(sound.textContent).toBe("Sound off");
 });
 test("S25 replay from Settings: a signed-in user sees the stork opening first, then Continue starts step 1", async () => {
   at("/tutorial");

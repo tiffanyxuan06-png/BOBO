@@ -230,6 +230,16 @@ describe("settings allow-list additions (C47–C51, C53)", () => {
     expect((await call("PATCH", "/api/settings", { watch_pack: "gold" }, u.cookie)).status).toBe(400);
   });
 
+  test("Haptics and Falling petals are account settings (yj, 4 Dec 2026): on by default, saved, bad values are 400", async () => {
+    const u = await newUser();
+    expect((await call("GET", "/api/me", undefined, u.cookie)).body.settings).toMatchObject({ haptics_on: true, petals_on: true });
+    const r = await call("PATCH", "/api/settings", { haptics_on: false, petals_on: false }, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.settings).toMatchObject({ haptics_on: false, petals_on: false });
+    expect((await call("GET", "/api/me", undefined, u.cookie)).body.settings).toMatchObject({ haptics_on: false, petals_on: false });
+    expect((await call("PATCH", "/api/settings", { petals_on: "no" }, u.cookie)).status).toBe(400);
+  });
+
   test("accessories are gone (4 Dec 2026): not a setting, not in the settings answer, columns dropped", async () => {
     const u = await newUser();
     const r = await call("PATCH", "/api/settings", { accessory: "party_hat" }, u.cookie);
@@ -451,15 +461,14 @@ describe("devices (C38, simulated)", () => {
   });
 });
 
-describe("profile (C46: no streak)", () => {
-  test("profile has stats, pet card, week moods and code, and no streak field", async () => {
+describe("profile (C46; day streak added by yj, 4 Dec 2026)", () => {
+  test("profile has stats, pet card, week moods and code, and the day streak", async () => {
     const u = await newUser();
     await call("POST", "/api/moods", { mood: "happy", intensity: 3 }, u.cookie);
     const r = await call("GET", "/api/profile", undefined, u.cookie);
     expect(r.status).toBe(200);
-    expect(r.body).toMatchObject({ username: u.name, stats: { checkins: 1, memories: 0, friends: 0 }, pet: { name: "Kiko", level: 0, revives_left: 3 } });
+    expect(r.body).toMatchObject({ username: u.name, stats: { streak: 1, checkins: 1, memories: 0, friends: 0 }, pet: { name: "Kiko", level: 0, revives_left: 3, level_pct: 17 } });
     expect(r.body.week_moods).toHaveLength(7);
-    expect(JSON.stringify(r.body)).not.toMatch(/streak/i);
   });
 
   test("edit name and avatar letter; bad values are 400", async () => {
@@ -484,6 +493,7 @@ describe("weekly recap (C41)", () => {
     expect(r.body.slides[1]).toMatchObject({ word: "Happy", days_checked: 1 });
     expect(r.body.slides[1].strip).toHaveLength(7);
     expect(r.body.slides[2]).toMatchObject({ count: 1, titles: ["Mock exam done"] });
+    expect(Object.keys(r.body.slides[2].items[0]).sort()).toEqual(["memory_date", "mood", "mood_source", "title"]);
     expect(r.body.slides[3]).toMatchObject({ checkins: 1, water: 1 });
     const text = JSON.stringify(r.body);
     for (const banned of ["stress", "hrv", "\"hp\"", "secret note", "felt good"]) expect(text).not.toContain(banned);
@@ -547,7 +557,7 @@ describe("review fixes (3 Dec)", () => {
   test("the migration is safe to run again (a second process at boot)", async () => {
     const { migrate } = await import("./migrate");
     expect(() => migrate(db)).not.toThrow();
-    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(2);
+    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(3); // V3: haptics_on, petals_on (4 Dec)
   });
 
   test("V2 drops the accessory columns from a database made before 4 Dec, keeping its rows", async () => {
@@ -559,8 +569,8 @@ describe("review fixes (3 Dec)", () => {
     old.exec("PRAGMA user_version = 1");
     migrate(old);
     const cols = (old.query("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
-    expect(cols).toEqual(["id"]);
+    expect(cols).toEqual(["id", "haptics_on", "petals_on"]); // accessory columns gone; V3 then adds the two switches
     expect((old.query("SELECT count(*) n FROM profiles").get() as any).n).toBe(1);
-    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(2);
+    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(3);
   });
 });

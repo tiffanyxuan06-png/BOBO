@@ -15,6 +15,8 @@ export const SETTINGS_DEFAULTS = {
   music_on: true,
   sfx_on: true,
   reduced_motion: false,
+  haptics_on: true,
+  petals_on: true,
   quiet_days: [0, 1, 2, 3, 4, 5, 6],
   quiet_hugs_through: true,
   follow_focus: false,
@@ -72,6 +74,8 @@ export function normalizeMe(me = {}) {
       ...(s.music_on == null ? {} : { music_on: !!s.music_on }),
       ...(s.sfx_on == null ? {} : { sfx_on: !!s.sfx_on }),
       ...(s.reduced_motion == null ? {} : { reduced_motion: !!s.reduced_motion }),
+      ...(s.haptics_on == null ? {} : { haptics_on: !!s.haptics_on }),
+      ...(s.petals_on == null ? {} : { petals_on: !!s.petals_on }),
       reminders: { ...SETTINGS_DEFAULTS.reminders, ...(s.reminders ?? {}) },
     },
   };
@@ -226,6 +230,8 @@ export function settingsPatch(field, value) {
     case "reduced_motion":
     case "quiet_hugs_through":
     case "follow_focus":
+    case "haptics_on":
+    case "petals_on":
       return typeof value === "boolean" ? { [field]: value } : null;
     case "colour":
       return typeof value === "string" && value.length <= 20 ? { colour: value } : null;

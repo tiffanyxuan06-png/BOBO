@@ -139,6 +139,8 @@
   --color-flower-1: #f27a6b;
   --color-flower-2: #ffcf5c;
   --color-flower-3: #f7c9c9;
+  --color-rose-ink: #8f3434;         /* Settings › Colours icon on flower-3 */
+  --color-peach-2: #ffd9c2;          /* Profile head card: peach → peach-2 */
   --color-flower-4: #ff9f68;
   --color-flower-5: #e8c9a0;
   --color-flower-6: #b9d98a;
@@ -263,6 +265,11 @@
   --size-24: 24px;
   --size-28: 28px;
   --size-32: 32px;
+  --size-22: 22px;
+  --size-36: 36px;
+  --size-40: 40px;
+  --radius-10: 10px;
+  --line-2_5: 2.5px;
   --tap: 44px;
   --size-48: 48px;
   --size-52: 52px;

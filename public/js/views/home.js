@@ -99,8 +99,17 @@ export function renderHome(ctx) {
     if (loading && !model) return loadingState();
     if (!model) return errorState(error);
     if (!model.pet && model.last_pet) {
-      // After a death: app.js sends Home to S21b, except in quiet hours (PRD F14: no death shown then).
-      return el("p", { class: "status" }, model.quiet ? copy.home.quiet : copy.errors.loading);
+      // After a death: app.js opens S21b the first time; then this calm card (yj, 4 Dec 2026). Quiet hours: a quiet note (PRD F14).
+      if (model.quiet) return el("p", { class: "status" }, copy.home.quiet);
+      const last = model.last_pet;
+      return el("section", { class: "card rests-card", "aria-labelledby": "rests-title" }, [
+        petImage({ emote: 9, name: last.name, colour: last.colour ?? undefined, size: "small", still: true }),
+        el("h2", { id: "rests-title" }, copy.home.rests(last.name)),
+        el("div", { class: "actions" }, [
+          el("a", { class: "btn primary", href: "/memorial" }, copy.memorial.visit),
+          el("a", { class: "btn welcome-btn", href: "/stork?new=1" }, copy.memorial.welcome),
+        ]),
+      ]);
     }
     if (!model.pet) return errorState(copy.home.loadError);
 

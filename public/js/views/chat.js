@@ -1,7 +1,7 @@
 // S8 Chat (App Flow Journey 4, §3 "Chat", §4 states; PRD F04, F12; TRD §6.2, §6.5). No streaming: typing
 // dots until the checked reply arrives. Unstyled on purpose (the design teammate owns the look).
 //
-// - The header always says BOBO is an AI, not a therapist (F12).
+// - The header line is CHAT_DISCLOSURE (F12; yj changed it to a warmer line on 4 Dec 2026; Welcome and Settings keep the AI notice).
 // - BOBO's face follows the reply's emote tag for ~1.5 s, then the comfort face (chat_rules.replyFrames).
 // - Safety mode (care) → the chat stays open with a help card above the box, and Need help is highlighted.
 // - AI asleep ("waking") → the typing bubble says so and the same text is sent again until it answers.
@@ -10,8 +10,9 @@
 // - 3-C: a "Save this?" reply shows the S9 card (Save / Edit / Not now); nothing is saved without a tap.
 // - 3-C: /chat?mode=ask is Ask BOBO (App Flow S11 → S8): it answers only from saved memories.
 import { config } from "../config.js";
+import { assets } from "../assets.js";
 import { copy } from "../copy.js";
-import { el } from "../dom.js";
+import { el, pxIcon } from "../dom.js";
 import { breakDue, sendFailure, TEXT_LIMIT, uiFor, WAKE_TRIES, WAKE_WAIT_MS } from "../chat_rules.js";
 import { emoteFor, frameAt } from "../pet.js";
 import { crisisList } from "./crisis.js";
@@ -27,6 +28,12 @@ const convos = { chat: fresh(null), ask: fresh(null) };
 export function resetChat() {
   convos.chat = fresh(null);
   convos.ask = fresh(null);
+}
+
+/** Memories' "Search, or ask BOBO…" box hands its words to Ask BOBO: they wait in the input until Send (yj, 4 Dec 2026). */
+export function askBoboWith(text, userId) {
+  if (convos.ask.userId !== userId) convos.ask = fresh(userId);
+  convos.ask.draft = text;
 }
 
 export function renderChat(ctx) {
@@ -49,7 +56,7 @@ export function renderChat(ctx) {
   const nameLine = el("p", { class: "chat-name" }, petName());
   const header = el("header", { class: "chat-header" }, [
     face,
-    el("div", {}, [nameLine, el("p", { class: "chat-disclosure" }, copy.chat.disclosure)]),
+    el("div", {}, [nameLine, el("p", { class: "chat-disclosure" }, copy.chat.disclosure), el("p", { class: "chat-ai-note" }, copy.chat.aiNote)]),
   ]);
 
   // While a reply's frames play, faceTimer is set; afterwards BOBO goes back to its own state face.
@@ -116,7 +123,8 @@ export function renderChat(ctx) {
       : askMode
         ? [bubble({ who: "bobo", text: copy.chat.ask.greeting })]
         : [bubble({ who: "bobo", text: copy.chat.greeting }), quickReplies()]; // empty state (App Flow §4)
-    log.replaceChildren(...children, typing);
+    // Canvas Chat board (yj, 4 Dec 2026): a "Today" divider above the talk (the chat on screen is this visit's only).
+    log.replaceChildren(el("li", { class: "chat-day", "aria-hidden": "true" }, copy.chat.today), ...children, typing);
     scrollDown();
   }
   const scrollDown = () => requestAnimationFrame(() => {
@@ -171,10 +179,11 @@ export function renderChat(ctx) {
 
   // ---------- composer ----------
   const input = el("textarea", {
-    id: "chat-input", name: "text", rows: 2, maxlength: TEXT_LIMIT, autocomplete: "off", placeholder: copy.chat.inputLabel,
+    id: "chat-input", name: "text", rows: 1, maxlength: TEXT_LIMIT, autocomplete: "off", placeholder: copy.chat.inputLabel,
     "aria-describedby": "chat-error",
   });
-  const sendBtn = el("button", { class: "btn primary", type: "submit" }, copy.chat.send);
+  // Canvas Chat board (yj, 4 Dec 2026): a round send button with an arrow; the word stays for screen readers.
+  const sendBtn = el("button", { class: "btn primary chat-send", type: "submit" }, [pxIcon(assets.icons.viewBox, assets.icons.send), el("span", { class: "visually-hidden" }, copy.chat.send)]);
   const error = el("p", { class: "field-error", id: "chat-error", role: "alert", hidden: true });
   const form = el("form", { class: "chat-composer", novalidate: true }, [
     el("label", { for: "chat-input", class: "visually-hidden" }, copy.chat.inputLabel),

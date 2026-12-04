@@ -60,9 +60,20 @@ export function reviveStatus(revive, nowMs) {
   return "";
 }
 
-/** Home → S21b after a death (App Flow §4) — but never in quiet hours (PRD F14). */
-export function homeRedirect(model) {
-  if (!model?.pet && model?.last_pet?.status === "dead" && !model.quiet) return "/death";
+// S21b opens by itself only once per death (yj, 4 Dec 2026); after that Home shows a calm "rests in your Memorial" card.
+// Remembered in this browser only, keyed by the memorial (no server change).
+export const deathId = (last) => String(last?.memorial_id ?? last?.died_at ?? "");
+const seenKey = (userId) => `bobo:death-seen:${userId}`;
+export function deathSeen(userId, storage = globalThis.localStorage) {
+  try { return storage?.getItem(seenKey(userId)) ?? null; } catch { return null; }
+}
+export function markDeathSeen(userId, last, storage = globalThis.localStorage) {
+  try { storage?.setItem(seenKey(userId), deathId(last)); } catch { /* private mode: S21b may open again, which is harmless */ }
+}
+
+/** Home → S21b after a death (App Flow §4), the first time only — and never in quiet hours (PRD F14). */
+export function homeRedirect(model, seenId = null) {
+  if (!model?.pet && model?.last_pet?.status === "dead" && !model.quiet && seenId !== deathId(model.last_pet)) return "/death";
   return null;
 }
 

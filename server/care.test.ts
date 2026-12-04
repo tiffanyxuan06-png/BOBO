@@ -303,7 +303,7 @@ describe("GET /api/me", () => {
     expect(me.settings).toEqual({
       timezone: "Asia/Kuala_Lumpur", quiet_start: "23:00", quiet_end: "08:00", memory_mode: "ask",
       quiet_days: [0, 1, 2, 3, 4, 5, 6], quiet_hugs_through: true, follow_focus: false,
-      music_on: true, sfx_on: true, reduced_motion: false,
+      music_on: true, sfx_on: true, reduced_motion: false, haptics_on: true, petals_on: true,
       watch_pack: "everyday", // UI · C47–C52
       reminders: { meal: true, water: true, rest: true, sleep_winddown: true, checkin: true, walk: true },
     });
@@ -345,7 +345,7 @@ describe("PATCH /api/settings (allow-list)", () => {
     expect(r.body.settings).toEqual({
       timezone: "Asia/Singapore", quiet_start: "22:30", quiet_end: "07:00", memory_mode: "manual",
       quiet_days: [0, 1, 2, 3, 4, 5, 6], quiet_hugs_through: true, follow_focus: false,
-      music_on: false, sfx_on: false, reduced_motion: true,
+      music_on: false, sfx_on: false, reduced_motion: true, haptics_on: true, petals_on: true,
       watch_pack: "everyday",
       reminders: { meal: false, water: true, rest: true, sleep_winddown: true, checkin: false, walk: true },
     });

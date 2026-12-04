@@ -24,3 +24,16 @@ export function tabKeys(e, list) {
   tabs.find((x) => x.id === id).click();
   document.getElementById(id)?.focus(); // the click may have redrawn the tabs
 }
+
+/** A one-colour pixel icon (drawn in currentColor), hidden from screen readers: the text next to it says what it is. */
+export function pxIcon(viewBox, d, cls = "px-icon") {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", viewBox);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", cls);
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", d);
+  svg.append(path);
+  return svg;
+}

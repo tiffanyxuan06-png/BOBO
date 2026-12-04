@@ -6,6 +6,8 @@
 //   tab      which bottom tab is highlighted
 //   tabbar   false hides the tab bar (onboarding and full-screen moments)
 //   back     where the top-bar back arrow goes when there's no in-app history
+//   gear     true shows the Settings gear in the top bar (S30 Profile)
+//   add      true shows the "+" (Add a friend) in the top bar (Friends, canvas board)
 //   group    section of Demo Controls' screen list (headings: copy.groups)
 //   sample   a concrete URL for routes with a :param
 //   view     a custom renderer in app.js; otherwise the generic placeholder is used
@@ -171,6 +173,7 @@ export const routes = [
     path: "/friends",
     tab: "friends",
     group: "friends",
+    add: true,
     view: "careCircle",
   },
   {
@@ -195,6 +198,7 @@ export const routes = [
     tab: "home",
     group: "me",
     back: "/home",
+    gear: true,
     view: "profile",
   },
   {

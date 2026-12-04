@@ -5,10 +5,14 @@
 // Friends (hug back, a flower for the stone), Clock (pixel flip clock, bedtime look) and Stickers (pack picker).
 // Reminders and nudges come from the SAME store as the phone, so Done on the watch updates the phone at once.
 // GET /api/watch adds the stress reading, the day's numbers and the chosen sticker pack.
+// Canvas Watch boards (yj, 4 Dec 2026): the Face page shows a 5-level stress gauge; when stress is busy or high it
+// shows "Stress is rising" with Breathe with BOBO (1 minute, in 4 s and out 6 s, nothing saved). A Dial page shows
+// BOBO as watch-face complications (time, BOBO card with HP and next reminder, HP / stars / steps circles).
 import { config } from "../config.js";
 import { copy } from "../copy.js";
 import { el, tabKeys } from "../dom.js";
 import { settingsPatch } from "../home_rules.js";
+import { breathePhase } from "../body_rules.js";
 import { STRESS_LOOKS } from "../pet.js";
 import { WATCH_LATER_MINUTES, watchModel } from "../reminder_rules.js";
 import { petImage } from "./pet_figure.js";
@@ -18,6 +22,8 @@ export const showWatch = (state) => !!(state.user && state.has_pet);
 const t = () => copy.watch;
 // HRV band → sticker 0 great · 1 good · 2 okay · 3 low (UI · WatchPacks: "the face follows your HRV").
 const BAND = { relaxed: 0, calm: 0, steady: 1, busy: 2, high: 3 };
+const LEVELS = ["relaxed", "calm", "steady", "busy", "high"];
+const RISING = new Set(["busy", "high"]);
 
 export function mountWatch(container, { api, store, toast }) {
   const status = el("p", { class: "visually-hidden", role: "status" });
@@ -28,6 +34,7 @@ export function mountWatch(container, { api, store, toast }) {
   let clock24 = true;
   let undo = null; // { logId, type, timer }
   let tick = null;
+  let breathe = null; // { start, timer } while Breathe with BOBO runs on the watch
 
   const say = (text) => { status.textContent = text; };
 
@@ -74,7 +81,23 @@ export function mountWatch(container, { api, store, toast }) {
           ]),
         ])
       : el("p", { class: "empty" }, t().none);
+    if (breathe) return breathePage(w);
+    // The 5-level gauge (canvas WatchF2Stress): the current level is marked; the word and HRV say it in text.
+    const gauge = level === "none"
+      ? el("p", { class: "muted" }, t().noHrv)
+      : el("div", { class: "watch-gauge" }, [
+          el("div", { class: "gauge-bar", "aria-hidden": "true" }, LEVELS.map((l) => el("span", { class: `lv-${l}${l === level ? " on" : ""}` }))),
+          el("p", { class: "muted" }, info?.stress?.hrv != null ? t().hrvLine(look.word, info.stress.hrv) : look.word),
+        ]);
+    const rising = RISING.has(level)
+      ? el("section", { class: "watch-alert", role: "status" }, [
+          el("p", { class: "watch-alert-title" }, t().rising),
+          info?.stress?.hrv != null ? el("p", { class: "muted" }, t().hrvDropped(info.stress.hrv)) : null,
+          el("button", { class: "btn primary", type: "button", onclick: startBreathe }, t().breathe),
+        ])
+      : null;
     return [
+      rising,
       el("div", { class: `watch-face level-${level}` }, [
         // Same face as the phone (emoteFor): fainted, safety, quiet hours and low HP come before the stress face.
         petImage({ emote: w.emote, name: w.name, colour: w.colour, size: "small" }),
@@ -82,9 +105,66 @@ export function mountWatch(container, { api, store, toast }) {
         el("p", { class: "watch-hp" }, [el("span", { class: "visually-hidden" }, t().hp), t().hpText(w.hpText)]),
         el("div", { class: "hp-segs", role: "img", "aria-label": t().segLabel(segs) }, Array.from({ length: 10 }, (_, i) => el("span", { class: i < segs ? "on" : "" }))),
         el("p", { class: "watch-stars", "aria-label": t().starsLabel(stars) }, t().stars(stars)),
-        el("p", { class: "muted" }, info?.stress?.hrv != null ? t().hrvLine(look.word, info.stress.hrv) : t().noHrv),
+        gauge,
       ]),
       reminder,
+    ].filter(Boolean);
+  }
+
+  // Breathe with BOBO on the watch: the same 1-minute rhythm as the phone (body_rules.breathePhase).
+  function startBreathe() {
+    breathe = { start: Date.now(), timer: setInterval(() => {
+      if (breathePhase((Date.now() - breathe.start) / 1000).left <= 0) stopBreathe();
+      else draw();
+    }, config.breatheTickMs) };
+    draw();
+  }
+  function stopBreathe() {
+    clearInterval(breathe?.timer);
+    breathe = null;
+    draw();
+  }
+  function breathePage(w) {
+    const p = breathePhase((Date.now() - breathe.start) / 1000);
+    return [
+      el("div", { class: "watch-breathe", role: "timer", "aria-live": "polite" }, [
+        petImage({ emote: 9, name: w.name, colour: w.colour, size: "small" }),
+        el("p", { class: "watch-alert-title" }, p.phase),
+        el("p", { class: "muted" }, t().secondsLeft(p.left)),
+      ]),
+      el("button", { class: "btn", type: "button", onclick: stopBreathe }, t().stopBreathe),
+    ];
+  }
+
+  // Dial (canvas WatchF3Face): BOBO as watch-face complications, from the same numbers as the Face page.
+  function dialPage(w) {
+    const tz = store.state.model?.settings?.timezone;
+    const at = info?.now ? new Date(info.now) : new Date(Date.now() + (store.state.model?.clock_offset_ms ?? 0));
+    const pet = store.state.model?.pet;
+    const segs = pet ? Math.round(pet.hp / 10) : info?.hp_segments ?? 0;
+    const stars = pet?.revives_left ?? info?.revives_left ?? 0;
+    const look = STRESS_LOOKS[info?.stress?.level ?? "none"] ?? STRESS_LOOKS.none;
+    const steps = info?.today?.steps;
+    const circle = (label, value) => el("li", { class: "dial-circle", "aria-label": label }, el("span", { "aria-hidden": "true" }, value));
+    return [
+      el("div", { class: "watch-dial" }, [
+        el("p", { class: "dial-date" }, new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: tz }).format(at)),
+        el("p", { class: "dial-time" }, new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: tz }).format(at)),
+        el("section", { class: "dial-card", "aria-label": t().dialCard }, [
+          petImage({ emote: w.emote, name: w.name, colour: w.colour, size: "small", still: true }),
+          el("div", {}, [
+            el("p", {}, [el("b", {}, t().dialName(w.name, look.word)), " ", el("span", { class: "muted" }, t().lv(info?.level ?? 0))]),
+            el("div", { class: "hp-segs", role: "img", "aria-label": t().segLabel(segs) }, Array.from({ length: 10 }, (_, i) => el("span", { class: i < segs ? "on" : "" }))),
+            el("p", { class: "muted" }, w.reminder ? t().dialNext(w.reminder.text) : t().none),
+          ]),
+        ]),
+        el("ul", { class: "dial-circles" }, [
+          circle(t().segLabel(segs), t().dialHp(segs)),
+          circle(t().starsLabel(stars), t().stars(stars)),
+          circle(steps == null ? t().steps : t().stepsLabel(steps), steps == null ? "·" : t().stepsShort(steps)),
+        ]),
+      ]),
+      el("p", { class: "hint" }, t().dialHow),
     ];
   }
 
@@ -240,11 +320,23 @@ export function mountWatch(container, { api, store, toast }) {
   function draw() {
     const w = watchModel(store.state.model);
     if (!w) {
-      container.replaceChildren(el("p", { class: "watch-label" }, [t().title, el("span", { class: "demo-badge" }, t().simulated)]));
+      const label = el("p", { class: "watch-label" }, [t().title, el("span", { class: "demo-badge" }, t().simulated)]);
+      const m = store.state.model;
+      // After a death, until a new BOBO comes: a reminder to welcome one on the phone; no tabs, no buttons (yj, 4 Dec 2026).
+      // Quiet hours never mention the death (PRD F14).
+      const last = m?.last_pet?.status === "dead" ? m.last_pet : null;
+      if (!last) return container.replaceChildren(label);
+      container.replaceChildren(label, el("div", { class: "watch-screen watch-rests", role: "status" }, m.quiet
+        ? [el("p", {}, copy.memorial.quietNote)]
+        : [
+          petImage({ emote: 9, name: last.name, colour: last.colour ?? undefined, size: "small", still: true }),
+          el("p", {}, copy.home.rests(last.name)),
+          el("p", { class: "watch-rests-ask" }, t().welcomeOnPhone),
+        ]));
       return;
     }
     const focusedId = container.contains(document.activeElement) ? document.activeElement.id : null;
-    const pages = { face: facePage, log: logPage, activity: activityPage, friends: friendsPage, clock: clockPage, stickers: stickersPage };
+    const pages = { face: facePage, dial: dialPage, log: logPage, activity: activityPage, friends: friendsPage, clock: clockPage, stickers: stickersPage };
     const nav = el("div", { class: "watch-nav", role: "tablist", "aria-label": t().pagesLabel }, Object.keys(pages).map((id) => el("button", {
       class: "watch-tab", type: "button", role: "tab", id: `watch-tab-${id}`, "aria-controls": "watch-page", "aria-selected": String(id === page), tabindex: id === page ? "0" : "-1",
       onclick: () => { page = id; draw(); refresh(); },
@@ -263,5 +355,5 @@ export function mountWatch(container, { api, store, toast }) {
   draw();
   refresh();
   tick = setInterval(refresh, config.watchTickMs);
-  return () => clearInterval(tick);
+  return () => { clearInterval(tick); clearInterval(breathe?.timer); };
 }

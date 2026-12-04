@@ -2,6 +2,8 @@
 // replay from Settings. It follows the approved Q7 story and the STORK_ASSET_SPEC S-2 storyboard, ported from the
 // teammate's first_run_preview_v5 (yj, 3 Dec 2026). Pictures and words only: no API, no store, nothing saved.
 // Skip ends it at once; reduced motion shows the last frame still; the last frame holds until the person taps.
+// Canvas Intro board (yj, 4 Dec 2026): the story lines sit in a card at the top, "Sound on" top left, Skip top
+// right, and the end frame says "Meet Your BOBO" with "Name your BOBO" and "or tap anywhere" at the bottom.
 import { assets } from "../assets.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
@@ -16,7 +18,7 @@ const PET_W = 120;
 const place = (img, x, y, turn = 0) => { img.style.transform = `translate(${x}px,${y}px) rotate(${turn}deg)`; };
 
 function storkFrame(t, parts, still) {
-  const { stage, stork, box, pet, fx, caption, story, end, skyLine } = parts;
+  const { stage, stork, box, pet, fx, caption, story, end, endCard } = parts;
   const art = assets.stork;
   const w = stage.clientWidth, h = stage.clientHeight, cx = w / 2, ground = h * 0.74;
   // The stork: in from the upper right (0–2 s), sets the box down (2–4 s), flies off to the upper left (4–5.8 s).
@@ -61,20 +63,22 @@ function storkFrame(t, parts, still) {
     place(img, x, y);
     return img;
   }));
-  // Story lines: line 1 at 0.2–2 s, line 2 at 2–4 s, each fading in and out. Reduced motion shows both at the end.
-  const line = still ? "" : t >= 0.2 && t < 2 ? copy.stork.title : t >= 2 && t < 4 ? copy.stork.line : "";
+  // Story lines in the top card: line 1 at 0.2–2 s, line 2 at 2–4.4 s, "Peekaboo!" at 6–8 s, then the end card.
+  // Reduced motion shows lines 1 and 2 together above the button.
+  const line = still ? "" : t >= 0.2 && t < 2 ? copy.stork.title : t >= 2 && t < 4.4 ? copy.stork.line : t >= 6 && t < 8 ? copy.stork.peek : "";
   if (line && caption.textContent !== line) caption.textContent = line;
-  caption.style.opacity = String(Math.max(0, !line ? 0 : t < 0.6 ? (t - 0.2) / 0.4 : t > 3.6 ? (4 - t) / 0.4 : 1));
+  caption.hidden = !line;
   story.hidden = !still;
   end.hidden = t < 8.2;
-  skyLine.hidden = t < 8.2;
+  endCard.hidden = t < 8.2;
 }
 
 /** Builds the opening. onDone runs once, from Skip or the end button (labelled doneLabel). Returns { node, stop }. */
-export function storkOpening({ onDone, doneLabel = copy.stork.hello }) {
+export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   let frame = 0;
   let finished = false;
-  const stop = () => cancelAnimationFrame(frame);
+  let wings = null; // the wing-flap sound, made only when the opening plays with motion
+  const stop = () => { cancelAnimationFrame(frame); wings?.pause(); };
   const done = () => {
     if (finished) return;
     finished = true;
@@ -82,7 +86,16 @@ export function storkOpening({ onDone, doneLabel = copy.stork.hello }) {
     onDone();
   };
   // Skip comes first in the page so keyboard and screen-reader users reach it at once.
-  const skip = el("button", { class: "btn stork-skip", type: "button", onclick: done }, copy.stork.skip);
+  const skip = el("button", { class: "btn chip stork-skip", type: "button", onclick: done }, copy.stork.skip);
+  // Sound on / off for this showing only (starts from Settings › Sound effects).
+  let soundOn = document.documentElement.dataset.sfx !== "false";
+  const sound = el("button", { class: "btn chip stork-sound", type: "button", "aria-pressed": String(soundOn) }, soundOn ? copy.stork.soundOn : copy.stork.soundOff);
+  sound.addEventListener("click", () => {
+    soundOn = !soundOn;
+    sound.setAttribute("aria-pressed", String(soundOn));
+    sound.textContent = soundOn ? copy.stork.soundOn : copy.stork.soundOff;
+    if (wings) wings.muted = !soundOn;
+  });
   const sprite = (cls, src, width) => el("img", { class: `stork-sprite ${cls}`, src, alt: "", width, hidden: true });
   const story = el("p", { class: "stork-story", hidden: true }, `${copy.stork.title} ${copy.stork.line}`);
   const parts = {
@@ -90,29 +103,41 @@ export function storkOpening({ onDone, doneLabel = copy.stork.hello }) {
     box: sprite("stork-box", assets.stork.box, Math.round(PET_W * 0.78)),
     pet: el("img", { class: "stork-sprite", src: emoteSrc(36), alt: emoteAlt(32), width: PET_W, hidden: true }),
     fx: el("div", { "aria-hidden": "true" }),
-    caption: el("p", { class: "stork-caption", "aria-live": "polite" }),
+    caption: el("p", { class: "stork-caption h", "aria-live": "polite", hidden: true }),
     story,
-    // The end-frame tagline sits up in the sky, above BOBO; the button stays at the bottom.
-    skyLine: el("p", { class: "stork-tagline stork-sky-line", hidden: true }, copy.stork.tagline),
+    // The end frame: "Meet Your BOBO" in the top card; the button and "or tap anywhere" at the bottom.
+    endCard: el("div", { class: "stork-caption stork-end-card", hidden: true }, [
+      el("h2", { class: "h" }, copy.stork.hello),
+      el("p", { class: "muted" }, copy.stork.welcome),
+    ]),
     end: el("div", { class: "stork-end", hidden: true }, [
       story,
       el("button", { class: "btn primary", type: "button", onclick: done }, doneLabel),
+      el("p", { class: "hint" }, copy.stork.tapAnywhere),
     ]),
   };
   parts.stage = el("section", { class: "stork-stage", "aria-label": copy.stork.title }, [
     el("img", { class: "stork-scene", src: assets.stork.scene, alt: "" }),
-    parts.box, parts.pet, parts.stork, parts.fx, parts.caption, parts.skyLine, parts.end,
+    parts.box, parts.pet, parts.stork, parts.fx, parts.caption, parts.endCard, parts.end,
   ]);
-  const node = el("div", { class: "stork stork-opening" }, [skip, parts.stage]);
+  // "or tap anywhere": once the end frame shows, a tap on the picture does what the button does.
+  parts.stage.addEventListener("click", () => { if (!parts.end.hidden) done(); });
+  const node = el("div", { class: "stork stork-opening" }, [skip, sound, parts.stage]);
 
   const still = document.documentElement.dataset.reducedMotion === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const endAt = config.storkOpeningMs / 1000;
   // Wait one frame so the stage has its size. No auto-advance: the last frame holds until the person taps.
   frame = requestAnimationFrame((start) => {
     if (still) return storkFrame(endAt, parts, true);
+    // Wing flaps as the stork flies in (0.2 s) and away (4.2 s), STORK_ASSET_SPEC S-2. Muted while the Sound chip is
+    // off (it starts as Settings › Sound effects); S2 opens from a tap, so the browser allows it. Box landing and sparkle sounds are not chosen yet (yj, 4 Dec 2026).
+    wings = new Audio(assets.stork.wings);
+    wings.muted = !soundOn;
+    const cues = [0.2, 4.2];
     const t0 = start ?? performance.now();
     const tick = (now) => {
       const t = Math.min(endAt, (now - t0) / 1000);
+      if (wings && cues.length && t >= cues[0]) { cues.shift(); wings.currentTime = 0; wings.play().catch(() => {}); }
       storkFrame(t, parts, false);
       if (t < endAt) frame = requestAnimationFrame(tick);
     };

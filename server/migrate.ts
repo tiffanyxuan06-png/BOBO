@@ -124,8 +124,15 @@ function dropAccessoryColumns(db: Database) {
   }
 }
 
+// V3 (4 Dec 2026, yj): Settings › Sound & motion "Haptics" and "Falling petals" are saved on the account like the
+// other sound and motion switches (canvas SetSound board), so the front end always reads them from the server.
+const V3 = `
+  ALTER TABLE profiles ADD COLUMN haptics_on INTEGER NOT NULL DEFAULT 1 CHECK (haptics_on IN (0,1));
+  ALTER TABLE profiles ADD COLUMN petals_on INTEGER NOT NULL DEFAULT 1 CHECK (petals_on IN (0,1));
+`;
+
 export function migrate(db: Database): void {
-  if (version(db) >= 2) return; // fast path on every normal boot
+  if (version(db) >= 3) return; // fast path on every normal boot
   db.transaction(() => {
     // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
     if (version(db) < 1) {
@@ -135,6 +142,10 @@ export function migrate(db: Database): void {
     if (version(db) < 2) {
       dropAccessoryColumns(db);
       db.exec("PRAGMA user_version = 2");
+    }
+    if (version(db) < 3) {
+      db.exec(V3);
+      db.exec("PRAGMA user_version = 3");
     }
   }).immediate();
 }

@@ -2,7 +2,7 @@
 // PRD F14, F11 (card footer); App Flow S21–S23, Journey 6, Journey 8, §4.
 import { describe, expect, test } from "bun:test";
 import {
-  CARE_TILES, CARD_FOOTER, cardData, deathText, faintBannerTo, homeRedirect, lifeSpan, MEMORIAL_TEXT, reviveStatus, tombText,
+  CARE_TILES, CARD_FOOTER, cardData, deathSeen, deathText, faintBannerTo, homeRedirect, markDeathSeen, lifeSpan, MEMORIAL_TEXT, reviveStatus, tombText,
 } from "../public/js/memorial_rules.js";
 import { normalizeMe } from "../public/js/home_rules.js";
 
@@ -60,6 +60,18 @@ describe("where the app goes (App Flow §4; no faint or death shown in quiet hou
     expect(homeRedirect(model(dead))).toBe("/death");
     expect(homeRedirect(model({ ...dead, quiet_now: true }))).toBeNull();
     expect(model(dead).last_pet).toEqual(dead.last_pet);
+  });
+  test("S21b opens once per death; then Home stays (yj, 4 Dec 2026)", () => {
+    const dead = { pet: null, last_pet: { name: "BOBO", status: "dead", died_at: "2026-12-06T04:00:00.000Z", memorial_id: 3 } };
+    const box = new Map<string, string>();
+    const storage = { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v) };
+    expect(deathSeen(7, storage)).toBeNull();
+    markDeathSeen(7, dead.last_pet, storage);
+    expect(homeRedirect(model(dead), deathSeen(7, storage))).toBeNull();
+    expect(homeRedirect(model(dead), deathSeen(8, storage))).toBe("/death"); // another account on this browser
+    const next = { pet: null, last_pet: { ...dead.last_pet, memorial_id: 4 } }; // a later BOBO dies
+    expect(homeRedirect(model(next), deathSeen(7, storage))).toBe("/death");
+    expect(deathSeen(7, { getItem() { throw new Error("blocked"); } } as any)).toBeNull();
   });
   test("fainted BOBO → S21 once per app open; never in quiet hours", () => {
     const fainted = { pet: { name: "BOBO", hp: 0, status: "fainted", revives_left: 3 } };

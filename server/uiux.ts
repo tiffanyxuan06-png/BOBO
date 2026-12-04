@@ -6,7 +6,7 @@
 import { db, writeTx } from "./db";
 import { iso, localDate, now } from "./clock";
 import { addDays, dayView, loadProfile as bodyProfile, stressLevel } from "./body";
-import { createLog, growthView } from "./care";
+import { createLog, growthView, LEVELS } from "./care";
 import { petView, settle } from "./hp";
 import { dueReminders } from "./reminders";
 import { friendCode } from "./friends";
@@ -225,7 +225,7 @@ export function watchState(profileId: number) {
   };
 }
 
-// ---------- Profile (C46: no streak) ----------
+// ---------- Profile (C46; check-in streak added by yj, 4 Dec 2026) ----------
 
 const MOOD_WORD: Record<string, string> = { happy: "Happy", calm: "Calm", tired: "Tired", stressed: "Stressed", sad: "Sad", angry: "Angry" };
 
@@ -238,6 +238,27 @@ function weekMoods(p: Clock, t: number, end = localDate(t, p.timezone)) {
   const byDay = new Map<string, string>();
   for (const r of rows) byDay.set(localDate(Date.parse(r.logged_at), p.timezone), r.mood);
   return days.map((date) => ({ date, mood: byDay.get(date) ?? null }));
+}
+
+// Check-in streak (yj, 4 Dec 2026, overriding CLAUDE.md rule 1 / PRD C15–C16 for Profile only): days in a row with a
+// check-in, counted back from today, or from yesterday while today has none yet. Missing a day just starts again at 0.
+function checkinStreak(p: Clock, t: number) {
+  const rows = db.query<{ logged_at: string }, [number, string]>(
+    "SELECT logged_at FROM moods WHERE profile_id = ? AND source = 'user' AND logged_at > ?",
+  ).all(p.id, iso(t - 400 * DAY));
+  const days = new Set(rows.map((r) => localDate(Date.parse(r.logged_at), p.timezone)));
+  let day = localDate(t, p.timezone);
+  if (!days.has(day)) day = addDays(day, -1);
+  let n = 0;
+  while (days.has(day)) { n++; day = addDays(day, -1); }
+  return n;
+}
+
+// How far BOBO is from this level to the next, 0–100 (the Profile progress bar); 100 at the top level.
+function levelPct(g: { points: number; level: number; next_at: number | null }) {
+  if (g.next_at == null) return 100;
+  const from = LEVELS[g.level - 1] ?? 0;
+  return Math.round(((g.points - from) / (g.next_at - from)) * 100);
 }
 
 export function profileView(profileId: number) {
@@ -257,11 +278,12 @@ export function profileView(profileId: number) {
     avatar_letter: u.avatar_letter ?? name.slice(0, 1).toUpperCase(),
     joined: u.created_at.slice(0, 7),
     stats: {
+      streak: checkinStreak(c, t),
       checkins: n("SELECT count(*) AS n FROM moods WHERE profile_id = ? AND source = 'user'"),
       memories: n("SELECT count(*) AS n FROM memories WHERE profile_id = ?"),
       friends: n("SELECT count(*) AS n FROM friendships WHERE status = 'accepted' AND (requester_id = ?1 OR addressee_id = ?1)"),
     },
-    pet: pet ? { name: pet.name, colour: pet.colour, level: growth.level, to_next: growth.next_at == null ? null : growth.next_at - growth.points, revives_left: pet.revives_left } : null,
+    pet: pet ? { name: pet.name, colour: pet.colour, level: growth.level, to_next: growth.next_at == null ? null : growth.next_at - growth.points, level_pct: levelPct(growth), revives_left: pet.revives_left } : null,
     week_moods: weekMoods(c, t),
     friend_code: friendCode(profileId),
   };
@@ -314,8 +336,8 @@ export function recap(profileId: number, week: string | null) {
   for (const m of moods) tally.set(m.mood, (tally.get(m.mood) ?? 0) + 1);
   const top = [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
-  const memories = db.query<{ title: string }, [number, string, string]>(
-    "SELECT title FROM memories WHERE profile_id = ? AND memory_date >= ? AND memory_date <= ? ORDER BY memory_date, id",
+  const memories = db.query<{ title: string; memory_date: string; mood: string | null; mood_source: string | null }, [number, string, string]>(
+    "SELECT title, memory_date, mood, mood_source FROM memories WHERE profile_id = ? AND memory_date >= ? AND memory_date <= ? ORDER BY memory_date, id",
   ).all(profileId, start, end);
   const logs = db.query<{ type: string; logged_at: string }, [number, string, string]>(
     "SELECT type, logged_at FROM logs WHERE profile_id = ? AND logged_at > ? AND logged_at <= ?",
@@ -332,7 +354,7 @@ export function recap(profileId: number, week: string | null) {
       slides: [
         { kind: "week", start, end },
         { kind: "mood", word: top ? MOOD_WORD[top] : null, strip, days_checked: strip.filter((d) => d.mood).length },
-        { kind: "memories", count: memories.length, titles: memories.map((m) => m.title) },
+        { kind: "memories", count: memories.length, titles: memories.map((m) => m.title), items: memories }, // items: canvas Recap rows (title, day, mood)
         { kind: "proud", checkins: moods.length, water: logs.filter((l) => l.type === "water").length, good_nights: goodNights.size },
       ],
     },
@@ -353,7 +375,7 @@ export function exportData(profileId: number) {
     account,
     settings: db.query(
       `SELECT timezone, quiet_start, quiet_end, quiet_days, quiet_hugs_through, memory_mode, memory_everything, music_on, sfx_on,
-              reduced_motion, watch_pack, display_name, avatar_letter, devices, growth_points, created_at
+              reduced_motion, haptics_on, petals_on, watch_pack, display_name, avatar_letter, devices, growth_points, created_at
          FROM profiles WHERE id = ?`,
     ).get(profileId),
     pets: all("SELECT name, colour, hp, revives_left, status, born_at, died_at, cause, unlocked_items FROM pets WHERE profile_id = ?"),

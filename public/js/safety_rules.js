@@ -49,7 +49,7 @@ export const ABOUT = {
   is: "BOBO is a virtual pet and an AI companion for everyday care, emotional check-ins and little moments of connection.",
   isNot: "BOBO is an AI, not a doctor, therapist, medical device or emergency service, and not a substitute for professional support. In an emergency, call 999.",
   uses: "Built on Santai (Codebase, Knowledge Base, Workflow). Chat replies come from Qwen3-8B, with crisis checks on messages and word checks on replies. Watch data in the demo is labelled demo data.",
-  credits: "Made by the BOBO team for Santai Hackathon #1. Qwen3 is used under the Apache-2.0 licence.",
+  credits: "Made by the BOBO team for Santai Hackathon #1. Qwen3 is used under the Apache-2.0 licence. Music: \"Flowerbed Fields\" by Zane Little Music (CC0). Stork wing sound: \"Large wings flap\" by AntumDeluge (CC0). Both from OpenGameArt.org.",
 };
 export const ABOUT_LIMITS = [
   "There is no password reset yet. Keep your password somewhere safe.",

@@ -1,12 +1,14 @@
 // S14 Settings and its pages S14a–g (UI · C47–C50, C53; App Flow §1 "S14", "S14a–g"). Opened from the Profile gear.
 // Every change goes through settingsPatch (allow-list) → PATCH /api/settings, or its own route (reminders, data).
 // A page is drawn only from the account's saved settings, never from the built-in defaults (debug pass B1).
+import { assets } from "../assets.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
-import { el } from "../dom.js";
+import { el, pxIcon } from "../dom.js";
 import { MEMORY_CHOICES, settingsPatch } from "../home_rules.js";
 import { resetChat } from "./chat.js";
 import { loadStatus } from "./load_status.js";
+import { petImage } from "./pet_figure.js";
 
 const t = copy.settings;
 
@@ -113,8 +115,16 @@ export function renderSettings(ctx) {
   const root = el("div", { class: "settings" });
   const extra = { devices: null, customOn: null };
 
-  const row = (href, label, value, attrs = {}) =>
-    el("li", {}, el("a", { class: "set-link", href, ...attrs }, [el("b", {}, label), value != null ? el("span", { class: "set-value" }, value) : null, el("span", { class: "chev", "aria-hidden": "true" }, t.chev)]));
+  // Canvas Me board: each row has a coloured 36 px icon tile; the group name sits above its card.
+  const ICON_TONE = { devices: "water", reminders: "meal", quiet: "rest", rest: "water", look: "rose", sound: "calm", memory: "rest", data: "busy", tutorial: "water", about: "meal", demo: "meal" };
+  const tile = (key) => el("span", { class: `set-icon tone-${ICON_TONE[key]}`, "aria-hidden": "true" },
+    key === "quiet" ? el("img", { src: assets.icons.quiet, alt: "" }) : pxIcon(assets.icons.viewBox, assets.icons[key] ?? assets.icons.gear));
+  const row = (key, href, label, value) =>
+    el("li", {}, el("a", { class: "set-link", href }, [tile(key), el("b", {}, label), value != null ? el("span", { class: "set-value" }, value) : null, el("span", { class: "chev", "aria-hidden": "true" }, t.chev)]));
+  const group = (title, rows) => el("section", { class: "set-group" }, [
+    el("h2", { class: "set-group-name" }, title),
+    el("ul", { class: "set-list set-card" }, rows.filter(Boolean)),
+  ]);
 
   function draw() {
     const m = store.state.model;
@@ -126,25 +136,25 @@ export function renderSettings(ctx) {
       ? [el("span", { class: "dot inline-dot", "aria-hidden": "true" }), el("span", { class: "visually-hidden" }, copy.app.newColour)]
       : null;
     root.replaceChildren(...[
-      card(t.groups.care, [el("ul", { class: "set-list" }, [
-        row("/settings/devices", t.rows.devices, extra.devices == null ? null : extra.devices ? t.watch : t.off),
-        row("/settings/reminders", t.rows.reminders, t.remindersOn(builtOn + (extra.customOn ?? 0))),
-        row("/settings/quiet", t.rows.quiet, quietOn ? t.range(s.quiet_start, s.quiet_end) : t.off),
-        row("/settings/rest", t.rows.rest, m.rest.active_until ? t.on : t.off),
-      ])]),
-      card(t.groups.bobo, [el("ul", { class: "set-list" }, [
-        el("li", {}, el("a", { class: "set-link", href: "/settings/look" }, [el("b", {}, [t.rows.look, ...(dot ?? [])]), el("span", { class: "chev", "aria-hidden": "true" }, t.chev)])),
-        row("/settings/sound", t.rows.sound),
-      ])]),
-      card(t.groups.privacy, [el("ul", { class: "set-list" }, [
-        row("/settings/memory", t.rows.memory, s.memory_mode === "off" ? t.off : t.on),
-        row("/settings/data", t.rows.data, t.dataValue),
-      ])]),
-      card(t.groups.help, [el("ul", { class: "set-list" }, [
-        row("/tutorial", t.rows.tutorial),
-        row("/settings/about", t.rows.about),
-        state.is_demo ? row("/settings/demo", t.rows.demo) : null,
-      ])]),
+      group(t.groups.care, [
+        row("devices", "/settings/devices", t.rows.devices, extra.devices == null ? null : extra.devices ? t.watch : t.off),
+        row("reminders", "/settings/reminders", t.rows.reminders, t.remindersOn(builtOn + (extra.customOn ?? 0))),
+        row("quiet", "/settings/quiet", t.rows.quiet, quietOn ? t.range(s.quiet_start, s.quiet_end) : t.off),
+        row("rest", "/settings/rest", t.rows.rest, m.rest.active_until ? t.on : t.off),
+      ]),
+      group(t.groups.bobo, [
+        row("look", "/settings/look", dot ? [t.rows.look, ...dot] : t.rows.look),
+        row("sound", "/settings/sound", t.rows.sound),
+      ]),
+      group(t.groups.privacy, [
+        row("memory", "/settings/memory", t.rows.memory, s.memory_mode === "off" ? t.off : t.on),
+        row("data", "/settings/data", t.rows.data, t.dataValue),
+      ]),
+      group(t.groups.help, [
+        row("tutorial", "/tutorial", t.rows.tutorial),
+        row("about", "/settings/about", t.rows.about),
+        state.is_demo ? row("demo", "/settings/demo", t.rows.demo) : null,
+      ]),
       ...signOutBlock(),
     ].filter(Boolean));
   }
@@ -239,7 +249,12 @@ export function renderSetReminders(ctx) {
     root.replaceChildren(
       card(t.nudgesFor, [...built, ...custom]),
       card(t.lookTitle, [
-        el("div", { class: "reminder-preview", "aria-hidden": "true" }, [el("b", {}, t.preview), el("span", { class: "pill" }, t.done), el("span", { class: "pill" }, t.later)]),
+        // Canvas SetReminders board (yj, 4 Dec 2026): a small reminder card with BOBO and the two buttons it really has.
+        el("div", { class: "reminder-preview", "aria-hidden": "true" }, [
+          el("p", { class: "reminder-preview-line" }, [petImage({ emote: 12, size: "small", still: true }), el("b", {}, t.preview)]),
+          el("span", { class: "pill pill-done" }, t.done),
+          el("span", { class: "pill" }, t.later),
+        ]),
         el("p", { class: "hint" }, t.sameWords),
       ]),
       el("section", { class: "set-card" }, add),
@@ -307,7 +322,8 @@ export function renderSetQuiet(ctx) {
     });
 
     return [
-      el("p", { class: "intro" }, t.quietIntro),
+      // Canvas SetQuiet board (yj, 4 Dec 2026): sleeping BOBO beside the intro; the note sits in a dashed box.
+      el("div", { class: "quiet-intro" }, [petImage({ emote: 24, size: "small", still: true }), el("p", { class: "intro" }, t.quietIntro)]),
       card(null, [
         master,
         el("div", { class: "time-pair" }, [
@@ -320,7 +336,7 @@ export function renderSetQuiet(ctx) {
         switchRow({ name: "quiet_hugs_through", label: t.hugsThrough, hint: t.hugsHint, checked: s.quiet_hugs_through, onChange: (v, r) => save("quiet_hugs_through", v, r) }),
         switchRow({ name: "follow_focus", label: t.focus, hint: t.focusHint, checked: s.follow_focus, onChange: (v, r) => save("follow_focus", v, r) }),
       ]),
-      el("p", { class: "hint" }, t.quietNote),
+      el("p", { class: "hint quiet-note" }, t.quietNote),
       status,
       error,
     ];
@@ -335,8 +351,9 @@ export function renderSetSound(ctx) {
     const { status, error, save } = saver(ctx);
     const sw = (field, label, hint) => switchRow({ name: field, label, hint, checked: s[field], onChange: (v, r) => save(field, v, r) });
     return [
-      card(t.sound, [sw("music_on", t.music, t.musicHint), sw("sfx_on", t.sfx, t.sfxHint)]),
-      card(t.motion, [sw("reduced_motion", t.reduceMotion, t.reduceMotionHint)]),
+      card(t.sound, [sw("music_on", t.music, t.musicHint), sw("sfx_on", t.sfx, t.sfxHint), sw("haptics_on", t.haptics, t.hapticsHint)]),
+      card(t.motion, [sw("reduced_motion", t.reduceMotion, t.reduceMotionHint), sw("petals_on", t.petals, t.petalsHint)]),
+      el("a", { class: "btn btn-s stork-again", href: "/stork?replay=1" }, t.storkAgain),
       status,
       error,
     ];

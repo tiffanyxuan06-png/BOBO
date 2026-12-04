@@ -81,7 +81,7 @@ describe("routing: S1 Start → S25 → S26 (App Flow Journey 1)", () => {
     expect(findRoute("/tutorial")!.route.back).toBeUndefined();
   });
 
-  test("Welcome's Start opens the tutorial", () => {
-    expect(readFileSync(join(root, "public/js/views/welcome.js"), "utf8")).toMatch(/href:\s*"\/tutorial"[^)]*\)?,?\s*"Start"/);
+  test("Welcome's Meet your BOBO opens the tutorial", () => {
+    expect(readFileSync(join(root, "public/js/views/welcome.js"), "utf8")).toMatch(/href:\s*"\/tutorial"[^)]*\)?,?\s*copy\.welcome\.start/);
   });
 });

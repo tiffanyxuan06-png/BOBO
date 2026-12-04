@@ -184,7 +184,7 @@ describe("Body and report screens", () => {
       date: shiftDay("2026-11-30", i - 6), avg_stress: i < 3 ? 45 : null, level: i < 3 ? "steady" : "none", hrv: i === 1 ? 46 : i === 2 ? 52 : null,
       sleep_minutes: i < 2 ? 420 : null, steps: null, workout_minutes: null, mood: i % 2 ? "calm" : null, cared: i < 3,
     }));
-    const root: any = renderBody(context({ body: async (d: any) => day(d ?? "2026-11-30", 20), bodyRange: async () => ({ range: "week", connected: true, days }) }));
+    const root: any = renderBody(context({ body: async (d: any) => day(d ?? "2026-11-30", 20), bodyRange: async () => ({ range: "week", date: "2026-11-30", today: "2026-11-30", connected: true, days }) }));
     await settle();
     await root.querySelector("#range-week").fire("click");
     await settle();
@@ -197,6 +197,27 @@ describe("Body and report screens", () => {
     await toggle.fire("click");
     expect([root.querySelector(".sleep-table").hidden, toggle.getAttribute("aria-expanded")]).toEqual([false, "true"]);
     expect(root.textContent).not.toMatch(/null|undefined/);
+  });
+
+  test("Week ‹ › steps 7 days, never past today", async () => {
+    undo = installDom("/body");
+    const asked: any[] = [];
+    const week = (end: string) => ({ range: "week", date: end, today: "2026-11-30", connected: true, days: Array.from({ length: 7 }, (_, i) => ({
+      date: shiftDay(end, i - 6), avg_stress: null, level: "none", hrv: null, sleep_minutes: null, steps: null, workout_minutes: null, mood: null, cared: false,
+    })) });
+    const root: any = renderBody(context({ body: async (d: any) => day(d ?? "2026-11-30", 20), bodyRange: async (r: string, d: any) => { asked.push(d); return week(d ?? "2026-11-30"); } }));
+    await settle();
+    await root.querySelector("#range-week").fire("click");
+    await settle();
+    expect(root.querySelector("#day-next").disabled).toBe(true);
+    await root.querySelector("#day-prev").fire("click");
+    await settle();
+    expect(asked).toEqual([undefined, "2026-11-23"]);
+    expect(root.textContent).toContain("17 Nov – 23 Nov");
+    expect(root.querySelector("#day-next").disabled).toBe(false);
+    await root.querySelector("#day-next").fire("click");
+    await settle();
+    expect(asked.at(-1)).toBe("2026-11-30");
   });
 
   test("six days back is the last one", async () => {

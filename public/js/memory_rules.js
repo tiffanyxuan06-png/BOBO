@@ -56,6 +56,13 @@ export function formatMemoryDate(day) {
     .replace(",", "");
 }
 
+/** A memory's day on its row, e.g. "Wed 2 Dec" (canvas Memories board). */
+export function shortMemoryDate(day) {
+  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
+    .format(new Date(`${day}T00:00:00Z`))
+    .replace(",", "");
+}
+
 /** The mood icon and label. User-reported moods and AI-suggested labels look different (PRD F08). */
 export function moodTag(memory) {
   const mood = MOODS.find((x) => x.id === memory.mood);

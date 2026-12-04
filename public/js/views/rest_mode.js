@@ -3,6 +3,7 @@
 import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
+import { petImage } from "./pet_figure.js";
 
 const dayText = (iso, timeZone) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso));
@@ -27,7 +28,8 @@ export function renderRestMode(ctx) {
   function draw() {
     const m = store.state.model;
     if (!m) return root.replaceChildren(loadStatus({ store, state }, draw));
-    const intro = el("div", { class: "intro" }, [el("h2", { class: "set-head" }, copy.restMode.title), el("p", {}, copy.restMode.intro)]);
+    // Canvas SetRest board (yj, 4 Dec 2026): sleepy BOBO, the question as the heading, radio rows in one card, the note under the button.
+    const intro = el("div", { class: "intro" }, [petImage({ emote: 6 }), el("h2", { class: "h" }, copy.restMode.title), el("p", {}, copy.restMode.intro)]);
     if (m.rest.active_until) {
       root.replaceChildren(intro,
         el("p", { class: "status-line", role: "status" }, copy.restMode.onUntil(dayText(m.rest.active_until, m.settings.timezone))),
@@ -50,8 +52,8 @@ export function renderRestMode(ctx) {
     const start = el("button", { class: "btn primary", type: "submit" }, copy.restMode.start);
     const form = el("form", { class: "form", novalidate: true }, [
       el("fieldset", { class: "set-card field" }, [el("legend", { class: "set-head" }, copy.restMode.question), ...choices]),
-      el("p", { class: "hint" }, copy.restMode.available),
       start,
+      el("p", { class: "hint" }, copy.restMode.available),
       error,
     ]);
     form.addEventListener("submit", (e) => {

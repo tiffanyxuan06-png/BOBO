@@ -58,6 +58,10 @@ export function createTutorial() {
     next() {
       if (t.step < STEPS.length - 1) t.goTo(STEPS[t.step + 1].id);
     },
+    /** The back arrow (canvas Onboard2–4): one step back; nothing on step 1. */
+    prev() {
+      if (t.step > 0) t.goTo(STEPS[t.step - 1].id);
+    },
     /** Called after sign-up (and on leaving): nothing of the tutorial is kept. */
     clear() {
       Object.assign(t, { step: 0, hp: START_HP, emote: STEPS[0].emote, mealLogged: false, mood: null });

@@ -3,7 +3,7 @@
 import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
-import { cardData, deathText, lifeSpan } from "../memorial_rules.js";
+import { cardData, deathText, lifeSpan, markDeathSeen } from "../memorial_rules.js";
 import { openCrisisCard } from "./crisis.js";
 import { drawMemorialCard, loadFooterAssets, loadMemorialCardArt, shareCard } from "./card.js";
 import { assets } from "../assets.js";
@@ -22,6 +22,7 @@ export function renderDeath({ store, state }) {
     if (m.quiet) return root.replaceChildren(el("p", { class: "status" }, copy.memorial.quietNote));
     const last = m.last_pet;
     if (m.pet || !last) return root.replaceChildren(el("a", { class: "btn primary", href: "/home" }, copy.memorial.home));
+    markDeathSeen(state.user?.id, last); // shown once; Home shows the "rests" card after this
     const t = deathText(last.name);
     const help = el("button", { class: "btn", type: "button" }, t.answers[2]);
     help.addEventListener("click", () => openCrisisCard(help)); // Need help → S10 (crisis card)
@@ -33,7 +34,10 @@ export function renderDeath({ store, state }) {
         el("a", { class: "btn", href: "/home/mood" }, t.answers[1]), // Not great → S5 check-in
         help,
       ]),
-      el("div", { class: "actions" }, el("a", { class: "btn primary", href: "/memorial" }, copy.memorial.visit)),
+      el("div", { class: "actions" }, [
+        el("a", { class: "btn primary", href: "/memorial" }, copy.memorial.visit),
+        el("a", { class: "btn welcome-btn", href: "/stork?new=1" }, copy.memorial.welcome), // App Flow Journey 6 step 6, from S21b too (yj, 4 Dec 2026)
+      ]),
     );
   }
   if (!store.state.model) store.load({ userId: state.user?.id }).then(draw);

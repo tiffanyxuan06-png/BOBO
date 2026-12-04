@@ -1,8 +1,15 @@
 // S26 Sign up / Sign in (App Flow Journey 1 step 4, §3 Onboarding).
 // Labels above fields, each error under its own field, the main button disabled until the form
 // is valid. The rules and wording live in auth_rules.js (tested); the server checks everything again.
+// Canvas Onboard4 board (yj, 4 Dec 2026): sign-up is drawn as the tutorial's step 4 (progress bar full, "Save your
+// BOBO"), with the two agreements in one card, a back arrow to step 3 and "Already have one? Sign in" under the
+// button. Sign-in has its own title and "New here? Meet your BOBO".
+import { assets } from "../assets.js";
 import { copy } from "../copy.js";
+import { el, pxIcon } from "../dom.js";
+import { STEPS } from "../tutorial_rules.js";
 import { canSubmitSignIn, canSubmitSignUp, signUpErrors } from "./auth_rules.js";
+import { progressBar } from "./tutorial.js";
 
 const SIGN_UP_FORM = `
   <form class="form" novalidate>
@@ -26,25 +33,31 @@ const SIGN_UP_FORM = `
       <p class="hint" id="password-hint">${copy.auth.passwordHint}</p>
       <p class="field-error" id="password-error" hidden></p>
     </div>
-    <div class="field">
-      <label class="check">
-        <input type="checkbox" name="isAdult" aria-describedby="isAdult-hint isAdult-error" required />
-        <span>${copy.auth.isAdult}</span>
-      </label>
-      <p class="hint" id="isAdult-hint">${copy.auth.under18}</p>
-      <p class="field-error" id="isAdult-error" hidden></p>
-    </div>
-    <div class="field">
-      <label class="check">
-        <input type="checkbox" name="pdpaConsent" aria-describedby="pdpaConsent-error" required />
-        <span>${copy.auth.pdpa}</span>
-      </label>
-      <p class="field-error" id="pdpaConsent-error" hidden></p>
+    <div class="card auth-checks">
+      <div class="field">
+        <label class="check">
+          <input type="checkbox" name="isAdult" aria-describedby="isAdult-hint isAdult-error" required />
+          <span>${copy.auth.isAdult}</span>
+        </label>
+        <p class="hint" id="isAdult-hint">${copy.auth.under18}</p>
+        <p class="field-error" id="isAdult-error" hidden></p>
+      </div>
+      <div class="field">
+        <label class="check">
+          <input type="checkbox" name="pdpaConsent" aria-describedby="pdpaConsent-error" required />
+          <span>${copy.auth.pdpa}</span>
+        </label>
+        <p class="field-error" id="pdpaConsent-error" hidden></p>
+      </div>
     </div>
     <div class="form-error" role="alert" hidden></div>
     <p class="hint" id="submit-hint">${copy.auth.incomplete}</p>
-    <button class="btn primary" type="submit" aria-describedby="submit-hint" disabled>${copy.auth.create}</button>
+    <div class="actions tut-actions">
+      <a class="btn tut-back" href="/tutorial?step=checkin" aria-label="${copy.tutorial.backStep}"><span aria-hidden="true">${copy.tutorial.backIcon}</span></a>
+      <button class="btn primary" type="submit" aria-describedby="submit-hint" disabled>${copy.auth.create}</button>
+    </div>
   </form>
+  <p class="auth-switch">${copy.auth.haveOne} <a class="link-btn" href="/auth?mode=signin">${copy.auth.signIn}</a></p>
 `;
 
 const SIGN_IN_FORM = `
@@ -65,6 +78,7 @@ const SIGN_IN_FORM = `
     <p class="hint" id="submit-hint">${copy.auth.signInIncomplete}</p>
     <button class="btn primary" type="submit" aria-describedby="submit-hint" disabled>${copy.auth.signIn}</button>
   </form>
+  <p class="auth-switch">${copy.auth.newHere} <a class="link-btn" href="/tutorial">${copy.welcome.start}</a></p>
 `;
 
 function read(form, isSignUp) {
@@ -74,26 +88,39 @@ function read(form, isSignUp) {
   return { ...base, email: String(data.get("email") ?? ""), isAdult: data.has("isAdult"), pdpaConsent: data.has("pdpaConsent") };
 }
 
-export function renderAuth({ api, navigate, afterSignIn }) {
+export function renderAuth({ api, afterSignIn }) {
   const mode = new URLSearchParams(location.search).get("mode") === "signin" ? "signin" : "signup";
   const isSignUp = mode === "signup";
 
   const root = document.createElement("div");
+  root.className = "auth";
+  const save = STEPS.find((s) => s.id === "account");
   root.innerHTML = `
-    <div class="segmented" role="group" aria-label="${copy.auth.mode}">
-      <button type="button" data-mode="signup" aria-pressed="${isSignUp}">${copy.auth.signUp}</button>
-      <button type="button" data-mode="signin" aria-pressed="${!isSignUp}">${copy.auth.signIn}</button>
-    </div>
+    <h2 class="h">${isSignUp ? save.title : copy.auth.signInTitle}</h2>
+    <p class="muted">${isSignUp ? save.text : copy.auth.signInLine}</p>
     ${isSignUp ? SIGN_UP_FORM : SIGN_IN_FORM}
   `;
-
-  for (const btn of root.querySelectorAll("[data-mode]")) {
-    btn.addEventListener("click", () => {
-      if (btn.dataset.mode !== mode) navigate(`/auth?mode=${btn.dataset.mode}`, { replace: true });
-    });
+  if (isSignUp) {
+    const top = document.createElement("div");
+    top.className = "tutorial-top";
+    top.append(progressBar(STEPS.length, STEPS.length));
+    root.prepend(top);
   }
 
   const form = root.querySelector("form");
+  // Canvas Onboard4 (yj, 4 Dec 2026): an eye button shows or hides the password. It only changes the input type.
+  const pw = form.querySelector("#password");
+  const eyeLabel = el("span", { class: "visually-hidden" }, copy.auth.showPassword);
+  const eye = el("button", { class: "btn chip pw-eye", type: "button", "aria-pressed": "false", "aria-controls": "password" }, [pxIcon(assets.icons.viewBox, assets.icons.eye), eyeLabel]);
+  eye.addEventListener("click", () => {
+    const show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    eye.setAttribute("aria-pressed", String(show));
+    eyeLabel.textContent = show ? copy.auth.hidePassword : copy.auth.showPassword;
+  });
+  const pwRow = el("div", { class: "pw-row" });
+  pw.replaceWith(pwRow);
+  pwRow.append(pw, eye);
   const formError = form.querySelector(".form-error");
   const submit = form.querySelector('button[type="submit"]');
   const submitHint = form.querySelector("#submit-hint");

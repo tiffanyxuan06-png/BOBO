@@ -28,7 +28,8 @@ function colourRow() {
 
 /** The name form. Next saves the name (empty → "BOBO"), then S3 the first time, otherwise Home. */
 function nameForm({ api, state, store, navigate }) {
-  const input = el("input", { id: "pet-name-input", name: "name", value: petNameFrom(""), autocomplete: "off", "aria-describedby": "pet-name-hint pet-name-error" });
+  // Empty is fine: it saves as "BOBO" (petNameFrom). The placeholder shows an idea (canvas NameBobo board).
+  const input = el("input", { id: "pet-name-input", name: "name", placeholder: copy.stork.namePlaceholder, autocomplete: "off", "aria-describedby": "pet-name-hint pet-name-error" });
   const fieldError = el("p", { class: "field-error", id: "pet-name-error", hidden: true });
   const formError = el("p", { class: "form-error", role: "alert", hidden: true });
   const next = el("button", { class: "btn primary", type: "submit" }, copy.stork.next);
@@ -75,7 +76,7 @@ function nameForm({ api, state, store, navigate }) {
 
   const form = el("form", { class: "form", novalidate: true, onsubmit: submit }, [
     el("div", { class: "field" }, [
-      el("label", { for: "pet-name-input" }, copy.stork.nameLabel),
+      el("label", { for: "pet-name-input" }, copy.stork.nameField),
       input,
       el("p", { class: "hint", id: "pet-name-hint" }, copy.stork.nameHint),
       fieldError,
@@ -100,21 +101,24 @@ export function renderStork(ctx) {
     root.classList.remove("stork-opening");
     const { form, input } = nameForm(ctx);
     root.replaceChildren(
-      // End-frame text from the approved Q7 content (01_approved/first_run_content): tagline + "Meet Your BOBO".
+      // Canvas NameBobo board (yj, 4 Dec 2026): BOBO waving, the question, one line, the form, "Start together".
       el("section", { class: "stork-name", "aria-labelledby": "stork-hello" }, [
-        el("p", { class: "stork-tagline" }, copy.stork.tagline),
-        el("h2", { id: "stork-hello" }, copy.stork.hello),
         petImage({ emote: 32 }),
+        el("h2", { id: "stork-hello", class: "h" }, copy.stork.nameLabel),
+        el("p", { class: "muted" }, copy.stork.nameLine),
         form,
       ]),
       ...signOutBlock(), // without a pet the guard keeps the user on S2, so Sign out must be here
     );
     input.focus();
-    input.select();
   }
 
   // Right after sign-up (and for Welcome a new BOBO) the stork brings the box first; then the name form.
-  const opening = storkOpening({ onDone: showName });
+  // Settings › Sound & motion › "Watch the stork opening again" (?replay=1) plays it only, then goes back.
+  const replay = new URLSearchParams(location.search).get("replay") === "1";
+  const opening = replay
+    ? storkOpening({ onDone: () => ctx.navigate("/settings/sound", { replace: true }), doneLabel: copy.settings.storkDone })
+    : storkOpening({ onDone: showName });
   root = opening.node;
   onLeave(opening.stop);
   return root;

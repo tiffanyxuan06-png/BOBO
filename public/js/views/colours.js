@@ -14,52 +14,70 @@ export function renderColours(ctx) {
   function draw() {
     const { model, loading } = store.state;
     if (!model?.pet) {
+      // After a death there is no BOBO to dress (Home's rests card leads to a new one), so no error is shown.
+      const noPet = model && !loading;
       root.replaceChildren(
         loading
           ? el("p", { role: "status" }, copy.errors.loading)
-          : el("div", { class: "status", role: "alert" }, [
-              el("p", {}, copy.colours.loadError),
-              el("button", { class: "btn primary", type: "button", onclick: () => store.load({ userId: ctx.state.user?.id }) }, copy.app.tryAgain),
-            ]),
+          : noPet
+            ? el("p", { class: "status-line" }, copy.colours.noPet)
+            : el("div", { class: "status", role: "alert" }, [
+                el("p", {}, copy.colours.loadError),
+                el("button", { class: "btn primary", type: "button", onclick: () => store.load({ userId: ctx.state.user?.id }) }, copy.app.tryAgain),
+              ]),
       );
       return;
     }
     const unlocked = [DEFAULT_COLOUR, ...TINTS.filter((t) => model.colours.unlocked.includes(t))];
     const current = model.pet.colour;
     const face = emoteFor({ hp: model.pet.hp, status: model.pet.status }) ?? 18;
+    // Canvas SetLook board (yj, 4 Dec 2026): a big preview, a row of round swatches, then Save look.
+    const preview = el("div", { class: "look-preview card" }, petImage({ emote: face, name: model.pet.name, colour: current }));
+    const save = el("button", { class: "btn primary", type: "submit", disabled: true }, copy.colours.save);
 
     const options = unlocked.map((id) => {
       const inputId = `colour-${id}`;
       const radio = el("input", { type: "radio", id: inputId, name: "colour", value: id, checked: id === current });
-      radio.addEventListener("change", async () => {
+      radio.addEventListener("change", () => {
         if (!radio.checked) return;
-        error.hidden = true;
-        status.textContent = copy.errors.saving;
-        try {
-          await api.settings({ colour: id });
-          status.textContent = copy.colours.saved;
-          await store.load({ userId: ctx.state.user?.id });
-        } catch (err) {
-          status.textContent = "";
-          error.textContent = err.status ? err.message : copy.errors.connect;
-          error.hidden = false;
-          const prev = root.querySelector(`input[value="${CSS.escape(current)}"]`);
-          if (prev) prev.checked = true;
-        }
+        preview.querySelector(".pet")?.setAttribute("data-colour", id);
+        save.disabled = id === current;
+        status.textContent = "";
       });
       return el("div", { class: "colour-option" }, [
         radio,
-        el("label", { for: inputId }, [petImage({ emote: face, colour: id, size: "small", still: true }), el("span", {}, tintLabel(id))]),
+        el("label", { for: inputId }, [petImage({ emote: face, colour: id, size: "small", still: true }), el("span", { class: "visually-hidden" }, tintLabel(id))]),
       ]);
     });
 
+    async function submit(event) {
+      event.preventDefault();
+      const id = new FormData(form).get("colour");
+      if (!id || id === current) return;
+      error.hidden = true;
+      save.disabled = true;
+      status.textContent = copy.errors.saving;
+      try {
+        await api.settings({ colour: id });
+        status.textContent = copy.colours.saved;
+        await store.load({ userId: ctx.state.user?.id });
+      } catch (err) {
+        status.textContent = "";
+        error.textContent = err.status ? err.message : copy.errors.connect;
+        error.hidden = false;
+        save.disabled = false;
+      }
+    }
+
     // replaceChildren() would print a null as the word "null", so empty parts are left out.
-    root.replaceChildren(...[
-      el("fieldset", { class: "field" }, [el("legend", {}, copy.colours.title), ...options]),
+    const form = el("form", { class: "form", novalidate: true, onsubmit: submit }, [...[
+      el("fieldset", { class: "field set-card look-swatches" }, [el("legend", { class: "set-head" }, copy.colours.title), el("div", { class: "look-row" }, options)]),
       unlocked.length === 1 ? el("p", { class: "hint" }, copy.colours.hint) : null,
+      save,
       status,
       error,
-    ].filter(Boolean));
+    ].filter(Boolean)]);
+    root.replaceChildren(preview, form);
   }
 
   const unsubscribe = store.subscribe(draw);

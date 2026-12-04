@@ -2,13 +2,15 @@
 // App Flow S9, S11, S12, Journey 9, §4 states; PRD F08. Unstyled on purpose: the design teammate owns the look.
 import { config } from "../config.js";
 import { copy } from "../copy.js";
-import { el } from "../dom.js";
+import { assets } from "../assets.js";
+import { el, pxIcon } from "../dom.js";
 import { MOODS } from "../pet.js";
 import {
-  canSaveMemory, draftFromSuggestion, formatMemoryDate, groupByDate, memoriesPath, memoryErrors, moodTag,
+  canSaveMemory, draftFromSuggestion, formatMemoryDate, memoriesPath, memoryErrors, moodTag, shortMemoryDate,
   TEXT_MAX, TITLE_MAX,
 } from "../memory_rules.js";
 import { petImage } from "./pet_figure.js";
+import { askBoboWith } from "./chat.js";
 
 const message = (err) => (err?.status ? err.message : copy.errors.offline);
 
@@ -132,20 +134,25 @@ export function saveMemoryCard({ api, suggestion, onDone }) {
 
 // ---------- S11: Memories timeline ----------
 
-export function renderMemories({ api }) {
+export function renderMemories({ api, navigate, state }) {
   const filters = { q: "", mood: null, thisWeek: false };
 
-  const search = el("input", { id: "memory-search", type: "search", name: "q", autocomplete: "off", maxlength: config.searchMax });
+  const search = el("input", { id: "memory-search", type: "search", name: "q", autocomplete: "off", enterkeyhint: "send", maxlength: config.searchMax, placeholder: copy.memories.searchPlaceholder });
   const chips = el("div", { class: "chips", role: "group", "aria-label": copy.memories.filters });
   const results = el("div", { class: "memory-results", "aria-live": "polite" });
 
   function chip(label, pressed, onClick) {
     return el("button", { class: "btn chip", type: "button", "aria-pressed": String(pressed), onclick: onClick }, label);
   }
+  function moodChip(m, pressed, onClick) {
+    const c = chip(m.label, pressed, onClick);
+    c.dataset.mood = m.id; // canvas Memories board: each mood chip wears its mood colour
+    return c;
+  }
   function drawChips() {
     chips.replaceChildren(
-      chip(copy.memories.thisWeek, filters.thisWeek, () => { filters.thisWeek = !filters.thisWeek; drawChips(); load(); }),
-      ...MOODS.map((m) => chip(m.label, filters.mood === m.id, () => {
+      chip(copy.memories.all, !filters.mood, () => { filters.mood = null; drawChips(); load(); }),
+      ...MOODS.map((m) => moodChip(m, filters.mood === m.id, () => {
         filters.mood = filters.mood === m.id ? null : m.id;
         drawChips();
         load();
@@ -156,11 +163,13 @@ export function renderMemories({ api }) {
   function memoryItem(m) {
     const tag = moodTag(m);
     return el("li", {}, el("a", { class: "memory-item", href: `/memories/${m.id}` }, [
-      tag ? petImage({ emote: tag.emote, size: "small", still: true }) : null,
+      // Canvas Memories board (yj, 4 Dec 2026): BOBO on a mood-coloured tile, an arrow circle on the right.
+      el("span", { class: `memory-tile blob blob-${m.mood ?? "none"}` }, tag ? petImage({ emote: tag.emote, size: "small", still: true }) : null),
       el("span", { class: "memory-item-text" }, [
         el("strong", {}, m.title),
-        tag ? el("span", { class: `mood-tag mood-${tag.source}` }, tag.text) : null,
+        el("span", { class: `mood-tag mood-${tag?.source ?? "none"}` }, copy.memories.rowLine(shortMemoryDate(m.memory_date), tag)),
       ]),
+      el("span", { class: "memory-arrow", "aria-hidden": "true" }, copy.memories.arrow),
     ]));
   }
 
@@ -176,11 +185,8 @@ export function renderMemories({ api }) {
       if (!memories.length) {
         results.replaceChildren(el("p", { class: "empty" }, filtered ? copy.memories.noMatch : copy.memories.empty));
       } else {
-        results.replaceChildren(...groupByDate(memories).map((g) =>
-          el("section", { class: "memory-day", "aria-label": formatMemoryDate(g.date) }, [
-            el("h3", {}, formatMemoryDate(g.date)),
-            el("ul", { class: "list" }, g.memories.map(memoryItem)),
-          ])));
+        // Canvas Memories board (yj, 4 Dec 2026): one list, newest first; each row carries its own day.
+        results.replaceChildren(el("ul", { class: "list" }, memories.map(memoryItem)));
       }
     } catch (err) {
       if (mine !== requestId) return;
@@ -206,22 +212,50 @@ export function renderMemories({ api }) {
     const [week, mood, mem, proud] = r.slides;
     if (!(mood.days_checked || mem.count || proud.checkins || proud.water || proud.good_nights)) return;
     banner.replaceChildren(
-      el("span", { class: "pill" }, copy.recap.ready),
+      el("span", { class: "pill" }, [pxIcon(assets.icons.viewBox, assets.icons.sparkle), copy.recap.ready]),
       el("b", {}, copy.recap.weekTitle),
       el("small", {}, copy.memories.recapLine(copy.recap.range(week.start, week.end), copy.recap.memories(mem.count))),
+      el("span", { class: "recap-play", "aria-hidden": "true" }, pxIcon(assets.icons.viewBox, assets.icons.play)),
+      petImage({ emote: 16, size: "small", still: true }),
     );
     banner.setAttribute("aria-label", copy.memories.recapLabel(copy.recap.range(week.start, week.end)));
     banner.hidden = false;
   }, () => {});
 
+  // One box, two jobs (yj, 4 Dec 2026): typing filters the list; Enter, or the "Ask BOBO" button under it,
+  // takes the words to Ask BOBO (they wait in its input until Send). The filter button keeps "This week".
+  const ask = () => {
+    const q = search.value.trim();
+    if (!q) return;
+    askBoboWith(q, state?.user?.id ?? null);
+    navigate("/chat?mode=ask");
+  };
+  const askBtn = el("button", { class: "btn btn-s memory-ask", type: "button", hidden: true, onclick: ask });
+  search.addEventListener("input", () => {
+    askBtn.hidden = !search.value.trim();
+    askBtn.textContent = copy.memories.askThis(search.value.trim());
+  });
+  const weekBtn = el("button", { class: "icon-btn memory-filter", type: "button", "aria-pressed": "false", "aria-label": copy.memories.weekFilter },
+    pxIcon(assets.icons.viewBox, assets.icons.filter));
+  weekBtn.addEventListener("click", () => {
+    filters.thisWeek = !filters.thisWeek;
+    weekBtn.setAttribute("aria-pressed", String(filters.thisWeek));
+    load();
+  });
+
   drawChips();
   load();
   return el("div", { class: "memories" }, [
-    banner,
-    el("div", { class: "field" }, [el("label", { for: "memory-search" }, copy.memories.search), search]),
+    // Canvas order: search (+ filter), mood chips, the week card, then the list.
+    el("form", { class: "memory-search-row", role: "search", novalidate: true, onsubmit: (e) => { e.preventDefault(); ask(); } }, [
+      el("div", { class: "field memory-search" }, [el("label", { for: "memory-search", class: "visually-hidden" }, copy.memories.search), pxIcon(assets.icons.viewBox, assets.icons.search), search]),
+      weekBtn,
+    ]),
+    askBtn,
     chips,
+    banner,
+    el("div", { class: "memory-list-head" }, [el("h2", { class: "set-head" }, copy.memories.recent), el("span", { class: "muted" }, copy.memories.newest)]),
     results,
-    el("div", { class: "actions" }, [el("a", { class: "btn", href: "/chat?mode=ask" }, copy.memories.ask)]),
   ]);
 }
 

@@ -73,6 +73,7 @@ export class FakeElement extends FakeNode {
   }
   replaceChildren(...nodes: any[]) { this.childNodes = []; this.append(...nodes); }
   remove() { if (this.parent) this.parent.childNodes = this.parent.childNodes.filter((c) => c !== this); }
+  contains(n: any): boolean { for (let p = n; p; p = p.parent) if (p === this) return true; return false; }
   focus() {}
   select() {}
   showModal() {}

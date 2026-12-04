@@ -1,12 +1,16 @@
-// S30 Profile (UI · C46; App Flow §1 "S30"): opened from the Home avatar. Name, @username, Edit; check-ins,
-// memories, friends (no streak, CLAUDE.md rule 1); the BOBO card; this week's moods; the friend code
-// (text only: no link or QR, C44) with Copy and New code; the gear to Settings. Data: GET /api/profile.
+// S30 Profile (UI · C46; App Flow §1 "S30"; canvas Profile board): opened from the Home avatar. A peach card with
+// name, @username, Edit and four numbers (day streak, added by yj on 4 Dec 2026, then check-ins, memories,
+// friends); the BOBO card with its level bar; this week's mood faces; the friend code (text only: no link or QR,
+// C44) with Copy and New code; Settings (also the gear in the top bar). Data: GET /api/profile.
 import { copy } from "../copy.js";
-import { el } from "../dom.js";
+import { assets } from "../assets.js";
+import { el, pxIcon } from "../dom.js";
 import { MOODS } from "../pet.js";
+import { petImage } from "./pet_figure.js";
 
 const t = copy.profile;
 const moodWord = (id) => MOODS.find((m) => m.id === id)?.label ?? id;
+const moodEmote = (id) => MOODS.find((m) => m.id === id)?.emote ?? 18;
 
 export function renderProfile(ctx) {
   const { api, toast } = ctx;
@@ -33,18 +37,27 @@ export function renderProfile(ctx) {
     const toNext = pet?.to_next;
     root.replaceChildren(...[
       el("section", { class: "profile-head card" }, [
-        el("span", { class: "avatar big", "aria-hidden": "true" }, d.avatar_letter),
-        el("div", { class: "who" }, [
-          el("h2", { class: "h" }, d.name),
-          el("p", { class: "muted" }, t.handle(d.username, joinedText(d.joined))),
+        el("div", { class: "profile-who" }, [
+          el("span", { class: "avatar big", "aria-hidden": "true" }, d.avatar_letter),
+          el("div", { class: "who" }, [
+            el("h2", { class: "h" }, d.name),
+            el("p", { class: "muted" }, t.handle(d.username, joinedText(d.joined))),
+          ]),
+          el("button", { class: "btn chip", type: "button", onclick: openEdit }, t.edit),
         ]),
-        el("button", { class: "btn btn-s", type: "button", onclick: openEdit }, t.edit),
+        el("ul", { class: "stats", "aria-label": t.statsLabel }, [
+          stat(d.stats.streak, t.streak), stat(d.stats.checkins, t.checkins), stat(d.stats.memories, t.memories), stat(d.stats.friends, t.friends),
+        ]),
       ]),
-      el("ul", { class: "stats", "aria-label": t.statsLabel }, [stat(d.stats.checkins, t.checkins), stat(d.stats.memories, t.memories), stat(d.stats.friends, t.friends)]),
       pet
         ? el("section", { class: "card bobo-card", "aria-label": t.boboLabel }, [
-            el("b", {}, t.petLine(pet.name, pet.level)),
-            el("p", { class: "muted" }, t.petSub(toNext, pet.revives_left)),
+            petImage({ emote: 18, name: pet.name, colour: pet.colour, size: "small", still: true }),
+            el("div", { class: "bobo-card-text" }, [
+              el("p", { class: "h" }, [pet.name, " ", el("span", { class: "muted" }, t.lv(pet.level))]),
+              el("div", { class: "level-bar", role: "progressbar", "aria-label": t.levelLabel, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pet.level_pct },
+                el("span", { style: `width: ${pet.level_pct}%` })),
+              el("p", { class: "hint" }, t.petSub(toNext, pet.level + 1, pet.revives_left)),
+            ]),
           ])
         : null,
       el("section", { class: "card week", "aria-labelledby": "week-title" }, [
@@ -52,18 +65,23 @@ export function renderProfile(ctx) {
         el("ol", { class: "week-moods" }, d.week_moods.map((w) => el("li", {
           class: `wm${w.mood ? ` mood-${w.mood}` : " empty"}`,
           "aria-label": w.mood ? t.dayMood(dayName(w.date), moodWord(w.mood)) : t.noCheckIn(dayName(w.date)),
-        }, [el("span", { "aria-hidden": "true" }, dayLetter(w.date)), el("i", { "aria-hidden": "true" }, w.mood ? t.moodIcon[w.mood] ?? "" : "")]))),
+        }, [
+          w.mood
+            ? el("span", { class: `blob blob-sm blob-${w.mood}`, "aria-hidden": "true" }, petImage({ emote: moodEmote(w.mood), name: pet?.name, colour: pet?.colour, size: "small", still: true }))
+            : el("i", { class: "blob-empty blob-sm", "aria-hidden": "true" }),
+          el("span", { class: "hint", "aria-hidden": "true" }, dayLetter(w.date)),
+        ]))),
       ]),
       el("section", { class: "card code", "aria-labelledby": "code-title" }, [
         el("h3", { class: "sec", id: "code-title" }, t.codeTitle),
         el("div", { class: "row" }, [
           el("code", { class: "friend-code" }, d.friend_code),
-          el("button", { class: "btn btn-s", type: "button", onclick: copyCode }, t.copy),
+          el("button", { class: "btn chip", type: "button", onclick: copyCode }, t.copy),
         ]),
         el("p", { class: "hint" }, t.codeHint),
         el("button", { class: "btn btn-g", type: "button", onclick: newCode }, t.newCode),
       ]),
-      el("a", { class: "btn btn-s settings-link", href: "/settings" }, [el("span", { "aria-hidden": "true" }, t.gear), t.settings]),
+      el("a", { class: "btn btn-s settings-link", href: "/settings" }, [pxIcon(assets.icons.viewBox, assets.icons.gear), t.settings]),
     ].filter(Boolean));
   }
 
