@@ -1,25 +1,46 @@
 // Background music (prompt 5-A; PRD F15 "Background music", D21; TRD §11 "Audio").
 // One soft loop at about 30% volume. It starts only after the first tap, pauses when the tab is hidden, and
-// stops in safety mode (S10). The 🔊 toggle in the top bar turns it on / off and saves music_on for signed-in
-// users. The design teammate chooses the track (assets.music) and the control's look; until then nothing is requested.
+// stops in safety mode (S10). The sad track (assets.musicRest) loops instead while the memorial garden is open
+// and while BOBO rests after a death, until a new BOBO starts (safety_rules.musicTrack); flowers change nothing.
+// The 🔊 toggle in the top bar turns music on / off and saves music_on for signed-in users.
 import { assets } from "./assets.js";
 import { config } from "./config.js";
 import { copy } from "./copy.js";
-import { musicShouldPlay } from "./safety_rules.js";
+import { musicShouldPlay, musicTrack, petRests } from "./safety_rules.js";
+
+const loop = (id) => {
+  const a = new Audio();
+  a.id = id;
+  a.loop = true;
+  a.volume = config.musicVolume;
+  a.preload = "none";
+  return a;
+};
 
 export function mountMusic({ api, store, state, button }) {
-  const audio = new Audio();
-  audio.id = "bobo-music";
-  audio.loop = true;
-  audio.volume = config.musicVolume;
-  audio.preload = "none";
+  const audio = loop("bobo-music");
   const ready = !assets.music.placeholder; // no track chosen yet: request nothing
   if (ready) audio.src = assets.music.src;
-  const s = { tapped: false, on: true, hidden: document.hidden, safety: false };
+  const rest = loop("bobo-music-rest"); // the sad track: requested only the first time it is needed
+  const s = { tapped: false, on: true, hidden: document.hidden, safety: false, rests: false, garden: false };
+  let track = "main";
 
   function apply() {
-    if (ready && musicShouldPlay(s)) audio.play().catch(() => {}); // blocked: stay quiet
-    else audio.pause();
+    const next = musicTrack(s);
+    if (next === "rest" && track !== "rest" && rest.src) rest.currentTime = 0; // each visit starts from the top
+    track = next;
+    const play = ready && musicShouldPlay(s);
+    if (play && track === "rest") {
+      audio.pause();
+      if (!rest.src) rest.src = assets.musicRest.src;
+      rest.play().catch(() => {}); // blocked: stay quiet
+    } else if (play) {
+      rest.pause();
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+      rest.pause();
+    }
     button.setAttribute("aria-pressed", String(s.on));
     button.setAttribute("aria-label", s.on ? copy.app.musicOn : copy.app.musicOff);
     button.textContent = s.on ? copy.app.musicOnIcon : copy.app.musicOffIcon;
@@ -43,11 +64,22 @@ export function mountMusic({ api, store, state, button }) {
     s.safety = !!e.detail?.on;
     apply();
   });
-  // Follow the saved setting when the account loads or changes it elsewhere (S3 / Me).
+  // app.js says which screen is showing: the memorial garden (S22) plays the sad track.
+  document.addEventListener("bobo:screen", (e) => {
+    const garden = e.detail?.view === "memorial";
+    if (garden !== s.garden) {
+      s.garden = garden;
+      apply();
+    }
+  });
+  // Follow the saved setting when the account loads or changes it elsewhere (S3 / Me), and whether BOBO rests
+  // after a death (the account says so: no pet, last pet dead) until Start a new BOBO.
   store.subscribe((st) => {
     const saved = st.model?.settings?.music_on;
-    if (saved != null && saved !== s.on) {
-      s.on = saved;
+    const rests = petRests(st.model);
+    if ((saved != null && saved !== s.on) || rests !== s.rests) {
+      if (saved != null) s.on = saved;
+      s.rests = rests;
       apply();
     }
   });
@@ -59,5 +91,5 @@ export function mountMusic({ api, store, state, button }) {
   });
 
   apply();
-  return { audio, state: s };
+  return { audio, rest, state: s };
 }

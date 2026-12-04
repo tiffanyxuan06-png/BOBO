@@ -78,7 +78,9 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   let frame = 0;
   let finished = false;
   let wings = null; // the wing-flap sound, made only when the opening plays with motion
-  const stop = () => { cancelAnimationFrame(frame); wings?.pause(); };
+  let drop = null; // box lands
+  let sparkle = null; // magic sparkle
+  const stop = () => { cancelAnimationFrame(frame); wings?.pause(); drop?.pause(); sparkle?.pause(); };
   const done = () => {
     if (finished) return;
     finished = true;
@@ -94,7 +96,7 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
     soundOn = !soundOn;
     sound.setAttribute("aria-pressed", String(soundOn));
     sound.textContent = soundOn ? copy.stork.soundOn : copy.stork.soundOff;
-    if (wings) wings.muted = !soundOn;
+    for (const a of [wings, drop, sparkle]) if (a) a.muted = !soundOn;
   });
   const sprite = (cls, src, width) => el("img", { class: `stork-sprite ${cls}`, src, alt: "", width, hidden: true });
   const story = el("p", { class: "stork-story", hidden: true }, `${copy.stork.title} ${copy.stork.line}`);
@@ -130,14 +132,22 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   frame = requestAnimationFrame((start) => {
     if (still) return storkFrame(endAt, parts, true);
     // Wing flaps as the stork flies in (0.2 s) and away (4.2 s), STORK_ASSET_SPEC S-2. Muted while the Sound chip is
-    // off (it starts as Settings › Sound effects); S2 opens from a tap, so the browser allows it. Box landing and sparkle sounds are not chosen yet (yj, 4 Dec 2026).
+    // off (it starts as Settings › Sound effects); S2 opens from a tap, so the browser allows it.
+    // The box lands at 4.0 s and the magic sparkles at 4.6 s and 5.6 s (chosen 4 Dec 2026; config.sfx.storkCues).
     wings = new Audio(assets.stork.wings);
-    wings.muted = !soundOn;
+    drop = new Audio(assets.stork.drop);
+    sparkle = new Audio(assets.stork.sparkleSound);
+    for (const a of [wings, drop, sparkle]) a.muted = !soundOn;
     const cues = [0.2, 4.2];
+    const extra = [
+      ...config.sfx.storkCues.drop.map((at) => ({ at, a: drop })),
+      ...config.sfx.storkCues.sparkle.map((at) => ({ at, a: sparkle })),
+    ].sort((x, y) => x.at - y.at);
     const t0 = start ?? performance.now();
     const tick = (now) => {
       const t = Math.min(endAt, (now - t0) / 1000);
       if (wings && cues.length && t >= cues[0]) { cues.shift(); wings.currentTime = 0; wings.play().catch(() => {}); }
+      while (extra.length && t >= extra[0].at) { const { a } = extra.shift(); a.currentTime = 0; a.play().catch(() => {}); }
       storkFrame(t, parts, false);
       if (t < endAt) frame = requestAnimationFrame(tick);
     };

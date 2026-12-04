@@ -25,8 +25,17 @@ export function crisisOrder(answer) {
 // "BOBO helps write a short message the user sends themselves" (Journey 11 step 4). It shares no details.
 export const FRIEND_MESSAGE = "Hi, I'm having a hard time right now. Could you check in with me when you can?";
 
-/** Music (PRD F15, TRD §11): only after the first tap, while visible, music on, and never in safety mode. */
+/** BOBO has died and no new BOBO has come yet (fainted is not a death). */
+export const petRests = (model) => !model?.pet && model?.last_pet?.status === "dead";
+
+/** Music (PRD F15, TRD §11): only after the first tap, while visible, music on, never in safety mode. */
 export const musicShouldPlay = ({ tapped, on, hidden, safety }) => !!(tapped && on && !hidden && !safety);
+
+/**
+ * Which track (PRD D21, team 4 Dec 2026): the sad track loops while the memorial garden is open and while BOBO
+ * rests after a death (until a new BOBO starts); everywhere else the usual loop. Flowers change nothing.
+ */
+export const musicTrack = ({ rests, garden }) => (rests || garden ? "rest" : "main");
 
 // App Flow decision 4.
 export const DELETE_EVERYTHING = {

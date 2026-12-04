@@ -11,6 +11,7 @@ import { clearTutorial, renderTutorial } from "./views/tutorial.js";
 import { renderRestMode } from "./views/rest_mode.js";
 import { renderAbout } from "./views/about.js";
 import { mountMusic } from "./music.js";
+import { mountSfx } from "./sfx.js";
 import { renderColours } from "./views/colours.js";
 import { openCrisisCard } from "./views/crisis.js";
 import { mountDemoPanel, showDemoPanel } from "./views/demo_panel.js";
@@ -69,6 +70,7 @@ els.help.addEventListener("click", openHelp);
 
 // ---------- Music: after the first tap, paused when hidden, stopped in safety mode (5-A) ----------
 mountMusic({ api, store, state, button: document.getElementById("music-btn") });
+mountSfx({ store });
 
 // ---------- Toasts: short, bottom of screen, 3 s, never blaming (App Flow §6) ----------
 const toastEl = el("div", { class: "toast", role: "status", "aria-live": "polite", hidden: true });
@@ -268,6 +270,7 @@ function paint(screen, content, focus) {
 
   els.view.replaceChildren(content);
   els.view.scrollTop = 0;
+  document.dispatchEvent(new CustomEvent("bobo:screen", { detail: { view: screen.view ?? null } })); // music.js
   if (focus) els.view.focus({ preventScroll: true });
 }
 

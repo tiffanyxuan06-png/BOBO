@@ -8,6 +8,8 @@ import {
   DELETE_EVERYTHING,
   FRIEND_MESSAGE,
   musicShouldPlay,
+  musicTrack,
+  petRests,
   SAFETY_TEXT,
 } from "../public/js/safety_rules.js";
 import { settingsPatch } from "../public/js/home_rules.js";
@@ -52,8 +54,21 @@ describe("music: starts after the first tap, pauses when hidden, stops in safety
     ["music turned off", { ...base, on: false }, false],
     ["tab hidden", { ...base, hidden: true }, false],
     ["safety mode", { ...base, safety: true }, false],
+    ["BOBO has died: music still plays (the rest track, then the usual loop)", { ...base, rests: true }, true],
   ])("%s", (_, state, expected) => {
     expect(musicShouldPlay(state)).toBe(expected);
+  });
+  test("the sad track plays in the memorial garden and while BOBO rests (until a new BOBO); elsewhere the usual loop", () => {
+    expect(musicTrack({ rests: false, garden: false })).toBe("main");
+    expect(musicTrack({ rests: false, garden: true })).toBe("rest");
+    expect(musicTrack({ rests: true, garden: false })).toBe("rest");
+    expect(musicTrack({ rests: true, garden: true })).toBe("rest");
+  });
+  test("BOBO rests only after a death with no new BOBO yet; fainted is not a death", () => {
+    expect(petRests({ pet: null, last_pet: { name: "Kopi", status: "dead" } })).toBe(true);
+    expect(petRests({ pet: { status: "fainted" }, last_pet: null })).toBe(false);
+    expect(petRests({ pet: { status: "alive" }, last_pet: { status: "dead" } })).toBe(false);
+    expect(petRests(null)).toBe(false);
   });
 });
 

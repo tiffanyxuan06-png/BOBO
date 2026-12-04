@@ -442,7 +442,7 @@ export function mountWatch(container, { api, store, toast }) {
         } catch (err) {
           return { error: err?.status ? err.message : copy.errors.connect };
         }
-      }, t().flowerSent).then(draw), false, { disabled: !garden.left_today }));
+      }, t().flowerSent).then(draw), false, { disabled: !garden.left_today, "data-sfx": "flower" }));
     }
     return parts;
   }

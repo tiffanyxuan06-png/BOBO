@@ -85,11 +85,29 @@ export class FakeElement extends FakeNode {
       if (p[0] === "#") return this.attrs.id === p.slice(1);
       if (p[0] === ".") return this.classList.contains(p.slice(1));
       if (p[0] === "[") {
-        const [name, value] = p.slice(1, -1).replaceAll('"', "").split("=");
+        const [name, value] = p.slice(1, -1).replace(/["']/g, "").split("=");
         return value === undefined ? name! in this.attrs : this.attrs[name!] === value;
       }
       return this.tag === p;
     });
+  }
+  /** Like the DOM: the nearest element (itself first) matching any part of a comma list; parts may be "a b". */
+  closest(sel: string): FakeElement | null {
+    const path = (n: FakeElement, part: string) => {
+      const steps = part.trim().split(/\s+/);
+      if (!n.matches(steps.at(-1)!)) return false;
+      let p = n.parent as FakeElement | null;
+      for (let i = steps.length - 2; i >= 0; i--) {
+        while (p && !p.matches(steps[i]!)) p = p.parent as FakeElement | null;
+        if (!p) return false;
+        p = p.parent as FakeElement | null;
+      }
+      return true;
+    };
+    for (let n: FakeElement | null = this; n instanceof FakeElement; n = n.parent as FakeElement | null) {
+      if (sel.split(",").some((part) => path(n!, part))) return n;
+    }
+    return null;
   }
   all(): FakeElement[] {
     return this.childNodes.flatMap((c) => (c instanceof FakeElement ? [c, ...c.all()] : []));

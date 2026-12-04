@@ -39,7 +39,14 @@ export const assets = {
     heart: "/img/stork/heart.png",
     // Wing flaps: "large wings flap" by AntumDeluge, CC0 (opengameart.org/content/large-wings-flap); yj, 4 Dec 2026.
     wings: "/audio/stork_wings.ogg",
+    // Box lands (4.0 s) and magic sparkle (4.6 s, 5.6 s): Kenney "Interface Sounds" drop_002 and glass_004, CC0 (kenney.nl); chosen 4 Dec 2026.
+    drop: "/audio/stork_drop.ogg",
+    sparkleSound: "/audio/stork_sparkle.ogg",
   },
+  // Sound effects (Settings › Sound effects): Kenney "Interface Sounds", CC0 (kenney.nl); chosen 4 Dec 2026 from the shortlist.
+  // confirm = main buttons (confirmation_001), tap = tabs, chips, mood tiles (select_001), toggle = settings switches (toggle_001).
+  // Back / close and pop-up opens have no sound (chosen). flower = Send a flower (pluck_001, soft; 4 Dec 2026).
+  sfx: { confirm: "/audio/sfx_confirm.ogg", tap: "/audio/sfx_tap.ogg", toggle: "/audio/sfx_toggle.ogg", flower: "/audio/sfx_flower.ogg" },
   // Used by css/app.css through --image-memorial-garden (tokens.css): CSS can't read this map.
   memorialGarden: "/assets/friends_v8/garden/memorial_garden.png",
   // S22 canvas Memorial board: the garden with R.I.P. carved on the stone, falling petals, a butterfly (4 frames
@@ -89,4 +96,7 @@ export const assets = {
   qr: { src: "/img/qr.png", placeholder: true },
   // "Flowerbed Fields" by Zane Little Music, CC0 (opengameart.org/content/flowerbed-fields-loop); yj chose it, 4 Dec 2026.
   music: { src: "/audio/flowerbed_fields.ogg", placeholder: false },
+  // "Vampire's Piano" by TAD, CC0 (opengameart.org/content/vampires-piano); the team chose it, 4 Dec 2026.
+  // Loops in the memorial garden and while BOBO rests after a death (safety_rules.musicTrack).
+  musicRest: { src: "/audio/music_rest.mp3" },
 };

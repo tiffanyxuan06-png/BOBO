@@ -5,6 +5,19 @@ export const config = {
   hugMs: 1600, // the heart on BOBO after a friend's hug
   storkOpeningMs: 9000, // S2 stork opening (Q7 storyboard, STORK_ASSET_SPEC S-2): 9 s, then the last frame holds
   musicVolume: 0.3,
+  // Sound effects (assets.sfx): which tap makes which sound, first match wins. Back / close and pop-ups stay silent.
+  sfx: {
+    volume: 0.5,
+    gapMs: 80, // a label click also clicks its input: one sound, not two
+    quiet: ".stork-skip, [data-sfx='off']",
+    kinds: [
+      ["toggle", "input[role='switch']"],
+      ["flower", ".mg-send, [data-sfx='flower']"], // Send a flower (memorial garden and the watch), before the main-button sound
+      ["confirm", ".btn.primary, .btn-p"],
+      ["tap", "[role='tab'], .tabbar a, .chip, .mood-tile, .day-chip, .range-tab, .vibe-chip"],
+    ],
+    storkCues: { drop: [4.0], sparkle: [4.6, 5.6] }, // seconds into the stork opening
+  },
   searchWaitMs: 300, // S11: search while typing
   faintTickMs: 30_000, // S21 countdown redraw
   faceTickMs: 250, // S8 face frames

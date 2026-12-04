@@ -851,6 +851,9 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
 .tutorial-top { gap: var(--space-3); min-height: var(--tap); }
 .tutorial-top .btn-g { flex: none; width: auto; min-height: var(--tap); padding: 0 var(--space-2); }
 .tutorial { min-height: 100%; grid-template-rows: auto 1fr auto; }
+/* During the stork opening the stork is the tutorial's only child in the flow (the label floats over it): one row that
+   fills the screen, or the three-row layout above would give the stork a 0 px row and nothing would show. */
+.tutorial.stork-opening { grid-template-rows: 1fr; }
 .tutorial .tutorial-scene:not(.tut-meet) { justify-items: stretch; align-content: start; gap: var(--space-3); text-align: left; }
 .tutorial .tutorial-scene h2 { margin: 0; font-size: var(--text-30); line-height: 1.2; }
 .tutorial .tutorial-scene > p.muted { margin: 0; }
