@@ -11,7 +11,7 @@ import type { PublicUser } from "./auth";
 
 type SettingsRow = {
   timezone: string; quiet_start: string; quiet_end: string; memory_mode: string;
-  music_on: number; sfx_on: number; reduced_motion: number; haptics_on: number; petals_on: number;
+  music_on: number; sfx_on: number; reduced_motion: number; haptics_on: number; petals_on: number; watch_clock_24h: number; watch_night_look: number;
   unlocked_colours: string; daily_prompt_dismissed_on: string | null; is_demo: number;
   quiet_days: string; quiet_hugs_through: number; follow_focus: number; memory_everything: number;
   watch_pack: string;
@@ -20,7 +20,7 @@ type SettingsRow = {
 export const WATCH_PACKS = ["everyday", "party", "cozy", "honest"] as const;
 const settingsRow = (id: number) =>
   db.query<SettingsRow, [number]>(
-    `SELECT timezone, quiet_start, quiet_end, memory_mode, music_on, sfx_on, reduced_motion, haptics_on, petals_on,
+    `SELECT timezone, quiet_start, quiet_end, memory_mode, music_on, sfx_on, reduced_motion, haptics_on, petals_on, watch_clock_24h, watch_night_look,
             unlocked_colours, daily_prompt_dismissed_on, is_demo,
             quiet_days, quiet_hugs_through, follow_focus, memory_everything, watch_pack
        FROM profiles WHERE id = ?`,
@@ -41,6 +41,7 @@ function settingsView(profileId: number) {
     memory_mode: s.memory_everything === 1 && s.memory_mode === "ask" ? "auto" : s.memory_mode,
     music_on: s.music_on === 1, sfx_on: s.sfx_on === 1, reduced_motion: s.reduced_motion === 1,
     haptics_on: s.haptics_on === 1, petals_on: s.petals_on === 1,
+    watch_clock_24h: s.watch_clock_24h === 1, watch_night_look: s.watch_night_look === 1,
     watch_pack: s.watch_pack,
     reminders,
   };
@@ -111,7 +112,7 @@ export function buildMe(user: PublicUser) {
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const BOOLEAN_KEYS = ["music_on", "sfx_on", "reduced_motion"] as const;
-const BOOLEAN_KEYS_V2 = ["quiet_hugs_through", "follow_focus", "haptics_on", "petals_on"] as const;
+const BOOLEAN_KEYS_V2 = ["quiet_hugs_through", "follow_focus", "haptics_on", "petals_on", "watch_clock_24h", "watch_night_look"] as const;
 const ALLOWED = new Set(["timezone", "quiet_start", "quiet_end", "memory_mode", ...BOOLEAN_KEYS, ...BOOLEAN_KEYS_V2,
   "reminders", "colour", "quiet_days", "watch_pack"]);
 

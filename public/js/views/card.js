@@ -262,6 +262,179 @@ export function drawReplayCard({ lines, format, hero, colour, assets }) {
   return canvas;
 }
 
+// ---------- Saved recap picture (S13 "Save recap"): the slide on screen, drawn from the same blocks ----------
+//
+// recap_rules.recapSlideBlocks() describes the slide; the screen (recap.js) and this picture both draw from it,
+// so the picture always matches the slide. Same look as the canvas Recap board: the peach → honey background,
+// BOBO's face, the pixel heading, the mood strip, the memory cards and the number tiles; then the share footer.
+
+/** BOBO's faces for a slide (from recap_rules.recapSlideEmotes), loaded once each. */
+export async function loadRecapFaces(emotes) {
+  const faces = new Map();
+  await Promise.all(emotes.map(async (n) => faces.set(n, await loadEmote(emoteSrc(n)))));
+  return faces;
+}
+
+function drawFace(ctx, img, x, y, size, colour) {
+  if (!img) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false; // pixel art stays pixelated (PRD F02)
+  const i = TINT_IDS.indexOf(colour);
+  if (i >= 0) ctx.filter = `hue-rotate(${token(`--tint-${i + 1}`) || "0deg"})`;
+  ctx.drawImage(img, x, y, size, size);
+  ctx.restore();
+}
+
+// A rounded box with the ink border and an optional pixel drop shadow (the canvas card look).
+function pixelBox(ctx, x, y, w, h, { radius, border, shadow = 0, fill }) {
+  if (shadow) {
+    ctx.fillStyle = token("--color-canvas-ink");
+    roundRect(ctx, x, y + shadow, w, h, radius);
+    ctx.fill();
+  }
+  ctx.fillStyle = fill;
+  roundRect(ctx, x, y, w, h, radius);
+  ctx.fill();
+  ctx.strokeStyle = token("--color-canvas-ink");
+  ctx.lineWidth = border;
+  roundRect(ctx, x, y, w, h, radius);
+  ctx.stroke();
+}
+
+const RECAP_TEXT = {
+  label: (L) => ({ font: `600 ${L.text.label}px ${token("--font-pixel")}`, size: L.text.label, colour: token("--color-canvas-rust") }),
+  title: (L) => ({ font: `700 ${L.text.title}px ${token("--font-heading")}`, size: L.text.title, colour: token("--color-ink") }),
+  muted: (L) => ({ font: `600 ${L.text.muted}px ${token("--font-body")}`, size: L.text.muted, colour: token("--color-muted") }),
+};
+
+/** Measure (and, with draw = true, paint) one block centred at the top `y`; returns its height. */
+function recapBlock(ctx, b, y, w, L, faces, colour, draw) {
+  const inner = w - 2 * L.pad;
+  if (b.type === "pet") {
+    const size = L.pet[b.size] ?? L.pet.medium;
+    if (draw) drawFace(ctx, faces.get(b.emote), (w - size) / 2, y, size, colour);
+    return size;
+  }
+  if (RECAP_TEXT[b.type]) {
+    const st = RECAP_TEXT[b.type](L);
+    ctx.font = st.font;
+    const lines = wrap(ctx, b.text, inner);
+    const step = st.size + L.text.lineGap;
+    if (draw) {
+      ctx.fillStyle = st.colour;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      lines.forEach((line, i) => ctx.fillText(line, w / 2, y + i * step));
+    }
+    return lines.length * step - L.text.lineGap;
+  }
+  if (b.type === "strip") {
+    const S = L.strip;
+    const n = b.days.length;
+    const rowW = n * S.tile + (n - 1) * S.gap;
+    const h = S.tile + S.letterGap + S.letter;
+    if (draw) {
+      b.days.forEach((d, i) => {
+        const x = (w - rowW) / 2 + i * (S.tile + S.gap);
+        if (d.mood) {
+          pixelBox(ctx, x, y, S.tile, S.tile, { radius: S.radius, border: S.border, fill: token(`--color-blob-${d.mood}`) });
+          const face = S.tile * S.face;
+          drawFace(ctx, faces.get(d.emote), x + (S.tile - face) / 2, y + (S.tile - face) / 2, face, colour);
+        } else {
+          ctx.save();
+          ctx.setLineDash(S.dash);
+          ctx.strokeStyle = token("--color-canvas-dash");
+          ctx.lineWidth = S.border;
+          roundRect(ctx, x + S.border / 2, y + S.border / 2, S.tile - S.border, S.tile - S.border, S.radius);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = token("--color-ink");
+        ctx.font = `700 ${S.letter}px ${token("--font-body")}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(d.letter, x + S.tile / 2, y + S.tile + S.letterGap);
+      });
+    }
+    return h;
+  }
+  if (b.type === "memories") {
+    const M = L.memory;
+    const h = b.items.length * (M.h + M.shadow) + (b.items.length - 1) * M.gap;
+    if (draw) {
+      b.items.forEach((m, i) => {
+        const top = y + i * (M.h + M.shadow + M.gap);
+        pixelBox(ctx, L.pad, top, inner, M.h, { radius: M.radius, border: M.border, shadow: M.shadow, fill: token("--color-canvas-cream") });
+        const bx = L.pad + M.inset, by = top + (M.h - M.blob) / 2;
+        pixelBox(ctx, bx, by, M.blob, M.blob, { radius: M.radius / 2, border: M.border, fill: m.mood ? token(`--color-blob-${m.mood}`) : token("--color-canvas-track") });
+        if (m.emote != null) drawFace(ctx, faces.get(m.emote), bx + (M.blob * (1 - M.face)) / 2, by + (M.blob * (1 - M.face)) / 2, M.blob * M.face, colour);
+        const tx = bx + M.blob + M.inset, tw = L.pad + inner - M.inset - tx;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = token("--color-ink");
+        ctx.font = `800 ${M.title}px ${token("--font-body")}`;
+        ctx.fillText(wrap(ctx, m.title, tw)[0] ?? "", tx, top + M.h / 2 - M.title);
+        ctx.fillStyle = token("--color-muted");
+        ctx.font = `600 ${M.line}px ${token("--font-body")}`;
+        ctx.fillText(wrap(ctx, m.line, tw)[0] ?? "", tx, top + M.h / 2 + M.line * 0.25);
+      });
+    }
+    return h;
+  }
+  if (b.type === "stats") {
+    const T = L.stat;
+    const n = b.items.length;
+    const tile = (inner - (n - 1) * T.gap) / n;
+    if (draw) {
+      b.items.forEach((x, i) => {
+        const left = L.pad + i * (tile + T.gap);
+        pixelBox(ctx, left, y, tile, T.h, { radius: T.radius, border: T.border, fill: token("--color-canvas-cream") });
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = token("--color-ink");
+        ctx.font = `600 ${T.value}px ${token("--font-pixel")}`;
+        ctx.fillText(x.value, left + tile / 2, y + T.h / 2 - T.value * 0.85);
+        ctx.fillStyle = token("--color-muted");
+        ctx.font = `600 ${T.label}px ${token("--font-body")}`;
+        ctx.fillText(wrap(ctx, x.label, tile - T.border * 4)[0] ?? "", left + tile / 2, y + T.h / 2 + T.label * 0.45);
+      });
+    }
+    return T.h;
+  }
+  return 0;
+}
+
+/**
+ * The saved recap picture. `blocks` from recap_rules.recapSlideBlocks(); `faces` from loadRecapFaces();
+ * `footer` from loadFooterAssets(). The blocks are centred in the space above the footer, like the slide.
+ */
+export async function drawRecapCard({ blocks, colour, faces, footer }) {
+  const L = config.card.recap;
+  const { w, h } = FORMATS[L.format];
+  await document.fonts?.ready; // the pixel heading font must be loaded before it is drawn
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, token("--color-peach-2"));
+  bg.addColorStop(1, token("--color-honey"));
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  const area = h - config.card.footer;
+  const heights = blocks.map((b) => recapBlock(ctx, b, 0, w, L, faces, colour, false));
+  const total = heights.reduce((a, b) => a + b, 0) + L.gap * Math.max(0, blocks.length - 1);
+  let y = Math.max(L.cornerGap, (area - total) / 2);
+  blocks.forEach((b, i) => {
+    recapBlock(ctx, b, y, w, L, faces, colour, true);
+    y += heights[i] + L.gap;
+  });
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  drawFooter(ctx, w, h, footer);
+  return canvas;
+}
+
 /**
  * Share the PNG with the phone's share sheet when it can take files; otherwise download it (App Flow §4
  * "No share sheet → Share downloads the PNG instead"). A share sheet that refuses (e.g. no share target on a

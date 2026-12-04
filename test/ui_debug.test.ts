@@ -187,24 +187,85 @@ test("after a death the watch reminds the person to welcome a new BOBO on the ph
   expect(box.querySelectorAll("button").length).toBe(0);
   stop();
 });
-test("canvas B6: busy stress shows Stress is rising with Breathe with BOBO, and the Dial page shows the complication", async () => {
+test("canvas B6: busy stress shows Stress is rising with the level slider and Breathe with BOBO, and the Dial page shows the complication", async () => {
   at("/home");
-  const ctx = context({ watch: async () => ({ stress: { level: "busy", hrv: 24 }, level: 2, steps: 4210 }) });
+  const ctx = context({ watch: async () => ({ stress: { level: "busy", hrv: 24, value: 70 }, level: 2, today: { steps: 4210 } }) });
   await ctx.store.load({ userId: 7 });
   const box: any = new FakeElement("aside");
   const stop = mountWatch(box, ctx);
   await settle();
-  expect(box.querySelector(".watch-alert").textContent).toContain("Stress is rising");
-  expect(box.querySelectorAll(".gauge-bar span").length).toBe(5);
-  const breathe = box.querySelectorAll(".watch-alert button")[0];
-  expect(breathe.textContent).toBe("Breathe with BOBO");
+  // Canvas Watch frame: the black body with a crown around the screen.
+  expect(box.querySelector(".watch-device .watch-crown")).not.toBeNull();
+  expect(box.querySelector(".watch-device #watch-page")).not.toBeNull();
+  await box.querySelector("#watch-tab-stress").fire("click");
+  await settle();
+  expect(box.querySelector(".w-alert").textContent).toContain("Stress is rising");
+  expect(box.querySelectorAll(".w-alert .w-slider-track span").length).toBe(5);
+  const breathe = box.querySelectorAll("#watch-page button").find((b: any) => b.textContent === "Breathe with BOBO");
   await breathe.fire("click");
   await settle();
   expect(box.querySelector(".watch-breathe")).not.toBeNull();
-  const dial = box.querySelectorAll("button").find((b: any) => b.textContent === "Dial");
-  await dial.fire("click");
+  await box.querySelector("#watch-tab-dial").fire("click");
   await settle();
   expect(box.querySelector(".watch-dial")).not.toBeNull();
+  expect(box.querySelector(".watch-dial").textContent).toContain("Lv 2");
+  stop();
+});
+test("Watch 4: the Log tiles show today's counts from the server, and a tap shows the logged card with Undo", async () => {
+  at("/home");
+  let logs = { meal: { count: 1, goal: 2 }, water: { count: 0, goal: 2 }, rest: { count: 0, goal: 1 }, exercise: { count: 0, minutes: 0 } };
+  const ctx = context({
+    watch: async () => ({ stress: { level: "none" }, logs_today: logs }),
+    log: async () => { logs = { ...logs, meal: { count: 2, goal: 2 } }; return { log: { id: 41, hp_given: 10 }, pet: ME.pet }; },
+  });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  await box.querySelector("#watch-tab-log").fire("click");
+  await settle();
+  expect(box.querySelector("#watch-log-meal").textContent).toContain("1 of 2");
+  expect(box.querySelector("#watch-log-rest").textContent).toContain("0 of 1");
+  await box.querySelector("#watch-log-meal").fire("click");
+  await settle();
+  expect(box.querySelector(".w-undo").textContent).toContain("2 of 2");
+  expect(box.querySelectorAll("#watch-page button").some((b: any) => b.textContent === "Undo")).toBe(true);
+  stop();
+});
+test("Watch 7: the clock's 12h / 24h choice is saved on the account through PATCH /api/settings", async () => {
+  at("/home");
+  const sent: any[] = [];
+  const ctx = context({
+    watch: async () => ({ stress: { level: "none" }, clock: { h24: true, night_look: true } }),
+    settings: async (body: any) => { sent.push(body); return { settings: body }; },
+  });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  await box.querySelector("#watch-tab-clock").fire("click");
+  await settle();
+  await box.querySelectorAll("#watch-page button").find((b: any) => b.getAttribute("aria-label") === "Clock settings").fire("click");
+  await box.querySelectorAll("#watch-page .w-choice").find((b: any) => b.textContent === "12h").fire("click");
+  await settle();
+  expect(sent).toEqual([{ watch_clock_24h: false }]);
+  expect(box.querySelectorAll("#watch-page .w-choice").find((b: any) => b.textContent === "12h").getAttribute("aria-pressed")).toBe("true");
+  stop();
+});
+test("Watch 5: a fainted BOBO shows Use a revive star, which calls POST /api/pet/revive", async () => {
+  at("/home");
+  let revived = 0;
+  const fainted = { ...ME, pet: { ...ME.pet, hp: 0, status: "fainted" } };
+  const ctx = context({ watch: async () => ({ stress: { level: "none" }, level: 1 }), revive: async () => { revived++; return { ok: true }; } }, fainted);
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  const use = box.querySelectorAll("#watch-page button").find((b: any) => b.textContent.includes("Use a revive star"));
+  expect(use.disabled).toBe(false);
+  await use.fire("click");
+  await settle();
+  expect(revived).toBe(1);
   stop();
 });
 test("B15: on Home, Not yet keeps its follow-up question while the store updates, and Close ends it", async () => {

@@ -335,7 +335,7 @@ if (est_spend_usd >= AI_KILL_AT_USD) { enabled = false; auto_killed_at = now(); 
 - **Search:** `GET /api/users/search?username=` → exact match only, returns username and pet look; max 8 friends.
 - **Friend code [UI · C44]:** each profile has a code like `BOBO-7K2Q` (4 random characters, `profiles.friend_code`, unique, no 0/O/1/I; typed with or without `BOBO-`, any case; 10 wrong codes an hour → 429). `POST /api/friends/request { code }` works like a username request. A code is not a link or QR; it can be regenerated from Profile (`POST /api/me/friend-code`).
 - **Friend's garden [UI · C43]:** `GET /api/friends/:username/garden` returns the friend's pet look, mood weather (only if they shared it) and their memorial list (names, dates, flower counts, **no cause**). **Cheer up** is `POST /api/nudges { type: 'cheer' }` with the same friendship check and the hug reward limit.
-- **Watch simulator [UI · C52]:** reads `GET /api/watch` (pet look, HP in 10 segments, revive stars, stress level and face, next reminder, today's steps / sleep / workout, detected activity) and writes through the same routes as the phone (`/api/logs`, `/api/reminders/:id/respond`, `/api/nudges`, `/api/detected/:id`). The sticker pack choice is a setting (`watch_pack`).
+- **Watch simulator [UI · C52]:** reads `GET /api/watch` (pet look, HP in 10 segments, revive stars, stress level and face, next reminder, today's steps / sleep / workout, detected activity) and writes through the same routes as the phone (`/api/logs`, `/api/reminders/:id/respond`, `/api/nudges`, `/api/detected/:id`). The sticker pack choice is a setting (`watch_pack`). Since 4 Dec 2026 (canvas Watch boards) it also returns the stress score `stress.value`, `logs_today` (today's count per log type in the user's time zone; goal = the number of enabled reminder times, else null; exercise adds minutes), `friend` (the newest unread nudge with the sender's pet name and colour from `friend_cards_full` only) and `clock: { h24, night_look }` (settings `watch_clock_24h`, `watch_night_look`, Backend Schema migration v4). Revive on the watch uses `POST /api/pet/revive`; clock settings use `PATCH /api/settings`.
 
 ## 9. Accounts, sign-in and consent (F12, F15, T5)
 
@@ -402,7 +402,7 @@ All routes are JSON, need a session (except auth and health), call `settle` wher
 | `POST /api/memorials/:id/flowers` (changed) | Up to **8 flowers per person per day across all tombs**; each flower gets a lawn position; 429 with "8 flowers today. Come back tomorrow" | F14 |
 | `GET /api/recap?week=` | 4-slide weekly recap (week dates, mood word + 7-day strip + days checked in, memory titles, proud-of-you counts) | F11 |
 | `GET /api/data/export` | Your data: a JSON download of everything the user owns (no other users' data) | F12 |
-| `PATCH /api/settings` (extended allow-list) | adds `quiet_days`, `quiet_hugs_through`, `follow_focus` (simulated), `memory_mode: ask\|auto\|off`, `colour`, `watch_pack`, `sound`, `music`, `reduced_motion` | F03, F08, F14, F16 |
+| `PATCH /api/settings` (extended allow-list) | adds `quiet_days`, `quiet_hugs_through`, `follow_focus` (simulated), `memory_mode: ask\|auto\|off`, `colour`, `watch_pack`, `watch_clock_24h`, `watch_night_look`, `sound`, `music`, `reduced_motion` | F03, F08, F14, F16 |
 
 ## 11. Front end (F02, F09, F11, F13, NFR03–04)
 

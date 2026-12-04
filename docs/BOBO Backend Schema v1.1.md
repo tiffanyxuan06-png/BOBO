@@ -709,3 +709,14 @@ The v1 checks for the `app_user` role (18) no longer apply: those rules are now 
 ## Addendum, 4 Dec 2026: accessories removed (migration v2)
 
 Accessories (PRD C51) are removed. The SQL above no longer has `profiles.unlocked_accessories` or `accessory` in `reward_events.kind`, and migration v1 no longer adds `profiles.accessory`. `server/migrate.ts` v2 (`PRAGMA user_version = 2`, same transaction) drops `profiles.accessory` and `profiles.unlocked_accessories` from a database made before 4 Dec, only if they exist (fixed column names, never from input). Rows are kept. `reward_events.kind` keeps `accessory` in its CHECK on those older databases, because SQLite can't change a CHECK; nothing writes that value.
+
+## Addendum, 4 Dec 2026: watch clock settings (migration v4)
+
+The canvas Watch 7 board (flip clock) has a settings card: 12h / 24h and the bedtime ("night") look. They are saved on the account, so the choice stays across devices. `server/migrate.ts` v4 (`PRAGMA user_version = 4`, same transaction as v1–v3) adds:
+
+| Change | Why |
+| --- | --- |
+| `profiles` + `watch_clock_24h INTEGER NOT NULL DEFAULT 1 CHECK (watch_clock_24h IN (0,1))` | Watch 7: 24h clock (on) or 12h |
+| `profiles` + `watch_night_look INTEGER NOT NULL DEFAULT 1 CHECK (watch_night_look IN (0,1))` | Watch 7: the dark bedtime look during the user's own quiet hours |
+
+Both are owner-only settings: read in `GET /api/me` and `GET /api/watch` (`clock: { h24, night_look }`), written only through `PATCH /api/settings` (booleans, allow-list). Demo reset sets both back to 1. Nothing else reads them; friends never see them.

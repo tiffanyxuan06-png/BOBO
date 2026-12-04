@@ -159,6 +159,25 @@
   --color-stone-tile: #fff6ea;
   --color-ring-soft: #ffd9a8;
   --border-pixel: 3px solid var(--color-canvas-ink);
+  /* Canvas Watch boards (4 Dec 2026): the watch body and crown, the cream screen, the bedtime clock, low HP. */
+  --color-watch-body-1: #34333b;
+  --color-watch-body-2: #1e1d24;
+  --color-watch-edge: #4a4852;
+  --color-watch-crown: #2c2b33;
+  --color-watch-screen-dot: rgba(184, 81, 43, 0.1);
+  --color-watch-shadow: rgba(74, 46, 34, 0.3);
+  --color-watch-hp: #6fa84b;
+  --color-watch-low: #c2453b;       /* the name and HP at low HP (5.0:1 on the cream screen) */
+  --color-watch-night: #2a1a12;     /* bedtime clock screen */
+  --color-watch-night-tile: #5a3a2a;
+  --color-watch-night-text: #ffe07a;
+  --color-watch-star: #f2a65a;
+  --size-watch-w: 236px;
+  --size-watch-h: 284px;
+  --size-screen-w: 206px;
+  --size-screen-h: 254px;
+  --radius-watch: 64px;
+  --radius-screen: 48px;
 
   /* Stress ring behind BOBO (PRD F13; prompt 2-C). Each level also has a word, never colour alone. */
   --color-ring-none: #9a9aa3;     /* no data: grey */
@@ -276,6 +295,7 @@
   --size-56: 56px;
   --size-58: 58px;
   --size-60: 60px;
+  --size-72: 72px;
   --size-96: 96px;
   --size-170: 170px;
   --size-176: 176px;

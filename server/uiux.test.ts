@@ -414,6 +414,51 @@ describe("watch simulator state (C52)", () => {
     expect(r.body.next_reminder).toMatchObject({ type: "meal" });
   });
 
+  // Canvas Watch boards (4 Dec 2026): the stress score for the slider, today's logs against the user's own
+  // reminder times, the newest friend nudge with the friend's BOBO, and the clock settings.
+  test("canvas boards: stress score, today's logs, clock settings", async () => {
+    const u = await newUser();
+    signal(u, local("12:30"), { stress: 48, hrv: 40, workout: 1 });
+    await call("POST", "/api/logs", { type: "meal", client_time: local("12:40"), client_id: "w-m1" }, u.cookie);
+    await call("POST", "/api/logs", { type: "water", client_time: local("12:41"), client_id: "w-w1" }, u.cookie);
+    await call("POST", "/api/logs", { type: "water", client_time: local("12:42"), client_id: "w-w2" }, u.cookie);
+    const w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
+    expect(w.stress).toMatchObject({ level: "steady", value: 48, hrv: 40 });
+    expect(w.logs_today).toMatchObject({ meal: { count: 1, goal: 2 }, water: { count: 2, goal: 2 }, rest: { count: 0, goal: 1 }, exercise: { count: 0 } });
+    expect(w.clock).toEqual({ h24: true, night_look: true });
+  });
+
+  test("yesterday's logs and another person's logs never count", async () => {
+    const u = await newUser();
+    const other = await newUser();
+    at(local("12:45", "2026-11-29"));
+    await call("POST", "/api/logs", { type: "meal", client_time: local("12:40", "2026-11-29"), client_id: "y-m1" }, u.cookie);
+    at(local("12:45"));
+    await call("POST", "/api/logs", { type: "meal", client_time: local("12:40"), client_id: "o-m1" }, other.cookie);
+    expect((await call("GET", "/api/watch", undefined, u.cookie)).body.logs_today.meal.count).toBe(0);
+  });
+
+  test("the newest unread nudge comes with the friend's BOBO (friend card fields only)", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await befriend(a, b);
+    await call("POST", "/api/nudges", { to: a.name, type: "hug" }, b.cookie);
+    const w = (await call("GET", "/api/watch", undefined, a.cookie)).body;
+    expect(w.friend).toMatchObject({ type: "hug", from: b.name, pet: { name: "Kiko", colour: "ginger" } });
+    expect(Object.keys(w.friend.pet).sort()).toEqual(["colour", "name"]);
+    await call("POST", `/api/nudges/${w.friend.id}/read`, {}, a.cookie);
+    expect((await call("GET", "/api/watch", undefined, a.cookie)).body.friend).toBeNull();
+  });
+
+  test("12h / 24h and the night look are saved on the account and validated", async () => {
+    const u = await newUser();
+    const r = await call("PATCH", "/api/settings", { watch_clock_24h: false, watch_night_look: false }, u.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.settings).toMatchObject({ watch_clock_24h: false, watch_night_look: false });
+    expect((await call("GET", "/api/watch", undefined, u.cookie)).body.clock).toEqual({ h24: false, night_look: false });
+    expect((await call("PATCH", "/api/settings", { watch_night_look: "off" }, u.cookie)).status).toBe(400);
+  });
+
   test("Done on the watch is the same reminder route and updates /api/me", async () => {
     const u = await newUser();
     await call("POST", "/api/reminders/meal/respond", { reply: "done" }, u.cookie);
@@ -557,7 +602,7 @@ describe("review fixes (3 Dec)", () => {
   test("the migration is safe to run again (a second process at boot)", async () => {
     const { migrate } = await import("./migrate");
     expect(() => migrate(db)).not.toThrow();
-    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(3); // V3: haptics_on, petals_on (4 Dec)
+    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(4); // V4: watch clock settings (4 Dec)
   });
 
   test("V2 drops the accessory columns from a database made before 4 Dec, keeping its rows", async () => {
@@ -569,8 +614,8 @@ describe("review fixes (3 Dec)", () => {
     old.exec("PRAGMA user_version = 1");
     migrate(old);
     const cols = (old.query("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
-    expect(cols).toEqual(["id", "haptics_on", "petals_on"]); // accessory columns gone; V3 then adds the two switches
+    expect(cols).toEqual(["id", "haptics_on", "petals_on", "watch_clock_24h", "watch_night_look"]); // accessory columns gone; V3 and V4 add the switches
     expect((old.query("SELECT count(*) n FROM profiles").get() as any).n).toBe(1);
-    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(3);
+    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(4);
   });
 });

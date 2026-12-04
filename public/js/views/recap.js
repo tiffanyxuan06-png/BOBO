@@ -1,14 +1,13 @@
 // S13 Weekly recap player (UI · C40; App Flow §1 "S13"): 4 slides (your week · your mood · you saved ·
 // BOBO is proud of you) that play by themselves. Tap the left / right half to go back / on, hold to pause,
-// or use the Pause button; Close goes back. At the end: Save recap (a PNG card) and Watch again.
+// or use the Pause button; Close goes back. Save recap saves the slide on screen as a picture; Watch again.
 // Data: GET /api/recap (own data only; never chat text, notes or a "missed" mark).
 import { config } from "../config.js";
 import { copy } from "../copy.js";
 import { assets } from "../assets.js";
 import { el, pxIcon } from "../dom.js";
-import { shortMemoryDate } from "../memory_rules.js";
-import { MOODS } from "../pet.js";
-import { downloadCard, drawReplayCard, loadFooterAssets } from "./card.js";
+import { recapSlideBlocks, recapSlideEmotes } from "../recap_rules.js";
+import { downloadCard, drawRecapCard, loadFooterAssets, loadRecapFaces } from "./card.js";
 import { petImage } from "./pet_figure.js";
 
 const t = copy.recap;
@@ -95,73 +94,55 @@ export function renderRecap(ctx) {
     ]);
   }
 
+  // The slide is drawn from recap_rules.recapSlideBlocks(), the same description the saved picture uses.
   function slide(s) {
-    switch (s.kind) {
-      case "week":
-        return [bobo(config.recapEmotes.week, "large"), el("h2", { class: "h" }, t.weekTitle), el("p", { class: "muted" }, t.range(s.start, s.end))];
-      case "mood": {
-        const top = MOODS.find((m) => m.label === s.word);
-        return [
-          el("p", { class: "lbl" }, t.moodLabel),
-          el("h2", { class: "h" }, s.word ? t.mostly(s.word) : t.noMood),
-          el("ol", { class: "mood-strip" }, s.strip.map((d) => el("li", { "aria-label": d.mood ? t.dayMood(d.date, moodWord(d.mood)) : t.dayNone(d.date) }, [
+    return recapSlideBlocks(s).map((b) => {
+      switch (b.type) {
+        case "pet": return bobo(b.emote, b.size === "large" ? "large" : "small");
+        case "label": return el("p", { class: "lbl" }, b.text);
+        case "title": return el("h2", { class: "h" }, b.text);
+        case "muted": return el("p", { class: "muted" }, b.text);
+        case "strip":
+          return el("ol", { class: "mood-strip" }, b.days.map((d) => el("li", { "aria-label": d.label }, [
             d.mood
-              ? el("span", { class: `blob blob-${d.mood}`, "aria-hidden": "true" }, bobo(moodEmote(d.mood)))
+              ? el("span", { class: `blob blob-${d.mood}`, "aria-hidden": "true" }, bobo(d.emote))
               : el("span", { class: "blob-empty", "aria-hidden": "true" }),
-            el("span", { class: "day-letter", "aria-hidden": "true" }, t.dayLetter(d.date)),
-          ]))),
-          el("p", { class: "muted" }, t.checked(s.days_checked)),
-          top ? bobo(top.emote, "large") : null,
-        ].filter(Boolean);
+            el("span", { class: "day-letter", "aria-hidden": "true" }, d.letter),
+          ])));
+        case "memories":
+          return el("ul", { class: "recap-memories" }, b.items.map((m) => el("li", { class: "card" }, [
+            el("span", { class: `blob blob-${m.mood ?? "none"}`, "aria-hidden": "true" }, m.emote != null ? bobo(m.emote) : null),
+            el("span", {}, [el("strong", {}, m.title), el("small", { class: "hint" }, m.line)]),
+          ])));
+        case "stats":
+          return el("ul", { class: "stats" }, b.items.map((x) => el("li", { class: "stat" }, [el("b", {}, x.value), el("span", {}, x.label)])));
+        default:
+          return null;
       }
-      case "memories":
-        return [
-          el("p", { class: "lbl" }, t.saved),
-          el("h2", { class: "h" }, t.memories(s.count)),
-          (s.items ?? []).length
-            ? el("ul", { class: "recap-memories" }, s.items.map((m) => {
-                const mood = MOODS.find((x) => x.id === m.mood);
-                return el("li", { class: "card" }, [
-                  el("span", { class: `blob blob-${m.mood ?? "none"}`, "aria-hidden": "true" }, mood ? bobo(mood.emote) : null),
-                  el("span", {}, [el("strong", {}, m.title), el("small", { class: "hint" }, copy.memories.rowLine(shortMemoryDate(m.memory_date), mood ? { label: mood.label, source: m.mood_source === "ai" ? "ai" : "user" } : null))]),
-                ]);
-              }))
-            : el("p", { class: "muted" }, t.noMemories),
-        ];
-      case "proud":
-        return [
-          bobo(config.recapEmotes.proud, "large"),
-          el("h2", { class: "h" }, t.proud),
-          el("ul", { class: "stats" }, [
-            el("li", { class: "stat" }, [el("b", {}, String(s.checkins)), el("span", {}, t.checkins(s.checkins))]),
-            el("li", { class: "stat" }, [el("b", {}, String(s.water)), el("span", {}, t.glasses(s.water))]),
-            el("li", { class: "stat" }, [el("b", {}, String(s.good_nights)), el("span", {}, t.nights(s.good_nights))]),
-          ]),
-        ];
-      default:
-        return [];
-    }
+    }).filter(Boolean);
   }
 
-  // Save recap: one square PNG with the week's words and counts (no notes, no chat text, no user id).
-  async function save() {
-    const [week, mood, mem, proud] = data.slides;
-    const lines = [
-      { size: "title", text: t.weekTitle },
-      { size: "small", text: t.range(week.start, week.end) },
-      { size: "big", text: mood.word ? t.mostly(mood.word) : t.noMood },
-      { size: "body", text: t.memories(mem.count) },
-      { size: "body", text: t.cardCounts(proud.checkins, proud.water, proud.good_nights) },
-    ];
-    const canvas = drawReplayCard({ lines, format: "square", hero: null, assets: await loadFooterAssets() });
-    await downloadCard(canvas, t.file(week.end));
-    ctx.toast(t.savedToast);
+  // Save recap: the slide on screen as a picture, drawn from the same blocks, with the share footer (PRD F11).
+  // No notes, no chat text, no user id. The words and numbers come from GET /api/recap.
+  async function save(e) {
+    const button = e?.currentTarget;
+    if (button) button.disabled = true;
+    try {
+      const s = data.slides[index];
+      const blocks = recapSlideBlocks(s);
+      const pet = ctx.store?.state.model?.pet;
+      const [footer, faces] = await Promise.all([loadFooterAssets(), loadRecapFaces(recapSlideEmotes(blocks))]);
+      const canvas = await drawRecapCard({ blocks, colour: pet?.colour, faces, footer });
+      await downloadCard(canvas, t.file(data.slides[0].end, s.kind));
+      ctx.toast(t.savedToast);
+    } catch {
+      ctx.toast(copy.errors.connect);
+    } finally {
+      if (button) button.disabled = false;
+    }
   }
 
   onLeave(() => clearTimeout(timer));
   load();
   return root;
 }
-
-const moodWord = (id) => MOODS.find((m) => m.id === id)?.label ?? id;
-const moodEmote = (id) => MOODS.find((m) => m.id === id)?.emote ?? 18;

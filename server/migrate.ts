@@ -131,8 +131,15 @@ const V3 = `
   ALTER TABLE profiles ADD COLUMN petals_on INTEGER NOT NULL DEFAULT 1 CHECK (petals_on IN (0,1));
 `;
 
+// V4 (4 Dec 2026, canvas WatchF7Clock): the watch clock's 12h / 24h and its bedtime look are saved on the account,
+// so the watch reads them from the server like every other setting.
+const V4 = `
+  ALTER TABLE profiles ADD COLUMN watch_clock_24h INTEGER NOT NULL DEFAULT 1 CHECK (watch_clock_24h IN (0,1));
+  ALTER TABLE profiles ADD COLUMN watch_night_look INTEGER NOT NULL DEFAULT 1 CHECK (watch_night_look IN (0,1));
+`;
+
 export function migrate(db: Database): void {
-  if (version(db) >= 3) return; // fast path on every normal boot
+  if (version(db) >= 4) return; // fast path on every normal boot
   db.transaction(() => {
     // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
     if (version(db) < 1) {
@@ -146,6 +153,10 @@ export function migrate(db: Database): void {
     if (version(db) < 3) {
       db.exec(V3);
       db.exec("PRAGMA user_version = 3");
+    }
+    if (version(db) < 4) {
+      db.exec(V4);
+      db.exec("PRAGMA user_version = 4");
     }
   }).immediate();
 }

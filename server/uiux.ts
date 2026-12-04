@@ -8,7 +8,7 @@ import { iso, localDate, now } from "./clock";
 import { addDays, dayView, loadProfile as bodyProfile, stressLevel } from "./body";
 import { createLog, growthView, LEVELS } from "./care";
 import { petView, settle } from "./hp";
-import { dueReminders } from "./reminders";
+import { dueReminders, reminderSettings } from "./reminders";
 import { friendCode } from "./friends";
 
 const MIN = 60_000;
@@ -204,7 +204,9 @@ export function watchState(profileId: number) {
   const full = db.query<{ id: number; is_demo: number; clock_offset_ms: number; timezone: string; quiet_start: string; quiet_end: string; quiet_days: string; rest_from: string | null; rest_to: string | null }, [number]>(
     "SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end, quiet_days, rest_from, rest_to FROM profiles WHERE id = ?",
   ).get(profileId)!;
-  const pack = (db.query<{ watch_pack: string }, [number]>("SELECT watch_pack FROM profiles WHERE id = ?").get(profileId)!).watch_pack;
+  const prefs = db.query<{ watch_pack: string; watch_clock_24h: number; watch_night_look: number }, [number]>(
+    "SELECT watch_pack, watch_clock_24h, watch_night_look FROM profiles WHERE id = ?",
+  ).get(profileId)!;
   return {
     status: 200 as const,
     simulated: true,
@@ -214,15 +216,52 @@ export function watchState(profileId: number) {
     hp_segments: pet ? Math.round(pet.hp / 10) : 0,
     revives_left: pet?.revives_left ?? 0,
     level: growthView(profileId).level,
-    stress: { level: stressLevel(latest?.stress ?? null), hrv: latest?.hrv ?? null, measured_at: latest?.measured_at ?? null },
+    stress: { level: stressLevel(latest?.stress ?? null), value: latest?.stress ?? null, hrv: latest?.hrv ?? null, measured_at: latest?.measured_at ?? null },
     next_reminder: dueReminders(full, t)[0] ?? null,
     today: {
       steps: today && d.steps ? today.steps : null,
       sleep_minutes: today && d.sleep ? today.sleep_minutes : null,
       workout_minutes: today && d.workouts ? today.workout_minutes : null,
     },
-    pack,
+    logs_today: logsToday(profileId, t, c.timezone, today && d.workouts ? today.workout_minutes : null),
+    friend: newestNudge(profileId),
+    clock: { h24: prefs.watch_clock_24h === 1, night_look: prefs.watch_night_look === 1 },
+    pack: prefs.watch_pack,
   };
+}
+
+// Canvas WatchF4Log: today's count of each quick-log type. The goal is the number of that reminder's times the
+// user has set (Settings › Reminders), so the watch never invents a target; types with no reminder have no goal.
+const LOG_REMINDER = { meal: "meal", water: "water", rest: "rest" } as const;
+function logsToday(profileId: number, t: number, timeZone: string, workoutMinutes: number | null) {
+  const day = localDate(t, timeZone);
+  const rows = db.query<{ type: string; logged_at: string }, [number, string, string]>(
+    "SELECT type, logged_at FROM logs WHERE profile_id = ? AND logged_at > ? AND logged_at <= ?",
+  ).all(profileId, iso(t - 2 * DAY), iso(t)).filter((r) => localDate(Date.parse(r.logged_at), timeZone) === day);
+  const countOf = (type: string) => rows.filter((r) => r.type === type).length;
+  const settings = reminderSettings(profileId);
+  const goal = (type: keyof typeof LOG_REMINDER) => (settings[LOG_REMINDER[type]].enabled ? settings[LOG_REMINDER[type]].times.length : null);
+  return {
+    meal: { count: countOf("meal"), goal: goal("meal") },
+    water: { count: countOf("water"), goal: goal("water") },
+    rest: { count: countOf("rest"), goal: goal("rest") },
+    exercise: { count: countOf("exercise"), minutes: workoutMinutes },
+  };
+}
+
+// Canvas WatchFriends: the newest unread nudge to this user, with the sender's BOBO from friend_cards_full only
+// (the view friends may see; Backend Schema §4), so the watch can draw the friend's BOBO in their garden.
+function newestNudge(profileId: number) {
+  const n = db.query<{ id: number; type: string; from: string; from_id: number }, [number]>(
+    `SELECT n.id, n.type, u.username AS "from", n.from_profile_id AS from_id
+       FROM nudges n JOIN users u ON u.id = n.from_profile_id
+      WHERE n.to_profile_id = ? AND n.read_at IS NULL ORDER BY n.created_at DESC, n.id DESC LIMIT 1`,
+  ).get(profileId);
+  if (!n) return null;
+  const card = db.query<{ pet_name: string | null; colour: string | null }, [number, number]>(
+    "SELECT pet_name, colour FROM friend_cards_full WHERE viewer_id = ? AND friend_id = ?",
+  ).get(profileId, n.from_id);
+  return { id: n.id, type: n.type, from: n.from, pet: card?.pet_name ? { name: card.pet_name, colour: card.colour } : null };
 }
 
 // ---------- Profile (C46; check-in streak added by yj, 4 Dec 2026) ----------
@@ -375,7 +414,7 @@ export function exportData(profileId: number) {
     account,
     settings: db.query(
       `SELECT timezone, quiet_start, quiet_end, quiet_days, quiet_hugs_through, memory_mode, memory_everything, music_on, sfx_on,
-              reduced_motion, haptics_on, petals_on, watch_pack, display_name, avatar_letter, devices, growth_points, created_at
+              reduced_motion, haptics_on, petals_on, watch_pack, watch_clock_24h, watch_night_look, display_name, avatar_letter, devices, growth_points, created_at
          FROM profiles WHERE id = ?`,
     ).get(profileId),
     pets: all("SELECT name, colour, hp, revives_left, status, born_at, died_at, cause, unlocked_items FROM pets WHERE profile_id = ?"),

@@ -48,7 +48,8 @@ export const assets = {
     src: "/assets/friends_v8/garden/memorial_garden_rip.png",
     petal: "/assets/friends_v8/fx/fx_petal_px.png",
     butterfly: "/assets/friends_v8/fx/fx_butterfly_px.png",
-    stone: { x: 50, y: 59 }, // where BOBO rests: % of the scene, on the stone
+    stone: { x: 50, y: 59, w: 18 }, // where BOBO rests: % of the scene, on the stone; w = BOBO's width (% of the scene) so it fits the stone
+    size: { w: 1170, h: 990 }, // the picture's pixels, so a cropped scene (the watch) can still find the stone
   },
   // S22 pixel flowers, from the canvas Memorial board. icon: the one-colour 12×12 flower (button, Left by friends).
   // bloom: the 9×12 flower planted on the lawn (ink outline, petals, centre, stem); it grows sprout → bud → bloom.

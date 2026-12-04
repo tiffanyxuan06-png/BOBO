@@ -21,6 +21,8 @@ export const SETTINGS_DEFAULTS = {
   quiet_hugs_through: true,
   follow_focus: false,
   watch_pack: "everyday",
+  watch_clock_24h: true,
+  watch_night_look: true,
   reminders: { meal: true, water: true, rest: true, sleep_winddown: true, checkin: true, walk: true },
 };
 
@@ -76,6 +78,8 @@ export function normalizeMe(me = {}) {
       ...(s.reduced_motion == null ? {} : { reduced_motion: !!s.reduced_motion }),
       ...(s.haptics_on == null ? {} : { haptics_on: !!s.haptics_on }),
       ...(s.petals_on == null ? {} : { petals_on: !!s.petals_on }),
+      ...(s.watch_clock_24h == null ? {} : { watch_clock_24h: !!s.watch_clock_24h }),
+      ...(s.watch_night_look == null ? {} : { watch_night_look: !!s.watch_night_look }),
       reminders: { ...SETTINGS_DEFAULTS.reminders, ...(s.reminders ?? {}) },
     },
   };
@@ -232,6 +236,8 @@ export function settingsPatch(field, value) {
     case "follow_focus":
     case "haptics_on":
     case "petals_on":
+    case "watch_clock_24h":
+    case "watch_night_look":
       return typeof value === "boolean" ? { [field]: value } : null;
     case "colour":
       return typeof value === "string" && value.length <= 20 ? { colour: value } : null;

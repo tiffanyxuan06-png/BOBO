@@ -46,6 +46,19 @@ export const config = {
   friendSpots: 8, // S18: Care Circle size
   quietDays: [1, 2, 3, 4, 5, 6, 0], // S14b: Mon first; 0 = Sunday on the server
   watchTickMs: 30_000, // S15: watch face refresh
+  // Canvas Watch boards (4 Dec 2026): BOBO's emote numbers on each watch screen (pet.js EMOTES), so the faces stay data.
+  watch: {
+    cheerMs: 4_000, // Watch 6: the after-Done / after-Later screen, then back to Up next
+    lowHp: 20, // Watch 5: "needs care" look, the same line as pet.js emoteFor (HP 20% warning)
+    emotes: { detected: 14, hug: 2, resting: 24, clockDay: 18, clockNight: 6, done: 16, later: 14, empty: 9 },
+    logEmotes: { meal: 18, water: 12, rest: 9, exercise: 14 },
+    logArt: { meal: "bowl", water: "cup", rest: "moon" },
+    reminderArt: { meal: "bowl", water: "cup", rest: "moon", sleep_winddown: "moon" },
+    reminderEmote: 10,
+    // Sticker packs (UI · WatchPacks / WatchPacks2): the face for great, good, okay, low, and the pack's icon.
+    packEmotes: { everyday: [16, 18, 9, 23], party: [16, 20, 14, 2], cozy: [13, 12, 10, 6], honest: [1, 3, 28, 25] },
+    packIcons: { everyday: 18, party: 16, cozy: 13, honest: 1 },
+  },
   exportFile: "bobo-my-data.json", // S14g download name
   // Addresses from before the sync (Me tab, Preferences) → where they live now.
   movedRoutes: {
@@ -68,5 +81,14 @@ export const config = {
     memorialLayout: { pad: 60, sceneH: 520, radius: 36, border: 8, shadow: 10, focusY: 62, petSize: 120, titleGap: 84, lineGap: 58, title: 60, body: 36 },
     memorialPetEmote: 24, // sleeping
     formats: { story: { w: 1080, h: 1920 }, square: { w: 1080, h: 1080 } },
+    // Saved recap picture (S13): the slide on screen at about 3× the phone's size (story 1080 × 1920), then the footer.
+    recap: {
+      format: "story", pad: 84, gap: 44, cornerGap: 60,
+      pet: { large: 520, medium: 300 },
+      text: { label: 46, title: 100, muted: 44, lineGap: 14 },
+      strip: { tile: 108, gap: 16, radius: 24, border: 6, face: 0.86, letter: 36, letterGap: 14, dash: [14, 10] },
+      memory: { h: 156, gap: 26, radius: 36, border: 6, shadow: 9, blob: 112, face: 0.86, title: 42, line: 32, inset: 30 },
+      stat: { h: 220, gap: 26, radius: 30, border: 9, value: 76, label: 34 },
+    },
   },
 };

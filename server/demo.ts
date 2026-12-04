@@ -118,7 +118,7 @@ function resetProfile(profileId: number, account: Account, tz: string, t: number
     `UPDATE profiles SET clock_offset_ms = 0, last_demo_reset_on = ?, timezone = ?, quiet_start = '23:00', quiet_end = '08:00',
        rest_from = NULL, rest_to = NULL, rest_used_month = NULL, shield_until = NULL, safety_mode = 0,
        growth_points = ?, unlocked_colours = ?, stress_checks_on = NULL, stress_checks_count = 0,
-       daily_prompt_dismissed_on = NULL, memory_mode = 'ask', music_on = 1, sfx_on = 1, reduced_motion = 0, haptics_on = 1, petals_on = 1, mode = NULL,
+       daily_prompt_dismissed_on = NULL, memory_mode = 'ask', music_on = 1, sfx_on = 1, reduced_motion = 0, haptics_on = 1, petals_on = 1, watch_clock_24h = 1, watch_night_look = 1, mode = NULL,
        quiet_days = '[0,1,2,3,4,5,6]', quiet_hugs_through = 1, follow_focus = 0, memory_everything = 0,
        watch_pack = 'everyday', display_name = NULL, avatar_letter = NULL, featured_memorial_id = NULL,
        devices = '{"connected":true,"sleep":true,"heart":true,"steps":true,"workouts":true}',

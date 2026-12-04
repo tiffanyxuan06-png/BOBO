@@ -21,7 +21,8 @@ export class FakeElement extends FakeNode {
   checked = false;
   value = "";
   scrollTop = 0;
-  style: Record<string, string> = {};
+  // setProperty sets a CSS variable (e.g. the recap bar timing); it is stored like any other style value.
+  style: Record<string, any> = { setProperty(name: string, value: string) { (this as any)[name] = value; } };
   clientWidth = 0;
   clientHeight = 0;
   constructor(public tag: string) { super(); }

@@ -211,6 +211,8 @@ This document says, screen by screen and tap by tap, where every user can go and
 6. **Smart reminder:** "Water time?" → **Done** (BOBO cheers) / **Later** (BOBO waves, 30 min). Skipped during a workout.
 7. **Sticker packs:** pick Party, Cozy or Honest in Settings → BOBO (watch_pack).
 
+**Canvas Watch boards (4 Dec 2026, every design approved one by one):** a black watch with a crown and a cream screen; each screen has an orange title and the time. Nine tabs: **BOBO** (room, HP bar, revive stars; low HP "needs care"; fainted → **Use a revive star**), **Stress** (BOBO's face follows the reading, level card with a slider; Busy / High → **Breathe with BOBO**), **Dial** (complications; **Every size** shows circle, corner, inline and rectangle), **Log** (tiles with today's counts from the server; goal = the number of reminder times for that type; logged card with **Undo**), **Activity** (detected workout / sleep, then Today cards marked AUTO), **Up next** (reminder; after **Done** BOBO cheers with the HP given; after **Later** "I'll ask again at …", 15 min, team decision), **Friends** (the friend's BOBO in their garden with **Hug back**; the memorial garden with **Send a flower**), **Clock** (flip tiles; bedtime look during the user's quiet hours; settings card for 12h / 24h and the night look, saved on the account) and **Stickers** (sticker face, info face, pack picker with a tick). Activity bars with goals are not shown: the app has no sleep, step or exercise goals.
+
 ### Journey 14: Quick log with undo [UI · C35]
 
 1. Home **Log** → **S6** → pick a type (Something else asks for a short label) → **When** (now / earlier today) → **Save**.
