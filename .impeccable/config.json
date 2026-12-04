@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "public/css/app.css"
+        ],
+        "createdAt": "2026-12-02T16:36:53.723Z",
+        "reason": "Claude triage: app.css:1102 is .dlg::before, the dialogue-box tail (rotated 15px square, border-top/left 3px ink, no border-radius) from Concept F, commit 72e8727; not an accent border on a rounded card"
+      }
+    ]
+  }
+}
