@@ -247,7 +247,7 @@ test("after a death the watch reminds the person to welcome a new BOBO on the ph
   expect(box.querySelectorAll("button").length).toBe(0);
   stop();
 });
-test("Watch Stress (team picture, 4 Dec): busy shows the level, HRV, the score, a tip and Breathe with BOBO", async () => {
+test("canvas B6: busy stress shows the info face (Feeling busy, slider at the score) and Breathe with BOBO", async () => {
   at("/home");
   const ctx = context({ watch: async () => ({ stress: { level: "busy", hrv: 24, value: 70 }, level: 2, today: { steps: 4210 } }) });
   await ctx.store.load({ userId: 7 });
@@ -257,76 +257,48 @@ test("Watch Stress (team picture, 4 Dec): busy shows the level, HRV, the score, 
   // Canvas Watch frame: the black body with a crown around the screen.
   expect(box.querySelector(".watch-device .watch-crown")).not.toBeNull();
   expect(box.querySelector(".watch-device #watch-page")).not.toBeNull();
-  await box.querySelector("#watch-tab-stress").fire("click");
+  await box.querySelector("#watch-tab-health").fire("click"); // stress lives on Health (watch brief, 4 Dec)
   await settle();
-  expect(box.querySelector(".w-level").className).toContain("lv-busy");
-  expect(box.querySelector(".w-split").textContent).toContain("24");
-  expect(box.querySelector(".w-split").textContent).toContain("70");
-  expect(box.querySelector(".w-tip").textContent).toContain("slow breath");
+  expect(box.querySelector(".w-alert")).not.toBeNull();
+  expect(box.querySelector(".w-info .w-slider").getAttribute("style")).toContain("--at: 70%"); // info face: the slider sits at the live score
+  expect(box.querySelector(".w-info").textContent).toContain("Feeling busy");
+  await box.querySelector("#watch-tab-face").fire("click"); // Health ends at the active · kcal · sleep line (5 Dec); Breathe is on Home
+  await settle();
   const breathe = box.querySelectorAll("#watch-page button").find((b: any) => b.textContent === "Breathe with BOBO");
   await breathe.fire("click");
   await settle();
-  expect(box.querySelector(".watch-breathe")).not.toBeNull();
-  await box.querySelector(".w-back").fire("click"); // the back arrow goes to Home
-  await settle();
-  expect(box.querySelector("#watch-tab-face").getAttribute("aria-selected")).toBe("true");
+  expect(box.querySelector(".watch-breathe")).not.toBeNull(); // Dial is no longer a watch screen (4 Dec, E2)
   stop();
 });
-test("Watch Home: time, BOBO in the meadow, stress and steps, sleep and the HP card (no heart rate)", async () => {
+test("Watch Home: time, BOBO's line and rings for steps toward the goal, active minutes and energy", async () => {
   at("/home");
-  const ctx = context({ watch: async () => ({ stress: { level: "calm", value: 30 }, today: { steps: 3000, sleep_minutes: 462, workout_minutes: 15 } }) });
+  const ctx = context({ watch: async () => ({ stress: { level: "calm", value: 30 }, today: { steps: 3000, workout_minutes: 15 } }) });
   await ctx.store.load({ userId: 7 });
   const box: any = new FakeElement("aside");
   const stop = mountWatch(box, ctx);
   await settle();
   expect(box.querySelector("#watch-tab-face").getAttribute("aria-selected")).toBe("true");
   expect(box.querySelector(".w-home-clock")).not.toBeNull();
-  expect(box.querySelector(".w-meadow")).not.toBeNull();
-  const pills = box.querySelectorAll(".w-pill");
-  expect(pills.length).toBe(3);
-  expect(pills[0].getAttribute("aria-label")).toBe("Stress Calm, 30 of 100");
-  expect(pills[1].textContent).toContain("3,000");
-  expect(pills[2].textContent).toContain("7h 42m");
-  expect(box.querySelector(".w-hp-bar").getAttribute("style")).toContain("--hp:");
-  expect(box.querySelector("#watch-page").textContent).not.toContain("bpm");
+  const rings = box.querySelectorAll(".w-rings li");
+  expect(rings.length).toBe(3);
+  expect(rings[0].getAttribute("style")).toContain("--p: 50"); // 3,000 of the 6,000-step goal
   stop();
 });
-test("Watch Health: four tiles and the HRV week line with 'Within your usual range'", async () => {
+test("Watch Health (4-page watch, 5 Dec): the info face, three rings, and it ends at active · kcal · sleep", async () => {
   at("/home");
-  const hrv_week = [50, 48, 52, null, 50, 49, 51].map((hrv, i) => ({ date: `2026-11-2${i + 1}`, hrv }));
-  const ctx = context({ watch: async () => ({ stress: { level: "steady", value: 48, hrv: 50, measured_at: "2026-11-30T01:30:00Z", hrv_week }, today: { steps: 4320, sleep_minutes: 462, workout_minutes: 12 } }) });
+  const ctx = context({ watch: async () => ({ stress: { level: "steady", value: 48, hrv: 50, measured_at: "2026-11-30T01:30:00Z" }, today: { steps: 4320, sleep_minutes: 450, workout_minutes: 12, active_kcal: 318 }, logs_today: { water: { count: 2, goal: 4 } } }) });
   await ctx.store.load({ userId: 7 });
   const box: any = new FakeElement("aside");
   const stop = mountWatch(box, ctx);
   await settle();
   await box.querySelector("#watch-tab-health").fire("click");
   await settle();
-  expect(box.querySelectorAll(".w-stat").length).toBe(4);
-  expect(box.querySelectorAll(".w-chart-dot").length).toBe(6); // one per day with a reading
-  expect(box.querySelector(".w-bubble").textContent).toBe("Within your usual range.");
-  stop();
-});
-test("Watch Activity: Quick Log saves the same log as the phone; water drops follow the reminder times", async () => {
-  at("/home");
-  const logs: any[] = [];
-  const ctx = context({
-    watch: async () => ({ stress: { level: "none" }, today: { steps: 5000, kcal_est: 200 }, logs_today: { water: { count: 2, goal: 4 } } }),
-    detected: async () => ({ detected: [] }),
-    log: async (b: any) => { logs.push(b); return { log: { id: 9, hp_given: 5 } }; },
-  });
-  await ctx.store.load({ userId: 7 });
-  const box: any = new FakeElement("aside");
-  const stop = mountWatch(box, ctx);
-  await settle();
-  await box.querySelector("#watch-tab-activity").fire("click");
-  await settle();
-  expect(box.querySelectorAll(".w-drop-on").length).toBe(2);
-  expect(box.querySelectorAll(".w-drop").length).toBe(2);
-  expect(box.querySelector(".w-foot").textContent).toContain("≈ 200 kcal");
-  await box.querySelector("#watch-log-water").fire("click");
-  await settle();
-  expect(logs[0]).toMatchObject({ type: "water" });
-  expect(box.querySelector("#watch-log-water").className).toContain("on");
+  expect(box.querySelectorAll(".w-rings li").length).toBe(3);
+  const page = box.querySelector("#watch-page");
+  expect(page.textContent).toContain("Feeling steady");
+  expect(page.textContent).toContain("318 kcal"); // Apple's active energy when synced, no ≈
+  expect(page.querySelectorAll("button").length).toBe(0); // no Breathe / Start / detected cards on Health
+  expect(box.querySelectorAll(".watch-tab").length).toBe(4); // Home · Health · Check-in · Reminders
   stop();
 });
 test("Watch Reminders lists today's one-time reminders set on the phone (Later today)", async () => {
@@ -350,7 +322,7 @@ test("Watch Reminders lists today's one-time reminders set on the phone (Later t
   expect(today.querySelector(".w-later-list").getAttribute("tabindex")).toBe("0");
   stop();
 });
-test("Watch Reminders with nothing waiting and nothing later: BOBO rests in the middle", async () => {
+test("Watch Reminders with nothing waiting and nothing later: BOBO and 'All done for now', as before 5 Dec", async () => {
   at("/home");
   const ctx = context({ watch: async () => ({ stress: { level: "none" }, now: "2026-11-30T04:45:00Z", reminders_today: [] }) });
   await ctx.store.load({ userId: 7 });
@@ -359,9 +331,9 @@ test("Watch Reminders with nothing waiting and nothing later: BOBO rests in the 
   await settle();
   await box.querySelector("#watch-tab-remind").fire("click");
   await settle();
-  const rest = box.querySelector(".w-rest");
-  expect(rest.className).not.toContain("w-rest-list");
-  expect(rest.querySelector(".w-bobo")).toBeTruthy();
+  expect(box.querySelector(".w-rest")).toBeFalsy();
+  expect(box.querySelector("#watch-page .w-bobo")).toBeTruthy();
+  expect(box.querySelector(".w-note").textContent).toBe("All done for now");
   expect(box.querySelector(".w-later")).toBeFalsy();
   stop();
 });
@@ -381,11 +353,11 @@ test("Watch: when a one-time reminder's time comes it pops up on any screen with
   await settle();
   await box.querySelector("#watch-tab-health").fire("click"); // the person is on another screen
   await settle();
-  expect(box.querySelector(".w-alert")).toBeNull();
+  expect(box.querySelector(".w-popup")).toBeNull();
   due = true;
   (globalThis as any).document.dispatchEvent({ type: "bobo:sync" }); // the time came (or the phone changed something)
   await settle();
-  const alert = box.querySelector(".w-alert");
+  const alert = box.querySelector(".w-popup");
   expect(alert.textContent).toContain("Call mum");
   expect(alert.textContent).toContain("17:30");
   expect(buzz.length).toBe(1);
@@ -393,30 +365,12 @@ test("Watch: when a one-time reminder's time comes it pops up on any screen with
   await alert.querySelectorAll("button").find((b: any) => b.textContent === "Done").fire("click");
   await settle();
   expect(replies).toEqual([[4, "done"]]);
-  expect(box.querySelector(".w-alert")).toBeNull();
+  expect(box.querySelector(".w-popup")).toBeNull();
   (globalThis as any).document.dispatchEvent({ type: "bobo:sync" });
   await settle();
   expect(buzz.length).toBe(1); // once per reminder
   stop();
   delete (globalThis.navigator as any).vibrate;
-});
-test("Watch: a redraw keeps where you scrolled on the same screen; a new screen starts at the top", async () => {
-  at("/home");
-  const ctx = context({ watch: async () => ({ stress: { level: "none" }, today: { steps: 5000 } }), detected: async () => ({ detected: [] }) });
-  await ctx.store.load({ userId: 7 });
-  const box: any = new FakeElement("aside");
-  const stop = mountWatch(box, ctx);
-  await settle();
-  await box.querySelector("#watch-tab-activity").fire("click");
-  await settle();
-  box.querySelector("#watch-page").scrollTop = 80;
-  await box.querySelector("#watch-log-water").fire("click"); // any redraw (a log, a sync, the timer)
-  await settle();
-  expect(box.querySelector("#watch-page").scrollTop).toBe(80);
-  await box.querySelector("#watch-tab-checkin").fire("click");
-  await settle();
-  expect(box.querySelector("#watch-page").scrollTop).toBe(0);
-  stop();
 });
 test("Watch Check-in: one tap on a BOBO face saves the same check-in as the phone", async () => {
   at("/home");
@@ -428,9 +382,6 @@ test("Watch Check-in: one tap on a BOBO face saves the same check-in as the phon
   await settle();
   await box.querySelector("#watch-tab-checkin").fire("click");
   await settle();
-  // Same colour code as the phone's mood row (5 Dec).
-  expect(box.querySelector("#watch-mood-calm .blob").className).toContain("blob-calm");
-  expect(box.querySelector("#watch-mood-angry .blob").className).toContain("blob-angry");
   await box.querySelector("#watch-mood-calm").fire("click");
   await settle();
   expect(sent[0]).toMatchObject({ mood: "calm", intensity: 3 });

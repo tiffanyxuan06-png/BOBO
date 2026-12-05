@@ -1,9 +1,9 @@
-// "My 7-day report" (opened from Body; PRD F05, F13). The server counts; this screen only shows the facts.
+// "My 7-day report" (opened from Body; PRD F05, F13). The server counts; this screen words the week's moods and
+// why you might have felt that way (report_rules.js).
 import { copy } from "../copy.js";
 import { dayTitle } from "../body_rules.js";
 import { el } from "../dom.js";
-import { moodTileEmote, MOODS } from "../pet.js";
-import { basedOnText, dayLetter, dayMoments, dayMomentLines, headlineSub, headlineText, momentId, momentLines, patternLines, stripDayText, stripLabel, weekStrip } from "../report_rules.js";
+import { basedOnText, dayLetter, dayMomentLines, forRange, moodMix, periodLabel, previousText, reasonLines, stripDayText, stripLabel, summaryText, tryLines, weekStrip } from "../report_rules.js";
 import { petImage } from "./pet_figure.js";
 
 export function renderReport({ api, store }) {
@@ -11,46 +11,9 @@ export function renderReport({ api, store }) {
   const text = copy.report;
   const petName = store.state.model?.pet?.name;
 
-  function moment(m) {
-    const label = MOODS.find((x) => x.id === m.mood)?.label ?? m.mood;
-    // R2: "See it" in the week strip moves focus here.
-    return el("li", { class: "report-moment", id: momentId(m), tabindex: "-1" }, [
-      petImage({ emote: moodTileEmote(m.mood, m.intensity), name: petName, size: "small", still: true }),
-      el("div", {}, [
-        el("h3", {}, text.moment(dayTitle(m.date), m.time, label, m.intensity)),
-        ...momentLines(m).map((line) => el("p", {}, line)),
-      ]),
-    ]);
-  }
-
-  // Newest first; R2 canvas: the 3 newest, then "+ N more" shows the rest. "See it" on a hidden one opens its group (reveal).
-  const SHOWN = 3;
-  const reveal = new Map();
-  function group(id, title, moments, none) {
-    const newest = [...moments].reverse();
-    const list = el("ul", { class: "plain-list" }, newest.slice(0, SHOWN).map(moment));
-    const more = newest.length > SHOWN ? el("button", {
-      class: "btn report-more", type: "button", "aria-controls": `${id}-list`, onclick: () => showAll(),
-    }, text.more(newest.length - SHOWN)) : null;
-    let open = false;
-    function showAll() {
-      if (open || !more) return;
-      open = true;
-      list.append(...newest.slice(SHOWN).map(moment));
-      more.remove();
-    }
-    for (const m of newest.slice(SHOWN)) reveal.set(momentId(m), showAll);
-    list.setAttribute("id", `${id}-list`);
-    return el("section", { class: "card", "aria-labelledby": id }, [
-      el("h2", { id }, title),
-      moments.length ? list : el("p", { class: "muted" }, none),
-      more,
-    ]);
-  }
-
   function draw(r) {
     const intro = el("p", { class: "report-week" }, [
-      text.week(dayTitle(r.start), dayTitle(r.end)), " ",
+      `${forRange(r, text.yourWeek)} · `, text.week(dayTitle(r.start), dayTitle(r.end)), " ",
       ...r.sources.map((s) => el("span", { class: "demo-badge" }, s)),
     ]);
     const based = el("section", { class: "card", "aria-labelledby": "report-based" }, [
@@ -60,23 +23,29 @@ export function renderReport({ api, store }) {
     ]);
     if (!r.based_on.checkins) {
       root.replaceChildren(intro, el("div", { class: "empty-state" }, [
-        el("p", { class: "empty" }, text.empty),
+        el("p", { class: "empty" }, forRange(r, text.empty)),
         el("a", { class: "btn primary", href: "/home/mood" }, text.checkIn),
       ]), based);
       return;
     }
-    // R1 order (canvas Report board): intro → headline → week strip → together → happier → harder → based on.
+    // 5 Dec (Tiffany): the report is about WHY this week felt the way it did — this week's moods (headline + strip)
+    // → why you might have felt this way → next week you could try → what it's based on. No list of check-ins.
     root.replaceChildren(
       intro,
       headline(r),
       weekCard(r),
-      el("section", { class: "card", "aria-labelledby": "report-together" }, [
-        el("h2", { id: "report-together" }, text.together),
-        el("ul", { class: "plain-list" }, patternLines(r.patterns, r.based_on).map((line) => el("li", {}, line))),
+      el("section", { class: "card", "aria-labelledby": "report-why" }, [
+        el("h2", { id: "report-why" }, forRange(r, text.why)),
+        el("ul", { class: "plain-list" }, reasonLines(r).map((x) => el("li", {}, [
+          el("p", {}, x.text),
+          x.note ? el("p", { class: "muted report-quote" }, text.youWrote(x.note)) : null, // your own words as the evidence
+        ].filter(Boolean)))),
         r.patterns ? el("p", { class: "muted" }, text.notCause) : "",
       ]),
-      group("report-happier", text.happier, r.lighter, text.noHappier),
-      group("report-harder", text.harder, r.harder, text.noHarder),
+      el("section", { class: "card", "aria-labelledby": "report-try" }, [
+        el("h2", { id: "report-try" }, forRange(r, text.tryTitle)),
+        el("ul", { class: "plain-list" }, tryLines(r).map((line) => el("li", {}, line))),
+      ]),
       based,
     );
   }
@@ -84,30 +53,29 @@ export function renderReport({ api, store }) {
   const headline = (r) => el("section", { class: "card report-headline", "aria-labelledby": "report-headline" }, [
     petImage({ emote: 18, name: petName, size: "small", still: true }), // happy face: a calm, friendly start
     el("div", {}, [
-      el("h2", { id: "report-headline", class: "report-headline-label" }, text.headlineLabel),
-      el("p", { class: "report-headline-text" }, headlineText(r)),
-      headlineSub(r) ? el("p", { class: "muted report-headline-sub" }, headlineSub(r)) : null,
-    ]),
+      el("h2", { id: "report-headline", class: "report-headline-label" }, periodLabel(r)),
+      el("p", { class: "report-headline-text" }, summaryText(r)),
+      el("ul", { class: "report-mood-mix", "aria-label": forRange(r, text.moodMixLabel) }, moodMix(r).map((m) =>
+        el("li", { class: `report-mood mood-${m.id}` }, `${m.label} ${m.count}`))),
+      previousText(r) ? el("p", { class: "muted report-headline-sub" }, previousText(r)) : null,
+    ].filter(Boolean)),
   ]);
 
-  // The strip: one button per day (tap → the day's counts), a legend in words, and a hidden table for screen readers.
+  // The strip: one button per day (tap → the day's check-ins), a legend in words, and a hidden table for screen readers.
   function weekCard(r) {
     const days = weekStrip(r);
-    // R2 canvas "a day tapped": the day's counts, each check-in, and "See it" (focus moves to that check-in below).
     const detail = el("div", { class: "report-day-detail", "aria-live": "polite" }, el("p", { class: "report-day-hint" }, text.stripHint));
     const bars = (d) => el("span", { class: "report-bars", "aria-hidden": "true" }, d.lighter == null
       ? [el("span", { class: "seg seg-none" })]
       : [...Array(d.lighter).fill("happier"), ...Array(d.harder).fill("harder")].map((k) => el("span", { class: `seg seg-${k}` })));
     function show(d) {
-      const first = dayMoments(r, d.date)[0];
-      const go = () => { reveal.get(momentId(first))?.(); const li = document.getElementById(momentId(first)); li?.scrollIntoView?.({ block: "center" }); li?.focus(); };
-      detail.replaceChildren(
+      const lines = dayMomentLines(r, d.date);
+      detail.replaceChildren(...[ // a day with no check-in has no list (replaceChildren prints null as "null")
         el("p", {}, stripDayText(d)),
-        first ? el("ul", { class: "plain-list" }, dayMomentLines(r, d.date).map((line) => el("li", {}, line))) : null,
-        first ? el("button", { class: "btn", type: "button", "aria-controls": momentId(first), onclick: go }, text.seeIt) : null,
-      );
+        lines.length ? el("ul", { class: "plain-list" }, lines.map((line) => el("li", {}, line))) : null,
+      ].filter(Boolean));
     }
-    const strip = el("div", { class: "report-strip", role: "group", "aria-label": stripLabel(r) }, days.map((d) =>
+    const strip = el("div", { class: `report-strip${r.range === "month" ? " month" : ""}`, role: "group", "aria-label": stripLabel(r) }, days.map((d) =>
       el("button", {
         class: "report-day", type: "button", "aria-label": stripDayText(d), "data-today": d.date === r.end ? "true" : null,
         onclick: () => show(d), onmouseenter: () => show(d),
@@ -118,7 +86,7 @@ export function renderReport({ api, store }) {
       el("span", {}, [el("span", { class: "key seg-harder", "aria-hidden": "true" }), text.legendHarder]),
     ]);
     const table = el("table", { class: "visually-hidden" }, [
-      el("caption", {}, text.stripCaption),
+      el("caption", {}, forRange(r, text.stripCaption)),
       el("thead", {}, el("tr", {}, [el("th", { scope: "col" }, text.tableDay), el("th", { scope: "col" }, text.legendHappier), el("th", { scope: "col" }, text.legendHarder)])),
       el("tbody", {}, days.map((d) => el("tr", {}, [
         el("th", { scope: "row" }, dayTitle(d.date)),
@@ -127,7 +95,7 @@ export function renderReport({ api, store }) {
       ]))),
     ]);
     return el("section", { class: "card report-week-card", "aria-labelledby": "report-week" }, [
-      el("h2", { id: "report-week" }, text.weekTitle), strip, legend, detail, table,
+      el("h2", { id: "report-week" }, forRange(r, text.weekTitle)), strip, legend, detail, table,
     ]);
   }
 
@@ -135,7 +103,8 @@ export function renderReport({ api, store }) {
     root.setAttribute("aria-busy", "true");
     root.replaceChildren(el("p", { class: "status", role: "status" }, text.loading));
     try {
-      draw(await api.report());
+      const q = new URLSearchParams(location.search); // Body's Week / Month opens the report for the span it shows
+      draw(await api.report(q.get("range") === "month" ? "month" : "week", q.get("date")));
     } catch {
       root.replaceChildren(el("div", { class: "status", role: "alert" }, [
         el("p", {}, text.error),

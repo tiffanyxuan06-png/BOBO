@@ -1,38 +1,35 @@
-// S15 watch simulator (PRD F09, C52; App Flow S15). Always labelled "simulated", with demo data.
+// S15 watch simulator (5 Dec, Tiffany: back to the 4-page watch — Home · Health · Check-in · Reminders — with the
+// team's one-time reminders on Reminders, every page fitting the screen and swipe left / right between pages) (PRD F09, C52; App Flow S15). Always labelled "simulated", with demo data.
 // Desktop: beside the phone. Second device: alone at /watch with the same account (dual device, 4 Dec 2026).
-// Screens (team picture, 4 Dec 2026), each with a back arrow to Home, its title and the time:
-//   Home      – date, big time, battery (when the device shares it), BOBO in the meadow and its reaction, live stress ·
-//               steps, sleep, and the HP card (bar + revive stars). The picture's heart rate is the stress score here:
-//               the watch data has no heart rate (team choice, 4 Dec).
-//   Health    – Health Overview: active minutes, HRV, sleep, steps; HRV over 7 days with "Within your usual range".
-//   Stress    – the level (Steady…), HRV and the stress score, a gentle tip, BOBO breathing, Breathe with BOBO.
-//   Activity  – a detected activity (Log it / Not me) or Start / Stop, Quick Log (meal, water, rest, move), water
-//               against the user's own reminder times, kcal (an estimate from steps) and sleep.
+// Four sections from the watch design brief (Tiffany, 4 Dec 2026): quick things on the wrist, details on the phone.
+//   Home      – date, big time, battery (when the device shares it), BOBO and how it feels, rings for steps toward
+//               the daily goal, active minutes and energy (HP). BOBO celebrates the step goal and suggests a break.
+//   Health    – live stress (an estimate), steps, active minutes, calories (estimated from steps), sleep, a detected
+//               activity to confirm, and Start / Stop an activity by hand. No heart rate: the watch data has none.
 //   Check-in  – six BOBO mood faces; one tap saves the same check-in as the phone (POST /api/moods).
 //   Reminders – the next reminder with Done / Later and BOBO's reaction; how many more wait.
+// Clock, Friends (hug + memorial), Dial and Sticker packs live on the phone. Look: the canvas wireframe style.
 // Every number comes from the server: GET /api/watch and the SAME store as the phone (HP, stars, reminders).
 import { assets } from "../assets.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
-import { el, pxIcon, tabKeys } from "../dom.js";
+import { el, tabKeys } from "../dom.js";
 import { breathePhase } from "../body_rules.js";
 import { MOODS, STRESS_LOOKS } from "../pet.js";
 import { dropLeadEmoji, WATCH_LATER_MINUTES, watchModel } from "../reminder_rules.js";
-import { hrvChart, hrvRange, waterDrops } from "../watch_rules.js";
 import { petImage } from "./pet_figure.js";
 
 export const showWatch = (state) => !!(state.user && state.has_pet);
 
 const t = () => copy.watch;
-// Same words as the phone's Quick log (yj, 5 Dec 2026)
-const logLabel = (type) => copy.log.types.find((x) => x.type === type)?.label ?? type;
 const W = () => config.watch;
 const RISING = new Set(["busy", "high"]);
-const LIVE = new Set(["face", "health", "stress"]);
+const PAGES = ["face", "health", "checkin", "remind"];
 // Your one-time reminders that already popped up on this page, so each buzzes once (kept across Home redraws).
 const alerted = new Set();
-const PAGES = ["face", "health", "stress", "activity", "checkin", "remind"];
 
+/** Estimates shown as "≈" / "est." on the watch (no calorie or distance sensor in the demo data). */
+export const estimates = (steps) => ({ kcal: Math.round(steps * 0.04), km: Math.round(steps * 0.00075 * 10) / 10 });
 
 export function mountWatch(container, { api, store, toast }) {
   const status = el("p", { class: "visually-hidden", role: "status" });
@@ -41,12 +38,11 @@ export function mountWatch(container, { api, store, toast }) {
   let detected = [];
   let cheer = null; // Reminders: { kind: "done" | "later", type, hp, at, timer }
   let checked = null; // Check-in: { mood, timer } after a tap
-  let activity = null; // Activity: { start, timer } while a manual activity runs
-  let logged = null; // Activity: { type, timer } — the Quick Log tile just tapped stays highlighted
+  let activity = null; // Health: { start, timer } while a manual activity runs
   let battery = null; // { level } when navigator.getBattery exists
   let tick = null;
-  let firstData = true; // the first GET /api/watch since this watch opened
   let breathe = null; // { start, timer } while Breathe with BOBO runs on the watch
+  let firstData = true; // the first GET /api/watch since this watch opened
   let alert = null; // the one-time reminder popping up over any screen: { id, label, time }
   let alarm = null; // timer for the next one-time reminder today
   let buzzing = null; // timer while the watch frame shakes
@@ -75,7 +71,7 @@ export function mountWatch(container, { api, store, toast }) {
     const before = JSON.stringify([info, detected]);
     try {
       info = await api.watch();
-      if (page === "activity") detected = (await api.detected()).detected;
+      if (page === "health") detected = (await api.detected()).detected;
     } catch {
       // The watch keeps its last face when a refresh fails; the phone shows the error states.
     }
@@ -84,6 +80,7 @@ export function mountWatch(container, { api, store, toast }) {
     if (popped || JSON.stringify([info, detected]) !== before) draw();
     scheduleAlarm();
   }
+
 
   // One-time reminders (team decision, 5 Dec 2026): set on the phone for today, they're on the watch at once.
   // When one's time comes it pops up over whatever screen is open, with a small, short buzz, once.
@@ -122,7 +119,7 @@ export function mountWatch(container, { api, store, toast }) {
     draw();
   }
   function alertCard() {
-    return el("div", { class: "w-alert", role: "alertdialog", "aria-labelledby": "w-alert-title", "aria-describedby": "w-alert-time" }, [
+    return el("div", { class: "w-popup", role: "alertdialog", "aria-labelledby": "w-alert-title", "aria-describedby": "w-alert-time" }, [
       el("p", { class: "w-m", id: "w-alert-time" }, [t().alertHead, " · ", t().alertTime(alert.time)]),
       el("p", { class: "w-h", id: "w-alert-title" }, alert.label),
       el("div", { class: "w-pair" }, [
@@ -157,16 +154,8 @@ export function mountWatch(container, { api, store, toast }) {
   const go = (id) => { page = id; draw(); refresh(); };
 
   // ---------- shared pieces (canvas wireframe style: cream cards, ink outline, pixel heads, rust buttons) ----------
-  // Every screen but Home has a back arrow to Home, its title (with an icon) and the time (team picture, 4 Dec).
-  const ico = (name, cls = "") => pxIcon(assets.icons.viewBox, assets.icons[name], `px-icon w-i${cls ? ` ${cls}` : ""}`);
-  const svgEl = (tag, attrs) => {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-    return node;
-  };
-  const head = (title, icon = null) => el("div", { class: "w-head" }, [
-    el("button", { class: "w-back", type: "button", "aria-label": t().back, onclick: () => go("face") }, ico("wBack")),
-    el("p", { class: "w-title" }, [icon ? ico(icon, "w-spark") : null, title]),
+  const head = (title, cls = "") => el("div", { class: "w-head" }, [
+    el("p", { class: `w-title${cls ? ` ${cls}` : ""}` }, title),
     el("p", { class: "w-time" }, hhmm(nowDate(), clock24())),
   ]);
   const card = (children, cls = "") => el("div", { class: `w-card${cls ? ` ${cls}` : ""}` }, children);
@@ -181,46 +170,42 @@ export function mountWatch(container, { api, store, toast }) {
     const level = info?.stress?.level ?? "none";
     return { level, look: STRESS_LOOKS[level] ?? STRESS_LOOKS.none, value: info?.stress?.value ?? null, hrv: info?.stress?.hrv ?? null };
   };
-  // ---------- Home (team picture, 4 Dec 2026): date, big time, BOBO in the meadow, stress · steps, sleep, HP ----------
-  // The picture's heart-rate pill shows the live stress score instead: the watch data has no heart rate (chosen 4 Dec).
-  const pill = (icon, text, label, cls = "") => el("p", { class: `w-pill${cls ? ` ${cls}` : ""}`, "aria-label": label }, [icon, el("span", { "aria-hidden": "true" }, text)]);
+  // A progress ring: --p is 0–100 (CSS conic-gradient); the label is read out, the number is shown.
+  const ring = (label, value, p, cls) => el("li", { class: `w-ring ${cls}`, style: `--p: ${Math.max(0, Math.min(100, p))}`, "aria-label": label }, [
+    el("b", { "aria-hidden": "true" }, value),
+    el("small", { "aria-hidden": "true" }, t().ringNames[cls]),
+  ]);
+
+  // ---------- Home ----------
   function facePage(w) {
     const p = petState();
     const s = stressNow();
     const at = nowDate();
     const today = info?.today ?? {};
+    const goal = W().stepGoal;
     const steps = today.steps ?? null;
-    const sleep = today.sleep_minutes ?? null;
+    const active = today.workout_minutes ?? null;
     const fainted = w.status === "fainted";
     const low = fainted || p.hp <= W().lowHp;
-    const goalDone = steps != null && steps >= W().stepGoal;
+    const goalDone = steps != null && steps >= goal;
     const rising = RISING.has(s.level);
     // BOBO's reaction: celebrate the goal, suggest a break when stress rises, look tired at low energy.
     const emote = fainted || low ? w.emote : goalDone ? W().emotes.done : rising ? s.look.emote : w.emote;
-    const line = fainted ? t().fainted(w.name) : low ? t().aboutToFaint(w.name) : goalDone ? t().goalDone : rising ? t().needBreak : t().hi(w.name);
-    const spark = () => ico("sparkle", "w-spark");
+    const line = fainted ? t().fainted(w.name) : low ? t().aboutToFaint(w.name) : goalDone ? t().goalDone : rising ? t().needBreak : s.level !== "none" ? t().feels(w.name, s.look.word.toLowerCase()) : t().hi(w.name);
     const parts = [
       el("div", { class: "w-home-top" }, [
         el("p", { class: "w-date" }, shortDate(at)),
         battery ? el("p", { class: "w-battery", "aria-label": t().batteryLabel(battery.level) }, [el("span", { class: "w-battery-ico", style: `--b: ${battery.level}`, "aria-hidden": "true" }), `${battery.level}%`]) : null,
+      ].filter(Boolean)),
+      el("p", { class: "w-clock w-home-clock" }, hhmm(at, clock24())),
+      el("div", { class: "w-home-bobo" }, [
+        bobo(w, emote, `w-bobo w-sm${low ? " w-sway" : goalDone ? " w-hop" : " w-bob"}`, false),
+        el("p", { class: `w-m${low ? " low" : ""}` }, line),
       ]),
-      el("p", { class: "w-home-clock" }, [spark(), el("span", { class: "w-clock" }, hhmm(at, clock24())), spark()]),
-      el("div", { class: "w-meadow" }, bobo(w, emote, `w-bobo w-big${low ? " w-sway" : goalDone ? " w-hop" : " w-bob"}`)),
-      el("p", { class: `w-m w-center${low ? " low" : ""}` }, line),
-      el("div", { class: "w-pills" }, [
-        el("div", { class: "w-pill-row" }, [
-          pill(ico("wPulse", "w-i-rose"), s.value == null ? "—" : t().homeStress(s.look.word, s.value), s.value == null ? t().noStress : t().homeStressLabel(s.look.word, s.value)),
-          pill(ico("wWalk", "w-i-rust"), steps == null ? "—" : t().stepsNum(steps), steps == null ? t().steps : t().stepsOf(steps, W().stepGoal)),
-        ]),
-        pill(ico("wMoon", "w-i-ink"), sleep == null ? "—" : t().hm(sleep), sleep == null ? t().sleep : t().sleepLabel(t().hm(sleep)), "w-pill-mid"),
-        el("div", { class: `w-hp${low ? " low" : ""}`, role: "img", "aria-label": `${t().segLabel(p.segs)}. ${t().starsLabel(p.stars)}` }, [
-          ico("wHeart", "w-i-rose w-hp-heart"),
-          el("div", { class: "w-hp-mid", "aria-hidden": "true" }, [
-            el("span", { class: "w-hp-text" }, t().hpOf(p.segs)),
-            el("span", { class: "w-hp-bar", style: `--hp: ${p.hp}%` }),
-          ]),
-          el("span", { class: "w-stars", "aria-hidden": "true" }, Array.from({ length: W().stars }, (_, i) => el("span", { class: i < p.stars ? "on" : "" }, t().starIcon))),
-        ]),
+      el("ul", { class: "w-rings" }, [
+        ring(steps == null ? t().steps : t().stepsOf(steps, goal), steps == null ? "—" : t().stepsShort(steps), steps == null ? 0 : (steps / goal) * 100, "steps"),
+        ring(active == null ? t().activeNone : t().activeLabel(active), active == null ? "—" : String(active), active == null ? 0 : (active / W().activeGoal) * 100, "active"),
+        ring(t().segLabel(p.segs), `${p.hp}`, p.hp, "energy"),
       ]),
     ];
     if (fainted) {
@@ -229,86 +214,15 @@ export function mountWatch(container, { api, store, toast }) {
         draw();
       }, false, { disabled: !p.stars }));
     } else if (rising) {
-      parts.push(btn([ico("wWind"), t().breathe], () => { go("stress"); startBreathe(); }, true));
+      parts.push(btn(t().breathe, () => { go("health"); startBreathe(); }, true));
     }
     return parts;
   }
 
-  // ---------- Health Overview: four tiles and HRV over 7 days with BOBO's note ----------
-  // The picture's heart-rate tile shows active minutes instead (no heart rate in the watch data).
-  const tile = (icon, label, value, unit, sub, aria) => el("div", { class: "w-stat", role: "group", "aria-label": aria }, [
-    el("p", { class: "w-tile-head", "aria-hidden": "true" }, [icon, label]),
-    el("p", { class: "w-tile-num", "aria-hidden": "true" }, [el("b", {}, value), unit ? el("small", {}, unit) : null]),
-    sub ? el("p", { class: "w-tile-sub", "aria-hidden": "true" }, sub) : null,
-  ]);
-  function chart(week) {
-    const c = W().chart;
-    const pts = hrvChart(week, c.w, c.h, c.pad);
-    const svg = svgEl("svg", { class: "w-chart", viewBox: `0 0 ${c.w} ${c.h}`, role: "img", "aria-label": t().hrvWeekLabel(pts.length) });
-    for (let i = 1; i < 4; i++) svg.append(svgEl("line", { class: "w-chart-grid", x1: c.pad + (i * (c.w - 2 * c.pad)) / 4, x2: c.pad + (i * (c.w - 2 * c.pad)) / 4, y1: c.pad, y2: c.h - c.pad }));
-    if (pts.length > 1) svg.append(svgEl("polyline", { class: "w-chart-line", points: pts.map((q) => `${q.x},${q.y}`).join(" ") }));
-    for (const q of pts) svg.append(svgEl("circle", { class: "w-chart-dot", cx: q.x, cy: q.y, r: 2.5 }));
-    return svg;
-  }
-  function healthPage(w) {
-    const s = stressNow();
-    const today = info?.today ?? {};
-    const week = info?.stress?.hrv_week ?? [];
-    const measured = info?.stress?.measured_at ? hhmm(new Date(info.stress.measured_at), clock24()) : null;
-    const active = today.workout_minutes ?? null;
-    const steps = today.steps ?? null;
-    const sleep = today.sleep_minutes ?? null;
-    const range = hrvRange(s.hrv, week, W().hrvBandPct);
-    const hasWeek = week.some((d) => d.hrv != null);
-    return [
-      head(t().healthHead, "wChart"),
-      el("div", { class: "w-tiles" }, [
-        tile(ico("wFire", "w-i-rose"), t().tiles.active, active == null ? "—" : String(active), t().minUnit, t().today, active == null ? t().activeNone : t().activeLabel(active)),
-        tile(ico("wPulse", "w-i-rose"), t().tiles.hrv, s.hrv == null ? "—" : String(s.hrv), t().msUnit, s.hrv == null ? null : measured, s.hrv == null ? t().noHrv : t().hrvMs(s.hrv)),
-        tile(ico("wBed", "w-i-rust"), t().tiles.sleep, sleep == null ? "—" : t().hm(sleep), null, t().lastNight, sleep == null ? t().sleep : t().sleepLabel(t().hm(sleep))),
-        tile(ico("wShoe", "w-i-rust"), t().tiles.steps, steps == null ? "—" : t().stepsNum(steps), t().ofGoal(W().stepGoal), null, steps == null ? t().steps : t().stepsOf(steps, W().stepGoal)),
-      ]),
-      card([
-        el("p", { class: "w-tile-head" }, t().hrvWeek),
-        hasWeek ? el("div", { class: "w-chart-row" }, [
-          chart(week),
-          range ? el("p", { class: "w-bubble" }, t().range[range]) : null,
-        ]) : el("p", { class: "w-m" }, t().noHrvWeek),
-        el("span", { class: "w-peek", "aria-hidden": "true" }, bobo(w, W().emotes.done, "w-bobo w-sm", true)),
-      ], "w-chart-card"),
-    ];
-  }
-
-  // ---------- Stress: the level, HRV and score, a gentle tip, BOBO breathing, Breathe with BOBO ----------
-  function stressPage(w) {
-    if (breathe) return breathePage(w);
-    const s = stressNow();
-    const measured = info?.stress?.measured_at ? hhmm(new Date(info.stress.measured_at), clock24()) : null;
-    const rising = RISING.has(s.level);
-    return [
-      head(t().heads.stress),
-      el("p", { class: `w-level lv-${s.level}` }, [ico("sparkle", "w-spark"), el("span", {}, s.value == null ? t().noStress : s.look.word), ico("sparkle", "w-spark")]),
-      card([
-        el("div", { class: "w-split-cell" }, [
-          el("p", { class: "w-tile-head" }, [ico("wPulse", "w-i-rose"), t().tiles.hrv]),
-          el("p", { class: "w-tile-num" }, [el("b", {}, s.hrv == null ? "—" : String(s.hrv)), el("small", {}, t().msUnit)]),
-          measured && s.hrv != null ? el("p", { class: "w-tile-sub" }, t().measuredAt(measured)) : null,
-        ]),
-        el("div", { class: "w-split-cell" }, [
-          el("p", { class: "w-tile-head" }, [ico("wChart", "w-i-rust"), t().tiles.stress]),
-          el("p", { class: "w-tile-num", "aria-label": s.value == null ? t().noStress : t().sliderLabel(s.look.word, s.value) }, [el("b", { "aria-hidden": "true" }, s.value == null ? "—" : String(s.value)), el("small", { "aria-hidden": "true" }, t().outOf100)]),
-        ]),
-      ], "w-split"),
-      el("p", { class: "w-tip" }, [ico("wLeaf", "w-i-sage"), t().stressTips[s.level] ?? t().stressTips.none]),
-      el("div", { class: "w-halo" }, bobo(w, s.look.emote, `w-bobo w-big${rising ? " w-shake" : " w-breathe"}`)),
-      btn([ico("wWind"), t().breathe], startBreathe),
-    ];
-  }
-
-  // ---------- Activity: a detected activity to confirm (or Start / Stop), Quick Log, water, kcal and sleep ----------
+  // ---------- Health ----------
   const mmss = (ms) => `${String(Math.floor(ms / 60_000)).padStart(2, "0")}:${String(Math.floor((ms % 60_000) / 1000)).padStart(2, "0")}`;
   function startActivity() {
-    activity = { start: Date.now(), timer: setInterval(() => page === "activity" && draw(), 1000) };
+    activity = { start: Date.now(), timer: setInterval(() => page === "health" && draw(), 1000) };
     draw();
   }
   async function stopActivity(button) {
@@ -319,62 +233,61 @@ export function mountWatch(container, { api, store, toast }) {
     await refresh();
     draw();
   }
-  async function quickLog(button, type) {
-    const r = await act(button, () => store.log(type), t().logged(logLabel(type)));
-    if (!r || r.error) return;
-    clearTimeout(logged?.timer);
-    logged = { type, timer: setTimeout(() => { logged = null; draw(); }, W().loggedMs) };
-    await refresh();
-    draw();
-  }
-  function activityPage() {
-    const d = detected[0];
+  // Health = the wireframe's info face (Tiffany's reference, 4 Dec): one glance, no scrolling needed.
+  //   top: today's meal / water / rest (filled when logged) · date + big time
+  //   card: BOBO's stress face, "Feeling calm", "● 9:30 · HRV 52 ms" (● = live), the 5-step slider
+  //   rings: ♥ energy (HP) · cup water (count of goal) · steps
+  //   last line: active · kcal (est.) · sleep — the page ends there (Tiffany, 5 Dec). Breathe lives on Home.
+  const LEVELS = ["relaxed", "calm", "steady", "busy", "high"];
+  const slider = (s) => el("div", { class: "w-slider", role: "img", "aria-label": t().sliderLabel(s.look.word, s.value), style: `--at: ${s.value}%` }, [
+    el("span", { class: "w-slider-track", "aria-hidden": "true" }, LEVELS.map((l) => el("span", { class: `lv-${l}` }))),
+    el("span", { class: "w-slider-knob", "aria-hidden": "true" }),
+  ]);
+  const iconRing = (label, icon, value, p, cls) => el("li", { class: `w-ring w-ring-icon ${cls}`, style: `--p: ${Math.max(0, Math.min(100, p))}`, "aria-label": label }, [
+    el("span", { class: "w-ring-ico", "aria-hidden": "true" }, icon),
+    el("b", { "aria-hidden": "true" }, value),
+  ]);
+  function healthPage(w) {
+    if (breathe) return breathePage(w);
+    const s = stressNow();
+    const rising = RISING.has(s.level);
+    const p = petState();
+    const at = nowDate();
     const today = info?.today ?? {};
-    const water = info?.logs_today?.water ?? { count: 0, goal: null };
-    const sleep = today.sleep_minutes ?? null;
-    const drops = waterDrops(water.count, water.goal);
-    const top = d
-      ? card([
-          el("div", { class: "w-detect-row" }, [
-            ico(d.kind === "sleep" ? "wMoon" : "wWalk", "w-i-ink w-detect-ico"),
-            el("div", {}, [
-              el("p", { class: "w-detect-title" }, t().detectedTitle(t().detectedKinds[d.kind] ?? d.kind, d.minutes)),
-              el("p", { class: "w-m" }, t().autoDetected),
-            ]),
-          ]),
-          el("p", { class: "visually-hidden" }, copy.bodyRange.detected(d.kind, d.minutes, d.start_at, tz())),
-          el("div", { class: "w-pair" }, [
-            btn(copy.bodyRange.logIt, (e) => answer(e.currentTarget, d, "confirm")),
-            btn(copy.bodyRange.notMe, (e) => answer(e.currentTarget, d, "dismiss"), true),
-          ]),
-        ], "w-detected")
-      : activity
-        ? card([
-            el("p", { class: "w-live-tag" }, [el("span", { class: "w-live-dot", "aria-hidden": "true" }), t().activityOn]),
-            el("p", { class: "w-live-num", role: "timer" }, el("b", {}, mmss(Date.now() - activity.start))),
-            btn(t().stopActivity, (e) => stopActivity(e.currentTarget)),
-          ], "w-activity")
-        : card([el("p", { class: "w-m w-center" }, t().noDetected), btn(t().startActivity, startActivity, true)], "w-detected");
+    const logs = info?.logs_today ?? {};
+    const est = today.steps == null ? null : estimates(today.steps);
+    const measured = info?.stress?.measured_at ? hhmm(new Date(info.stress.measured_at), clock24()) : null;
+    const done = (type) => (logs[type]?.count ?? 0) > 0;
+    const status = (type, art) => el("span", { class: `w-status${done(type) ? " on" : ""}`, title: t().statusLabel(type, done(type)), "aria-label": t().statusLabel(type, done(type)) }, sprite(art, "w-status-art"));
+    const water = logs.water ?? { count: 0, goal: null };
     return [
-      head(t().heads.activity, "sparkle"),
-      top,
-      el("p", { class: "w-sub-head" }, [ico("sparkle", "w-spark"), t().quickLogHead]),
-      el("div", { class: "w-logs", role: "group", "aria-label": t().quickLogHead }, W().logTypes.map((type) => el("button", {
-        class: `w-log${logged?.type === type ? " on" : ""}`, type: "button", id: `watch-log-${type}`,
-        onclick: (e) => quickLog(e.currentTarget, type),
-      }, [ico(config.logIcons[type]), el("span", {}, logLabel(type))]))),
-      card([
-        el("p", { class: "w-water-line" }, [ico("wDrop", "w-i-sky"), t().waterLine(water.count, water.goal)]),
-        drops.length ? el("p", { class: "w-drops", "aria-hidden": "true" }, [
-          ...drops.map((on) => ico("wDrop", on ? "w-drop-on" : "w-drop")),
-          water.count > water.goal ? el("span", { class: "w-drops-extra" }, t().waterExtra(water.count - water.goal)) : null,
-        ]) : null,
-      ], "w-water"),
-      card([
-        el("p", { class: "w-foot-cell" }, [ico("wFire", "w-i-rose"), today.kcal_est != null ? t().kcalEst(today.kcal_est) : "—"]),
-        el("p", { class: "w-foot-cell" }, [ico("wMoon", "w-i-ink"), sleep == null ? "—" : t().sleepLine(t().hm(sleep))]),
-      ], "w-foot"),
-    ];
+      el("div", { class: "w-info-top" }, [
+        el("div", { class: "w-statuses" }, [status("meal", "bowl"), status("water", "cup"), status("rest", "moon")]),
+        el("div", { class: "w-dial-time" }, [el("p", { class: "w-date" }, shortDate(at)), el("p", { class: "w-clock" }, hhmm(at, clock24()))]),
+      ]),
+      s.value == null
+        ? card(el("p", { class: "w-m" }, t().noHrv), "w-info")
+        : card([
+            el("div", { class: "w-info-row" }, [
+              bobo(w, s.look.emote, `w-bobo w-xs${rising ? " w-shake" : ""}`, true),
+              el("div", {}, [
+                el("b", {}, t().feeling(s.look.word.toLowerCase())),
+                el("p", { class: "w-m" }, [el("span", { class: "w-live-dot", "aria-hidden": "true" }), ` ${measured ?? ""}${s.hrv != null ? ` · ${t().hrvMs(s.hrv)}` : ""}`]),
+              ]),
+            ]),
+            slider(s),
+          ], `w-info${rising ? " w-alert" : ""}`),
+      el("ul", { class: "w-rings" }, [
+        iconRing(t().segLabel(p.segs), t().heart, String(p.hp), p.hp, "energy"),
+        iconRing(water.goal ? t().countToday(water.count, water.goal) : t().waterCount(water.count), sprite("cup", "w-ring-art"), water.goal ? `${water.count}/${water.goal}` : String(water.count), water.goal ? (water.count / water.goal) * 100 : 0, "water"),
+        iconRing(today.steps == null ? t().steps : t().stepsOf(today.steps, W().stepGoal), t().stepsIcon, today.steps == null ? "—" : t().stepsShort(today.steps), today.steps == null ? 0 : (today.steps / W().stepGoal) * 100, "steps"),
+      ]),
+      el("p", { class: "w-hint w-center" }, t().todayLine(
+        today.workout_minutes == null ? "—" : t().minutes(today.workout_minutes),
+        today.active_kcal != null ? String(today.active_kcal) : est ? `≈ ${est.kcal}` : "—", // Apple's active energy, else BOBO's estimate
+        today.sleep_minutes == null ? "—" : copy.body.hoursShort(today.sleep_minutes),
+      )),
+    ].filter(Boolean);
   }
 
   async function answer(button, d, action) {
@@ -438,16 +351,12 @@ export function mountWatch(container, { api, store, toast }) {
         class: "w-mood", type: "button", id: `watch-mood-${m.id}`,
         onclick: async (e) => {
           const r = await act(e.currentTarget, () => store.checkIn({ mood: m.id, intensity: 3 }), t().checkinThanks(m.label));
-          if (!r || r.error) return;
+          if (!r || r.error) return; // null: a second tap while the first is saving
           clearTimeout(checked?.timer);
           checked = { mood: m.id, timer: setTimeout(() => { checked = null; draw(); }, W().cheerMs) };
           draw();
         },
-      }, [
-        // The same coloured pixel square as the phone's mood row (blob-<mood>, tokens.css), with this BOBO's colour.
-        el("span", { class: `blob w-mood-blob blob-${m.id}`, "aria-hidden": "true" }, petImage({ emote: m.emote, name: m.label, colour: w.colour, size: "small", still: true })),
-        el("span", {}, m.label),
-      ]))),
+      }, [petImage({ emote: m.emote, name: m.label, size: "small", still: true }), el("span", {}, m.label)]))),
     ];
   }
 
@@ -481,6 +390,7 @@ export function mountWatch(container, { api, store, toast }) {
     if (!r) {
       // Nothing waiting: BOBO rests in the middle; with later reminders BOBO stays on top and only the list scrolls.
       const list = todayList();
+      if (!list) return [head(t().heads.reminders), bobo(w, W().emotes.empty, "w-bobo w-big w-bob"), el("p", { class: "w-note" }, t().allDone)]; // as before 5 Dec
       return [head(t().heads.reminders), el("div", { class: `w-rest${list ? " w-rest-list" : ""}` }, [
         bobo(w, W().emotes.empty, "w-bobo w-big w-bob"), el("p", { class: "w-note" }, t().allDone), list,
       ].filter(Boolean))];
@@ -513,7 +423,7 @@ export function mountWatch(container, { api, store, toast }) {
       todayList(),
     ].filter(Boolean);
   }
-  /** Today's one-time reminders still to come, set on the phone (another day's appears on its date). */
+
   function todayList() {
     const later = (info?.reminders_today ?? []).filter((x) => !x.due);
     if (!later.length) return null;
@@ -523,76 +433,93 @@ export function mountWatch(container, { api, store, toast }) {
     ]);
   }
 
+  // 5 Dec (Tiffany): a page always fits the watch screen — no scrolling. When the content is taller, it is shrunk
+  // (CSS zoom through --fit) just enough to fit, never below MIN_FIT.
+  const MIN_FIT = 0.6;
+  function fit(screen) {
+    if (!screen?.style?.setProperty || !screen.clientHeight) return; // not laid out (tests, hidden)
+    screen.style.setProperty("--fit", "1");
+    for (let i = 0, f = 1; i < 3 && screen.scrollHeight > screen.clientHeight + 1; i++) {
+      f = Math.max(MIN_FIT, f * (screen.clientHeight / screen.scrollHeight));
+      screen.style.setProperty("--fit", String(f));
+    }
+  }
+  // Swipe left / right on the screen for the next / previous page (the tabs and arrow keys still work).
+  const SWIPE_PX = 40;
+  function swipeable(screen) {
+    let from = null;
+    let swiped = false;
+    screen.addEventListener("pointerdown", (e) => { from = { x: e.clientX, y: e.clientY }; swiped = false; });
+    screen.addEventListener("pointerup", (e) => {
+      if (!from || breathe) return;
+      const dx = e.clientX - from.x;
+      const dy = e.clientY - from.y;
+      from = null;
+      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const next = PAGES[PAGES.indexOf(page) + (dx < 0 ? 1 : -1)];
+      if (!next) return; // no wrap-around at the first / last page
+      swiped = true;
+      go(next);
+    });
+    screen.addEventListener("click", (e) => { if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; } }, true); // a swipe is not a tap
+  }
+
   function draw() {
     const w = watchModel(model());
     if (!w) {
       const label = el("p", { class: "watch-label" }, [t().title, el("span", { class: "demo-badge" }, t().simulated)]);
       const m = model();
       // After a death, until a new BOBO comes: a reminder to welcome one on the phone; no tabs, no buttons (yj, 4 Dec 2026).
-      // The same watch and Home face as always, in dusk colours, with BOBO asleep on the grass (yj, 5 Dec 2026).
       // Quiet hours never mention the death (PRD F14).
       const last = m?.last_pet?.status === "dead" ? m.last_pet : null;
       if (!last) return container.replaceChildren(label);
-      const at = nowDate();
-      const spark = () => ico("sparkle", "w-spark");
-      container.replaceChildren(label, el("div", { class: "watch-device" }, [
-        el("span", { class: "watch-crown", "aria-hidden": "true" }),
-        el("span", { class: "watch-button", "aria-hidden": "true" }),
-        el("div", { class: "watch-screen watch-rests", role: "status" }, m.quiet
-          ? [el("p", { class: "w-m w-center" }, copy.memorial.quietNote)]
-          : [
-            el("div", { class: "w-home-top" }, [
-              el("p", { class: "w-date" }, shortDate(at)),
-              battery ? el("p", { class: "w-battery", "aria-label": t().batteryLabel(battery.level) }, [el("span", { class: "w-battery-ico", style: `--b: ${battery.level}`, "aria-hidden": "true" }), `${battery.level}%`]) : null,
-            ]),
-            el("p", { class: "w-home-clock" }, [spark(), el("span", { class: "w-clock" }, hhmm(at, clock24())), spark()]),
-            el("div", { class: "w-meadow" }, el("span", { class: "w-bobo w-big" }, petImage({ emote: W().emotes.resting, name: last.name, colour: last.colour ?? undefined, size: "small", still: true }))),
-            el("p", { class: "w-m w-center" }, copy.home.rests(last.name)),
-            el("p", { class: "w-pill watch-rests-ask" }, t().welcomeOnPhone),
-          ]),
-      ]));
+      container.replaceChildren(label, el("div", { class: "watch-screen watch-rests", role: "status" }, m.quiet
+        ? [el("p", {}, copy.memorial.quietNote)]
+        : [
+          petImage({ emote: 9, name: last.name, colour: last.colour ?? undefined, size: "small", still: true }),
+          el("p", {}, copy.home.rests(last.name)),
+          el("p", { class: "watch-rests-ask" }, t().welcomeOnPhone),
+        ]));
       return;
     }
     const focusedId = container.contains(document.activeElement) ? document.activeElement.id : null;
-    // Redraws (timer, sync, a log) rebuild the screen: keep the scroll on the same page, start a new page at the top.
-    const old = container.querySelector?.("#watch-page");
-    const same = old && old.className.includes(`w-page-${page}`);
-    const scrollTop = same ? old.scrollTop : 0;
-    const listTop = same ? old.querySelector?.(".w-later-list")?.scrollTop ?? 0 : 0;
-    const pages = { face: facePage, health: healthPage, stress: stressPage, activity: activityPage, checkin: checkinPage, remind: remindPage };
+    const pages = { face: facePage, health: healthPage, checkin: checkinPage, remind: remindPage };
     const nav = el("div", { class: "watch-nav", role: "tablist", "aria-label": t().pagesLabel }, PAGES.map((id) => el("button", {
       class: "watch-tab", type: "button", role: "tab", id: `watch-tab-${id}`, "aria-controls": "watch-page", "aria-selected": String(id === page), tabindex: id === page ? "0" : "-1",
       onclick: () => go(id),
     }, t().pages[id])));
     nav.addEventListener("keydown", (e) => tabKeys(e, nav));
     container.replaceChildren(
-      el("h2", { class: "watch-label", id: "watch-title" }, [t().title, el("span", { class: "demo-badge" }, w.label)]),
+      el("h2", { class: "watch-label", id: "watch-title" }, [t().title, el("span", { class: "demo-badge" }, info?.simulated === false ? t().realWatch : w.label)]),
       nav,
       el("div", { class: `watch-device${buzzing ? " w-buzz" : ""}` }, [
         el("span", { class: "watch-crown", "aria-hidden": "true" }),
         el("span", { class: "watch-button", "aria-hidden": "true" }),
         el("div", { class: `watch-screen w-page-${page}`, id: "watch-page", role: "tabpanel", "aria-labelledby": `watch-tab-${page}` }, pages[page](w)),
-        alert ? alertCard() : null,
+        alert ? alertCard() : null, // a one-time reminder pops up over any screen (team, 5 Dec)
       ].filter(Boolean)),
       status,
     );
-    if (scrollTop) container.querySelector("#watch-page").scrollTop = scrollTop;
-    const list = listTop ? container.querySelector(".w-later-list") : null;
-    if (list) list.scrollTop = listTop;
-    if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
+    const screen = container.querySelector("#watch-page");
+    fit(screen);
+    for (const img of screen?.querySelectorAll?.("img") ?? []) if (!img.complete) img.addEventListener("load", () => fit(screen), { once: true }); // BOBO's picture changes the height
+    swipeable(screen);
+    if (focusedId) document.getElementById(focusedId)?.focus();
   }
 
   document.addEventListener("bobo:sync", refresh); // dual device: the phone changed something
+  const refit = () => fit(container.querySelector?.("#watch-page"));
+  window.addEventListener?.("resize", refit); // a resized window or pane: the page still fits
 
   // On /watch the pet loads after the watch mounts, and refresh() waits for a pet: fetch the watch data as soon as it's there.
   store.subscribe(() => { draw(); if (!info && model()?.pet) refresh(); });
   draw();
   refresh();
-  // Every 5 s on Home (the time), Health and Stress (live stress), otherwise every 30 s.
+  // Every 5 s on Home (the time) and Health (live stress), otherwise every 30 s.
   let ticks = 0;
   tick = setInterval(() => {
-    if (LIVE.has(page) && !breathe) refresh().then(draw);
+    if ((page === "health" || page === "face") && !breathe && !activity) refresh().then(draw);
     else if (++ticks % Math.round(config.watchTickMs / W().liveTickMs) === 0) refresh();
   }, W().liveTickMs);
-  return () => { document.removeEventListener("bobo:sync", refresh); clearInterval(tick); clearInterval(breathe?.timer); clearInterval(activity?.timer); clearTimeout(cheer?.timer); clearTimeout(checked?.timer); clearTimeout(logged?.timer); clearTimeout(alarm); clearTimeout(buzzing?.timer); };
+  return () => { window.removeEventListener?.("resize", refit); document.removeEventListener("bobo:sync", refresh); clearInterval(tick); clearInterval(breathe?.timer); clearInterval(activity?.timer); clearTimeout(cheer?.timer); clearTimeout(checked?.timer); clearTimeout(alarm); clearTimeout(buzzing?.timer); };
 }

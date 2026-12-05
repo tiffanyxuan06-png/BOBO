@@ -41,6 +41,14 @@
   unicode-range: U+0025, U+002F, U+0030-003A;
   size-adjust: 65%;
 }
+/* The watch keeps Pixelify's own digits, as before 5 Dec (Tiffany chose the 4-page watch as it was). */
+@font-face {
+  font-family: "Pixelify Watch";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/pixelify-sans-latin.woff2") format("woff2");
+}
 
 :root {
   /* Colours (preview name in brackets). Text pairs checked ≥ 4.5:1. */

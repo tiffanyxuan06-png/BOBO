@@ -112,7 +112,36 @@ describe("GET /api/report", () => {
       tags: [{ group: "lighter", tag: "friends", count: 2, total: 2 }, { group: "harder", tag: "exams", count: 2, total: 3 }],
       sleep: { lighter: { minutes: 435, days: 2 }, harder: { minutes: 300, days: 3 } },
       watch: { harder: { count: 1, total: 1 } },
+      // 5 Dec: possible reasons — each held for ≥ 2 check-ins and ≥ half of its group (stress: only 1 of 3, so not shown).
+      // `other`: the same thing in the other mood group (with vs without), e.g. no short nights on the 2 happier days.
+      reasons: [
+        { group: "harder", kind: "tag", count: 2, total: 3, tag: "exams", note: null, other: { count: 0, total: 2 } },
+        { group: "harder", kind: "short_sleep", count: 3, total: 3, note: null, other: { count: 0, total: 2 } },
+        { group: "lighter", kind: "tag", count: 2, total: 2, tag: "friends", note: null, other: { count: 0, total: 3 } },
+        { group: "lighter", kind: "good_sleep", count: 2, total: 2, note: null, other: { count: 0, total: 3 } },
+      ],
     });
+    expect(r.mood_counts).toEqual({ happy: 1, calm: 1, stressed: 1, sad: 1, tired: 1 });
+    expect(r.previous).toBeNull(); // no check-ins the week before
+  });
+
+  test("a reason carries the user's own words; last week compares only with 3+ check-ins", async () => {
+    const u = await newUser();
+    for (const [d, m, note] of [["24", "sad", "Exam stress"], ["25", "sad", null], ["26", "happy", null], ["27", "calm", null], ["28", "sad", "So tired"]] as const) {
+      mood(u, local(`2026-11-${d}`, "20:00"), m, { tags: [m === "sad" ? "exams" : "friends"], ...(note ? { note } : {}) });
+    }
+    for (const d of ["18", "19", "20"]) mood(u, local(`2026-11-${d}`, "20:00"), "happy");
+    const r = await report(u);
+    expect(r.patterns.reasons[0]).toMatchObject({ group: "harder", kind: "tag", tag: "exams", note: "So tired", other: { count: 0, total: 2 } }); // the newest note
+    expect(r.previous).toEqual({ lighter: 3, harder: 0 });
+  });
+
+  test("with vs without: a tag just as common in good and hard moments is not a reason", async () => {
+    const u = await newUser();
+    for (const [d, m] of [["24", "sad"], ["25", "sad"], ["26", "happy"], ["27", "calm"], ["28", "sad"]] as const) {
+      mood(u, local(`2026-11-${d}`, "20:00"), m, { tags: ["work"] }); // "work" in every check-in, whatever the mood
+    }
+    expect((await report(u)).patterns.reasons).toEqual([]);
   });
 
   test("today's unfinished sleep is left out of the sleep comparison", async () => {

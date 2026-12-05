@@ -34,7 +34,8 @@ export function renderBody({ api, store, state, onLeave, toast }) {
   const petName = () => store.state.model?.pet?.name;
   const moodBlob = (mood, size = "") => el("span", { class: `blob ${size} blob-${mood}`, "aria-hidden": "true" },
     petImage({ emote: MOODS.find((m) => m.id === mood)?.emote ?? 18, name: petName(), colour: store.state.model?.pet?.colour, size: "small", still: true }));
-  const reportLink = (label = text.makeReport) => el("a", { class: "btn btn-s", href: "/body/report" }, label);
+  // 5 Dec: only Week and Month have a report, for the span they show (one day is too little to see why).
+  const reportLink = (label, range, date) => el("a", { class: "btn btn-s", href: `/body/report?range=${range}&date=${date}` }, label);
   const sec = (id, title, extra) => el("div", { class: "sec-row" }, [el("h2", { class: "sec", id }, title), extra ?? null]);
 
   // ---------- Day: the stepper ----------
@@ -156,7 +157,7 @@ export function renderBody({ api, store, state, onLeave, toast }) {
     });
     return el("div", { class: "empty-state" }, [
       el("p", { class: "empty" }, text.empty), btn, error,
-      el("a", { class: "btn btn-s", href: "/home/mood" }, text.feel), reportLink(),
+      el("a", { class: "btn btn-s", href: "/home/mood" }, text.feel),
     ]);
   }
 
@@ -175,7 +176,7 @@ export function renderBody({ api, store, state, onLeave, toast }) {
       drawSync();
       const note = el("p", { class: "hint health-note" }, text.healthNote);
       root.replaceChildren(...(day.has_data || day.date !== day.today
-        ? [dayNav(day), heroBox, felt(day), hourly(day), dayStats(day), reportLink(), note]
+        ? [dayNav(day), heroBox, felt(day), hourly(day), dayStats(day), note]
         : [empty(), note]));
       if (focusId) root.querySelector(`#${focusId}`)?.focus({ preventScroll: true });
     } catch {
@@ -302,7 +303,7 @@ export function renderBody({ api, store, state, onLeave, toast }) {
         stat("stress", rangeText.stressAvg, stress == null ? text.gap : lookFor(stressLevel(stress)).word, null, text.fromWatch),
       ]),
       data.connected ? null : el("p", { class: "hint" }, rangeText.notConnected),
-      reportLink(month ? text.makeReport : rangeText.makeWeekly),
+      reportLink(month ? rangeText.makeMonthly : rangeText.makeWeekly, data.range, data.date),
       el("p", { class: "hint health-note" }, text.healthNote),
     ];
   }

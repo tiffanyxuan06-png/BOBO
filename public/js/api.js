@@ -71,7 +71,7 @@ export const api = {
 
   // Prompt 4-B. Body tab (own data; default = today) and the 1-tap stress check.
   body: (date) => request("GET", date ? `/api/body?date=${encodeURIComponent(date)}` : "/api/body"),
-  report: () => request("GET", "/api/report"),
+  report: (range = "week", date = null) => request("GET", `/api/report?range=${encodeURIComponent(range)}${date ? `&date=${encodeURIComponent(date)}` : ""}`),
   stressCheck: (answer) => request("POST", "/api/stress-check", { answer }),
 
   // Prompt 4-C. Faint / revive / new BOBO / Memorial / flowers (TRD §10); rest mode (built in 2-A).
@@ -112,6 +112,7 @@ export const api = {
   patchDevices: (data) => request("PATCH", "/api/devices", { data }),
   connectDevices: () => request("PATCH", "/api/devices", { connected: true }),
   disconnectDevices: () => request("POST", "/api/devices/disconnect", {}),
+  watchToken: () => request("POST", "/api/devices/watch-token", {}),
   watch: () => request("GET", "/api/watch"),
   profile: () => request("GET", "/api/profile"),
   patchProfile: (patch) => request("PATCH", "/api/profile", patch),

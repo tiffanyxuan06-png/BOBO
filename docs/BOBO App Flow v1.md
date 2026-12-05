@@ -44,7 +44,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 | S28 | Connected devices | User, Demo | Apple Watch / Apple Health (simulated), data toggles, Disconnect, Load demo week | F17 |
 | S15 | Watch simulator | User, Demo (desktop beside phone; alone at /watch on a second device, same account) | Home, Health, Stress, Activity, Check-in, Reminders; a back arrow to Home on each (5 Dec team picture). Reminders also lists today's one-time reminders (Later today). At a reminder's time a pop-up (Done / Later / Close) opens over any screen with a short vibration **[PRD E12]** | F09 |
 | S16 | Body | User, Demo | **Day / Week / Month**, 5-level stress, HRV, sleep, steps, workouts | F13 |
-| S16r | My 7-day report (/body/report) | User, Demo | Headline, week strip, what showed up together, happier / harder check-ins, based on | F05, F13 |
+| S16r | My report (/body/report?range=week\|month&date=; 5 Dec: the week or month shown on Body) | User, Demo | This week's moods (summary line, mood mix, vs last week, week strip) → why this week felt this way (with "You wrote: …") → next week you could try → based on (5 Dec; no happier / harder lists) | F05, F13 |
 | S17 | Stress check (sheet) | User, Demo (when due) | "How do you feel?" slider / chips; Breathe with BOBO | F13 |
 | S18 | Friends | User, Demo | Island with pets, n of 8, friends, **Add friend** (username or friend code), requests, **Memorial garden** | F07 |
 | S29 | Friend's garden | User, Demo (accepted friends) | Friend's pet, mood weather, **Send a hug**, **Cheer up**, **Want to talk?**, their memorial | F07 |
@@ -192,7 +192,7 @@ This document says, screen by screen and tap by tap, where every user can go and
 5. **Colours (S14d):** Honey, Cream, Cocoa, Peach, Mint (unlocked ones only). No accessories (removed 4 Dec 2026).
 6. **Memory mode (S14f):** **Only what I save** (default) · **Everything you share** · **Nothing**.
 7. **Your data (S14g):** **Export my data** (JSON download) · **Delete all memories** (confirm) · **Delete account** → "Are you sure you want to delete everything? This can't be undone." **No** (default, bigger) / **Yes, delete** (red) → everything deleted → signed out → **S1**.
-8. **Connected devices (S28):** Apple Watch / Apple Health (simulated), data toggles, **Disconnect**.
+8. **Connected devices (S28):** Apple Watch / Apple Health (simulated), data toggles, **Disconnect**. **Added 5 Dec:** a **Real Apple Watch (iPhone Shortcut)** card on top: status (Not linked / Linked / Last sync HH:MM) → **Get my sync link** → Sync URL and token (shown once) with **Copy**, and 4 setup steps → the user builds the Shortcut on their iPhone. After the first sync the watch badge reads **Apple Watch** instead of *simulated*. **Make a new sync link** stops the old one; **Disconnect** unlinks it.
 
 ### Journey 11: Need help (from any screen)
 
@@ -273,7 +273,7 @@ Follows the PRD §4 demo script (2 min 50 s): stage Aina's phone + watch + Demo 
 | --- | --- | --- | --- |
 | S16 | Tap a bar | Detail: time, stress level in words, mood at that time | sheet on S16 |
 | S16 | Load demo week (empty state) | Loads labelled demo data | S16 with data |
-| S16 | My 7-day report | Opens the report | S16r |
+| S16 Week / Month | Make my weekly / monthly report | Opens the report for the span shown (Day has no report button, 5 Dec) | S16r |
 | S16r | Tap a day in the week strip | Shows "Tue 1 Dec: 1 happier, 1 harder" | stays |
 | S16r | How do I feel today? (empty state) | Opens the check-in | mood check-in |
 | S16r | Retry (error) | Loads the report again | S16r |

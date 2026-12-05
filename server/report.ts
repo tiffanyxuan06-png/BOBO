@@ -1,7 +1,9 @@
-// GET /api/report: "My 7-day report" (PRD F05, F13; team decision 3 Dec 2026, pending review).
+// GET /api/report?range=week|month&date=: the week or month report (PRD F05, F13; team decision 3 Dec 2026, pending
+// review; week / month added 5 Dec).
 //
-// Rules only, no AI: what the user tagged or wrote at a check-in, next to that day's own data. It shows what
-// happened together and never says why. Chat messages are never read. Missing data stays missing, never 0.
+// Rules only, no AI: what the user tagged or wrote at a check-in, next to that day's own data. Since 5 Dec it also
+// explains what MAY be part of why a check-in felt that way (findReasons), always with its count and never as a
+// certain cause. Chat messages are never read. Missing data stays missing, never 0.
 import { db } from "./db";
 import { localDate, now } from "./clock";
 import { addDays, dayView, loadProfile } from "./body";
@@ -46,15 +48,61 @@ function findPatterns(lighter: Moment[], harder: Moment[], today: string) {
   const watch = near.length
     ? { harder: { count: near.filter((m) => m.near!.level === "busy" || m.near!.level === "high").length, total: near.length } }
     : null;
-  return { tags: [...topTag("lighter", lighter), ...topTag("harder", harder)], sleep, watch };
+  const tags = [...topTag("lighter", lighter), ...topTag("harder", harder)];
+  return { tags, sleep, watch, reasons: findReasons(lighter, harder, tags) };
 }
 
-export function buildReport(profileId: number) {
+// "Why you might have felt this way" (Tiffany, 5 Dec 2026): rules only, each reason with its count. A reason shows
+// when it held for at least 2 check-ins and at least half of that group. Worded as "may be part of why", never a cause.
+const SHORT_SLEEP = 6 * 60;
+const GOOD_SLEEP = 7 * 60;
+const FEW_STEPS = 3000;
+const MANY_STEPS = 6000;
+// `note`: one thing the user wrote at a check-in behind the reason (newest first; crisis words were already removed).
+// `other` (5 Dec, research: Bearable compares days with vs without a factor): the same thing counted in the OTHER group,
+// over the check-ins there that have that data. A reason is dropped when it was just as common in the other group
+// (it can't say anything about this mood); with no data in the other group, `other` is null and the reason stays.
+type Count = { count: number; total: number };
+type Reason = { group: "lighter" | "harder"; kind: string; count: number; total: number; tag?: string; note: string | null; other: Count | null };
+const noteOf = (hits: Moment[]) => hits.findLast((m) => m.note)?.note ?? null;
+const ALL = () => true;
+function findReasons(lighter: Moment[], harder: Moment[], tags: { group: string; tag: string; count: number; total: number }[]): Reason[] {
+  const rule = (group: Reason["group"], kind: string, has: (m: Moment) => boolean, hit: (m: Moment) => boolean, tag?: string): Reason[] => {
+    const [mine, theirs] = group === "lighter" ? [lighter, harder] : [harder, lighter];
+    const hits = mine.filter(hit);
+    if (hits.length < 2 || hits.length * 2 < mine.length) return [];
+    const pool = theirs.filter(has);
+    const other = pool.length ? { count: pool.filter(hit).length, total: pool.length } : null;
+    if (other && other.count / other.total >= hits.length / mine.length) return []; // no difference between the moods
+    return [{ group, kind, count: hits.length, total: mine.length, ...(tag ? { tag } : {}), note: noteOf(hits), other }];
+  };
+  const tagReason = (group: Reason["group"]) => tags.filter((t) => t.group === group)
+    .flatMap((t) => rule(group, "tag", ALL, (m) => m.tags.some((x) => x.toLowerCase() === t.tag), t.tag));
+  const hasSleep = (m: Moment) => m.day.sleep_minutes != null;
+  const hasSteps = (m: Moment) => m.day.steps != null || m.day.workout_minutes != null;
+  return [
+    ...tagReason("harder"),
+    ...rule("harder", "short_sleep", hasSleep, (m) => hasSleep(m) && m.day.sleep_minutes! < SHORT_SLEEP),
+    ...rule("harder", "stress", (m) => m.near != null, (m) => m.near?.level === "busy" || m.near?.level === "high"),
+    ...rule("harder", "moved_little", (m) => m.day.steps != null, (m) => m.day.steps != null && m.day.steps < FEW_STEPS && !m.day.workout_minutes),
+    ...tagReason("lighter"),
+    ...rule("lighter", "good_sleep", hasSleep, (m) => hasSleep(m) && m.day.sleep_minutes! >= GOOD_SLEEP),
+    ...rule("lighter", "moved", hasSteps, (m) => (m.day.steps ?? 0) >= MANY_STEPS || (m.day.workout_minutes ?? 0) >= 20),
+  ];
+}
+
+export const SPANS = { week: 7, month: 30 } as const; // the same spans as Body's Week / Month (uiux.ts bodyRange)
+export type ReportRange = keyof typeof SPANS;
+
+export function buildReport(profileId: number, range: ReportRange = "week", date: string | null = null) {
   const p = loadProfile(profileId);
   if (!p) return null;
   const t = now(p).getTime();
-  const end = localDate(t, p.timezone);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(end, i - 6));
+  const today = localDate(t, p.timezone);
+  // 5 Dec: the report follows Body's Week / Month view — the 7 or 30 days ending on the day shown (never past today).
+  const span = SPANS[range];
+  const end = date && date < today ? date : today;
+  const days = Array.from({ length: span }, (_, i) => addDays(end, i - span + 1));
   const start = days[0]!;
   const views = new Map(days.map((d) => [d, dayView(p, d, t)]));
 
@@ -99,9 +147,22 @@ export function buildReport(profileId: number) {
   const lighter = moments.filter((m) => LIGHTER.has(m.mood));
   const harder = moments.filter((m) => !LIGHTER.has(m.mood));
   const checkinDays = new Set(moments.map((m) => m.date)).size;
+  // 5 Dec: how many of each mood, and the period before's happier / harder (same length; only with 3+ check-ins).
+  const moodCounts: Record<string, number> = {};
+  for (const m of moments) moodCounts[m.mood] = (moodCounts[m.mood] ?? 0) + 1;
+  const lastFrom = new Date(Date.parse(`${addDays(start, -span)}T00:00:00Z`) - 14 * 3600_000).toISOString();
+  const lastDays = new Set(Array.from({ length: span }, (_, i) => addDays(start, i - span)));
+  const lastMoods = db.query<{ mood: string; logged_at: string }, [number, string, string]>(
+    "SELECT mood, logged_at FROM moods WHERE profile_id = ? AND source = 'user' AND logged_at >= ? AND logged_at < ?",
+  ).all(profileId, lastFrom, new Date(Date.parse(`${start}T00:00:00Z`) + 14 * 3600_000).toISOString()).filter((m) => lastDays.has(localDate(Date.parse(m.logged_at), p.timezone)));
+  const previous = lastMoods.length >= 3
+    ? { lighter: lastMoods.filter((m) => LIGHTER.has(m.mood)).length, harder: lastMoods.filter((m) => !LIGHTER.has(m.mood)).length }
+    : null;
   return {
-    start, end, lighter, harder,
-    patterns: checkinDays >= DAYS_NEEDED ? findPatterns(lighter, harder, end) : null,
+    range, start, end, today, lighter, harder,
+    mood_counts: moodCounts,
+    previous,
+    patterns: checkinDays >= DAYS_NEEDED ? findPatterns(lighter, harder, today) : null,
     based_on: {
       checkins: moments.length, checkin_days: checkinDays, days_needed: DAYS_NEEDED,
       watch_days: [...views.values()].filter((v) => v.signals.length > 0).length,

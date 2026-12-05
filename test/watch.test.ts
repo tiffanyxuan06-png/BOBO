@@ -153,8 +153,8 @@ describe("dual device + 4 watch screens (4 Dec, PRD change log E1–E2, E6)", ()
     expect(r.access ?? "private").toBe("private");
     expect(readSrc(joinPath(root, "public/js/views/home.js"), "utf8")).not.toContain("watch-toggle");
   });
-  test("the watch has Home, Health, Stress, Activity (team picture, 4 Dec) plus Check-in and Reminders", () => {
-    expect(readSrc(joinPath(root, "public/js/views/watch.js"), "utf8")).toContain('const PAGES = ["face", "health", "stress", "activity", "checkin", "remind"];');
+  test("the watch has Home, Health, Check-in and Reminders (the 4-page watch, Tiffany 5 Dec)", () => {
+    expect(readSrc(joinPath(root, "public/js/views/watch.js"), "utf8")).toContain('const PAGES = ["face", "health", "checkin", "remind"];');
   });
   test("the poller calls onChange when rev changes, not on the first poll or an unchanged rev", async () => {
     const revs = ["a", "a", "b"];

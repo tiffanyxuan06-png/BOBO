@@ -21,7 +21,7 @@ import { getMemorial, listMemorials, revivePet, sendFlowers, welcomeNewPet } fro
 import { acceptFriend, declineFriend, friendsView, markNudgeRead, pollNudges, requestFriend, searchUser, sendNudge, syncRev, friendMessages, sendFriendMessage } from "./friends";
 import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest, unskipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
-import { buildReport } from "./report";
+import { buildReport, SPANS, type ReportRange } from "./report";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
 import { resumeFromSafety, runAsk, runChat, TEXT_MAX, warmup } from "./chat";
 import { createMemory, deleteMemory, getMemory, searchMemories, updateMemory } from "./memories";
@@ -30,6 +30,7 @@ import { answerStressCheck, bodyDay, STRESS_ANSWERS, type StressAnswer } from ".
 import { budgetView, resetBudget } from "./budget";
 import { buildReplay, saveHidden } from "./replay";
 import { DELETE_SCOPES, deleteData, startSafety, type DeleteScope } from "./privacy";
+import { createWatchToken, syncWatch } from "./watch_sync";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -554,11 +555,16 @@ function getBody(req: Request, url: URL): Response {
   return json(r.body);
 }
 
-// GET /api/report: the 7 days ending today, own data only, never chat text.
-function getReport(req: Request): Response {
+// GET /api/report?range=week|month&date=YYYY-MM-DD: the 7 or 30 days ending on that day (default: this week),
+// own data only, never chat text.
+function getReport(req: Request, url: URL): Response {
   const user = requireUser(req);
   if (user instanceof Response) return user;
-  const r = buildReport(user.id);
+  const range = url.searchParams.get("range") ?? "week";
+  if (!Object.hasOwn(SPANS, range)) return fail(400, "Choose week or month.", "range");
+  const date = url.searchParams.get("date");
+  if (date != null && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)))) return fail(400, "Choose a day.", "date");
+  const r = buildReport(user.id, range as ReportRange, date);
   return r ? json(r) : fail(404, "Account not found.");
 }
 
@@ -801,6 +807,24 @@ async function signedPost(req: Request, fn: (userId: number, body: Record<string
   return r ? reply(r) : fail(404, "Account not found.");
 }
 
+// iOS Shortcut sync (5 Dec): no cookie, the personal token in "Authorization: Bearer". At most 120 syncs per token
+// per hour (one server process, so memory is enough for the hackathon, like signupLimited).
+const syncsByToken = new Map<string, number[]>();
+async function watchSyncRoute(req: Request): Promise<Response> {
+  const token = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.get("authorization") ?? "")?.[1] ?? null;
+  if (token) {
+    const now = Date.now();
+    const times = (syncsByToken.get(token) ?? []).filter((t) => now - t < 3600_000);
+    if (times.length >= 120) return fail(429, "Too many syncs. Try again in an hour.");
+    times.push(now);
+    syncsByToken.set(token, times);
+    if (syncsByToken.size > 10_000) syncsByToken.clear();
+  }
+  const body = await readJson(req);
+  if (!body) return fail(400, "Send JSON with Content-Type: application/json.");
+  return reply(syncWatch(token, body));
+}
+
 const REPLY3 = new Set(["done", "not_yet", "later"]);
 
 async function customReminderRoute(req: Request, id: number, respond: boolean): Promise<Response> {
@@ -945,6 +969,10 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return signedPost(req, (uid, body) => patchDevices(uid, body));
     case "POST /api/devices/disconnect":
       return signedPost(req, (uid) => disconnectDevices(uid));
+    case "POST /api/devices/watch-token":
+      return signedPost(req, (uid) => createWatchToken(uid));
+    case "POST /api/watch/sync":
+      return watchSyncRoute(req);
     case "GET /api/profile":
       return signedGet(req, (uid) => { const v = profileView(uid); return v ? { status: 200, ...v } : null; });
     case "PATCH /api/profile":
@@ -960,7 +988,7 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     case "GET /api/data/export":
       return getExport(req);
     case "GET /api/report":
-      return getReport(req);
+      return getReport(req, url);
     case "POST /api/stress-check":
       return postStressCheck(req);
     case "GET /api/memories":

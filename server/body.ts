@@ -5,6 +5,7 @@
 import { db, writeTx } from "./db";
 import { inQuietHours, iso, localDate, localMinutes, now } from "./clock";
 import { createMood } from "./care";
+import { watchDay } from "./watch_sync";
 
 const MIN = 60_000;
 const HIGH = 75; // "above 75"
@@ -98,9 +99,20 @@ export function dayView(p: Profile, day: string, t: number) {
     calmest: byStress[0] ? { time: byStress[0].time, stress: byStress[0].stress } : null,
     busiest: byStress.at(-1) ? { time: byStress.at(-1)!.time, stress: byStress.at(-1)!.stress } : null,
     readings: withStress.length,
+    active_kcal: null as number | null, // only a real watch has it; BOBO's own estimate lives in the front end
   };
+  // Real Apple Watch day totals (Shortcut sync, 5 Dec) win over the 15-min readings for the same day.
+  const real = watchDay(p.id, day);
+  if (real) {
+    summary.sleep_minutes = real.sleep_minutes ?? summary.sleep_minutes;
+    summary.steps = real.steps ?? summary.steps;
+    summary.workout_minutes = real.exercise_minutes ?? summary.workout_minutes;
+    summary.active_kcal = real.active_kcal;
+  }
+  const sources = new Set(signals.map((s) => s.source));
+  if (real) sources.add("apple_watch");
 
-  return { signals, bars, sleep, moods, hrv, summary, sources: [...new Set(signals.map((s) => s.source))].sort() };
+  return { signals, bars, sleep, moods, hrv, summary, sources: [...sources].sort() };
 }
 
 /** GET /api/body?date= (TRD §10): one day, plus its week. Own data only. */

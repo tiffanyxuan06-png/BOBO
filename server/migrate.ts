@@ -178,8 +178,39 @@ function oneTimeReminders(db: Database): void {
   db.exec("CREATE INDEX custom_reminders_at ON custom_reminders (profile_id, closed_at, remind_at)");
 }
 
+// V7 (5 Dec 2026, Tiffany; was V6 before yj's one-time reminders took that number): real Apple Watch data through an iOS Shortcut. body_signals accepts the source
+// 'apple_watch' (SQLite can't change a CHECK, so the table is rebuilt with the same rows and index); watch_days
+// keeps the day totals the Shortcut sends; the profile keeps only a SHA-256 hash of the personal sync token.
+const V7_BODY = `
+  CREATE TABLE body_signals_v2 (
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    measured_at TEXT NOT NULL,
+    stress INTEGER CHECK (stress BETWEEN 0 AND 100), hrv INTEGER,
+    sleep_block INTEGER CHECK (sleep_block IN (0,1)), steps INTEGER,
+    workout INTEGER CHECK (workout IN (0,1)),
+    source TEXT NOT NULL CHECK (source IN ('demo','import','apple_watch'))
+  );
+  INSERT INTO body_signals_v2 SELECT id, profile_id, measured_at, stress, hrv, sleep_block, steps, workout, source FROM body_signals;
+  DROP TABLE body_signals;
+  ALTER TABLE body_signals_v2 RENAME TO body_signals;
+  CREATE INDEX IF NOT EXISTS body_time_idx ON body_signals (profile_id, measured_at);
+`;
+const V7 = `
+  CREATE TABLE watch_days (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    steps INTEGER, active_kcal INTEGER, exercise_minutes INTEGER, sleep_minutes INTEGER,
+    synced_at TEXT NOT NULL,
+    PRIMARY KEY (profile_id, day)
+  );
+
+  ALTER TABLE profiles ADD COLUMN watch_token_hash TEXT;
+  CREATE UNIQUE INDEX profiles_watch_token_uq ON profiles (watch_token_hash) WHERE watch_token_hash IS NOT NULL;
+`;
+
 export function migrate(db: Database): void {
-  if (version(db) >= 6) return; // fast path on every normal boot
+  if (version(db) >= 7) return; // fast path on every normal boot
   db.transaction(() => {
     // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
     if (version(db) < 1) {
@@ -205,6 +236,12 @@ export function migrate(db: Database): void {
     if (version(db) < 6) {
       oneTimeReminders(db);
       db.exec("PRAGMA user_version = 6");
+    }
+    if (version(db) < 7) {
+      // A partial test database may have no body_signals (like oneTimeReminders' own guard).
+      if (db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'body_signals'").get()) db.exec(V7_BODY);
+      db.exec(V7);
+      db.exec("PRAGMA user_version = 7");
     }
   }).immediate();
 }

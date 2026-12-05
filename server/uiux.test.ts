@@ -685,7 +685,7 @@ describe("review fixes (3 Dec)", () => {
   test("the migration is safe to run again (a second process at boot)", async () => {
     const { migrate } = await import("./migrate");
     expect(() => migrate(db)).not.toThrow();
-    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(6); // V6: one-time reminders (5 Dec)
+    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(7); // V6: one-time reminders, V7: real Apple Watch sync (5 Dec)
   });
 
   test("V2 drops the accessory columns from a database made before 4 Dec, keeping its rows", async () => {
@@ -694,12 +694,17 @@ describe("review fixes (3 Dec)", () => {
     const old = new Database(":memory:");
     old.exec("CREATE TABLE profiles (id INTEGER PRIMARY KEY, accessory TEXT CHECK (accessory IN ('party_hat','glasses')), unlocked_accessories TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(unlocked_accessories)))");
     old.exec("INSERT INTO profiles (id, accessory) VALUES (1, 'party_hat')");
+    old.exec("CREATE TABLE body_signals (id INTEGER PRIMARY KEY, profile_id INTEGER, measured_at TEXT, stress INTEGER, hrv INTEGER, sleep_block INTEGER, steps INTEGER, workout INTEGER, source TEXT NOT NULL CHECK (source IN ('demo','import')))");
+    old.exec("INSERT INTO body_signals (profile_id, measured_at, stress, source) VALUES (1, '2026-12-01T00:00:00.000Z', 40, 'demo')");
     old.exec("PRAGMA user_version = 1");
     migrate(old);
     const cols = (old.query("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
-    expect(cols).toEqual(["id", "haptics_on", "petals_on", "watch_clock_24h", "watch_night_look"]); // accessory columns gone; V3 and V4 add the switches
+    expect(cols).toEqual(["id", "haptics_on", "petals_on", "watch_clock_24h", "watch_night_look", "watch_token_hash"]); // accessory columns gone; V3, V4 add switches; V7 the sync token
     expect((old.query("SELECT count(*) n FROM profiles").get() as any).n).toBe(1);
-    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(6);
+    // V7 rebuilds body_signals with its rows and now accepts 'apple_watch'
+    expect((old.query("SELECT count(*) n FROM body_signals").get() as any).n).toBe(1);
+    expect(() => old.exec("INSERT INTO body_signals (profile_id, measured_at, source) VALUES (1, '2026-12-05T00:00:00.000Z', 'apple_watch')")).not.toThrow();
+    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(7);
   });
 
   test("V6 turns an old daily reminder into a one-time reminder at its next time", async () => {

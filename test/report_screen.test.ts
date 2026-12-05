@@ -1,7 +1,7 @@
 // S16 Body (new layout) and the 7-day report: wording rules and both screens (PRD F05, F13).
 import { afterEach, describe, expect, test } from "bun:test";
 import { BODY_TEXT, dayTitle, shiftDay } from "../public/js/body_rules.js";
-import { basedOnText, dayMomentLines, headlineSub, headlineText, momentLines, patternLines, REPORT_TEXT, stripDayText, weekStrip } from "../public/js/report_rules.js";
+import { basedOnText, dayMomentLines, lastWeekText, momentLines, moodMix, patternLines, previousText, reasonLines, REPORT_TEXT, stripDayText, summaryText, tryLines, weekStrip } from "../public/js/report_rules.js";
 import { createStore } from "../public/js/store.js";
 import { renderBody } from "../public/js/views/body.js";
 import { renderReport } from "../public/js/views/report.js";
@@ -21,6 +21,78 @@ const REPORT = {
   start: "2026-11-24", end: "2026-11-30", lighter: [], harder: [moment], patterns: null, sources: ["demo", "manual"],
   based_on: { checkins: 1, checkin_days: 1, days_needed: 5, watch_days: 6, logs: 3, memories: 1 },
 };
+
+describe("why you might have felt this way (5 Dec)", () => {
+  const withReasons = (reasons: unknown[]) => ({ ...REPORT, patterns: { tags: [], sleep: null, watch: null, reasons } });
+  const r = withReasons([
+    { group: "harder", kind: "short_sleep", count: 3, total: 3, note: "Up till 3am", other: { count: 0, total: 2 } },
+    { group: "harder", kind: "stress", count: 2, total: 3, note: null },
+    { group: "harder", kind: "tag", count: 2, total: 3, tag: "exams", note: "Final exam" },
+    { group: "lighter", kind: "moved", count: 2, total: 2, note: null },
+  ]);
+  test("each reason is a short paragraph: what BOBO saw → the other mood (with vs without) → what it might mean", () => {
+    const items = reasonLines(r);
+    expect(items[0]).toEqual({
+      text: "3 of 3 of your hard moments came after a short night, under 6 hours. On your good days, that was 0 of 2. Being tired makes small things feel heavier, so sleep might be part of it.",
+      note: "Up till 3am",
+    });
+    expect(items[1].text).toBe("Your watch read busy or high around 2 of 3 of your hard moments. Your body seemed tense too, and that can pull your mood down."); // no other-group data: no contrast line
+    expect(items).toHaveLength(4);
+    for (const x of items) expect(x.text).toMatch(/\d+ of \d+/);
+    for (const x of items) expect(x.text).toMatch(/might|seems|can/);
+    expect(items.map((x) => x.text).join(" ").toLowerCase()).not.toMatch(/because|you should|you are stressed|diagnos/);
+    expect(items[1].note).toBeNull();
+  });
+  test("the same words are quoted once, under the first reason they back", () => {
+    const twice = withReasons([
+      { group: "harder", kind: "tag", count: 2, total: 3, tag: "exams", note: "Mock exam tomorrow.", other: null },
+      { group: "harder", kind: "short_sleep", count: 2, total: 3, note: "Mock exam tomorrow.", other: null },
+    ]);
+    expect(reasonLines(twice).map((x: any) => x.note)).toEqual(["Mock exam tomorrow.", null]);
+  });
+  test("tries: one per reason, harder first, at most 3", () => {
+    expect(tryLines(r)).toEqual([
+      "Try going to bed a little earlier before busy days.",
+      "When your watch says busy, pause for 1 minute and breathe with BOBO.",
+      "Before “exams” builds up, plan a small break just for you.",
+    ]);
+  });
+  test("no reasons → a gentle line; too few days → 'BOBO needs N days'", () => {
+    expect(reasonLines(withReasons([]))).toEqual([{ text: REPORT_TEXT.noWhy, note: null }]);
+    expect(tryLines(withReasons([]))).toEqual([REPORT_TEXT.noTry]);
+    expect(reasonLines(REPORT)[0].text).toBe("BOBO needs check-ins on 5 different days to spot why. You're at 1 so far. Keep going!");
+  });
+  test("summary: the week in one line plus the strongest reason (harder first)", () => {
+    const week = { ...r, lighter: [{ ...moment, mood: "happy" }, { ...moment, mood: "calm" }], harder: [moment, moment, moment] };
+    expect(summaryText(week)).toBe("This week you had 2 good moments and 3 hard ones. The hard ones often came with short nights.");
+    expect(summaryText({ ...week, patterns: { ...week.patterns, reasons: [{ group: "lighter", kind: "tag", count: 2, total: 2, tag: "friends" }] } }))
+      .toBe("This week you had 2 good moments and 3 hard ones. The good ones often came with “friends”.");
+    expect(summaryText({ ...REPORT, harder: [moment] })).toBe("This week you had 0 good moments and 1 hard one.");
+    expect(summaryText({ ...REPORT, harder: [] })).toBeNull();
+  });
+  test("mood mix: each chosen mood with its count, most first; none chosen → empty", () => {
+    expect(moodMix({ mood_counts: { sad: 1, calm: 3, stressed: 2 } })).toEqual([
+      { id: "calm", label: "Calm", count: 3 }, { id: "stressed", label: "Stressed", count: 2 }, { id: "sad", label: "Sad", count: 1 },
+    ]);
+    expect(moodMix({ mood_counts: {} })).toEqual([]);
+  });
+  test("the period before: compared only when it had enough check-ins; a month says month", () => {
+    const two = { lighter: [moment, moment], harder: [] };
+    expect(previousText({ ...two, previous: null })).toBeNull();
+    expect(previousText({ ...two, previous: { lighter: 0, harder: 3 } })).toBe("Compared with the week before: 2 more good moments 🌤️");
+    expect(previousText({ ...two, previous: { lighter: 3, harder: 1 } })).toBe("Compared with the week before: 1 fewer good moment. That's okay.");
+    expect(previousText({ ...two, previous: { lighter: 2, harder: 1 } })).toBe("Compared with the week before: about the same number of good moments.");
+    expect(previousText({ ...two, range: "month", previous: { lighter: 0, harder: 3 } })).toBe("Compared with the month before: 2 more good moments 🌤️");
+  });
+  test("week or month, this one or a past one", () => {
+    const week = { ...REPORT, harder: [moment], today: "2026-11-30" };
+    expect(summaryText(week)).toBe("This week you had 0 good moments and 1 hard one.");
+    expect(summaryText({ ...week, end: "2026-11-23" })).toBe("That week you had 0 good moments and 1 hard one.");
+    expect(summaryText({ ...week, range: "month" })).toBe("This month you had 0 good moments and 1 hard one.");
+    expect(weekStrip({ ...week, range: "month", start: "2026-11-01" })).toHaveLength(30);
+    expect(tryLines({ ...week, range: "month" })).toEqual([REPORT_TEXT.noTry]);
+  });
+});
 
 describe("7-day report wording", () => {
   test("facts only, and gaps are left out", () => {
@@ -61,46 +133,6 @@ describe("7-day report wording", () => {
   });
 });
 
-describe("R1: the headline (rules only, first branch that holds)", () => {
-  const withCounts = (lighter: number, harder: number, patterns: any = null) => ({
-    ...REPORT, patterns,
-    lighter: Array.from({ length: lighter }, () => ({ ...moment, mood: "happy", date: "2026-11-25" })),
-    harder: Array.from({ length: harder }, () => moment),
-    based_on: { ...REPORT.based_on, checkins: lighter + harder },
-  });
-  const none = { tags: [], sleep: null, watch: null };
-
-  test("1. a tag pattern, harder first; 'Most' only at half or more", () => {
-    const tags = [{ group: "lighter", tag: "friends", count: 2, total: 3 }, { group: "harder", tag: "exam", count: 3, total: 4 }];
-    expect(headlineText(withCounts(3, 4, { ...none, tags }))).toBe("Most of your harder check-ins had “exam”.");
-    expect(headlineText(withCounts(3, 5, { ...none, tags: [{ group: "harder", tag: "exam", count: 2, total: 5 }] }))).toBe("“exam” came up in 2 of 5 harder check-ins.");
-    expect(headlineText(withCounts(3, 0, { ...none, tags: [tags[0]] }))).toBe("Most of your happier check-ins had “friends”.");
-  });
-  test("2. a sleep pattern", () => {
-    const sleep = { lighter: { minutes: 440, days: 2 }, harder: { minutes: 400, days: 3 } };
-    expect(headlineText(withCounts(3, 4, { ...none, sleep }))).toBe("You slept about 40 min more on happier days.");
-    expect(headlineText(withCounts(3, 4, { ...none, sleep: { lighter: sleep.harder, harder: sleep.lighter } }))).toBe("You slept about 40 min more on harder days.");
-  });
-  test("3. a watch pattern", () => {
-    expect(headlineText(withCounts(3, 4, { ...none, watch: { harder: { count: 3, total: 4 } } })))
-      .toBe("Your watch's stress score was busy or high around 3 of 4 harder check-ins.");
-  });
-  test("4. no pattern: the week's counts", () => {
-    expect(headlineText(withCounts(3, 2))).toBe("5 check-ins this week: 3 happier, 2 harder.");
-    expect(headlineText(withCounts(1, 0, none))).toBe("1 check-in this week: 1 happier, 0 harder.");
-  });
-  test("5. no check-ins: no headline", () => expect(headlineText(withCounts(0, 0))).toBeNull());
-  test("never a cause, a prescription or blame", () => {
-    const outs = [
-      headlineText(withCounts(3, 4, { ...none, tags: [{ group: "harder", tag: "exam", count: 3, total: 4 }] })),
-      headlineText(withCounts(3, 4, { ...none, sleep: { lighter: { minutes: 440, days: 2 }, harder: { minutes: 400, days: 3 } } })),
-      headlineText(withCounts(3, 4, { ...none, watch: { harder: { count: 3, total: 4 } } })),
-      headlineText(withCounts(3, 2)),
-    ];
-    for (const o of outs) expect(o!.toLowerCase()).not.toMatch(/because|should|\btry\b|need/);
-  });
-});
-
 describe("R1: the week strip", () => {
   const r = {
     ...REPORT, start: "2026-11-24", end: "2026-11-30",
@@ -126,12 +158,6 @@ describe("R1: the week strip", () => {
     const day = { ...r, harder: [{ ...moment, date: "2026-12-01", time: "23:40", tags: ["exam"] }], lighter: [{ ...moment, mood: "happy", intensity: 3, date: "2026-12-01", time: "09:05", tags: [] }] };
     expect(dayMomentLines(day, "2026-12-01")).toEqual(["09:05 · Happy 3/5", "23:40 · Stressed 4/5 · tagged exam"]);
     expect(dayMomentLines(day, "2026-11-30")).toEqual([]);
-  });
-  test("R2 headline sub-line only backs the \"Most of\" headline", () => {
-    const base = { ...REPORT, lighter: [], harder: [moment, moment, moment, moment] };
-    expect(headlineSub({ ...base, patterns: { tags: [{ group: "harder", tag: "exam", count: 3, total: 4 }], sleep: null, watch: null } })).toBe("3 of 4 harder check-ins");
-    expect(headlineSub({ ...base, patterns: { tags: [{ group: "harder", tag: "exam", count: 2, total: 5 }], sleep: null, watch: null } })).toBeNull();
-    expect(headlineSub(REPORT)).toBeNull();
   });
 });
 
@@ -171,9 +197,10 @@ describe("Body and report screens", () => {
     await settle();
     expect(asked.slice(2)).toEqual(["2026-11-29", "2026-11-30"]);
     expect(root.querySelector("#day-next").disabled).toBe(true);
-    // Canvas Body Day board (UI · C34): stress word and scale, how you felt (→ check-in), the report, the health note.
-    for (const w of ["Your stress today", "How you felt", "Check in", "report", "not a health score", "Relaxed", "Steady"]) expect(root.textContent).toContain(w);
-    expect(root.querySelectorAll("a").map((a: any) => a.getAttribute("href"))).toEqual(["/home/mood", "/body/report", "/settings/devices"]);
+    // Canvas Body Day board (UI · C34): stress word and scale, how you felt (→ check-in), the health note.
+    // 5 Dec: no report button on Day (one day is too little to see why); Week and Month have it.
+    for (const w of ["Your stress today", "How you felt", "Check in", "not a health score", "Relaxed", "Steady"]) expect(root.textContent).toContain(w);
+    expect(root.querySelectorAll("a").map((a: any) => a.getAttribute("href"))).toEqual(["/home/mood", "/settings/devices"]);
     expect(root.querySelector(".pet-img").getAttribute("alt")).toStartWith("Mochi ");
     expect(root.textContent).not.toMatch(/null|undefined/);
   });
@@ -220,6 +247,10 @@ describe("Body and report screens", () => {
     expect(asked).toEqual([undefined, "2026-11-23"]);
     expect(root.textContent).toContain("17 Nov – 23 Nov");
     expect(root.querySelector("#day-next").disabled).toBe(false);
+    // 5 Dec: the report button opens the report for the week being shown.
+    const report = root.querySelectorAll("a").find((a: any) => a.getAttribute("href")?.startsWith("/body/report"));
+    expect(report.getAttribute("href")).toBe("/body/report?range=week&date=2026-11-23");
+    expect(report.textContent).toBe("Make my weekly report");
     await root.querySelector("#day-next").fire("click");
     await settle();
     expect(asked.at(-1)).toBe("2026-11-30");
@@ -246,12 +277,12 @@ describe("Body and report screens", () => {
     expect(root.textContent).toContain("Sun 29 Nov");
   });
 
-  test("no watch data: the empty state keeps the check-in and the report", async () => {
+  test("no watch data: the empty state keeps the check-in (no report on Day)", async () => {
     undo = installDom("/body");
     const root: any = renderBody(context({ body: async () => ({ ...day("2026-11-30", 0), latest: null, has_data: false }) }));
     await settle();
     expect(root.textContent).toContain(BODY_TEXT.empty);
-    expect(root.querySelectorAll("a").map((a: any) => a.getAttribute("href"))).toEqual(["/home/mood", "/body/report", "/settings/devices"]) // + Manage devices (UI · C34);
+    expect(root.querySelectorAll("a").map((a: any) => a.getAttribute("href"))).toEqual(["/home/mood", "/settings/devices"]); // + Manage devices (UI · C34)
   });
 
   test("the report shows the facts, the sources and the privacy line; error has Retry", async () => {
@@ -263,8 +294,11 @@ describe("Body and report screens", () => {
     down = false;
     await root.querySelector("button").fire("click");
     await settle();
-    for (const w of ["Tue 24 Nov – Mon 30 Nov", "Stressed", "You tagged: exams", "Patterns show up after", "6 watch days", "chats are not read", "demo"]) expect(root.textContent).toContain(w);
+    for (const w of ["Tue 24 Nov – Mon 30 Nov", "BOBO needs check-ins on 5 different days", "6 watch days", "chats are not read", "demo"]) expect(root.textContent).toContain(w);
     expect(root.textContent).not.toMatch(/null|undefined/);
+    // 5 Dec (Tiffany): no "Happier times" / "Harder times" lists; the report is about why.
+    expect(root.textContent).not.toContain(REPORT_TEXT.happier);
+    expect(root.textContent).not.toContain(REPORT_TEXT.harder);
   });
 
   test("no check-ins: a gentle empty report with a way to check in", async () => {
@@ -277,35 +311,13 @@ describe("Body and report screens", () => {
     expect(root.querySelector(".report-strip")).toBeNull();
   });
 
-  test("R2 canvas: a group shows its 3 newest, then \"+ N more\" shows the rest; See it opens a hidden one", async () => {
-    undo = installDom("/body/report");
-    const harder = ["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29"].map((date) => ({ ...moment, date }));
-    const root: any = renderReport(context({ report: async () => ({ ...REPORT, harder, based_on: { ...REPORT.based_on, checkins: 5 } }) }));
-    await settle();
-    const list = () => root.querySelectorAll("section").find((s: any) => s.getAttribute("aria-labelledby") === "report-harder");
-    expect(list().querySelectorAll(".report-moment").length).toBe(3);
-    expect(list().querySelector(".report-moment").getAttribute("id")).toBe("moment-2026-11-29-1600"); // newest first
-    const more = list().querySelector("button.report-more");
-    expect(more.textContent).toBe("+ 2 more");
-    await more.fire("click");
-    expect(list().querySelectorAll(".report-moment").length).toBe(5);
-    expect(list().querySelector("button.report-more")).toBeNull();
-    undo();
-    undo = installDom("/body/report");
-    const root2: any = renderReport(context({ report: async () => ({ ...REPORT, harder, based_on: { ...REPORT.based_on, checkins: 5 } }) }));
-    await settle();
-    await root2.querySelectorAll(".report-strip button")[1].fire("click"); // Wed 25 Nov: the oldest, hidden behind "+ 2 more"
-    await root2.querySelector(".report-day-detail button").fire("click");
-    expect(root2.querySelector("#moment-2026-11-25-1600")).not.toBeNull();
-  });
-
-  test("R1 order: intro, headline, week strip, together, happier, harder, based on", async () => {
+  test("order (5 Dec): headline, week strip, why, try next week, based on", async () => {
     undo = installDom("/body/report");
     const root: any = renderReport(context({ report: async () => REPORT }));
     await settle();
     const ids = root.querySelectorAll("section").map((s: any) => s.getAttribute("aria-labelledby"));
-    expect(ids).toEqual(["report-headline", "report-week", "report-together", "report-happier", "report-harder", "report-based"]);
-    expect(root.querySelector(".report-headline").textContent).toContain("1 check-in this week: 0 happier, 1 harder.");
+    expect(ids).toEqual(["report-headline", "report-week", "report-why", "report-try", "report-based"]);
+    expect(root.querySelector(".report-headline").textContent).toContain("This week you had 0 good moments and 1 hard one.");
   });
 
   test("R1 strip: a summed aria-label, 7 day buttons, a legend in words, a hidden 7-row table; tap shows the day", async () => {
@@ -322,14 +334,10 @@ describe("Body and report screens", () => {
     await days[5].fire("click"); // Sun 29 Nov holds the harder check-in
     expect(root.querySelector(".report-day-detail p").textContent).toBe("Sun 29 Nov: 1 harder");
     expect(root.querySelectorAll(".report-day-detail li").map((li: any) => li.textContent)).toEqual(["16:00 · Stressed 4/5 · tagged exams"]);
-    const see = root.querySelector(".report-day-detail button");
-    expect(see.textContent).toBe("See it");
-    expect(see.getAttribute("aria-controls")).toBe("moment-2026-11-29-1600");
-    expect(root.querySelector("#moment-2026-11-29-1600").getAttribute("tabindex")).toBe("-1");
-    await days[1].fire("click"); // a day with no check-in: no list, no "See it"
+    await days[1].fire("click"); // a day with no check-in: no list, and no stray "null"
     expect(root.querySelector(".report-day-detail p").textContent).toBe("Wed 25 Nov: no check-in");
     expect(root.querySelectorAll(".report-day-detail li").length).toBe(0);
-    expect(root.querySelector(".report-day-detail button")).toBeNull();
+    expect(root.querySelector(".report-day-detail").textContent).not.toContain("null");
   });
 });
 

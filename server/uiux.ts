@@ -10,6 +10,7 @@ import { createLog, growthView, LEVELS, QUESTS } from "./care";
 import { petView, settle } from "./hp";
 import { customToday, dueReminders, reminderSettings } from "./reminders";
 import { friendCode } from "./friends";
+import { clearWatchToken, watchLink } from "./watch_sync";
 
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
@@ -29,15 +30,16 @@ export function devicesOf(profileId: number): Devices {
   const row = db.query<{ devices: string }, [number]>("SELECT devices FROM profiles WHERE id = ?").get(profileId);
   return { connected: true, sleep: true, heart: true, steps: true, workouts: true, ...(row ? JSON.parse(row.devices) : {}) };
 }
-const devicesView = (d: Devices) => ({
-  simulated: true,
+const devicesView = (d: Devices, profileId: number) => ({
+  simulated: true, // the "Sync now" demo week; the real watch is watch_link (iOS Shortcut, 5 Dec)
+  watch_link: watchLink(profileId),
   devices: [{ id: "apple_watch", name: "Apple Watch" }, { id: "apple_health", name: "Apple Health" }],
   connected: d.connected,
   data: { sleep: d.sleep, heart: d.heart, steps: d.steps, workouts: d.workouts },
 });
 
 export function getDevices(profileId: number) {
-  return devicesView(devicesOf(profileId));
+  return devicesView(devicesOf(profileId), profileId);
 }
 
 /** PATCH /api/devices { data: { sleep?, heart?, steps?, workouts? }, connected?: true } */
@@ -58,14 +60,15 @@ export function patchDevices(profileId: number, body: Record<string, unknown>) {
     }
   }
   db.query("UPDATE profiles SET devices = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(d), new Date().toISOString(), profileId);
-  return { status: 200 as const, ...devicesView(d) };
+  return { status: 200 as const, ...devicesView(d, profileId) };
 }
 
 /** POST /api/devices/disconnect: BOBO stops reading watch data (the rows stay until the user deletes them). */
 export function disconnectDevices(profileId: number) {
   const d = { ...devicesOf(profileId), connected: false };
   db.query("UPDATE profiles SET devices = ?, updated_at = ? WHERE id = ?").run(JSON.stringify(d), new Date().toISOString(), profileId);
-  return { status: 200 as const, ...devicesView(d) };
+  clearWatchToken(profileId); // the iPhone Shortcut stops working too
+  return { status: 200 as const, ...devicesView(d, profileId) };
 }
 
 // ---------- Body Week / Month (C37) ----------
@@ -228,9 +231,11 @@ export function watchState(profileId: number) {
   const prefs = db.query<{ watch_pack: string; watch_clock_24h: number; watch_night_look: number }, [number]>(
     "SELECT watch_pack, watch_clock_24h, watch_night_look FROM profiles WHERE id = ?",
   ).get(profileId)!;
+  const link = watchLink(profileId);
   return {
     status: 200 as const,
-    simulated: true,
+    simulated: link.synced_at == null, // false once a real Apple Watch has synced through the Shortcut (5 Dec)
+    synced_at: link.synced_at,
     now: iso(t),
     pet: pet ? { name: pet.name, colour: pet.colour, status: pet.status, revive: pet.revive } : null,
     hp: pet?.hp ?? null,
@@ -245,6 +250,7 @@ export function watchState(profileId: number) {
       kcal_est: today && d.steps && today.steps != null ? Math.round(today.steps * KCAL_PER_STEP) : null,
       sleep_minutes: today && d.sleep ? today.sleep_minutes : null,
       workout_minutes: activeMinutes,
+      active_kcal: today && d.steps ? today.active_kcal : null, // Apple's active energy; null → the watch estimates from steps
     },
     logs_today: logsToday(profileId, t, c.timezone, activeMinutes),
     friend: newestNudge(profileId),

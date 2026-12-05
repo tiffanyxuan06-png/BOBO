@@ -418,6 +418,7 @@ export const copy = {
     title: "Watch ",
     welcomeOnPhone: "Welcome a new BOBO on your phone", // after a death (yj, 4 Dec 2026; no emoji, 5 Dec)
     simulated: "simulated",
+    realWatch: "Apple Watch", // once the iPhone Shortcut has synced real data (5 Dec)
     reminder: "Reminder",
     nudges: "Friend nudges",
     done: "Done",
@@ -501,6 +502,7 @@ export const copy = {
     waterLine: (n, goal) => (goal ? `Water ${n} · goal ${goal}${n >= goal ? " ✓" : ""}` : `Water ${n} today`), // yj, 5 Dec 2026
     waterExtra: (n) => `+${n}`, // glasses over the goal, beside the full drops
     kcalEst: (kcal) => `≈ ${kcal} kcal`,
+    kcalReal: (kcal) => `${kcal} kcal`, // Apple Watch active energy (real, so no ≈)
     sleepLine: (text) => `Sleep ${text}`,
     hm: (minutes) => `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`,
     sleepLabel: (text) => `Sleep last night ${text}`,
@@ -1052,6 +1054,28 @@ export const copy = {
     privacy: "Health data stays private. Friends never see it, and you can turn any of it off here.",
     disconnect: "Disconnect Apple Watch",
     disconnected: "Apple Watch disconnected. BOBO stops reading its data.",
+    // Real Apple Watch through an iPhone Shortcut (5 Dec)
+    real: {
+      title: "Real Apple Watch (iPhone Shortcut)",
+      hint: "Your iPhone reads Apple Health and sends it to BOBO. No password on the phone: just your own sync link.",
+      notLinked: "Not linked yet",
+      linked: "Linked, waiting for the first sync",
+      lastSync: (time) => `Last sync ${time}`,
+      getLink: "Get my sync link",
+      newLink: "Make a new sync link",
+      newWarn: "A new link stops the old one. Paste it into your Shortcut again.",
+      urlLabel: "Sync URL",
+      tokenLabel: "Your token (shown once, keep it private)",
+      copy: "Copy",
+      copied: "Copied",
+      copyFailed: "Couldn't copy. Select the text and copy it.",
+      steps: [
+        "On your iPhone, open Shortcuts and make a new shortcut.",
+        "Add Find Health Samples for HRV, Steps, Active Energy, Exercise Minutes and Sleep (today).",
+        "Add Get Contents of URL: POST the Sync URL, header Authorization = Bearer + your token, JSON body.",
+        "Add an automation so it runs a few times a day.",
+      ],
+    },
   },
 
   // S29 Friend's garden (UI · C43)
@@ -1105,6 +1129,7 @@ export const copy = {
     readings: (n, range) => `${n} ${n === 1 ? "reading" : "readings"} this ${range === "week" ? "week" : "month"}`,
     stressAvg: "Stress avg",
     makeWeekly: "Make my weekly report",
+    makeMonthly: "Make my monthly report",
   },
 
   recap: {

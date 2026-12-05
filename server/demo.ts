@@ -82,7 +82,7 @@ function insertWatchWeek(profileId: number, account: Account, t: number, timeZon
   return rows;
 }
 
-const OWNED_TABLES = ["logs", "body_signals", "moods", "reminders", "custom_reminders", "detected_activities", "quests", "reward_events", "messages", "memories", "replays"] as const;
+const OWNED_TABLES = ["logs", "body_signals", "moods", "reminders", "custom_reminders", "detected_activities", "quests", "reward_events", "messages", "memories", "replays", "watch_days"] as const;
 
 /** Delete every row the account owns. Table names come from the fixed list above, never from a request. */
 function deleteOwned(profileId: number): void {

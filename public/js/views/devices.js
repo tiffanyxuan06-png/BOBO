@@ -51,6 +51,66 @@ export function renderDevices(ctx) {
     }
   }
 
+  // Real Apple Watch through an iPhone Shortcut (5 Dec): the token is shown once, right after it is made.
+  let token = null;
+  const r = t.real;
+  const hhmm = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  function copyField(id, label, value) {
+    const input = el("input", { id, type: "text", readonly: true, value, class: "mono" });
+    const status = el("small", { role: "status" });
+    return el("div", { class: "set-row-text" }, [
+      el("label", { for: id }, label),
+      el("div", { class: "row" }, [
+        input,
+        el("button", {
+          class: "btn", type: "button",
+          onclick: async () => {
+            try {
+              await navigator.clipboard.writeText(value);
+              status.textContent = r.copied;
+            } catch {
+              input.select();
+              status.textContent = r.copyFailed;
+            }
+          },
+        }, r.copy),
+      ]),
+      status,
+    ]);
+  }
+
+  function realCard() {
+    const link = d.watch_link ?? { linked: false, synced_at: null };
+    const state = link.synced_at ? r.lastSync(hhmm(link.synced_at)) : link.linked ? r.linked : r.notLinked;
+    return el("section", { class: "set-card device" }, [
+      el("div", { class: "row" }, [
+        el("span", { class: "device-icon", "aria-hidden": "true" }, t.watchIcon),
+        el("div", { class: "set-row-text" }, [el("b", {}, r.title), el("small", {}, r.hint)]),
+      ]),
+      el("p", {}, el("span", { class: `pill ${link.synced_at ? "on" : ""}` }, state)), // own line: the status text is long
+      token ? copyField("watch-sync-url", r.urlLabel, `${location.origin}/api/watch/sync`) : null,
+      token ? copyField("watch-sync-token", r.tokenLabel, token) : null,
+      token ? el("ol", { class: "hint" }, r.steps.map((s) => el("li", {}, s))) : null,
+      link.linked && !token ? el("p", { class: "hint" }, r.newWarn) : null,
+      el("button", {
+        class: "btn", type: "button", disabled: !d.connected,
+        onclick: async (e) => {
+          e.currentTarget.disabled = true;
+          error.hidden = true;
+          try {
+            token = (await api.watchToken()).token;
+            d = { ...d, watch_link: { ...link, linked: true } };
+            draw();
+          } catch (err) {
+            showError(err);
+            e.currentTarget.disabled = false;
+          }
+        },
+      }, link.linked ? r.newLink : r.getLink),
+    ].filter(Boolean));
+  }
+
   function draw() {
     const watch = el("section", { class: "set-card device" }, [
       el("div", { class: "row" }, [
@@ -103,6 +163,7 @@ export function renderDevices(ctx) {
 
     root.replaceChildren(...[
       el("p", { class: "intro" }, t.intro),
+      realCard(),
       watch,
       el("p", { class: "hint" }, [t.secondDevice, " ", el("a", { href: "/watch" }, t.openWatch)]), // dual device (4 Dec)
       reads,
@@ -115,6 +176,7 @@ export function renderDevices(ctx) {
               error.hidden = true;
               try {
                 d = { ...d, ...(await api.disconnectDevices()) };
+                token = null; // the server unlinked the Shortcut too
                 toast(t.disconnected);
                 draw();
                 store.load({ userId: state.user?.id });
