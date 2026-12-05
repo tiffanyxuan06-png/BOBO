@@ -236,6 +236,8 @@ export function activeReminderLine(profileId: number, t: number): string | null 
 }
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** Times a day per reminder type; GET /api/reminders sends it so Settings › Reminders uses the same number. */
+export const TIMES_MAX = 4;
 
 /** PATCH /api/reminders/:type { enabled?, times? } (TRD §10; PRD F03 "each type on/off, frequency"). */
 export function updateReminder(profileId: number, type: ReminderType, body: Record<string, unknown>) {
@@ -247,8 +249,8 @@ export function updateReminder(profileId: number, type: ReminderType, body: Reco
   let times: string[] | undefined;
   if ("times" in body) {
     const list = body.times;
-    if (!Array.isArray(list) || list.length < 1 || list.length > 4 || !list.every((x) => typeof x === "string" && HHMM.test(x)) || new Set(list).size !== list.length) {
-      return { status: 400 as const, error: "Choose 1 to 4 different times, like 12:30.", field: "times" };
+    if (!Array.isArray(list) || list.length < 1 || list.length > TIMES_MAX || !list.every((x) => typeof x === "string" && HHMM.test(x)) || new Set(list).size !== list.length) {
+      return { status: 400 as const, error: `Choose 1 to ${TIMES_MAX} different times, like 12:30.`, field: "times" };
     }
     times = [...(list as string[])].sort();
   }

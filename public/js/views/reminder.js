@@ -1,5 +1,6 @@
 // S7 Reminder card (prompt 4-A; PRD F03; App Flow S7, Journey 3). Opened from the Home banner or the 🔔.
-// Shows every waiting reminder; each has the 4 replies: Done / Not yet / Later ▾ / Chat with BOBO (Home has no Chat).
+// Shows every waiting reminder; each has 3 replies: Done / Not yet / Later ▾ (PRD F03: Chat with BOBO is not on the card;
+// removed from the 🔔 list too, UX review, yj 5 Dec 2026).
 // The same card also sits in Home's dialogue box under BOBO (Concept F), with the design's shorter labels.
 import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
@@ -9,8 +10,7 @@ import { doneLabel, LATER_CHOICES } from "../reminder_rules.js";
 /**
  * One reminder with its 4 replies. Shared by S7 and the Home dialogue box, so both make exactly the
  * same store calls. `labels` only changes the words on the buttons ({ done, later }), never what they do.
- * Home's "Up next" card (UI/UX canvas) also passes { head, icon } for its "Up next · 12:30" line and
- * { chat: false }: its card shows 3 replies; the 🔔 list (S7) keeps all 4.
+ * Home's "Up next" card (UI/UX canvas) also passes { head, icon } for its "Up next · 12:30" line.
  */
 export function reminderCard(reminder, { store, navigate, toast }, labels = {}) {
   function busy(card, on) {
@@ -32,7 +32,6 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
       toast?.(copy.reminder.snoozed(minutes));
       return navigate("/home", { replace: true });
     }
-    if (kind === "chat") return navigate("/chat"); // the server puts this reminder into BOBO's context
     if (kind === "done") {
       if (r.open) return navigate(r.open); // the check-in reminder opens S5
       // Like Quick log: "Meal logged · +20 energy" from the server's log; reminders with no log keep "Saved".
@@ -104,8 +103,6 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
       el("button", { class: "btn", type: "button", onclick: () => reply(c, "not_yet") }, copy.reminder.notYet),
       laterBtn,
       laterMenu,
-      // Your own reminders have no Chat reply (the server takes Done / Not yet / Later for them).
-      labels.chat === false || reminder.type === "custom" ? null : el("button", { class: "btn", type: "button", onclick: () => reply(c, "chat") }, copy.reminder.chat),
     ]),
     el("p", { class: "form-error", role: "alert", hidden: true }),
   );

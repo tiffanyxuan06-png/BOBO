@@ -363,7 +363,8 @@ export const copy = {
     saveAs: (type) => `Log ${LOG_WORD[type] ?? "it"}${LOG_ENERGY[type] ? ` · +${LOG_ENERGY[type]} energy` : ""}`,
     lastNight: "Last night", // yj, 5 Dec 2026
     // hp: what the server really gave (0 inside the 3-hour window, or for Something else). full: energy at the top.
-    logged: (type, hp, full) => `${LOG_DONE[type] ?? "Logged"}${hp ? ` · +${hp} energy` : full ? " · BOBO is already full 💛" : ""}`,
+    // time: when it was logged, so a second log reads as new (yj option A, 5 Dec 2026): "Rest logged 21:14 · full 💛".
+    logged: (type, hp, full, time) => `${LOG_DONE[type] ?? "Logged"}${time ? ` ${time}` : ""}${hp ? ` · +${hp}` : full ? " · full 💛" : ""}`,
     undo: "Undo",
     undone: "Taken back",
     questHint: "This one completes your quest.",
@@ -1198,6 +1199,15 @@ export const copy = {
       if (type === "water" && times.length > 2) return `Every 2 h, ${times[0]}–${times.at(-1)}`;
       return times.length === 1 ? times[0] : `${times.slice(0, -1).join(", ")} and ${times.at(-1)}`;
     },
+    // Changing the times (yj, 5 Dec 2026)
+    editTimes: (text) => `${text} · Edit`,
+    editTimesLabel: (label, text) => `Edit times for ${label}, now ${text}`,
+    timesHint: (max) => `Up to ${max} times a day.`,
+    timeLabel: (label, n) => `${label} time ${n}`,
+    removeTime: (time) => `Remove ${time}`,
+    addTime: "+ Add a time",
+    timesSave: "Save",
+    timesCancel: "Cancel",
     lookTitle: "How a reminder looks",
     preview: "Time for some water",
     done: "Done",
@@ -1255,8 +1265,8 @@ export const copy = {
     ...SAFETY_TEXT,
     friendMessage: FRIEND_MESSAGE,
     lines: "Help lines in Malaysia",
-    line: (name) => `${name}: `,
-    hours: (text) => ` ${text}`,
+    line: (name) => name,
+    hours: (text) => text,
     copyMessage: "Copy message",
     copied: "Copied. Paste it into your messaging app.",
     copyFailed: "Select the text and copy it.",

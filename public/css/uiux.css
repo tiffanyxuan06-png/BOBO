@@ -192,6 +192,10 @@ body.home-screen #demo-badge { display: none; }
 /* ---------- Undo bar (Quick log, room taps, watch) ---------- */
 .undo-bar { position: absolute; left: var(--space-4); right: var(--space-4); bottom: calc(var(--size-96) - var(--space-2)); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-ink); color: var(--color-tab-text); box-shadow: var(--shadow-float); }
 .undo-bar .btn-g { color: var(--color-peach); min-height: var(--tap); }
+/* Each new bar pops in, so a second log with the same words still reads as new (yj, 5 Dec 2026). */
+.undo-bar { animation: undo-pop var(--dur-500) ease-out; }
+@keyframes undo-pop { 0% { transform: translateY(var(--space-2)) scale(0.96); opacity: 0; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .undo-bar { animation: none; } }
 .watch-undo { position: static; }
 
 /* ---------- Quick log ---------- */
@@ -218,6 +222,16 @@ body.home-screen #demo-badge { display: none; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-52); padding: var(--space-2) 0; border-bottom: var(--line-1) dashed var(--color-line-dash); }
 .set-row:last-child { border-bottom: 0; }
 .set-row-text { display: grid; gap: var(--gap-2); }
+/* Settings › Reminders: the times line opens an editor under its row (yj, 5 Dec 2026) */
+.rem-times-btn { justify-self: start; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--color-canvas-rust); font: 600 var(--text-14) var(--font-body); text-align: left; text-decoration: underline; cursor: pointer; }
+.rem-times-btn:disabled { color: var(--color-muted); text-decoration: none; cursor: default; }
+.rem-edit { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-3); border: var(--line-2) dashed var(--color-canvas-dash); border-radius: var(--radius-sm); }
+.rem-edit .hint { margin: 0; }
+.rem-time { display: grid; grid-template-columns: minmax(0, 1fr) var(--tap); gap: var(--space-2); align-items: center; }
+.rem-time input { min-height: var(--tap); }
+.rem-x { min-width: var(--tap); min-height: var(--tap); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-weight: 800; }
+.rem-x:disabled { opacity: 0.4; }
+.rem-edit .actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .set-row > .set-row-text { flex: 1; min-width: 0; }
 .set-row > .btn { flex: none; width: auto; padding: 0 var(--space-4); }
 .set-row-text small { color: var(--color-muted); font-size: var(--text-13); }
@@ -1014,7 +1028,8 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
 .memories .chips .chip[data-mood="sad"] { background: color-mix(in srgb, var(--color-blob-sad) 45%, var(--surface)); }
 .memories .chips .chip[data-mood="angry"] { background: color-mix(in srgb, var(--color-blob-angry) 45%, var(--surface)); }
 .memories .chips .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--surface); }
-.memory-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); }
+.memory-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); margin-bottom: var(--space-3); } /* + Add's shadow clears the first card (yj, 5 Dec 2026) */
+.memories .chips { flex-wrap: wrap; overflow-x: visible; } /* all 8 filters show, none hidden off the right edge (yj, 5 Dec 2026) */
 .memory-list-head .set-head { margin: 0; }
 .memory-list-head .muted { font-size: var(--text-12); }
 .memory-item .memory-tile.blob { width: var(--size-48); height: var(--size-48); }
@@ -1099,7 +1114,7 @@ fieldset.set-card.look-swatches { padding: var(--space-3) var(--space-4) var(--s
 .memory-item .memory-tile.blob-angry { --tile: var(--color-blob-angry); background: color-mix(in srgb, var(--color-blob-angry) 45%, var(--surface)); }
 .memories .list > li { border: 0; }
 .memory-arrow { width: var(--size-36); height: var(--size-36); font-size: var(--text-20); }
-.memories .recap-card .pill { padding: var(--gap-2) var(--space-3); border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-sm); background: var(--color-white); font-family: var(--font-pixel); font-size: var(--text-12); box-shadow: var(--shadow-chip); }
+.memories .recap-card .pill { display: inline-flex; align-items: center; gap: var(--space-1); line-height: 1; padding: var(--gap-2) var(--space-3); border: var(--line-2) solid var(--color-ink); border-radius: var(--radius-sm); background: var(--color-white); font-family: var(--font-pixel); font-size: var(--text-12); box-shadow: var(--shadow-chip); }
 /* Chat, round 2 (yj, 4 Dec 2026: follow the HTML Chat board). Open header, soft bubbles, pill composer, round send. */
 .chat-header { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: var(--space-1) 0; }
 .chat-header .pet-small { width: var(--size-48); height: var(--size-48); }
@@ -1141,7 +1156,7 @@ fieldset.set-card.look-swatches { padding: var(--space-3) var(--space-4) var(--s
 .care-circle .friend-card .hug-btn { background: var(--color-canvas-rust); color: var(--color-white); }
 .vibe-chip { align-self: start; padding: var(--gap-2) var(--space-2); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-sm); background: var(--color-honey); font-family: var(--font-pixel); font-size: var(--text-12); white-space: nowrap; }
 .cc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); padding: var(--space-3) var(--space-4); border: var(--line-2) dashed var(--color-canvas-dash); border-radius: var(--size-24); color: var(--text); text-decoration: none; }
-.cc-row.cc-invite { margin: 0; }
+.cc-row.cc-invite { margin: 0 0 var(--space-3); } /* apart from Memorial garden (yj, 5 Dec 2026) */
 .cc-row.cc-memorial { border-style: solid; border-color: var(--color-canvas-ink); background: var(--surface); box-shadow: var(--shadow-chip); }
 .cc-arrow { display: grid; place-items: center; flex: none; width: var(--size-28); height: var(--size-28); border-radius: 50%; background: var(--color-peach-2); font-weight: 800; }
 .topbar .add-link:hover, .topbar .add-link:focus-visible { background: var(--color-white); color: var(--color-canvas-ink); }
@@ -1552,7 +1567,6 @@ body.watch-only .watch:not([hidden]) { width: calc(var(--size-watch-w) + 2 * var
 /* A real watch scrolls with the crown: the screen scrolls, no scrollbar. Four simulator tabs fit on one row. */
 .watch-device .watch-screen { overflow: hidden; scrollbar-width: none; touch-action: pan-y; } /* 5 Dec: fits, never scrolls (fit() in watch.js) */
 .watch-device .watch-screen > * { zoom: var(--fit, 1); }
-.watch-device { --font-pixel: "Pixelify Watch", "Fredoka", system-ui, sans-serif; } /* old digits on the watch only */
 .watch-device .watch-screen::-webkit-scrollbar { display: none; }
 .watch .watch-nav .watch-tab { padding: 0 2px; font-size: 11px; white-space: nowrap; }
 .watch .watch-nav { grid-template-columns: repeat(4, auto); gap: 4px; } /* tabs sized to their labels */
@@ -1691,3 +1705,6 @@ body.watch-only .watch:not([hidden]) { width: calc(var(--size-watch-w) + 2 * var
 /* Memories week card + Life Replay buttons (yj, 5 Dec 2026) */
 .week-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .week-actions .btn { flex: 1; }
+
+/* Week card "✦ New": star and word on one line (yj, 5 Dec 2026) */
+.memories .recap-card .pill svg { width: 1em; height: 1em; }

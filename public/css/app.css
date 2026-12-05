@@ -1472,13 +1472,27 @@ legend {
   background: var(--shadow);
 }
 .crisis-lines {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
   padding: 0;
   list-style: none;
 }
+/* Name and hours on the left, the number on the right, all inside one button (yj, 5 Dec 2026) */
 .crisis-call {
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--gap-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
   text-align: left;
 }
+.crisis-call .cl-name { grid-column: 1; font-family: var(--font-pixel); font-size: var(--text-14); }
+.crisis-call .cl-hours { grid-column: 1; font-family: var(--font-body); font-size: var(--text-12); font-weight: 600; opacity: 0.8; }
+.crisis-call .cl-tel { grid-column: 2; grid-row: 1 / span 2; font-family: var(--font-pixel); font-size: var(--text-16); }
+.crisis-call.is-emergency { background: var(--color-primary); color: var(--color-white); }
 
 /* Toasts: bottom of the phone, 3 s (App Flow §6) */
 .toast {

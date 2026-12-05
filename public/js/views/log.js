@@ -71,7 +71,9 @@ function sinceLastNight(model) {
 /** The "Water logged · +10 energy · Undo" bar on Home for 10 s (Journey 14). Home's bowl, cup and bed use it too. */
 export function showUndo({ store, toast }, type, logId, hp) {
   if (!logId) return toast(copy.log.saved);
-  undoBar(copy.log.logged(type, hp, (store.state.model?.pet?.hp ?? 0) >= config.hpFull), async () => {
+  const model = store.state.model;
+  const time = localHm(Date.now() + (model?.clock_offset_ms ?? 0), model?.settings?.timezone);
+  undoBar(copy.log.logged(type, hp, (model?.pet?.hp ?? 0) >= config.hpFull, time), async () => {
     const r = await store.undoLog(logId);
     toast(r.ok ? copy.log.undone : r.error ?? copy.errors.connect);
   });

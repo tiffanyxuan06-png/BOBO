@@ -48,7 +48,7 @@ test("reminder Done → the server's log in the toast, like Quick log; no log �
   const off = installDom("/home");
   try {
     for (const [res, want] of [
-      [{ log: { type: "meal", hp_given: 20 } }, "Meal logged · +20 energy"],
+      [{ log: { type: "meal", hp_given: 20 } }, "Meal logged · +20"],
       [{ log: { type: "water", hp_given: 0 } }, "Water logged"],
       [{}, copy.reminder.saved],
     ] as const) {
@@ -101,8 +101,10 @@ test("watch water line names the goal and ticks it when met (yj, 5 Dec 2026)", (
 });
 
 test("a care log says what it gave, or that BOBO is already full (UX review, 5 Dec)", () => {
-  expect(copy.log.logged("meal", 20, false)).toBe("Meal logged · +20 energy");
-  expect(copy.log.logged("meal", 0, true)).toBe("Meal logged · BOBO is already full 💛");
+  expect(copy.log.logged("meal", 20, false)).toBe("Meal logged · +20");
+  expect(copy.log.logged("meal", 0, true)).toBe("Meal logged · full 💛");
+  expect(copy.log.logged("rest", 0, true, "21:14")).toBe("Rest logged 21:14 · full 💛");
+  expect(copy.log.logged("rest", 10, false, "21:14")).toBe("Rest logged 21:14 · +10");
   expect(copy.log.logged("meal", 0, false)).toBe("Meal logged");
   expect(copy.log.lastNight).toBe("Last night");
 });

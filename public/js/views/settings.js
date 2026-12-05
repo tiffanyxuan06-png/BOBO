@@ -175,6 +175,7 @@ export function renderSetReminders(ctx) {
   const error = el("p", { class: "form-error", role: "alert", hidden: true });
   const status = el("p", { class: "save-status", role: "status", "aria-live": "polite" });
   let data = null;
+  let editing = null; // the reminder type whose times are open (one at a time)
 
   const fail = (err) => {
     status.textContent = "";
@@ -207,13 +208,63 @@ export function renderSetReminders(ctx) {
     }
   }
 
+  // Change a reminder's times (yj, 5 Dec 2026): PATCH /api/reminders/:type { times }; the server checks them and
+  // sends the limit (times_max), so nothing here copies its rules. Saving reloads from the server.
+  function timesEditor(type, label, saved) {
+    let times = [...saved];
+    const box = el("div", { class: "rem-edit", id: `rem-edit-${type}` });
+    const paint = () => {
+      const rows = times.map((v, i) => {
+        const input = el("input", { type: "time", value: v, required: true, "aria-label": t.timeLabel(label, i + 1) });
+        input.addEventListener("change", () => (times[i] = input.value));
+        return el("div", { class: "rem-time" }, [
+          input,
+          el("button", { class: "rem-x", type: "button", disabled: times.length === 1, "aria-label": t.removeTime(v || t.timeLabel(label, i + 1)),
+            onclick: () => { times.splice(i, 1); paint(); } }, "✕"),
+        ]);
+      });
+      box.replaceChildren(
+        el("p", { class: "hint" }, t.timesHint(data.times_max)),
+        ...rows,
+        times.length < data.times_max
+          ? el("button", { class: "btn", type: "button", onclick: () => { times.push(""); paint(); box.querySelector(".rem-time:last-of-type input")?.focus(); } }, t.addTime)
+          : null,
+        el("div", { class: "actions" }, [
+          el("button", { class: "btn primary", type: "button", onclick: () => {
+            const next = times.filter(Boolean);
+            run(async () => { await api.patchReminder(type, { times: next }); editing = null; });
+          } }, t.timesSave),
+          el("button", { class: "btn", type: "button", onclick: () => { editing = null; draw(); } }, t.timesCancel),
+        ]),
+      );
+    };
+    paint();
+    return box;
+  }
+
   function draw() {
-    const built = Object.entries(t.reminderTypes).map(([type, label]) => {
+    const built = Object.entries(t.reminderTypes).flatMap(([type, label]) => {
       const r = data.reminders[type] ?? { enabled: true, times: [] };
-      return switchRow({
+      const row = switchRow({
         name: `reminder-${type}`, label, hint: t.times(type, r.times), checked: r.enabled,
         onChange: (on, revert) => run(() => api.patchReminder(type, { enabled: on }), revert),
       });
+      // The times line opens the editor; off reminders keep theirs but can't be changed until turned on.
+      // The button sits beside the label, not inside it, so the switch's name stays just "Meals".
+      const lab = row.querySelector("label");
+      const hint = lab.querySelector("small");
+      const open = editing === type;
+      const text = hint?.textContent ?? "";
+      hint?.remove();
+      lab.className = "";
+      const col = el("div", { class: "set-row-text" });
+      lab.replaceWith(col);
+      col.append(lab, el("button", {
+        class: "rem-times-btn", type: "button", id: `sw-reminder-${type}-hint`, disabled: !r.enabled,
+        "aria-expanded": String(open), "aria-controls": `rem-edit-${type}`, "aria-label": t.editTimesLabel(label, text),
+        onclick: () => { editing = open ? null : type; draw(); },
+      }, t.editTimes(text)));
+      return open ? [row, timesEditor(type, label, r.times)] : [row];
     });
     // Your own reminders moved to Home as one-time reminders (team decision, 5 Dec 2026); this page keeps BOBO's own.
     root.replaceChildren(

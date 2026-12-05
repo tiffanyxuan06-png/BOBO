@@ -25,7 +25,7 @@ import { buildReport, SPANS, type ReportRange } from "./report";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
 import { resumeFromSafety, runAsk, runChat, TEXT_MAX, warmup } from "./chat";
 import { createMemory, deleteMemory, getMemory, searchMemories, updateMemory } from "./memories";
-import { isReminderType, LATER_MINUTES, respondToReminder, updateReminder, type Reply } from "./reminders";
+import { isReminderType, LATER_MINUTES, respondToReminder, TIMES_MAX, updateReminder, type Reply } from "./reminders";
 import { answerStressCheck, bodyDay, STRESS_ANSWERS, type StressAnswer } from "./body";
 import { budgetView, resetBudget } from "./budget";
 import { buildReplay, saveHidden } from "./replay";
@@ -956,7 +956,7 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
     case "GET /api/body":
       return getBodyAny(req, url);
     case "GET /api/reminders":
-      return signedGet(req, (uid) => ({ status: 200, reminders: reminderSettings(uid), custom: customReminderList(uid) }));
+      return signedGet(req, (uid) => ({ status: 200, reminders: reminderSettings(uid), times_max: TIMES_MAX, custom: customReminderList(uid) }));
     case "POST /api/reminders":
       return signedPost(req, (uid, body) => addCustomReminder(uid, body));
     case "GET /api/watch":

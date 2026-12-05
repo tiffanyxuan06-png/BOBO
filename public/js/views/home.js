@@ -423,7 +423,7 @@ export function renderHome(ctx) {
       // The pixel icon replaces the emoji at the start of the reminder's words (canvas: "Have you eaten yet?").
       const text = REMINDER_ART[reminder.type] ? dropLeadEmoji(banner.text) : banner.text;
       replyCard = reminderCard({ ...reminder, text }, ctx, {
-        later: copy.home.reminderLater, chat: false,
+        later: copy.home.reminderLater,
         head: copy.home.upNext(reminder.slot), icon: reminderIcon(reminder.type),
       });
       body = [replyCard];

@@ -17,9 +17,13 @@ let dialog = null;
 export function crisisList(answer) {
   return el("ul", { class: "plain-list crisis-lines", "aria-label": copy.safety.lines },
     crisisOrder(answer).map((line) =>
+      // The hours sit inside their own button, under the name; the number on the right (yj, 5 Dec 2026). 999 is always red.
       el("li", {}, [
-        el("a", { class: "btn crisis-call", href: `tel:${line.tel}` }, [copy.safety.line(line.name), el("strong", {}, line.display)]),
-        el("span", { class: "hint" }, copy.safety.hours(line.hours)),
+        el("a", { class: `btn crisis-call${line.tel === "999" ? " is-emergency" : ""}`, href: `tel:${line.tel}` }, [
+          el("span", { class: "cl-name" }, copy.safety.line(line.name)),
+          el("span", { class: "cl-hours" }, copy.safety.hours(line.hours)),
+          el("strong", { class: "cl-tel" }, line.display),
+        ]),
       ]),
     ),
   );
