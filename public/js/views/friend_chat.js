@@ -38,6 +38,12 @@ export function renderFriendChat({ api, toast, onLeave }, { username }) {
     }, [box, send]),
   ]);
 
+  // Scroll the page to the very end, like BOBO chat: scrollIntoView({ block: "end" }) put the newest message under the
+  // message box, so it looked as if the chat didn't move down (5 Dec).
+  const scrollDown = () => requestAnimationFrame(() => {
+    const view = document.getElementById("view");
+    if (view) view.scrollTop = view.scrollHeight;
+  });
   let shown = null; // ids already drawn; null until the first load, so an empty chat still shows its empty line
   async function load() {
     try {
@@ -48,7 +54,7 @@ export function renderFriendChat({ api, toast, onLeave }, { username }) {
       log.replaceChildren(...(messages.length
         ? messages.map((m) => el("li", { class: `msg ${m.mine ? "user" : "bobo"}` }, el("p", { class: "msg-text" }, m.text)))
         : [el("li", { class: "empty" }, t.empty(username))]));
-      log.lastElementChild?.scrollIntoView?.({ block: "end" });
+      scrollDown();
     } catch (err) {
       log.replaceChildren(el("li", { class: "status", role: "alert" }, err?.message ?? copy.errors.connect));
     }

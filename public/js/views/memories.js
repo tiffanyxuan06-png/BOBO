@@ -270,9 +270,9 @@ export function renderMemories({ api, navigate, state, toast }) {
     chips,
     weekBox,
     el("div", { class: "memory-list-head" }, [el("h2", { class: "set-head" }, copy.memories.recent), addBtn]),
-    el("p", { class: "hint memory-from" }, copy.memories.from),
     addArea,
     results,
+    el("p", { class: "hint memory-from" }, copy.memories.from), // at the very bottom, under the list (Tiffany, 5 Dec)
   ]);
 }
 

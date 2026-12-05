@@ -1475,7 +1475,7 @@ body.watch-only .watch:not([hidden]) { width: calc(var(--size-watch-w) + 2 * var
 .memory-ask { min-height: var(--size-52); padding-inline: var(--space-3); white-space: nowrap; }
 .memory-list-head { align-items: center; }
 .memory-add { flex: none; width: auto; min-height: var(--tap); padding-inline: var(--space-4); white-space: nowrap; }
-.memory-from { margin: 0; font-size: var(--text-12); }
+.memory-from { margin: var(--space-2) 0 0; font-size: var(--text-12); text-align: center; } /* under the list (5 Dec) */
 
 /* Watch live stress (4 Dec): big score with a pulsing live dot, trend line of the last readings. */
 .w-live { display: flex; align-items: center; gap: var(--space-2); }
