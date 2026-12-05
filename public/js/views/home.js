@@ -13,6 +13,7 @@ import { hpBand, pickBanner, questTarget, reviveStars } from "../home_rules.js";
 import { emoteFor, frameAt, growthLevel, MOODS, reactionLength, STRESS_LOOKS } from "../pet.js";
 import { petImage, setEmote } from "./pet_figure.js";
 import { reminderCard } from "./reminder.js";
+import { dropLeadEmoji } from "../reminder_rules.js";
 
 // BOBO's clock: the browser's plus the demo fast-forward offset from /api/me (0 for real accounts).
 const petNow = (model) => Date.now() + (model.clock_offset_ms ?? 0);
@@ -54,9 +55,12 @@ export function renderHome(ctx) {
   document.body.classList.add("home-screen");
   topbar?.querySelector("h1")?.after(namePill);
   topbar?.querySelector(".help-btn")?.before(hpRow);
-  // Name, avatar letter and this week's moods come from GET /api/profile (once per visit).
+  // Name, avatar letter and this week's moods come from GET /api/profile: on each visit (app.js redraws the screen
+  // when BOBO's day changes) and on a sync (a check-in on the watch or another device). QA 5 Dec.
   let profile = null;
-  ctx.api.profile?.().then((p) => { profile = p; draw(); }, () => {});
+  const loadProfile = () => ctx.api.profile?.().then((p) => { profile = p; draw(); }, () => {});
+  loadProfile();
+  document.addEventListener("bobo:sync", loadProfile);
 
   const draw = () => {
     // Keep keyboard focus on the same control across redraws.
@@ -400,7 +404,7 @@ export function renderHome(ctx) {
       // The waiting reminder with its 4 replies, right under BOBO (PRD F03).
       const reminder = model.reminders_due[0];
       // The pixel icon replaces the emoji at the start of the reminder's words (canvas: "Have you eaten yet?").
-      const text = REMINDER_ART[reminder.type] ? banner.text.replace(/^\p{Extended_Pictographic}️?\s*/u, "") : banner.text;
+      const text = REMINDER_ART[reminder.type] ? dropLeadEmoji(banner.text) : banner.text;
       replyCard = reminderCard({ ...reminder, text }, ctx, {
         later: copy.home.reminderLater, chat: false,
         head: copy.home.upNext(reminder.slot), icon: reminderIcon(reminder.type),
@@ -449,7 +453,7 @@ export function renderHome(ctx) {
         ? el("ul", { class: "tiles", "aria-labelledby": "quests-title" }, items.map(tile))
         : el("p", { class: "empty" }, copy.home.noQuests),
       model.is_demo ? el("p", { class: "hint" }, [el("span", { class: "demo-badge" }, copy.app.demo), copy.home.demoReset]) : null,
-    ];
+    ].filter(Boolean); // spread into append(): a null would show as the text "null" (UX review, 5 Dec)
   }
 
   // Pixel art for each tile and the Up next icon (the room's own sprites).
@@ -531,6 +535,7 @@ export function renderHome(ctx) {
   const unsubscribe = store.subscribe(draw);
   onLeave(() => {
     unsubscribe();
+    document.removeEventListener("bobo:sync", loadProfile);
     mine.stop();
     clearTimeout(reactionTimer);
     window.removeEventListener("resize", onResize);

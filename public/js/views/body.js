@@ -234,7 +234,7 @@ export function renderBody({ api, store, state, onLeave, toast }) {
     const month = data.range === "month";
     const label = (d) => (month ? String(Number(d.date.slice(8))) : weekday(d.date));
     const nums = (k) => days.map((d) => d[k]).filter((v) => v != null);
-    const missing = days.filter((d) => !d.mood).length;
+    const firstMood = days.find((d) => d.mood)?.mood; // the legend shows one of this span's own faces
     const hrv = nums("hrv");
     const stress = mean(nums("avg_stress"));
     const sleep = nums("sleep_minutes");
@@ -250,8 +250,11 @@ export function renderBody({ api, store, state, onLeave, toast }) {
         ]),
         el("span", { class: "dot-day hint", "aria-hidden": "true" }, label(d)),
       ]))),
-      el("p", { class: "hint" }, [el("span", { class: "day-cared inline", "aria-hidden": "true" }, rangeText.caredMark), ` ${rangeText.caredLegend}`]),
-      missing ? el("p", { class: "hint" }, rangeText.noCheckins(missing)) : null,
+      // yj 5 Dec (option A): the legend explains both marks; no "N days without a check-in" line (PRD D23).
+      el("div", { class: "day-legend" }, [
+        firstMood ? el("p", { class: "hint" }, [moodBlob(firstMood, "blob-xs"), ` ${rangeText.feltLegend}`]) : null,
+        el("p", { class: "hint" }, [el("span", { class: "day-cared inline", "aria-hidden": "true" }, rangeText.caredMark), ` ${rangeText.caredLegend}`]),
+      ]),
     ]);
 
     // Sleep: one column a day for a week; the month shows the average only (30 columns don't fit a phone).

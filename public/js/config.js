@@ -78,6 +78,7 @@ export const config = {
     loggedMs: 1_500, // Activity: how long a Quick Log tile stays highlighted after a tap
     alertVibrate: [120, 60, 120], // one-time reminder pop-up: a small, short buzz (ms on, off, on) where the device can vibrate
     alertBuzzMs: 700, // ...and the watch frame shakes this long (the simulator's buzz)
+    alertLateMs: 60_000, // opening the watch (a reload): a reminder due longer ago than this doesn't pop up again (QA 5 Dec)
     alertLeadMs: 500, // wake this long after a reminder's time, so the server already counts it as due
     maxTimerMs: 2_147_483_647, // setTimeout's longest wait
     // Sticker packs (UI · WatchPacks / WatchPacks2): the face for great, good, okay, low, and the pack's icon.

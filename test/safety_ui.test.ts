@@ -54,6 +54,7 @@ describe("music: starts after the first tap, pauses when hidden, stops in safety
     ["music turned off", { ...base, on: false }, false],
     ["tab hidden", { ...base, hidden: true }, false],
     ["safety mode", { ...base, safety: true }, false],
+    ["a screen's Sound chip is off (stork opening)", { ...base, muted: true }, false],
     ["BOBO has died: music still plays (the rest track, then the usual loop)", { ...base, rests: true }, true],
   ])("%s", (_, state, expected) => {
     expect(musicShouldPlay(state)).toBe(expected);

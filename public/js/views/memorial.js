@@ -134,7 +134,7 @@ export function renderMemorial({ api, store, state, toast, onLeave }) {
   function draw() {
     const tz = tzOf(store);
     const model = store.state.model;
-    const welcome = g.owner && model && !model.pet ? el("a", { class: "btn btn-s", href: "/stork?new=1" }, t.welcome) : null;
+    const welcome = g.owner && model && !model.pet ? el("a", { class: "btn welcome-btn", href: "/stork?new=1" }, t.welcome) : null;
     if (!g.featured) {
       return root.replaceChildren(...[friend ? el("p", { class: "muted" }, t.friends(friend)) : null, el("p", { class: "empty" }, t.empty), welcome].filter(Boolean));
     }

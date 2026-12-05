@@ -31,6 +31,9 @@ export const REMINDER_COPY = {
  * What the watch shows (PRD F09 P0-lite): BOBO's current look, HP with its number, ONE reminder (the
  * newest due) with Done / Later, and friend nudges with Send hug. Built from the same model as the phone.
  */
+// The server's reminder words start with an emoji ("\u{1f4a7} How about\u2026"); where a pixel picture stands in, drop it.
+export const dropLeadEmoji = (text) => text.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "");
+
 export function watchModel(model) {
   const pet = model?.pet;
   if (!pet) return null;
@@ -55,6 +58,8 @@ const parts = (ms, timeZone) => Object.fromEntries(
 );
 /** "YYYY-MM-DD" of `ms` in `timeZone`. */
 export const localDay = (ms, timeZone) => { const p = parts(ms, timeZone); return `${p.year}-${p.month}-${p.day}`; };
+// BOBO's today for the account in /api/me: its time zone and BOBO's clock (a demo runs ahead after a fast-forward).
+export const bobosDay = (model) => (model ? localDay(Date.now() + (model.clock_offset_ms ?? 0), model.settings?.timezone) : null);
 /** "HH:MM" of `ms` in `timeZone`. */
 export const localHm = (ms, timeZone) => { const p = parts(ms, timeZone); return `${p.hour}:${p.minute}`; };
 /** A "YYYY-MM-DD" date `n` days after `day`. */

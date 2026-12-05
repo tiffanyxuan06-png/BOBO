@@ -57,7 +57,11 @@ export function renderCareCircle({ api, store, toast, state }) {
   const searchError = el("p", { class: "field-error", id: "friend-search-error", hidden: true });
   const list = el("div", { class: "friends", "aria-live": "polite" });
 
+  // One action at a time: a reload redraws the list with fresh, enabled buttons, so a double tap could send twice (QA 5 Dec).
+  let busy = false;
   async function act(button, fn, okText) {
+    if (busy) return;
+    busy = true;
     button.disabled = true;
     try {
       await fn();
@@ -66,6 +70,8 @@ export function renderCareCircle({ api, store, toast, state }) {
     } catch (err) {
       toast?.(errorText(err));
       button.disabled = false;
+    } finally {
+      busy = false;
     }
   }
 
@@ -161,7 +167,7 @@ export function renderCareCircle({ api, store, toast, state }) {
           v.friends.length ? el("ul", { class: "list-plain" }, v.friends.map(friendCard)) : el("p", { class: "empty" }, copy.careCircle.empty),
         ]),
         v.outgoing.length ? el("p", { class: "muted" }, copy.careCircle.waiting(v.outgoing.map((o) => copy.careCircle.at(o.username)))) : null,
-        v.friends.length < v.max ? el("a", { class: "cc-row cc-invite", href: "/friends?add=1" }, [el("span", {}, copy.careCircle.openSpots(v.max - v.friends.length)), el("span", { class: "cc-arrow", "aria-hidden": "true" }, copy.careCircle.rowArrow)]) : null,
+        v.friends.length < v.max ? el("p", { class: "cc-row cc-invite" }, copy.careCircle.openSpots(v.max - v.friends.length)) : null, // a hint only: "+ Add" is in the top bar (yj, 5 Dec 2026)
         el("a", { class: "cc-row cc-memorial", href: "/memorial" }, [el("b", {}, copy.careCircle.ownMemorial), el("span", { class: "cc-arrow", "aria-hidden": "true" }, copy.careCircle.rowArrow)]),
       ].filter(Boolean));
     } catch {

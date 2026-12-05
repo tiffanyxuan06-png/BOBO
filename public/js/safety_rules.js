@@ -30,7 +30,8 @@ export const FRIEND_MESSAGE = "Hi, I'm having a hard time right now. Could you c
 export const petRests = (model) => !model?.pet && model?.last_pet?.status === "dead";
 
 /** Music (PRD F15, TRD §11): only after the first tap, while visible, music on, never in safety mode. */
-export const musicShouldPlay = ({ tapped, on, hidden, safety }) => !!(tapped && on && !hidden && !safety);
+// muted: a screen's own Sound chip (the stork opening) silences the music while it shows.
+export const musicShouldPlay = ({ tapped, on, hidden, safety, muted }) => !!(tapped && on && !hidden && !safety && !muted);
 
 /**
  * Which track (PRD D21, team 4 Dec 2026): the sad track loops while the memorial garden is open and while BOBO

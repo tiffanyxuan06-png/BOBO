@@ -21,8 +21,8 @@
           </button>
           <h1 id="page-title">BOBO</h1>
           <span class="demo-badge" id="demo-badge" hidden>demo</span>
-          <!-- Friends: "+" opens Add a friend, top right (canvas Friends board, yj 4 Dec 2026). Shown by routes.js "add". -->
-          <a class="icon-btn add-link" id="add-link" href="/friends?add=1" hidden><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h2v8h-2zM2 5h8v2h-8z" /></svg></a>
+          <!-- Friends: "+ Add" opens Add a friend, left of Need help (yj, 5 Dec 2026). Shown by routes.js "add"; app.js writes its words. -->
+          <a class="btn chip add-link" id="add-link" href="/friends?add=1" hidden></a>
           <!-- S30 Profile: the gear to Settings, top right (canvas Profile board). Shown by routes.js "gear"; app.js draws the icon from assets.gear. -->
           <a class="icon-btn gear-link" id="gear-link" href="/settings" aria-label="Settings" hidden></a>
           <!-- Music on / off now lives in Settings › Sound & motion (UI · C49); music.js still owns the player. -->

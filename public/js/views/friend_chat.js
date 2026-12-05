@@ -38,7 +38,7 @@ export function renderFriendChat({ api, toast, onLeave }, { username }) {
     }, [box, send]),
   ]);
 
-  let shown = "";
+  let shown = null; // ids already drawn; null until the first load, so an empty chat still shows its empty line
   async function load() {
     try {
       const { messages } = await api.friendMessages(username);

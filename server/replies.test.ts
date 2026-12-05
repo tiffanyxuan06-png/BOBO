@@ -14,7 +14,7 @@ describe("fixed replies are reviewed against the same word lists", () => {
   });
 
   test("backup replies are labelled and picked by intent (food, rest, stress, celebration, general)", () => {
-    expect(BACKUP_LABEL).toBe("backup reply");
+    expect(BACKUP_LABEL).toBe("BOBO is a bit slow right now");
     expect(backupReply("I'm so hungry, haven't had lunch").intent).toBe("food");
     expect(backupReply("penat sangat, nak tidur").intent).toBe("rest");
     expect(backupReply("exam tomorrow and I'm so stressed").intent).toBe("stress");

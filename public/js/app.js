@@ -1,7 +1,7 @@
 import { copy } from "./copy.js";
 import { config } from "./config.js";
 import { api } from "./api.js";
-import { el, pxIcon } from "./dom.js";
+import { el, hasUnsentInput, pxIcon } from "./dom.js";
 import { assets } from "./assets.js";
 import { findRoute, groups, redirectFor, routes } from "./routes.js";
 import { createStore } from "./store.js";
@@ -39,6 +39,7 @@ import { renderFriendChat } from "./views/friend_chat.js";
 import { renderRecap } from "./views/recap.js";
 import { renderStork } from "./views/stork.js";
 import { renderDemoLogin, renderWelcome } from "./views/welcome.js";
+import { bobosDay } from "./reminder_rules.js";
 
 // In-memory app state. The signed-in user comes from the server session on every load.
 const state = {
@@ -90,6 +91,17 @@ function toast(text) {
 // ---------- Things the store changes outside the current view ----------
 let demoRefreshShown = false;
 let faintShownThisVisit = false;
+// BOBO's day changed (Demo +1 day / +3 days, or midnight): redraw the screen so every date on it (Home's week,
+// Body's "Today", Memories' week) is the new day's, fetched again from the server (QA 5 Dec).
+// Not while a field holds an unsent draft: that screen redraws on the next navigation instead (QA 5 Dec).
+let shownDay = null;
+store.subscribe((s) => {
+  const day = bobosDay(s.model);
+  if (!day) return;
+  const changed = shownDay && day !== shownDay;
+  shownDay = day;
+  if (changed && state.user && !hasUnsentInput(document.querySelector("main"))) render();
+});
 // The session ended on the server (expired, or deleted in another tab): back to S1, never a stuck screen (7-A review).
 store.subscribe((s) => {
   if (state.user && s.model && !s.model.user) {
@@ -112,6 +124,7 @@ store.subscribe((s) => {
   // BOBO's own reduced-motion setting, on top of the phone's (CSS handles both).
   document.documentElement.dataset.reducedMotion = String(!!s.model?.settings.reduced_motion);
   document.documentElement.dataset.sfx = String(s.model?.settings.sfx_on !== false); // stork wing sound (stork_opening.js)
+  document.documentElement.dataset.music = String(s.model?.settings.music_on !== false); // the stork Sound chip starts from both
   // Settings › Sound & motion, saved on the account (PATCH /api/settings): petals hide through CSS, haptics gate buzz().
   document.documentElement.dataset.petals = String(s.model?.settings.petals_on !== false);
   document.documentElement.dataset.haptics = String(s.model?.settings.haptics_on !== false);
@@ -287,6 +300,7 @@ function paint(screen, content, focus) {
   els.gear.hidden = !screen.gear;
   els.add.hidden = !screen.add;
   els.add.setAttribute("aria-label", copy.careCircle.addFriend);
+  els.add.textContent = copy.careCircle.addShort;
 
   els.demoBadge.hidden = !(state.user && state.is_demo);
   els.demoPanel.hidden = !showDemoPanel(state);

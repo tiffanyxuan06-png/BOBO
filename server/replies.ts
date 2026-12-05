@@ -17,7 +17,7 @@ export const FIXED = {
   no_memory: "I don't remember that one. Want to tell me about it?",
 } as const;
 
-export const BACKUP_LABEL = "backup reply";
+export const BACKUP_LABEL = "BOBO is a bit slow right now"; // wording by yj, 5 Dec 2026 (was "backup reply")
 export type Intent = "food" | "rest" | "stress" | "celebration" | "general";
 
 // Backup replies when the AI is off, out of budget or timed out. Labelled "backup reply" on screen (PRD §10).

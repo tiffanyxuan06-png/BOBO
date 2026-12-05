@@ -16,7 +16,6 @@ export const REPORT_TEXT = {
   weekTitle: "🗓️ Your week",
   legendHappier: "Happier",
   legendHarder: "Harder",
-  legendNone: "No check-in",
   stripHint: "Tap a day to see its check-ins.",
   seeIt: "See it",
   more: (n) => `+ ${n} more`,

@@ -13,6 +13,10 @@ export function el(tag, attrs = {}, children = []) {
   return node;
 }
 
+/** True when a field under root holds something the person typed or ticked and has not sent yet. */
+export const hasUnsentInput = (root) =>
+  [...(root?.querySelectorAll("input, textarea") ?? [])].some((i) => i.value !== i.defaultValue || i.checked !== i.defaultChecked);
+
 /** Tabs keyboard (WAI-ARIA tabs pattern): Left / Right / Home / End move to a tab and pick it. */
 export function tabKeys(e, list) {
   const tabs = [...list.querySelectorAll("[role=tab]")];

@@ -17,7 +17,7 @@ import { copy } from "../copy.js";
 import { el, pxIcon, tabKeys } from "../dom.js";
 import { breathePhase } from "../body_rules.js";
 import { MOODS, STRESS_LOOKS } from "../pet.js";
-import { WATCH_LATER_MINUTES, watchModel } from "../reminder_rules.js";
+import { dropLeadEmoji, WATCH_LATER_MINUTES, watchModel } from "../reminder_rules.js";
 import { hrvChart, hrvRange, waterDrops } from "../watch_rules.js";
 import { petImage } from "./pet_figure.js";
 
@@ -43,6 +43,7 @@ export function mountWatch(container, { api, store, toast }) {
   let logged = null; // Activity: { type, timer } — the Quick Log tile just tapped stays highlighted
   let battery = null; // { level } when navigator.getBattery exists
   let tick = null;
+  let firstData = true; // the first GET /api/watch since this watch opened
   let breathe = null; // { start, timer } while Breathe with BOBO runs on the watch
   let alert = null; // the one-time reminder popping up over any screen: { id, label, time }
   let alarm = null; // timer for the next one-time reminder today
@@ -64,8 +65,11 @@ export function mountWatch(container, { api, store, toast }) {
     b.addEventListener?.("levelchange", set);
   }).catch(() => {});
 
+  // On a phone the watch is in the page but hidden by CSS (it shows beside the phone on desktop, or alone at /watch).
+  // While hidden it doesn't fetch, so it can't poll the server or buzz the phone with a reminder nobody sees (QA 5 Dec).
+  const shown = () => !container.getClientRects || container.getClientRects().length > 0;
   async function refresh() {
-    if (!model()?.pet) return;
+    if (!model()?.pet || !shown()) return;
     const before = JSON.stringify([info, detected]);
     try {
       info = await api.watch();
@@ -82,6 +86,13 @@ export function mountWatch(container, { api, store, toast }) {
   // One-time reminders (team decision, 5 Dec 2026): set on the phone for today, they're on the watch at once.
   // When one's time comes it pops up over whatever screen is open, with a small, short buzz, once.
   function checkAlerts() {
+    // A reload forgets what already popped up: skip reminders that were overdue before this watch opened.
+    // They're still in Reminders and the phone's Up next.
+    if (firstData && info) {
+      firstData = false;
+      const now = Date.parse(info.now);
+      for (const r of info.reminders_today ?? []) if (r.due && now - Date.parse(r.remind_at) > W().alertLateMs) alerted.add(r.id);
+    }
     const fresh = (info?.reminders_today ?? []).find((r) => r.due && !alerted.has(r.id));
     if (!fresh) return false;
     alerted.add(fresh.id);
@@ -103,7 +114,7 @@ export function mountWatch(container, { api, store, toast }) {
   async function answerAlert(button, reply) {
     const a = alert;
     const res = await act(button, () => store.respondReminder("custom", reply, reply === "later" ? WATCH_LATER_MINUTES : undefined, a.id), reply === "later" ? t().snoozed : t().done);
-    if (res?.error) return draw();
+    if (!res || res.error) return draw();
     alert = null;
     await refresh();
     draw();
@@ -120,9 +131,14 @@ export function mountWatch(container, { api, store, toast }) {
     ]);
   }
 
+  // One action at a time: a store update redraws the watch with fresh, enabled buttons mid-request,
+  // so without this a double tap saves twice (QA 5 Dec). Returns null when a tap is ignored.
+  let busy = false;
   async function act(button, fn, done = t().done) {
+    if (busy) return null;
+    busy = true;
     button.disabled = true;
-    const r = await fn();
+    const r = await fn().finally(() => { busy = false; });
     button.disabled = false;
     say(r?.error ? r.error : done);
     if (r?.error) toast?.(r.error);
@@ -303,7 +319,7 @@ export function mountWatch(container, { api, store, toast }) {
   }
   async function quickLog(button, type) {
     const r = await act(button, () => store.log(type), t().logged(t().logKinds[type]));
-    if (r?.error) return;
+    if (!r || r.error) return;
     clearTimeout(logged?.timer);
     logged = { type, timer: setTimeout(() => { logged = null; draw(); }, W().loggedMs) };
     await refresh();
@@ -417,7 +433,7 @@ export function mountWatch(container, { api, store, toast }) {
         class: "w-mood", type: "button", id: `watch-mood-${m.id}`,
         onclick: async (e) => {
           const r = await act(e.currentTarget, () => store.checkIn({ mood: m.id, intensity: 3 }), t().checkinThanks(m.label));
-          if (r?.error) return;
+          if (!r || r.error) return;
           clearTimeout(checked?.timer);
           checked = { mood: m.id, timer: setTimeout(() => { checked = null; draw(); }, W().cheerMs) };
           draw();
@@ -471,20 +487,20 @@ export function mountWatch(container, { api, store, toast }) {
         el("span", { class: "w-ico", "aria-hidden": "true" }, art ? sprite(art) : bobo(w, W().reminderEmote, "w-bobo w-xs", true)),
         el("div", {}, [
           due[0]?.slot ? el("p", { class: "w-m" }, t().slotLine(due[0].slot, t().reminderKinds[r.type] ?? t().reminderKinds.custom)) : null,
-          el("p", { class: "w-h" }, r.text),
+          el("p", { class: "w-h" }, art ? dropLeadEmoji(r.text) : r.text), // the picture stands in for the emoji, as on the phone
         ].filter(Boolean)),
       ], "w-remind"),
       el("div", { class: "w-pair" }, [
         btn(t().done, async (e) => {
           const type = r.type;
           const res = await act(e.currentTarget, () => store.respondReminder(type, "done", undefined, r.id ?? null));
-          if (res?.error) return draw();
+          if (!res || res.error) return draw();
           await refresh();
           showCheer({ kind: "done", type, hp: res?.log?.hp_given ?? 0 });
         }),
         btn(t().later, async (e) => {
           const res = await act(e.currentTarget, () => store.respondReminder(r.type, "later", WATCH_LATER_MINUTES, r.id ?? null), t().snoozed);
-          if (res?.error) return draw();
+          if (!res || res.error) return draw();
           showCheer({ kind: "later", type: r.type, at: hhmm(new Date(nowDate().getTime() + WATCH_LATER_MINUTES * 60_000), clock24()) });
         }, true),
       ]),
@@ -508,16 +524,28 @@ export function mountWatch(container, { api, store, toast }) {
       const label = el("p", { class: "watch-label" }, [t().title, el("span", { class: "demo-badge" }, t().simulated)]);
       const m = model();
       // After a death, until a new BOBO comes: a reminder to welcome one on the phone; no tabs, no buttons (yj, 4 Dec 2026).
+      // The same watch and Home face as always, in dusk colours, with BOBO asleep on the grass (yj, 5 Dec 2026).
       // Quiet hours never mention the death (PRD F14).
       const last = m?.last_pet?.status === "dead" ? m.last_pet : null;
       if (!last) return container.replaceChildren(label);
-      container.replaceChildren(label, el("div", { class: "watch-screen watch-rests", role: "status" }, m.quiet
-        ? [el("p", {}, copy.memorial.quietNote)]
-        : [
-          petImage({ emote: 9, name: last.name, colour: last.colour ?? undefined, size: "small", still: true }),
-          el("p", {}, copy.home.rests(last.name)),
-          el("p", { class: "watch-rests-ask" }, t().welcomeOnPhone),
-        ]));
+      const at = nowDate();
+      const spark = () => ico("sparkle", "w-spark");
+      container.replaceChildren(label, el("div", { class: "watch-device" }, [
+        el("span", { class: "watch-crown", "aria-hidden": "true" }),
+        el("span", { class: "watch-button", "aria-hidden": "true" }),
+        el("div", { class: "watch-screen watch-rests", role: "status" }, m.quiet
+          ? [el("p", { class: "w-m w-center" }, copy.memorial.quietNote)]
+          : [
+            el("div", { class: "w-home-top" }, [
+              el("p", { class: "w-date" }, shortDate(at)),
+              battery ? el("p", { class: "w-battery", "aria-label": t().batteryLabel(battery.level) }, [el("span", { class: "w-battery-ico", style: `--b: ${battery.level}`, "aria-hidden": "true" }), `${battery.level}%`]) : null,
+            ]),
+            el("p", { class: "w-home-clock" }, [spark(), el("span", { class: "w-clock" }, hhmm(at, clock24())), spark()]),
+            el("div", { class: "w-meadow" }, el("span", { class: "w-bobo w-big" }, petImage({ emote: W().emotes.resting, name: last.name, colour: last.colour ?? undefined, size: "small", still: true }))),
+            el("p", { class: "w-m w-center" }, copy.home.rests(last.name)),
+            el("p", { class: "w-pill watch-rests-ask" }, t().welcomeOnPhone),
+          ]),
+      ]));
       return;
     }
     const focusedId = container.contains(document.activeElement) ? document.activeElement.id : null;

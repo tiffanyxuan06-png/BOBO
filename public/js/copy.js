@@ -166,8 +166,8 @@ export const copy = {
     welcome: "Welcome to the beginning of your journey together.",
     nameCta: "Name your BOBO",
     tapAnywhere: "or tap anywhere",
-    soundOn: "Sound on",
-    soundOff: "Sound off",
+    soundOn: "Sound: on",
+    soundOff: "Sound: off",
     tagline: "Your life grows a little life.",
     hello: "Meet Your BOBO",
     skip: "Skip",
@@ -297,7 +297,7 @@ export const copy = {
     addGlassIcon: "+",
     questDone: "✓ Done",
     questStart: "Start",
-    upNext: (slot) => (slot ? `Up next · ${slot}` : "Up next"),
+    upNext: (slot) => (slot ? `From ${slot}` : "Up next"), // a past slot still open (yj, 5 Dec 2026)
     windowStress: (label, word) => `${label} · ${word}`,
     questCountLabel: (done, all) => `${done} of ${all} done`,
     noQuests: "Today's quests will appear here.",
@@ -414,7 +414,7 @@ export const copy = {
   // S15
   watch: {
     title: "Watch ",
-    welcomeOnPhone: "Welcome a new BOBO on your phone 📱", // after a death (yj, 4 Dec 2026)
+    welcomeOnPhone: "Welcome a new BOBO on your phone", // after a death (yj, 4 Dec 2026; no emoji, 5 Dec)
     simulated: "simulated",
     reminder: "Reminder",
     nudges: "Friend nudges",
@@ -690,6 +690,7 @@ export const copy = {
   // S8
   chat: {
     disclosure: CHAT_DISCLOSURE,
+    tryAgain: "Try again", // on a backup reply (yj, 5 Dec 2026)
     aiNote: "AI companion, not a therapist.", // C39: kept as a small line under the warmer header line (yj, 4 Dec 2026)
     memorySaved: "Saved to memories",
     greeting: GREETING,
@@ -744,6 +745,7 @@ export const copy = {
     keep: "Keep it",
     updated: SAVED,
     removed: "Memory deleted",
+    added: "Memory saved",
   },
   // S13 (the card's own lines are in replay_rules.js)
   replay: {
@@ -752,13 +754,13 @@ export const copy = {
     previous: "Previous slide",
     next: "Next slide",
     position: (title, n, all) => `${title} · ${n} of ${all}`,
-    noStats: "The pet is the hero. Your stats come next.",
+    noStats: "This card shows BOBO. Your stats are on the next cards.",
     show: "Show on the card",
     hiddenIcon: "🙈 ",
     shownIcon: "👁 ",
     stat: (label, hidden) => `${label}: ${hidden ? "hidden" : "shown"}`,
     format: "Card format",
-    formats: { story: "9:16", square: "1:1" },
+    formats: { story: "Story", square: "Square" },
     share: "Share",
     download: "Download",
     filename: (week, slide) => `my-bobo-week-${week}-${slide}.png`,
@@ -792,6 +794,7 @@ export const copy = {
     petName: (name) => ` · ${name}`,
     separator: " · ",
     addFriend: "Add a friend",
+    addShort: "+ Add", // the top-bar button on Friends (yj, 5 Dec 2026)
     circle: "Your circle",
     circleCount: (n, max) => `${n} of ${max}`,
     letterHint: "Tap to open · only this message is shared",
@@ -818,7 +821,7 @@ export const copy = {
     back: "Friends",
     visitGarden: "Visit garden ›",
     visitGardenLabel: (u) => `@${u}: visit garden`,
-    openSpots: (n) => `${n} open ${n === 1 ? "spot" : "spots"}. Invite someone who checks on you.`,
+    openSpots: (n) => `${n} open ${n === 1 ? "spot" : "spots"}. Tap “+ Add” at the top to invite someone who checks on you.`,
     ownMemorial: "Memorial garden",
     rowArrow: "›",
   },
@@ -838,7 +841,8 @@ export const copy = {
     fainted: (name) => `${name} fainted`,
     careTiles: CARE_TILES,
     noRevives: "No revives left",
-    revive: (name, left) => `Revive ${name} (uses 1 of ${left})`,
+    revive: (name, left) => `Revive ${name} · ${left} left`,
+    waking: (name) => `${name} is almost awake`,
     restFor: "Rest for",
     days,
     restMode: "Turn on rest mode",
@@ -974,7 +978,7 @@ export const copy = {
     boboLabel: "Your BOBO",
     lv: (level) => `· Lv ${level}`,
     levelLabel: "Progress to the next level",
-    petSub: (toNext, nextLevel, revives) => `${toNext == null ? "Top level" : `${toNext} care points to Lv ${nextLevel}`} · ${revives} ${revives === 1 ? "revive" : "revives"} left`,
+    petSub: (toNext, nextLevel, revives) => `${toNext == null ? "Top level" : `${toNext} care ${toNext === 1 ? "point" : "points"} to Lv ${nextLevel}`} · ${revives} ${revives === 1 ? "revive" : "revives"} left`,
     thisWeek: "This week",
     dayMood: (day, mood) => `${day}: ${mood}`,
     noCheckIn: (day) => `${day}: no check-in`,
@@ -1065,7 +1069,7 @@ export const copy = {
     caredShort: "cared for BOBO",
     caredLegend: "= a day you cared for BOBO",
     feltTitle: "Your days",
-    noCheckins: (n) => `${n} ${n === 1 ? "day" : "days"} without a check-in. That's okay.`,
+    feltLegend: "= a day you checked in your mood", // yj 5 Dec (option A): replaces "N days without a check-in"
     sleepTitle: "Sleep",
     hoursTag: "hours",
     viewTable: "View as table",

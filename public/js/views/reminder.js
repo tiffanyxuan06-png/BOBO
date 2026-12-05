@@ -35,7 +35,8 @@ export function reminderCard(reminder, { store, navigate, toast }, labels = {}) 
     if (kind === "chat") return navigate("/chat"); // the server puts this reminder into BOBO's context
     if (kind === "done") {
       if (r.open) return navigate(r.open); // the check-in reminder opens S5
-      toast?.(copy.reminder.saved);
+      // Like Quick log: "Meal logged · +20 energy" from the server's log; reminders with no log keep "Saved".
+      toast?.(r.log ? copy.log.logged(r.log.type, r.log.hp_given) : copy.reminder.saved);
       return navigate("/home", { replace: true });
     }
     if (kind === "not_yet" && r.follow_up) showFollowUp(card, r.follow_up);
@@ -133,6 +134,7 @@ export function renderReminder({ api, store, navigate, toast, state }) {
       } }, copy.reminder.remove),
     ])));
     pastNone.hidden = history.length > 0;
+    pastList.hidden = history.length === 0; // an empty list still drew its frame as a bar (UX review, 5 Dec)
   }
 
   function draw() {

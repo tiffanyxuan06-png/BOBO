@@ -14,3 +14,6 @@ export function sfxFor(target) {
 
 /** Sounds play only when Sound effects is on and never in safety mode (PRD D21: calm in the safety moment). */
 export const sfxShouldPlay = ({ on, safety }) => !!on && !safety;
+
+/** The stork opening's wings, drop and sparkle: silent when its Sound chip is off or Settings › Sound effects is off. */
+export const storkSfxMuted = ({ chipOn, sfxOn }) => !chipOn || !sfxOn;

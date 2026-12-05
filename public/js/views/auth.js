@@ -8,7 +8,7 @@ import { assets } from "../assets.js";
 import { copy } from "../copy.js";
 import { el, pxIcon } from "../dom.js";
 import { STEPS } from "../tutorial_rules.js";
-import { canSubmitSignIn, canSubmitSignUp, signUpErrors } from "./auth_rules.js";
+import { canSubmitSignIn, canSubmitSignUp, signUpErrors, signUpFilled } from "./auth_rules.js";
 import { progressBar } from "./tutorial.js";
 
 const SIGN_UP_FORM = `
@@ -143,13 +143,15 @@ export function renderAuth({ api, afterSignIn }) {
   function refresh() {
     const values = read(form, isSignUp);
     const local = isSignUp ? signUpErrors(values) : {};
+    const filled = isSignUp && signUpFilled(values); // all filled in: show every field's error at once (UX review, 5 Dec)
     for (const name of ["username", "email", "password", "isAdult", "pdpaConsent"]) {
       if (serverErrors[name]) continue;
-      setFieldError(name, touched.has(name) ? local[name] : undefined);
+      setFieldError(name, touched.has(name) || filled ? local[name] : undefined);
     }
     const ready = (isSignUp ? canSubmitSignUp(values) : canSubmitSignIn(values)) && !Object.keys(serverErrors).length;
     submit.disabled = busy || !ready;
     submitHint.hidden = ready;
+    if (isSignUp) submitHint.textContent = filled ? copy.auth.fixFields : copy.auth.incomplete;
   }
 
   form.addEventListener("input", (event) => {

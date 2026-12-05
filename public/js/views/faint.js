@@ -31,10 +31,11 @@ export function renderFaint({ api, store, navigate, toast, state, onLeave }) {
 
     const parts = [
       petImage({ emote: 4, name: pet.name, colour: pet.colour }),
-      el("h2", {}, copy.faint.fainted(pet.name)),
+      // After Revive the page says BOBO is waking and drops the countdown, so the tap clearly worked (UX review, 5 Dec).
+      el("h2", {}, pet.revive?.revived ? copy.faint.waking(pet.name) : copy.faint.fainted(pet.name)),
       el("p", { class: "stars" }, [el("span", { "aria-hidden": "true" }, stars.text), el("span", { class: "visually-hidden" }, stars.label)]),
-      countdown,
-    ];
+      pet.revive?.revived ? null : countdown,
+    ].filter(Boolean);
 
     if (pet.revive?.revived) {
       // Step 2: one care action wakes BOBO at 60% (the log's own rules apply).

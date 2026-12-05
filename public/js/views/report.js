@@ -116,7 +116,6 @@ export function renderReport({ api, store }) {
     const legend = el("p", { class: "report-legend" }, [
       el("span", {}, [el("span", { class: "key seg-happier", "aria-hidden": "true" }), text.legendHappier]),
       el("span", {}, [el("span", { class: "key seg-harder", "aria-hidden": "true" }), text.legendHarder]),
-      el("span", {}, [el("span", { class: "key seg-none", "aria-hidden": "true" }), text.legendNone]),
     ]);
     const table = el("table", { class: "visually-hidden" }, [
       el("caption", {}, text.stripCaption),

@@ -756,14 +756,15 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
   background: var(--color-peach);
   color: var(--color-canvas-ink);
 }
-.watch .watch-rests {
-  display: grid;
-  justify-items: center;
-  gap: var(--gap-10);
-  text-align: center;
+/* Watch after a death: the Home face at dusk (yj, 5 Dec 2026). */
+.watch .watch-device .watch-screen.watch-rests {
+  --color-watch-sky: var(--color-dusk-sky);
+  --color-watch-hill: var(--color-dusk-hill);
+  --color-watch-grass: var(--color-dusk-grass);
+  background: linear-gradient(180deg, var(--color-dusk-top), var(--color-dusk-bottom));
 }
 .watch-rests p { margin: 0; }
-.watch-rests-ask { font-weight: 800; }
+.watch-rests .watch-rests-ask { align-self: center; width: auto; height: auto; padding: var(--gap-6) var(--space-3); font-weight: 800; line-height: 1.25; text-align: center; white-space: normal; }
 
 /* ---------- Canvas Profile board (yj, 4 Dec 2026): peach head card with four numbers, BOBO card, mood faces ---------- */
 .gear-link { margin-left: 0; border: var(--outline); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); }
@@ -1092,9 +1093,8 @@ fieldset.set-card.look-swatches { padding: var(--space-3) var(--space-4) var(--s
 .set-quiet .time-pair label { margin: 0; }
 .set-quiet .time-pair .field > * { margin-block: 0; }
 /* Friends (yj, 4 Dec 2026: follow the canvas Friends board). */
-.add-link { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: var(--line-2_5) solid var(--color-canvas-ink); border-radius: var(--radius-10); background: var(--color-canvas-rust); color: var(--color-white); box-shadow: var(--shadow-chip); }
+.topbar .add-link { display: inline-flex; align-items: center; width: auto; min-width: 0; min-height: var(--tap); padding: 0 var(--space-2); background: var(--color-white); color: var(--color-canvas-ink); font-size: var(--text-14); white-space: nowrap; }
 .add-link[hidden] { display: none; }
-.add-link svg { width: var(--size-20); height: var(--size-20); fill: currentColor; }
 .cc-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .cc-head h2 { margin: 0; }
 .care-circle .friend-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); }
@@ -1104,9 +1104,10 @@ fieldset.set-card.look-swatches { padding: var(--space-3) var(--space-4) var(--s
 .care-circle .friend-card .hug-btn { background: var(--color-canvas-rust); color: var(--color-white); }
 .vibe-chip { align-self: start; padding: var(--gap-2) var(--space-2); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-sm); background: var(--color-honey); font-family: var(--font-pixel); font-size: var(--text-12); white-space: nowrap; }
 .cc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); padding: var(--space-3) var(--space-4); border: var(--line-2) dashed var(--color-canvas-dash); border-radius: var(--size-24); color: var(--text); text-decoration: none; }
+.cc-row.cc-invite { margin: 0; }
 .cc-row.cc-memorial { border-style: solid; border-color: var(--color-canvas-ink); background: var(--surface); box-shadow: var(--shadow-chip); }
 .cc-arrow { display: grid; place-items: center; flex: none; width: var(--size-28); height: var(--size-28); border-radius: 50%; background: var(--color-peach-2); font-weight: 800; }
-a.icon-btn.add-link:hover, a.icon-btn.add-link:focus-visible { background: var(--color-canvas-rust); color: var(--color-white); }
+.topbar .add-link:hover, .topbar .add-link:focus-visible { background: var(--color-white); color: var(--color-canvas-ink); }
 
 /* ---------- Weekly recap: canvas Recap board (yj, 4 Dec 2026) ---------- */
 .recap { display: flex; flex-direction: column; gap: var(--space-3); min-height: 70vh; padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-lg); background: linear-gradient(180deg, var(--color-peach-2), var(--color-honey)); color: var(--text); }
@@ -1734,3 +1735,13 @@ body.watch-only .watch:not([hidden]) { width: calc(var(--size-watch-w) + 2 * var
 .w-later-list::-webkit-scrollbar-thumb { border-radius: var(--radius-md); background: var(--color-canvas-rust); }
 .w-later-list:focus-visible { outline: var(--line-2) solid var(--color-canvas-rust); outline-offset: var(--gap-2); }
 .w-later-list b { font-family: var(--font-pixel); }
+
+/* Stork opening: the story lines sit low on the grass as a slim strip, so the sky stays clear for the stork.
+   Checked at 360 / 390 / 430: at least 85 px between the strip and BOBO or the box (yj, 5 Dec 2026). */
+.stork-caption:not(.stork-end-card), .tutorial .stork-caption:not(.stork-end-card) { top: auto; bottom: var(--space-5); min-height: 0; padding: var(--gap-10) var(--space-4); font-size: var(--text-16); }
+
+/* Home bell: the count sits on the button's outer corner so the bell stays in view (yj, 5 Dec 2026). */
+.home-tools .ib .count { top: calc(-1 * var(--gap-6)); right: calc(-1 * var(--gap-6)); }
+/* Body Week / Month legend (yj 5 Dec, option A): a face = a mood check-in, ✓ = cared for BOBO. */
+.day-legend .hint { display: flex; align-items: center; gap: var(--gap-6); margin: var(--gap-6) 0 0; }
+.day-legend .blob { flex: none; }

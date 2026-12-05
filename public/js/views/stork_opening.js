@@ -9,6 +9,7 @@ import { config } from "../config.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { emoteAlt, emoteSrc } from "../pet.js";
+import { storkSfxMuted } from "../sfx_rules.js";
 
 // The 9 s opening as a pure function of time t (s), ported from storkFrame() in first_run_preview_v5 (fr.js).
 // Positions are px inside the stage box, as in the preview.
@@ -80,7 +81,8 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   let wings = null; // the wing-flap sound, made only when the opening plays with motion
   let drop = null; // box lands
   let sparkle = null; // magic sparkle
-  const stop = () => { cancelAnimationFrame(frame); wings?.pause(); drop?.pause(); sparkle?.pause(); };
+  const mute = (on) => document.dispatchEvent(new CustomEvent("bobo:mute", { detail: { on } })); // background music (music.js)
+  const stop = () => { cancelAnimationFrame(frame); wings?.pause(); drop?.pause(); sparkle?.pause(); mute(false); };
   const done = () => {
     if (finished) return;
     finished = true;
@@ -89,14 +91,18 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   };
   // Skip comes first in the page so keyboard and screen-reader users reach it at once.
   const skip = el("button", { class: "btn chip stork-skip", type: "button", onclick: done }, copy.stork.skip);
-  // Sound on / off for this showing only (starts from Settings › Sound effects).
-  let soundOn = document.documentElement.dataset.sfx !== "false";
+  // Sound on / off for this showing only: the stork sounds and the background music (yj, 5 Dec 2026). It starts
+  // on when either Settings › Sound effects or Music is on (saved on the account, app.js copies them to <html>).
+  const d = document.documentElement.dataset;
+  let soundOn = d.sfx !== "false" || d.music !== "false";
+  const sfxMuted = () => storkSfxMuted({ chipOn: soundOn, sfxOn: d.sfx !== "false" }); // the chip can say on for Music alone
   const sound = el("button", { class: "btn chip stork-sound", type: "button", "aria-pressed": String(soundOn) }, soundOn ? copy.stork.soundOn : copy.stork.soundOff);
   sound.addEventListener("click", () => {
     soundOn = !soundOn;
     sound.setAttribute("aria-pressed", String(soundOn));
     sound.textContent = soundOn ? copy.stork.soundOn : copy.stork.soundOff;
-    for (const a of [wings, drop, sparkle]) if (a) a.muted = !soundOn;
+    for (const a of [wings, drop, sparkle]) if (a) a.muted = sfxMuted();
+    mute(!soundOn);
   });
   const sprite = (cls, src, width) => el("img", { class: `stork-sprite ${cls}`, src, alt: "", width, hidden: true });
   const story = el("p", { class: "stork-story", hidden: true }, `${copy.stork.title} ${copy.stork.line}`);
@@ -126,18 +132,20 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   parts.stage.addEventListener("click", () => { if (!parts.end.hidden) done(); });
   const node = el("div", { class: "stork stork-opening" }, [skip, sound, parts.stage]);
 
+  // Skip hides once the end frame shows: its own button and "or tap anywhere" do the same (UX review, 5 Dec).
+  const show = (t, isStill) => { storkFrame(t, parts, isStill); skip.hidden = !parts.end.hidden; };
   const still = document.documentElement.dataset.reducedMotion === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const endAt = config.storkOpeningMs / 1000;
   // Wait one frame so the stage has its size. No auto-advance: the last frame holds until the person taps.
   frame = requestAnimationFrame((start) => {
-    if (still) return storkFrame(endAt, parts, true);
+    if (still) return show(endAt, true);
     // Wing flaps as the stork flies in (0.2 s) and away (4.2 s), STORK_ASSET_SPEC S-2. Muted while the Sound chip is
     // off (it starts as Settings › Sound effects); S2 opens from a tap, so the browser allows it.
     // The box lands at 4.0 s and the magic sparkles at 4.6 s and 5.6 s (chosen 4 Dec 2026; config.sfx.storkCues).
     wings = new Audio(assets.stork.wings);
     drop = new Audio(assets.stork.drop);
     sparkle = new Audio(assets.stork.sparkleSound);
-    for (const a of [wings, drop, sparkle]) a.muted = !soundOn;
+    for (const a of [wings, drop, sparkle]) a.muted = sfxMuted();
     const cues = [0.2, 4.2];
     const extra = [
       ...config.sfx.storkCues.drop.map((at) => ({ at, a: drop })),
@@ -148,7 +156,7 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
       const t = Math.min(endAt, (now - t0) / 1000);
       if (wings && cues.length && t >= cues[0]) { cues.shift(); wings.currentTime = 0; wings.play().catch(() => {}); }
       while (extra.length && t >= extra[0].at) { const { a } = extra.shift(); a.currentTime = 0; a.play().catch(() => {}); }
-      storkFrame(t, parts, false);
+      show(t, false);
       if (t < endAt) frame = requestAnimationFrame(tick);
     };
     tick(t0);

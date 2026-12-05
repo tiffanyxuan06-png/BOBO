@@ -22,7 +22,7 @@ export function mountMusic({ api, store, state, button }) {
   const ready = !assets.music.placeholder; // no track chosen yet: request nothing
   if (ready) audio.src = assets.music.src;
   const rest = loop("bobo-music-rest"); // the sad track: requested only the first time it is needed
-  const s = { tapped: false, on: true, hidden: document.hidden, safety: false, rests: false, garden: false };
+  const s = { tapped: false, on: true, hidden: document.hidden, safety: false, rests: false, garden: false, muted: false };
   let track = "main";
 
   function apply() {
@@ -58,6 +58,10 @@ export function mountMusic({ api, store, state, button }) {
 
   document.addEventListener("visibilitychange", () => {
     s.hidden = document.hidden;
+    apply();
+  });
+  document.addEventListener("bobo:mute", (e) => {
+    s.muted = !!e.detail?.on;
     apply();
   });
   document.addEventListener("bobo:safety", (e) => {

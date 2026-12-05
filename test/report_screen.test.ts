@@ -191,7 +191,11 @@ describe("Body and report screens", () => {
     expect(root.querySelectorAll(".day-dots .day-cared").length).toBe(3); // one calendar: ✓ badges on cared days (4 Dec)
     expect(root.querySelectorAll(".day-dots").length).toBe(1);
     expect(root.textContent).toContain("24 Nov – 30 Nov");
-    expect(root.textContent).toContain("4 days without a check-in. That's okay.");
+    // yj 5 Dec (option A): no "N days without a check-in" line; the legend explains both marks.
+    expect(root.textContent).not.toContain("without a check-in");
+    expect(root.textContent).toContain("= a day you checked in your mood");
+    expect(root.textContent).toContain("= a day you cared for BOBO");
+    expect(root.querySelector(".day-legend .blob-calm")).toBeTruthy(); // the face is one from this week
     expect(root.textContent).toContain("46–52");
     const toggle = root.querySelector(".table-toggle");
     expect(root.querySelector(".sleep-table").hidden).toBe(true);
@@ -312,7 +316,8 @@ describe("Body and report screens", () => {
     expect(strip.getAttribute("aria-label")).toBe("Tue 24 Nov to Mon 30 Nov: 0 happier and 1 harder check-ins.");
     const days = strip.querySelectorAll("button");
     expect(days.length).toBe(7);
-    for (const w of ["Happier", "Harder", "No check-in"]) expect(root.querySelector(".report-legend").textContent).toContain(w);
+    for (const w of ["Happier", "Harder"]) expect(root.querySelector(".report-legend").textContent).toContain(w);
+    expect(root.querySelector(".report-legend").textContent).not.toContain("No check-in"); // no guilt key for empty days (5 Dec)
     expect(root.querySelectorAll("table.visually-hidden tbody tr").length).toBe(7);
     await days[5].fire("click"); // Sun 29 Nov holds the harder check-in
     expect(root.querySelector(".report-day-detail p").textContent).toBe("Sun 29 Nov: 1 harder");

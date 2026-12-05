@@ -14,6 +14,7 @@ export const MESSAGES = {
   passwordShort: `Use at least ${PASSWORD_MIN} characters.`,
   under18: "BOBO is for people aged 18 and over.",
   incomplete: "Fill in every field and tick both boxes to create your account.",
+  fixFields: "Check the fields above to create your account.",
   signInIncomplete: "Enter your username and password to sign in.",
   network: "Couldn't connect. Try again.",
 };
@@ -38,6 +39,9 @@ export function canSubmitSignUp(v) {
     Object.keys(signUpErrors(v)).length === 0
   );
 }
+
+/** Every field has something in it and both boxes are ticked (the values may still be wrong). */
+export const signUpFilled = (v) => !!(v.username.trim() && v.email.trim() && v.password && v.isAdult === true && v.pdpaConsent === true);
 
 export function canSubmitSignIn(v) {
   return !!v.username.trim() && !!v.password;

@@ -134,7 +134,7 @@ export function saveMemoryCard({ api, suggestion, onDone }) {
 
 // ---------- S11: Memories timeline ----------
 
-export function renderMemories({ api, navigate, state }) {
+export function renderMemories({ api, navigate, state, toast }) {
   const filters = { q: "", mood: null, thisWeek: false };
 
   const search = el("input", { id: "memory-search", type: "search", name: "q", autocomplete: "off", enterkeyhint: "search", maxlength: config.searchMax, placeholder: copy.memories.searchPlaceholder });
@@ -242,7 +242,7 @@ export function renderMemories({ api, navigate, state }) {
       el("p", { class: "memory-q" }, copy.memories.addTitle),
       memoryForm({
         draft: { title: "", text: "", mood: null }, idPrefix: "add", submitLabel: copy.memories.save,
-        onSubmit: async (values) => { await api.saveMemory(values); closeAdd(); load(); },
+        onSubmit: async (values) => { await api.saveMemory(values); closeAdd(); toast?.(copy.memories.added); load(); },
         onCancel: closeAdd,
       }),
     ]));

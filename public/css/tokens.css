@@ -29,6 +29,18 @@
   font-display: swap;
   src: url("/fonts/pixelify-sans-latin.woff2") format("woff2");
 }
+/* Digits only (0–9 % / :) in Press Start 2P: Pixelify's 2 and 5 read like Z and S (yj, 5 Dec 2026). Same family
+   name, so every Pixelify text picks it up; declared after the face above so it wins for these characters.
+   size-adjust shrinks the digits to Pixelify's capital height so they sit level with the letters. */
+@font-face {
+  font-family: "Pixelify Sans";
+  font-style: normal;
+  font-weight: 500 700; /* same descriptors as the face above, or Chrome keeps the first face for digits */
+  font-display: swap;
+  src: url("/fonts/press-start-2p-latin.woff2") format("woff2");
+  unicode-range: U+0025, U+002F, U+0030-003A;
+  size-adjust: 65%;
+}
 
 :root {
   /* Colours (preview name in brackets). Text pairs checked ≥ 4.5:1. */
@@ -180,6 +192,12 @@
   --color-watch-hill: #f6cba8;
   --color-watch-grass: #c8cf8f;
   --color-watch-grass-dark: #9fb06a;
+  /* Watch after a death: the same face at dusk (yj, 5 Dec 2026) */
+  --color-dusk-top: #ffd9b0;
+  --color-dusk-bottom: #f2b48f;
+  --color-dusk-sky: #f3a27f;
+  --color-dusk-hill: #c98a5e;
+  --color-dusk-grass: #b4865c;
   --color-watch-card: rgba(255, 251, 243, 0.94);
   --color-watch-card-line: #ecd3bd;
   --color-watch-water: #5aa6d6;

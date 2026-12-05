@@ -19,6 +19,8 @@ import { renderStork } from "../public/js/views/stork.js";
 import { mountWatch } from "../public/js/views/watch.js";
 import { renderTutorial } from "../public/js/views/tutorial.js";
 import { openCrisisCard } from "../public/js/views/crisis.js";
+import { renderFriendChat } from "../public/js/views/friend_chat.js";
+import { bobosDay } from "../public/js/reminder_rules.js";
 import { installDom, settle } from "./fake_dom";
 
 const ME = {
@@ -488,7 +490,8 @@ test("S2 stork opening: reduced motion shows the still last frame with both stor
   expect(sound.getAttribute("aria-pressed")).toBe("true");
   await sound.fire("click");
   expect(sound.getAttribute("aria-pressed")).toBe("false");
-  expect(sound.textContent).toBe("Sound off");
+  expect(sound.textContent).toBe("Sound: off");
+  expect(root.querySelector(".stork-skip").hidden).toBe(true); // the end frame has its own button (UX review, 5 Dec)
 });
 test("S25 replay from Settings: a signed-in user sees the stork opening first, then Continue starts step 1", async () => {
   at("/tutorial");
@@ -598,4 +601,128 @@ describe("flowers sync between the phone garden and the watch at once (no refres
     await settle();
     expect(heard).toContainEqual({ from: "phone" });
   });
+});
+
+// QA 5 Dec 2026: a quick double tap must not save twice, even when the screen redraws mid-request.
+describe("QA 5 Dec: double taps and empty states", () => {
+  test("Care Circle: a double tap on Send a hug sends one hug", async () => {
+    at("/friends");
+    const sent: string[] = [];
+    let finish: () => void = () => {};
+    const friends = async () => ({ friends: [{ username: "aina", pet_name: "Kopi", colour: null, pet_status: "alive", vibe: "sun", last_check_in: null, unread: 0 }], incoming: [], outgoing: [], max: 8 });
+    const root: any = renderCareCircle(context({ friends, sendNudge: (u: string) => { sent.push(u); return new Promise<void>((r) => { finish = r; }); } }));
+    await settle();
+    const first = root.querySelector(".hug-btn").fire("click");
+    await settle();
+    const second = root.querySelector(".hug-btn").fire("click"); // the list may have redrawn: a fresh button
+    finish();
+    await Promise.all([first, second]);
+    await settle();
+    expect(sent).toEqual(["aina"]);
+  });
+
+  test("Watch Check-in: a double tap on a face saves one check-in", async () => {
+    at("/home");
+    const sent: any[] = [];
+    let finish: (v: any) => void = () => {};
+    const ctx = context({ watch: async () => ({ stress: { level: "none" } }), mood: (b: any) => { sent.push(b); return new Promise((r) => { finish = r; }); } });
+    await ctx.store.load({ userId: 7 });
+    const box: any = new FakeElement("aside");
+    const stop = mountWatch(box, ctx);
+    await settle();
+    await box.querySelector("#watch-tab-checkin").fire("click");
+    await settle();
+    const first = box.querySelector("#watch-mood-calm").fire("click");
+    await settle();
+    const second = box.querySelector("#watch-mood-calm")?.fire("click");
+    finish({ mood: { id: 1, mood: "calm", intensity: 3 } });
+    await Promise.all([first, second]);
+    await settle();
+    expect(sent.length).toBe(1);
+    stop();
+  });
+
+  test("Friend chat: a chat with no messages shows the empty line", async () => {
+    at("/friends/aina/chat");
+    const root: any = renderFriendChat(context({ friendMessages: async () => ({ friend: "aina", messages: [] }) }), { username: "aina" });
+    await settle();
+    expect(root.querySelector(".chat-log .empty")?.textContent).toContain("aina");
+  });
+});
+
+test("Watch (QA 5 Dec): a reminder already overdue when the watch opens doesn't pop up again after a reload", async () => {
+  at("/home");
+  const buzz: any[] = [];
+  Object.defineProperty(globalThis.navigator, "vibrate", { value: (p: any) => { buzz.push(p); return true; }, configurable: true });
+  const ctx = context({
+    watch: async () => ({ stress: { level: "none" }, now: "2026-11-30T09:40:00Z", reminders_today: [{ id: 41, label: "Old one", time: "17:30", remind_at: "2026-11-30T09:30:00Z", due: true }] }),
+  });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  expect(box.querySelector(".w-alert")).toBeNull();
+  expect(buzz.length).toBe(0);
+  stop();
+  delete (globalThis.navigator as any).vibrate;
+});
+
+test("Watch (QA 5 Dec): a reminder with its own picture drops the emoji from the server's words", async () => {
+  at("/home");
+  const ctx = context({ watch: async () => ({ stress: { level: "none" } }) }, { ...ME, nudges: [], reminders_due: [{ type: "water", text: "💧 How about a glass of water?", slot: "10:00" }] });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  const stop = mountWatch(box, ctx);
+  await settle();
+  await box.querySelector("#watch-tab-remind").fire("click");
+  await settle();
+  const words = box.querySelector(".w-remind .w-h").textContent;
+  expect(words).toBe("How about a glass of water?");
+  stop();
+});
+
+test("Watch (QA 5 Dec): while the watch isn't shown (phone width) it doesn't fetch /api/watch", async () => {
+  at("/home");
+  let calls = 0;
+  const ctx = context({ watch: async () => { calls++; return { stress: { level: "none" } }; } });
+  await ctx.store.load({ userId: 7 });
+  const box: any = new FakeElement("aside");
+  box.getClientRects = () => []; // display: none, as on a phone
+  const stop = mountWatch(box, ctx);
+  await settle();
+  (globalThis as any).document.dispatchEvent({ type: "bobo:sync" });
+  await settle();
+  expect(calls).toBe(0);
+  stop();
+});
+
+test("Home (QA 5 Dec): the week strip reloads after a sync, without leaving Home", async () => {
+  at("/home");
+  let calls = 0;
+  const ctx = context({ profile: async () => { calls++; return { week_moods: [] }; } });
+  await ctx.store.load({ userId: 7 });
+  renderHome(ctx);
+  await settle();
+  expect(calls).toBe(1);
+  (globalThis as any).document.dispatchEvent({ type: "bobo:sync" }); // a check-in on the watch or another device
+  await settle();
+  expect(calls).toBe(2);
+});
+
+test("bobosDay (QA 5 Dec): BOBO's day follows the demo clock, so app.js can redraw the screen when it changes", () => {
+  const base = { settings: { timezone: "Asia/Kuala_Lumpur" } };
+  const today = bobosDay({ ...base, clock_offset_ms: 0 });
+  const tomorrow = bobosDay({ ...base, clock_offset_ms: 86_400_000 });
+  expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(tomorrow).not.toBe(today);
+  expect(bobosDay(null)).toBeNull();
+});
+
+// UX review, 5 Dec 2026.
+test("Home for a real (non-demo) account never prints the word null", async () => {
+  at("/home");
+  const root: any = renderHome(context({ me: async () => ({ ...ME, is_demo: false }) }));
+  await settle();
+  expect(root.querySelector("#quests-title")).toBeTruthy();
+  expect(root.textContent).not.toContain("null");
 });

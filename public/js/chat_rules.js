@@ -2,7 +2,8 @@
 import { FEEL_MS } from "./pet.js";
 
 // F12: "AI disclosure in onboarding, the chat header and when asked."
-export const CHAT_DISCLOSURE = "BOBO's here to share a quiet moment."; // PRD v3.3 C39 header; warmer wording chosen by yj, 4 Dec 2026 (was "BOBO is an AI, not a therapist.")
+// PRD v3.3 C39 header; warmer wording chosen by yj, 4 Dec 2026 (was "BOBO is an AI, not a therapist."); the pet's own name since 5 Dec.
+export const CHAT_DISCLOSURE = (name) => `${name}'s here to share a quiet moment.`;
 
 // Empty state (App Flow §4): "BOBO says hi and offers 3 quick replies".
 export const GREETING = "Hi! I'm here. How was your day?";
@@ -16,7 +17,7 @@ export const WAKING_TEXT = "BOBO is waking up… this can take a few minutes the
 export const WAKE_TRIES = 8;
 export const WAKE_WAIT_MS = 5000;
 
-export const BACKUP_LABEL = "backup reply";
+export const BACKUP_LABEL = "BOBO is a bit slow right now"; // wording by yj, 5 Dec 2026 (was "backup reply")
 export const TEXT_LIMIT = 1000; // TRD §12: chat ≤ 1,000 characters (the server checks it too)
 
 /**

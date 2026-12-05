@@ -70,19 +70,23 @@ function drawQr(ctx, assets, x, y, size) {
 
 /**
  * The footer on every card (PRD F11): "Meet your own BOBO", the one-line intro, the short link and the QR.
- * No user ids. `assets` comes from loadFooterAssets().
+ * No user ids. `assets` comes from loadFooterAssets(). `placeholder`: while there is no link, still draw the marked
+ * placeholder QR and link (the memorial card, left as it was for now).
  */
-export function drawFooter(ctx, w, h, assets = null) {
+export function drawFooter(ctx, w, h, assets = null, { placeholder = false } = {}) {
   const { pad, qr: qrSize, footer } = config.card;
   ctx.fillStyle = token("--color-primary-soft");
   ctx.fillRect(0, h - footer, w, footer);
-  drawQr(ctx, assets, w - pad - qrSize, h - 220, qrSize);
-  const textWidth = w - 3 * pad - qrSize;
+  // Life Replay and recap cards: no link yet → no QR box and no link line (yj, 5 Dec 2026).
+  const hasLink = placeholder || Boolean(assets?.url);
+  if (hasLink) drawQr(ctx, assets, w - pad - qrSize, h - 220, qrSize);
+  const textWidth = hasLink ? w - 3 * pad - qrSize : w - 2 * pad;
   ctx.fillStyle = token("--color-ink");
   ctx.font = `700 44px ${token("--font-heading")}`;
   ctx.fillText(copy.card.meet, pad, h - 180);
   ctx.font = `400 26px ${token("--font-body")}`;
   wrap(ctx, copy.card.intro, textWidth).slice(0, 3).forEach((line, i) => ctx.fillText(line, pad, h - 132 + i * 34));
+  if (!hasLink) return;
   ctx.fillStyle = token("--color-muted");
   ctx.font = `400 24px ${token("--font-body")}`;
   ctx.fillText(footerUrl(assets?.url ?? null), pad, h - 26);
@@ -196,7 +200,7 @@ export function drawMemorialCard(data, footer = null, art = {}) {
   drawBloom(ctx, w / 2 - tw / 2 - icon * 0.45, y + m.body * 0.18, icon / 12, "--color-bloom-1");
   ctx.fillText(count, w / 2 + icon * 0.45, y);
   ctx.textAlign = "left";
-  drawFooter(ctx, w, h, footer);
+  drawFooter(ctx, w, h, footer, { placeholder: true });
   return canvas;
 }
 

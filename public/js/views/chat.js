@@ -54,9 +54,10 @@ export function renderChat(ctx) {
   const petName = () => model()?.pet?.name ?? copy.app.name;
   const face = petImage({ emote: stateFace(), name: petName(), colour: model()?.pet?.colour, size: "small" });
   const nameLine = el("p", { class: "chat-name" }, petName());
+  const disclosureLine = el("p", { class: "chat-disclosure" }, copy.chat.disclosure(petName()));
   const header = el("header", { class: "chat-header" }, [
     face,
-    el("div", {}, [nameLine, el("p", { class: "chat-disclosure" }, copy.chat.disclosure), el("p", { class: "chat-ai-note" }, copy.chat.aiNote)]),
+    el("div", {}, [nameLine, disclosureLine, el("p", { class: "chat-ai-note" }, copy.chat.aiNote)]),
   ]);
 
   // While a reply's frames play, faceTimer is set; afterwards BOBO goes back to its own state face.
@@ -104,7 +105,7 @@ export function renderChat(ctx) {
     // Auto memory mode (UI · C38): the server saved this message; a link opens it in Memories.
     if (item.saved) li.append(el("a", { class: "msg-saved", href: `/memories/${encodeURIComponent(item.saved.id)}` }, copy.chat.memorySaved));
     if (item.retry) {
-      li.append(el("button", { class: "btn msg-retry", type: "button", onclick: () => retry(item) }, copy.errors.retry));
+      li.append(el("button", { class: "btn msg-retry", type: "button", onclick: () => retry(item) }, copy.chat.tryAgain));
     }
     return li;
   }
@@ -282,6 +283,7 @@ export function renderChat(ctx) {
   // Opened directly, the pet arrives after the first draw: its own name and colour replace the fallback.
   function drawPet() {
     nameLine.textContent = petName();
+    disclosureLine.textContent = copy.chat.disclosure(petName());
     setWaking(waking);
     if (model()?.pet) face.dataset.colour = model().pet.colour;
     if (!faceTimer) setEmote(face, stateFace(), petName());

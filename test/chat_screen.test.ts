@@ -44,9 +44,10 @@ describe("what the screen does for each reply kind (PRD §10, App Flow Journey 4
       .toMatchObject({ card: "full", highlightHelp: true, label: null, retry: false });
   });
 
-  test("backup reply → the 'backup reply' label and Retry", () => {
-    expect(uiFor({ kind: "backup", reply: "…", emote: "none", label: "backup reply" }))
-      .toMatchObject({ card: null, label: "backup reply", retry: true });
+  test("backup reply → the 'BOBO is a bit slow right now' label and Try again (yj, 5 Dec 2026)", () => {
+    expect(uiFor({ kind: "backup", reply: "…", emote: "none", label: "BOBO is a bit slow right now" }))
+      .toMatchObject({ card: null, label: "BOBO is a bit slow right now", retry: true });
+    expect(uiFor({ kind: "backup", reply: "…", emote: "none" }).label).toBe("BOBO is a bit slow right now");
   });
 
   test("safety fallback → gentle reply and Need help highlighted, no crisis card", () => {
@@ -98,8 +99,8 @@ describe("a break after 30 minutes of continuous chat (PRD §12, App Flow Journe
 });
 
 describe("header and empty state", () => {
-  test("the header line (C39; yj chose this warmer wording on 4 Dec 2026)", () => {
-    expect(CHAT_DISCLOSURE).toBe("BOBO's here to share a quiet moment.");
+  test("the header line uses the pet's name (C39; yj's wording 4 Dec, pet's name 5 Dec 2026)", () => {
+    expect(CHAT_DISCLOSURE("Mochi")).toBe("Mochi's here to share a quiet moment.");
   });
 
   test("3 quick replies in the empty state", () => {
