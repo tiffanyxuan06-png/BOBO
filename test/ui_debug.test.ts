@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { createStore } from "../public/js/store.js";
 import { normalizeMe } from "../public/js/home_rules.js";
 import { renderHome } from "../public/js/views/home.js";
+import { renderProfile } from "../public/js/views/profile.js";
 import { renderMood } from "../public/js/views/mood.js";
 import { renderRestMode } from "../public/js/views/rest_mode.js";
 import { mountDemoPanel } from "../public/js/views/demo_panel.js";
@@ -126,8 +127,26 @@ describe("screens opened directly (empty store) show the account's own data", ()
     await settle();
     expect(meDone).toBe(true);
     expect(root.textContent).toContain("Welcome a new BOBO");
-    expect(root.textContent).toContain("24 Oct 2026 – 20 Nov 2026"); // 05:00 UTC is still the day before in Honolulu
+    expect(root.textContent).toContain("24 Oct – 20 Nov 2026"); // 05:00 UTC is still the day before in Honolulu
     expect((normalizeMe(me as any).settings as any).timezone).toBe("Pacific/Honolulu");
+  });
+
+  test("What BOBO needed: the owner sees a gentle line from the cause; a friend's garden never does (yj, 5 Dec 2026)", async () => {
+    for (const owner of [true, false]) {
+      at("/memorial");
+      const tomb = { id: 1, name: "Kopi", colour: "brown", born_at: "2026-03-12T04:00:00Z", died_at: "2026-04-30T04:00:00Z", cause: owner ? "hunger" : undefined, flowers: 0, days_lived: 49, days_resting: 3 };
+      const garden: any = { owner, featured: tomb, memorials: [tomb], flowers: [], left_by_friends: 0, sent_today: 0, left_today: 8 };
+      const root: any = renderMemorial(context({ memorialGarden: async () => garden }));
+      await settle();
+      await settle();
+      const note = root.querySelector(".mg-needed");
+      if (!owner) { expect(note).toBeNull(); continue; }
+      expect(note.querySelector("summary").textContent).toBe("What Kopi neededOnly you see this");
+      expect(note.querySelector("summary .mg-caret .px-icon")).not.toBeNull();
+      expect(note.textContent).toContain("Kopi missed meals with you most that week.");
+      expect(note.textContent).toContain("Your new BOBO will nudge you about meals.");
+      expect(root.textContent).toContain("Friends never see the cause.");
+    }
   });
 
   test("S22 Memorial board: scene, owner chooser, Left by friends, limit and no cause", async () => {
@@ -153,6 +172,7 @@ describe("screens opened directly (empty store) show the account's own data", ()
     expect(root.querySelector(".mg-left-row").getAttribute("aria-label")).toBe("10 flowers left by friends");
     expect(root.querySelector(".mg-more").textContent).toBe("+3");
     expect(root.textContent).not.toContain("neglect"); // the cause is never shown (C45)
+    expect(root.querySelector(".mg-needed")).toBeNull(); // a cause with no gentle line shows nothing
     await root.querySelectorAll(".mg-radio")[1].fire("change");
     await settle();
     expect(featured).toBe(2);
@@ -195,6 +215,24 @@ test("after a death, Home shows the calm rests card with Visit Memorial and Welc
   await settle();
   expect(root.querySelector(".rests-card h2").textContent).toBe("Kopi rests in your Memorial.");
   expect(root.querySelectorAll(".rests-card a").map((a: any) => a.getAttribute("href"))).toEqual(["/memorial", "/stork?new=1"]);
+});
+
+test("after a death, Home keeps its header (avatar, greeting, bell) and BOBO sleeps (yj, 5 Dec 2026)", async () => {
+  at("/home");
+  const bar: any = new FakeElement("header");
+  bar.setAttribute("class", "topbar");
+  const help: any = new FakeElement("button");
+  help.setAttribute("class", "help-btn");
+  help.before = (n: any) => bar.append(n);
+  bar.append(help);
+  (globalThis.document as any).body.append(bar);
+  const me: any = { ...ME, pet: null, last_pet: { name: "Kopi", status: "dead", memorial_id: 3 } };
+  const root: any = renderHome(context({ me: async () => me }));
+  await settle();
+  expect(bar.querySelector(".home-tools").hidden).toBe(false);
+  expect(bar.querySelectorAll("a").some((x: any) => x.getAttribute("data-key") === "bell")).toBe(true);
+  expect(root.querySelector(".rests-card img").getAttribute("src")).toContain("24_");
+  bar.remove();
 });
 
 test("after a death the watch reminds the person to welcome a new BOBO on the phone, with no buttons", async () => {
@@ -454,7 +492,15 @@ describe("B8: the recap card shows once the week has data (App Flow Journey 7; U
       ];
       const root: any = renderMemories(context({ memories: async () => ({ memories: [] }), recap: async () => ({ slides }) }));
       await settle();
-      expect(root.querySelector(".replay-banner").hidden).toBe(!enough);
+      expect(root.querySelector(".week-box").hidden).toBe(!enough);
+      if (!enough) return;
+      // 0 memories: calm BOBO, no "New" pill, the line still says 0 memories; Life Replay sits under it (yj, 5 Dec 2026)
+      const card = root.querySelector(".replay-banner");
+      expect(card.querySelector(".pill")).toBeNull();
+      expect(card.textContent).not.toContain("null"); // yj saw "null" above the title (5 Dec 2026)
+      expect(card.textContent).toContain("0 memories");
+      expect(card.querySelector("img").getAttribute("src")).toContain("09_");
+      expect(root.querySelector('.week-actions a[href="/memories/replay"]')).not.toBeNull();
     });
   }
 });
@@ -725,4 +771,27 @@ test("Home for a real (non-demo) account never prints the word null", async () =
   await settle();
   expect(root.querySelector("#quests-title")).toBeTruthy();
   expect(root.textContent).not.toContain("null");
+});
+
+test("Friend code (yj, 5 Dec 2026): a new code is made only after the confirm, and the dialog names the old code", async () => {
+  at("/profile");
+  let made = 0;
+  const ctx = context({
+    profile: async () => ({ name: "Tester", username: "tester", joined: "2026-11", avatar_letter: "T", friend_code: "BOBO-6QP7", week_moods: [], pet: null, stats: { days: 1, checkins: 0, memories: 0, friends: 0 } }),
+    newFriendCode: async () => { made++; return { friend_code: "BOBO-NEW1" }; },
+  });
+  const root: any = renderProfile(ctx);
+  await settle();
+  const btn = root.querySelectorAll(".code-new button")[0];
+  expect(btn.textContent).toBe("Make a new code");
+  expect(root.textContent).toContain("People use your code to add you as a friend.");
+  await btn.fire("click");
+  expect(made).toBe(0);
+  const dlg = (globalThis as any).document.body.querySelector("dialog");
+  expect(dlg.textContent).toContain("Make a new friend code?");
+  expect(dlg.textContent).toContain("No one can add you with BOBO-6QP7 after this.");
+  await dlg.querySelectorAll("button")[1].fire("click"); // Make new code
+  await settle();
+  expect(made).toBe(1);
+  expect(root.querySelector(".friend-code").textContent).toBe("BOBO-NEW1");
 });

@@ -47,8 +47,8 @@ describe("S25: 4 steps with Skip on each (PRD v3.3 C26, App Flow Journey 1)", ()
     }
   });
 
-  test("the tutorial pet is labelled demo and never the user's real BOBO", () => {
-    expect(TUTORIAL_PET).toMatchObject({ label: "demo" });
+  test("the tutorial pet is labelled Preview and never the user's real BOBO", () => {
+    expect(TUTORIAL_PET).toMatchObject({ label: "Preview" });
   });
 });
 

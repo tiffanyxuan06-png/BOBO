@@ -43,6 +43,7 @@ export const api = {
   mood: (checkIn) => request("POST", "/api/moods", checkIn),
   settings: (patch) => request("PATCH", "/api/settings", patch),
   skipQuest: (id) => request("POST", `/api/quests/${encodeURIComponent(id)}/skip`, {}),
+  unskipQuest: (id) => request("POST", `/api/quests/${encodeURIComponent(id)}/unskip`, {}),
   dismissDailyPrompt: () => request("POST", "/api/daily-prompt/dismiss", {}),
 
   // Prompt 2-D. Demo Controls: the server refuses these (403) for real accounts. Each returns /api/me.

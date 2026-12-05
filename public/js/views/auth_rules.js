@@ -7,7 +7,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const PASSWORD_MIN = 8;
 
 export const MESSAGES = {
-  usernameFormat: "Username must be 3–20 lowercase letters, numbers or underscores.",
+  usernameFormat: "Use 3–20 letters, numbers or _ (no spaces or symbols).",
   usernameTaken: "That username is taken. Try another.",
   email: "Enter a valid email address.",
   emailTaken: "This email already has an account. Sign in instead?",

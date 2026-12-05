@@ -6,7 +6,7 @@
 import { db, writeTx } from "./db";
 import { iso, localDate, now } from "./clock";
 import { addDays, dayView, loadProfile as bodyProfile, stressLevel } from "./body";
-import { createLog, growthView, LEVELS } from "./care";
+import { createLog, growthView, LEVELS, QUESTS } from "./care";
 import { petView, settle } from "./hp";
 import { customToday, dueReminders, reminderSettings } from "./reminders";
 import { friendCode } from "./friends";
@@ -266,7 +266,8 @@ function logsToday(profileId: number, t: number, timeZone: string, workoutMinute
   const goal = (type: keyof typeof LOG_REMINDER) => (settings[LOG_REMINDER[type]].enabled ? settings[LOG_REMINDER[type]].times.length : null);
   return {
     meal: { count: countOf("meal"), goal: goal("meal") },
-    water: { count: countOf("water"), goal: goal("water") },
+    // Water uses the phone's "Drink water" quest target, so the watch and phone show the same goal (yj, 5 Dec 2026).
+    water: { count: countOf("water"), goal: QUESTS.find((q) => q.type === "drink_water")!.need },
     rest: { count: countOf("rest"), goal: goal("rest") },
     exercise: { count: countOf("exercise"), minutes: workoutMinutes },
   };
@@ -287,7 +288,7 @@ function newestNudge(profileId: number) {
   return { id: n.id, type: n.type, from: n.from, pet: card?.pet_name ? { name: card.pet_name, colour: card.colour } : null };
 }
 
-// ---------- Profile (C46; check-in streak added by yj, 4 Dec 2026) ----------
+// ---------- Profile (C46; "days with BOBO" by yj, 5 Dec 2026) ----------
 
 const MOOD_WORD: Record<string, string> = { happy: "Happy", calm: "Calm", tired: "Tired", stressed: "Stressed", sad: "Sad", angry: "Angry" };
 
@@ -299,21 +300,20 @@ function weekMoods(p: Clock, t: number, end = localDate(t, p.timezone)) {
   ).all(p.id, iso(Date.parse(`${days[0]}T00:00:00Z`) - DAY), iso(t));
   const byDay = new Map<string, string>();
   for (const r of rows) byDay.set(localDate(Date.parse(r.logged_at), p.timezone), r.mood);
-  return days.map((date) => ({ date, mood: byDay.get(date) ?? null }));
+  // before_start: a day before the account existed (Home greys it out; yj, 5 Dec 2026). A day with a check-in never is.
+  const joined = db.query<{ created_at: string }, [number]>("SELECT created_at FROM users WHERE id = ?").get(p.id)?.created_at;
+  const firstDay = joined ? localDate(Date.parse(joined), p.timezone) : null;
+  return days.map((date) => {
+    const mood = byDay.get(date) ?? null;
+    return { date, mood, before_start: !mood && firstDay != null && date < firstDay };
+  });
 }
 
-// Check-in streak (yj, 4 Dec 2026, overriding CLAUDE.md rule 1 / PRD C15–C16 for Profile only): days in a row with a
-// check-in, counted back from today, or from yesterday while today has none yet. Missing a day just starts again at 0.
-function checkinStreak(p: Clock, t: number) {
-  const rows = db.query<{ logged_at: string }, [number, string]>(
-    "SELECT logged_at FROM moods WHERE profile_id = ? AND source = 'user' AND logged_at > ?",
-  ).all(p.id, iso(t - 400 * DAY));
-  const days = new Set(rows.map((r) => localDate(Date.parse(r.logged_at), p.timezone)));
-  let day = localDate(t, p.timezone);
-  if (!days.has(day)) day = addDays(day, -1);
-  let n = 0;
-  while (days.has(day)) { n++; day = addDays(day, -1); }
-  return n;
+// Days with BOBO (yj, 5 Dec 2026; replaces the 4 Dec day streak): local days since sign-up, today included.
+// It only grows: no streak, nothing to lose by missing a day (CLAUDE.md rule 1, PRD D23).
+function daysWithBobo(p: Clock, t: number, joinedIso: string) {
+  const day = (ms: number) => Date.parse(`${localDate(ms, p.timezone)}T00:00:00Z`);
+  return Math.max(1, Math.round((day(t) - day(Date.parse(joinedIso))) / DAY) + 1);
 }
 
 // How far BOBO is from this level to the next, 0–100 (the Profile progress bar); 100 at the top level.
@@ -340,7 +340,7 @@ export function profileView(profileId: number) {
     avatar_letter: u.avatar_letter ?? name.slice(0, 1).toUpperCase(),
     joined: u.created_at.slice(0, 7),
     stats: {
-      streak: checkinStreak(c, t),
+      days: daysWithBobo(c, t, u.created_at),
       checkins: n("SELECT count(*) AS n FROM moods WHERE profile_id = ? AND source = 'user'"),
       memories: n("SELECT count(*) AS n FROM memories WHERE profile_id = ?"),
       friends: n("SELECT count(*) AS n FROM friendships WHERE status = 'accepted' AND (requester_id = ?1 OR addressee_id = ?1)"),

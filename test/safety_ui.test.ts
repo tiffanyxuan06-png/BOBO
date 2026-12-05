@@ -64,6 +64,7 @@ describe("music: starts after the first tap, pauses when hidden, stops in safety
     expect(musicTrack({ rests: false, garden: true })).toBe("rest");
     expect(musicTrack({ rests: true, garden: false })).toBe("rest");
     expect(musicTrack({ rests: true, garden: true })).toBe("rest");
+    expect(musicTrack({ rests: true, garden: false, stork: true })).toBe("main"); // naming a new BOBO (yj, 5 Dec 2026)
   });
   test("BOBO rests only after a death with no new BOBO yet; fainted is not a death", () => {
     expect(petRests({ pet: null, last_pet: { name: "Kopi", status: "dead" } })).toBe(true);

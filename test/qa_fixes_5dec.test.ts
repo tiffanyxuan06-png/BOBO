@@ -67,3 +67,42 @@ test("round 2 words: past slot, chat backup, Try again, pet's name in the header
   expect(copy.chat.tryAgain).toBe("Try again");
   expect(copy.chat.disclosure("Mochi")).toBe("Mochi's here to share a quiet moment.");
 });
+
+test("option B: the same 'Later ▾' and 'Not yet' on Home and the bell screen; Settings says what each device shows", () => {
+  expect(copy.reminder.laterMenu(copy.reminder.later)).toBe(copy.reminder.laterMenu(copy.home.reminderLater));
+  expect(copy.reminder.notYet).toBe("Not yet");
+  expect(copy.settings.sameWords).toBe("Your phone shows every choice. Your watch shows Done and Later.");
+});
+
+import { assets } from "../public/js/assets.js";
+import { config } from "../public/js/config.js";
+
+test("every Quick log type has a pixel icon that exists (yj picked A1 / B2 / C1, 5 Dec 2026)", () => {
+  for (const { type } of copy.log.types) expect(assets.icons[config.logIcons[type]]).toBeString();
+  expect(copy.memorial.tileResting(0)).toBe("Resting since today");
+  expect(copy.memorial.tileResting(12)).toBe("Resting 12 days");
+});
+
+test("memorial lines name the BOBO on the stone and say what flowers mean (yj, 5 Dec 2026)", () => {
+  expect(copy.memorial.stoneLine("Muffin", "20 – 24 Dec 2027", 4)).toBe("On the stone: Muffin · Lived 20 – 24 Dec 2027 (4 days)");
+  expect(copy.memorial.stoneLine("Muffin", "20 Dec 2027", 1)).toContain("(1 day)");
+  expect(copy.memorial.stayNote).toBe("Friends' flowers stay here for good. No need to reply.");
+});
+
+test("Life Replay cards use the Sunrise layout numbers from config (yj, 5 Dec 2026)", () => {
+  for (const f of ["story", "square"]) expect(config.card.replay[f].hero).toBeGreaterThan(0);
+  expect(copy.replay.cardLabel).toBe("LIFE REPLAY");
+});
+
+test("watch water line names the goal and ticks it when met (yj, 5 Dec 2026)", () => {
+  expect(copy.watch.waterLine(2, 4)).toBe("Water 2 · goal 4");
+  expect(copy.watch.waterLine(10, 4)).toBe("Water 10 · goal 4 ✓");
+  expect(copy.watch.waterExtra(6)).toBe("+6");
+});
+
+test("a care log says what it gave, or that BOBO is already full (UX review, 5 Dec)", () => {
+  expect(copy.log.logged("meal", 20, false)).toBe("Meal logged · +20 energy");
+  expect(copy.log.logged("meal", 0, true)).toBe("Meal logged · BOBO is already full 💛");
+  expect(copy.log.logged("meal", 0, false)).toBe("Meal logged");
+  expect(copy.log.lastNight).toBe("Last night");
+});

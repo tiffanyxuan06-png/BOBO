@@ -230,36 +230,76 @@ const SIZES = { title: [700, 76, "--font-heading"], big: [700, 52, "--font-body"
  */
 export function drawReplayCard({ lines, format, hero, colour, assets }) {
   const { w, h } = FORMATS[format] ?? FORMATS.story;
+  const L = config.card.replay[format] ?? config.card.replay.story;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = token("--color-surface");
+  // Sunrise (yj, 5 Dec 2026): honey → apricot sky, a peach sun behind BOBO, the words in a cream box.
+  // Different from the recap's peach → honey so the two cards are easy to tell apart.
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, token("--color-honey"));
+  bg.addColorStop(1, token("--color-primary-soft"));
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
   const { pad, footer } = config.card;
-  const heroSize = format === "square" ? 300 : 560;
-  let y = format === "square" ? 60 : 140;
+  const bottom = h - footer - L.gap;
+
+  // The label chip at the top
+  ctx.font = `600 ${L.chip}px ${token("--font-pixel")}`;
+  const chipW = ctx.measureText(copy.replay.cardLabel).width + 2 * L.chipPad;
+  pixelBox(ctx, (w - chipW) / 2, L.top, chipW, L.chipH, { radius: L.chipRadius, border: L.border / 2, shadow: L.border / 2, fill: token("--color-white") });
+  ctx.fillStyle = token("--color-canvas-rust");
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(copy.replay.cardLabel, w / 2, L.top + L.chipH / 2);
+  ctx.textBaseline = "alphabetic";
+  let y = L.top + L.chipH + L.gap;
+
+  // The words, measured first so the cream box fits them
+  const inner = w - 2 * pad - 2 * L.boxPad;
+  const rows = lines.flatMap((line) => {
+    const [weight, px, font] = SIZES[line.size] ?? SIZES.body;
+    const size = Math.round(px * L.text);
+    ctx.font = `${weight} ${size}px ${token(font)}`;
+    return wrap(ctx, line.text, inner).map((part) => ({ part, size, font: ctx.font }));
+  });
+  const textH = rows.reduce((a, r) => a + r.size + L.lineGap, 0);
+  const boxH = Math.min(textH + 2 * L.boxPad, bottom - y);
+
   if (hero) {
+    const free = bottom - y - boxH - L.gap; // space left for the sun and BOBO
+    const size = Math.min(L.hero, free * 0.8);
+    const cx = w / 2;
+    const cy = y + free / 2;
+    ctx.fillStyle = token("--color-peach-2");
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.min(free / 2, size * L.sunOuter), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = token("--color-peach");
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * L.sunInner, 0, Math.PI * 2);
+    ctx.fill();
     ctx.save();
     ctx.imageSmoothingEnabled = false; // pixel art stays pixelated (PRD F02)
     const i = TINT_IDS.indexOf(colour);
     if (i >= 0) ctx.filter = `hue-rotate(${token(`--tint-${i + 1}`) || "0deg"})`;
-    ctx.drawImage(hero, (w - heroSize) / 2, y, heroSize, heroSize);
+    ctx.drawImage(hero, cx - size / 2, cy - size / 2, size, size);
     ctx.restore();
-    y += heroSize + (format === "square" ? 40 : 80);
+    y += free + L.gap;
+  } else {
+    y += (bottom - y - boxH) / 2; // no BOBO: the box sits in the middle
   }
-  const bottom = h - footer - 40; // keep clear of the footer
+
+  pixelBox(ctx, pad, y, w - 2 * pad, boxH, { radius: L.radius, border: L.border, shadow: L.border, fill: token("--color-canvas-cream") });
   ctx.fillStyle = token("--color-ink");
-  ctx.textAlign = "center";
-  for (const line of lines) {
-    const [weight, px, font] = SIZES[line.size] ?? SIZES.body;
-    const size = format === "square" ? Math.round(px * 0.8) : px;
-    ctx.font = `${weight} ${size}px ${token(font)}`;
-    for (const part of wrap(ctx, line.text, w - 2 * pad)) {
-      if (y + size > bottom) break; // never overlap the footer
-      y += size + 18;
-      ctx.fillText(part, w / 2, y);
-    }
+  let ty = y + L.boxPad;
+  for (const r of rows) {
+    if (ty + r.size > y + boxH) break; // never spill out of the box
+    ty += r.size;
+    ctx.font = r.font;
+    ctx.fillText(r.part, w / 2, ty);
+    ty += L.lineGap;
   }
   ctx.textAlign = "left";
   drawFooter(ctx, w, h, assets);

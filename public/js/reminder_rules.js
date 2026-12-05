@@ -20,7 +20,7 @@ export const WATCH_LATER_MINUTES = 15; // the watch's Later is one tap (team dec
 
 export const REMINDER_COPY = {
   none: "No reminders waiting. BOBO will let you know.",
-  later: "Remind me later",
+  later: "Later", // "Later ▾" on Home and the bell screen alike (yj, option B, 5 Dec 2026)
   notYet: "Not yet",
   chat: "Chat with BOBO",
   snoozed: (m) => `Okay, I'll remind you in ${m} min.`,

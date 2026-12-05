@@ -291,6 +291,17 @@ describe("daily quests", () => {
     expect((await call("POST", `/api/quests/${rest.id}/complete`, {}, other.cookie)).status).toBe(404);
     expect((await call("POST", `/api/quests/${rest.id}/skip`, {}, other.cookie)).status).toBe(404);
   });
+
+  test("unskip (Undo on the Skip toast) reopens today's skipped quest only (UX review, 5 Dec)", async () => {
+    const u = await newUser();
+    const other = await newUser();
+    const rest = (await quests(u)).find((x) => x.type === "take_rest");
+    expect((await call("POST", `/api/quests/${rest.id}/unskip`, {}, u.cookie)).status).toBe(409); // still open
+    await call("POST", `/api/quests/${rest.id}/skip`, {}, u.cookie);
+    expect((await call("POST", `/api/quests/${rest.id}/unskip`, {}, other.cookie)).status).toBe(404);
+    expect((await call("POST", `/api/quests/${rest.id}/unskip`, {}, u.cookie)).status).toBe(200);
+    expect((await quests(u)).find((x) => x.type === "take_rest").status).toBe("open");
+  });
 });
 
 describe("GET /api/me", () => {

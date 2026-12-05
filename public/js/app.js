@@ -170,6 +170,7 @@ window.addEventListener("online", () => {
 
 // Views register clean-up (timers, store listeners) here; it runs before the next screen is built.
 let leaveFns = [];
+let lastTab = null; // the tab of the last screen shown, for routes with keepTab
 const onLeave = (fn) => leaveFns.push(fn);
 function leaveView() {
   for (const fn of leaveFns.splice(0)) {
@@ -288,7 +289,9 @@ function render({ focus = false } = {}) {
   if (redirect) return navigate(redirect, { replace: true });
 
   const showTabs = route.access === "private" && route.tabbar !== false;
-  paint({ ...route, tabbar: showTabs }, buildView(route, match.params), focus);
+  const kept = route.keepTab && lastTab ? { tab: lastTab, back: `/${lastTab}` } : {};
+  if (!route.keepTab && route.tab) lastTab = route.tab;
+  paint({ ...route, tabbar: showTabs, ...kept }, buildView(route, match.params), focus);
 }
 
 function paint(screen, content, focus) {

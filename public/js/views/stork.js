@@ -9,15 +9,21 @@ import { DEFAULT_COLOUR, tintLabel, TINTS } from "../pet.js";
 import { petImage } from "./pet_figure.js";
 import { storkOpening } from "./stork_opening.js";
 
-// Default ginger-cream selected and 7 locked circles (App Flow Journey 1 step 5).
+// Default ginger-cream selected and 7 locked circles (App Flow Journey 1 step 5). Each circle shows BOBO in its own
+// colour, the locked ones faded with a small lock, so you can see what is waiting (yj, 5 Dec 2026).
+const SWATCH_EMOTE = 18; // happy
 function colourRow() {
   return el("fieldset", { class: "colour-row" }, [
     el("legend", {}, copy.stork.colour),
     el("ul", { class: "swatches" }, [
-      el("li", { class: "swatch", "data-colour": DEFAULT_COLOUR, "aria-current": "true" }, copy.stork.selected(tintLabel(DEFAULT_COLOUR))),
+      el("li", { class: "swatch", "data-colour": DEFAULT_COLOUR, "aria-current": "true" }, [
+        petImage({ emote: SWATCH_EMOTE, colour: DEFAULT_COLOUR, size: "small", still: true }),
+        el("span", { class: "visually-hidden" }, copy.stork.selected(tintLabel(DEFAULT_COLOUR))),
+      ]),
       ...TINTS.map((id, i) =>
         el("li", { class: "swatch locked", "data-colour": id }, [
-          el("span", { "aria-hidden": "true" }, copy.stork.lock),
+          petImage({ emote: SWATCH_EMOTE, colour: id, size: "small", still: true }),
+          el("span", { class: "swatch-lock", "aria-hidden": "true" }, copy.stork.lock),
           el("span", { class: "visually-hidden" }, copy.stork.lockedColour(i + 1)),
         ]),
       ),

@@ -197,10 +197,12 @@ function die(petId: number, at: number): void {
   const best = db.query<{ title: string }, [number]>(
     "SELECT title FROM memories WHERE profile_id = ? ORDER BY created_at DESC, id DESC LIMIT 1",
   ).get(pet.profile_id);
-  db.query(
+  const added = db.query(
     `INSERT OR IGNORE INTO memorials (profile_id, pet_id, name, colour, born_at, died_at, cause, best_memory, items, revives_used)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(pet.profile_id, petId, pet.name, pet.colour, pet.born_at, iso(at), cause, best?.title ?? null, pet.unlocked_items, 3 - pet.revives_left);
+  // The BOBO that just passed rests on the stone: an older choice gives way to the newest tomb (yj, 5 Dec 2026).
+  if (added.changes) db.query("UPDATE profiles SET featured_memorial_id = NULL WHERE id = ?").run(pet.profile_id);
 }
 
 // ---------- Revive and wake (routes in 4-C; wake is called by care actions in 2-B) ----------

@@ -203,7 +203,7 @@ These hold everywhere in the code (details in [`CLAUDE.md`](CLAUDE.md)):
 
 Music and sound effects are CC0 (free to use, no credit required); credited here with thanks:
 
-- "Flowerbed Fields" by Zane Little Music (background music)
+- "Cozy Puzzle In-Game 1" mix by glitchart, with music by MintoDog, FrancisLeeMusic, Trevor Lentz and migfus20, CC BY-SA 4.0 (background music, https://opengameart.org/content/cozy-puzzle-in-game-1-mintodog-congusbongus-migfus20-trevor-lentz)
 - "Vampire's Piano" by TAD (memorial garden and after BOBO dies)
 - "Large wings flap" by AntumDeluge (stork wings)
 - Kenney Interface Sounds (UI sounds, flower sound, stork box drop and sparkle)

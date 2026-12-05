@@ -114,7 +114,7 @@ describe("sign-up", () => {
       const r = await signUp(bad, { email: `x${ipCounter}@example.invalid` });
       expect(r.status).toBe(400);
       expect(r.body).toEqual({
-        error: "Username must be 3–20 lowercase letters, numbers or underscores.",
+        error: "Use 3–20 letters, numbers or _ (no spaces or symbols).",
         field: "username",
       });
     }

@@ -2,7 +2,7 @@
 // App Flow S21b, S22, Journey 6 steps 5–6, Journey 8). The cause of death is never shown in the garden (C45).
 import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";
-import { el } from "../dom.js";
+import { el, pxIcon } from "../dom.js";
 import { FLOWERS_SENT, cardData, deathText, lifeSpan, markDeathSeen, newFlowerSlots } from "../memorial_rules.js";
 import { openCrisisCard } from "./crisis.js";
 import { drawMemorialCard, loadFooterAssets, loadMemorialCardArt, shareCard } from "./card.js";
@@ -131,6 +131,18 @@ export function renderMemorial({ api, store, state, toast, onLeave }) {
     ]);
   }
 
+  // "What BOBO needed", owner only: the server sends `cause` only to the owner (yj, 5 Dec 2026).
+  function neededNote(f) {
+    const lines = g.owner ? t.neededLines[f.cause]?.(f.name) : null;
+    if (!lines) return null;
+    return el("details", { class: "card mg-needed" }, [
+      // A pixel ">" shows it opens: right when closed, down when open (yj, 5 Dec 2026)
+      el("summary", {}, [el("span", { class: "mg-caret", "aria-hidden": "true" }, pxIcon(assets.icons.viewBox, assets.icons.chevron)), t.needed(f.name), el("small", { class: "hint" }, t.onlyYou)]),
+      el("p", {}, lines[0]),
+      el("p", { class: "hint" }, lines[1]),
+    ]);
+  }
+
   function draw() {
     const tz = tzOf(store);
     const model = store.state.model;
@@ -188,13 +200,15 @@ export function renderMemorial({ api, store, state, toast, onLeave }) {
             el("span", { class: "mg-check", "aria-hidden": "true" }, t.check),
             petImage({ emote: 24, name: m.name, colour: m.colour, size: "small", still: true }),
             el("span", { class: "mg-tile-name" }, m.name),
+            el("small", { class: "hint mg-tile-meta" }, t.tileResting(m.days_resting)), // yj, 5 Dec 2026
+            el("small", { class: "hint mg-tile-meta" }, t.flowers(m.flowers)),
           ]),
         ]);
       });
       chooser = el("fieldset", { class: "card mg-chooser" }, [
         el("legend", {}, el("span", { class: "lbl" }, t.whoRests)),
         el("div", { class: "mg-tiles", role: "radiogroup", "aria-label": t.chooseStone }, tiles),
-        el("p", { class: "hint mg-life" }, [t.lifeLine(lifeSpan(f, tz), f.days_lived, null), " · ", el("span", { class: "mg-count" }, t.flowerCount(f.flowers))]),
+        el("p", { class: "hint mg-life" }, [t.stoneLine(f.name, lifeSpan(f, tz), f.days_lived), " · ", el("span", { class: "mg-count" }, t.flowerCount(f.flowers))]),
       ]);
     }
 
@@ -232,6 +246,7 @@ export function renderMemorial({ api, store, state, toast, onLeave }) {
         g.owner ? null : el("p", { class: "hint mg-life" }, t.lifeLine(lifeSpan(f, tz), f.days_lived, f.flowers)),
         el("p", { class: "hint" }, t.privacyNote),
       ]),
+      neededNote(f),
       el("div", { class: "mg-actions" }, [
         send,
         g.sent_today ? el("p", { class: "hint mg-today", role: "status" }, t.fromYou(g.sent_today)) : el("p", { class: "hint mg-today", role: "status" }),

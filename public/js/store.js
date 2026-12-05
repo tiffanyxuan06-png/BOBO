@@ -175,13 +175,13 @@ export function createStore({
     }
   }
 
-  /** S4 quest Skip: no penalty. */
-  async function skipQuest(id) {
+  /** S4 quest Skip: no penalty. undo: the toast's Undo puts it back to open. */
+  async function skipQuest(id, undo = false) {
     const prev = state.model;
-    if (prev) state.model = { ...prev, quests: prev.quests.map((q) => (q.id === id ? { ...q, status: "skipped" } : q)) };
+    if (prev) state.model = { ...prev, quests: prev.quests.map((q) => (q.id === id ? { ...q, status: undo ? "open" : "skipped" } : q)) };
     emit();
     try {
-      await api.skipQuest(id);
+      await (undo ? api.unskipQuest(id) : api.skipQuest(id));
       await refresh();
       return { ok: true };
     } catch (err) {

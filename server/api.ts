@@ -19,7 +19,7 @@ import {
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 import { getMemorial, listMemorials, revivePet, sendFlowers, welcomeNewPet } from "./memorial";
 import { acceptFriend, declineFriend, friendsView, markNudgeRead, pollNudges, requestFriend, searchUser, sendNudge, syncRev, friendMessages, sendFriendMessage } from "./friends";
-import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest } from "./care";
+import { completeQuest, createLog, createMood, LOG_TYPES, MOODS, skipQuest, unskipQuest } from "./care";
 import { buildMe, dismissDailyPrompt, updateSettings } from "./me";
 import { buildReport } from "./report";
 import { demoFastForward, demoStress, ensureDemoFresh, loadDemoWeek, resetDemo } from "./demo";
@@ -85,7 +85,7 @@ async function signUp(req: Request, ip: string): Promise<Response> {
   const password = String(body.password ?? "");
 
   if (!USERNAME_RE.test(username)) {
-    return fail(400, "Username must be 3–20 lowercase letters, numbers or underscores.", "username");
+    return fail(400, "Use 3–20 letters, numbers or _ (no spaces or symbols).", "username");
   }
   // Demo accounts are made only by seed/demo.ts; nobody can register one first and keep a session in it.
   if (email.length > 254 || !EMAIL_RE.test(email) || email.endsWith("@demo.invalid")) {
@@ -674,12 +674,12 @@ async function readNudge(req: Request, id: number): Promise<Response> {
   return reply(markNudgeRead(user.id, id));
 }
 
-// POST /api/quests/:id/complete · /skip (TRD §5.5). The quest must be the user's own.
-async function questAction(req: Request, id: number, action: "complete" | "skip"): Promise<Response> {
+// POST /api/quests/:id/complete · /skip · /unskip (TRD §5.5; unskip = Undo on the Skip toast). The quest must be the user's own.
+async function questAction(req: Request, id: number, action: "complete" | "skip" | "unskip"): Promise<Response> {
   const user = requireUser(req);
   if (user instanceof Response) return user;
   if (!(await readJson(req))) return fail(400, "Invalid request.");
-  const r = action === "complete" ? completeQuest(user.id, id) : skipQuest(user.id, id);
+  const r = action === "complete" ? completeQuest(user.id, id) : action === "skip" ? skipQuest(user.id, id) : unskipQuest(user.id, id);
   if (!r || r.status === 404) return fail(404, "Quest not found.");
   if (r.status === 409) return fail(409, "hint" in r ? r.hint : "This quest is already done.");
   const { status, ...rest } = r;
@@ -879,8 +879,8 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
   if (reminder && req.method === "PATCH" && !reminder[2]) return reminderPatch(req, reminder[1]);
   const memory = /^\/api\/memories\/(\d{1,12})$/.exec(url.pathname);
   if (memory) return memoryById(req, Number(memory[1]));
-  const quest = /^\/api\/quests\/(\d{1,12})\/(complete|skip)$/.exec(url.pathname);
-  if (quest && req.method === "POST") return questAction(req, Number(quest[1]), quest[2] as "complete" | "skip");
+  const quest = /^\/api\/quests\/(\d{1,12})\/(complete|skip|unskip)$/.exec(url.pathname);
+  if (quest && req.method === "POST") return questAction(req, Number(quest[1]), quest[2] as "complete" | "skip" | "unskip");
 
   switch (`${req.method} ${url.pathname}`) {
     case "GET /api/health":

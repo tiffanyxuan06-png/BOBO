@@ -122,8 +122,8 @@ export function renderReport({ api, store }) {
       el("thead", {}, el("tr", {}, [el("th", { scope: "col" }, text.tableDay), el("th", { scope: "col" }, text.legendHappier), el("th", { scope: "col" }, text.legendHarder)])),
       el("tbody", {}, days.map((d) => el("tr", {}, [
         el("th", { scope: "row" }, dayTitle(d.date)),
-        el("td", {}, d.lighter == null ? text.noCheckin : String(d.lighter)),
-        el("td", {}, d.harder == null ? text.noCheckin : String(d.harder)),
+        el("td", {}, d.lighter == null ? "" : String(d.lighter)), // an empty day stays blank, never "no check-in" (UX review, 5 Dec 2026)
+        el("td", {}, d.harder == null ? "" : String(d.harder)),
       ]))),
     ]);
     return el("section", { class: "card report-week-card", "aria-labelledby": "report-week" }, [

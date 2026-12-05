@@ -28,12 +28,27 @@ const pixelHeart = () => {
 function islandStrip(friends) {
   const pages = [];
   for (let i = 0; i < Math.max(friends.length, 1); i += 2) pages.push(friends.slice(i, i + 2));
+  const t = copy.careCircle;
+  const note = el("div", { class: "card island-note", id: "island-note", hidden: true }, [
+    el("p", { class: "island-note-title" }, t.emptyTitle),
+    el("p", { class: "hint" }, t.emptyText),
+  ]);
+  const empties = [];
+  const toggle = () => {
+    note.hidden = !note.hidden;
+    for (const b of empties) b.setAttribute("aria-expanded", String(!note.hidden));
+  };
   const cards = pages.map((pair, p) => {
     const section = assets.island[p % assets.island.length];
     const slots = section.slots.map((s, k) => {
       const f = pair[k];
       const box = { style: `left:${s.x}%;top:${s.y}%` };
-      if (!f) return el("span", { class: "island-empty", ...box }, [el("span", { class: "island-plus", "aria-hidden": "true" }, copy.careCircle.plus), copy.careCircle.emptyGarden]);
+      if (!f) {
+        const b = el("button", { class: "island-empty", type: "button", "aria-expanded": "false", "aria-controls": "island-note", onclick: toggle, ...box },
+          [el("span", { class: "island-plus", "aria-hidden": "true" }, t.plus), t.emptyGarden]);
+        empties.push(b);
+        return b;
+      }
       const vibe = vibeOf(f.vibe);
       return el("span", { class: "island-friend", ...box }, [
         petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? undefined, colour: f.colour ?? undefined, size: "small" }),
@@ -46,6 +61,7 @@ function islandStrip(friends) {
   return el("div", { class: "island" }, [
     el("div", { class: "island-strip", role: "region", "aria-label": pages.length > 1 ? copy.careCircle.islandSwipe : copy.careCircle.island, tabindex: "0" }, cards),
     pages.length > 1 ? el("p", { class: "island-dots", "aria-hidden": "true" }, [...pages.map(() => el("span", { class: "island-dot" })), copy.careCircle.swipe]) : null,
+    note,
   ]);
 }
 

@@ -1,5 +1,5 @@
 // S7 Reminder card (prompt 4-A; PRD F03; App Flow S7, Journey 3). Opened from the Home banner or the 🔔.
-// Shows every waiting reminder; each has the 4 replies: Done / Not yet / Remind me later ▾ / Chat with BOBO.
+// Shows every waiting reminder; each has the 4 replies: Done / Not yet / Later ▾ / Chat with BOBO (Home has no Chat).
 // The same card also sits in Home's dialogue box under BOBO (Concept F), with the design's shorter labels.
 import { loadStatus } from "./load_status.js";
 import { copy } from "../copy.js";

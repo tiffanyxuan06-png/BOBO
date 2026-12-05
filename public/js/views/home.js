@@ -13,6 +13,7 @@ import { hpBand, pickBanner, questTarget, reviveStars } from "../home_rules.js";
 import { emoteFor, frameAt, growthLevel, MOODS, reactionLength, STRESS_LOOKS } from "../pet.js";
 import { petImage, setEmote } from "./pet_figure.js";
 import { reminderCard } from "./reminder.js";
+import { showUndo, undoBar } from "./log.js";
 import { dropLeadEmoji } from "../reminder_rules.js";
 
 // BOBO's clock: the browser's plus the demo fast-forward offset from /api/me (0 for real accounts).
@@ -109,7 +110,7 @@ export function renderHome(ctx) {
       if (model.quiet) return el("p", { class: "status" }, copy.home.quiet);
       const last = model.last_pet;
       return el("section", { class: "card rests-card", "aria-labelledby": "rests-title" }, [
-        petImage({ emote: 9, name: last.name, colour: last.colour ?? undefined, size: "small", still: true }),
+        petImage({ emote: config.restsEmote, name: last.name, colour: last.colour ?? undefined, size: "small", still: true }),
         el("h2", { id: "rests-title" }, copy.home.rests(last.name)),
         el("div", { class: "actions" }, [
           el("a", { class: "btn primary", href: "/memorial" }, copy.memorial.visit),
@@ -161,9 +162,10 @@ export function renderHome(ctx) {
   // ---------- Header: avatar + greeting · 🔔 · ⌚ ----------
   function drawTop() {
     const model = store.state.model;
-    const pet = model?.pet;
-    namePill.hidden = hpRow.hidden = !pet;
-    if (!pet) return;
+    // The header stays after a death too: avatar, greeting and bell (yj, 5 Dec 2026).
+    const show = !!(model?.pet || model?.last_pet);
+    namePill.hidden = hpRow.hidden = !show;
+    if (!show) return;
     const name = profile?.name ?? ctx.state.user?.username ?? "";
     const letter = profile?.avatar_letter ?? name.charAt(0).toUpperCase();
     const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: model.settings.timezone }).format(petNow(model)));
@@ -192,10 +194,10 @@ export function renderHome(ctx) {
       const date = new Date(`${d.date}T12:00:00Z`);
       const wd = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(date);
       const num = date.getUTCDate();
-      return el("li", { class: `wd${d.date === today ? " is-today" : ""}`, "aria-label": copy.home.dayLabel(wd, num, d.date === today, d.mood) }, [
+      return el("li", { class: `wd${d.date === today ? " is-today" : ""}${d.before_start ? " is-before" : ""}`, "aria-label": copy.home.dayLabel(wd, num, d.date === today, d.mood) }, [
         el("span", { "aria-hidden": "true" }, wd),
         el("b", { "aria-hidden": "true" }, String(num)),
-        d.mood ? moodBlob(d.mood, model, "blob-xs") : el("i", { class: "blob-empty", "aria-hidden": "true" }),
+        d.mood ? moodBlob(d.mood, model, "blob-xs") : d.before_start ? null : el("i", { class: "blob-empty", "aria-hidden": "true" }),
       ]);
     }));
   }
@@ -305,7 +307,8 @@ export function renderHome(ctx) {
         "data-key": "pet",
         "aria-label": copy.home.tapPet(pet.name),
         style: `left:${cx - PET_SIZE / 2}px;top:${bottom - PET_SIZE}px;width:${PET_SIZE}px;height:${PET_SIZE}px`,
-        onclick: () => {
+        onclick: (e) => {
+          if (e?.currentTarget?.dataset.dragged) return; // a drag to the bed already handled it
           petLine = look.line;
           store.tap();
         },
@@ -345,18 +348,23 @@ export function renderHome(ctx) {
     if (e?.currentTarget?.dataset.dragged) return; // a drag already handled it
     const r = await store.log(type);
     if (r?.error) return ctx.toast(r.error);
-    ctx.toast(r?.queued ? copy.home.savedOffline : copy.home.logged[type]);
+    if (r?.queued) return ctx.toast(copy.home.savedOffline);
+    showUndo(ctx, type, r?.logId, r?.hpGiven); // same bar as Quick log: what it gave, and Undo (UX review, 5 Dec)
   }
 
-  // Optional: drag the bowl or the cup onto BOBO. Tapping does exactly the same, so dragging is never needed.
+  // Optional: drag the bowl or the cup onto BOBO, or BOBO onto the bed (yj, 5 Dec 2026). Tapping the bowl, cup
+  // or bed does exactly the same, so dragging is never needed.
   let drag = null;
   function onPointerDown(e) {
-    const t = e.target.closest(".room [data-feed]");
+    const pet = e.target.closest(".room .pet-tap");
+    const t = pet ?? e.target.closest(".room [data-feed]");
     if (!t || e.button > 0) return;
-    const src = root.querySelector(`.room img[data-feed="${t.dataset.feed}"]`);
+    const src = pet ? pet.querySelector("img") : root.querySelector(`.room img[data-feed="${t.dataset.feed}"]`);
     if (!src) return;
+    if (pet) e.preventDefault(); // no native image drag (it cancels the pointer events) and no focus ring left on BOBO
+    endDrag(); // a drag left over from a cancelled gesture never stays on screen
     const r = src.getBoundingClientRect();
-    drag = { t, src, kind: t.dataset.feed, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, ghost: null };
+    drag = { t, src, kind: pet ? "rest" : t.dataset.feed, toBed: !!pet, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, ghost: null };
   }
   function onPointerMove(e) {
     if (!drag) return;
@@ -365,26 +373,35 @@ export function renderHome(ctx) {
       const r = drag.src.getBoundingClientRect();
       drag.ghost = drag.src.cloneNode();
       drag.ghost.className = "px drag-ghost";
+      drag.ghost.setAttribute("draggable", "false");
       drag.ghost.style.cssText = `width:${r.width}px;height:${r.height}px`;
       document.body.append(drag.ghost);
     }
     drag.ghost.style.left = `${e.clientX - drag.dx}px`;
     drag.ghost.style.top = `${e.clientY - drag.dy}px`;
   }
-  function onPointerUp(e) {
-    if (!drag) return;
+  // Always clears the drag and its ghost: on drop, on a cancelled gesture, and when Home closes.
+  function endDrag() {
     const d = drag;
     drag = null;
-    if (!d.ghost) return; // a plain tap: the click handler logs it
-    d.ghost.remove();
+    d?.ghost?.remove();
+    return d;
+  }
+  function onPointerUp(e) {
+    const d = endDrag();
+    if (!d?.ghost) return; // no drag, or a plain tap: the click handler logs it
     d.t.dataset.dragged = "1"; // swallow the click that follows the drag
     setTimeout(() => delete d.t.dataset.dragged, 0);
-    const p = root.querySelector(".pet-tap")?.getBoundingClientRect();
-    if (p && e.clientX > p.left && e.clientX < p.right && e.clientY > p.top && e.clientY < p.bottom) feed(null, d.kind);
+    const p = root.querySelector(d.toBed ? '.room [data-key="bed"]' : ".pet-tap")?.getBoundingClientRect();
+    if (!p || e.clientX < p.left || e.clientX > p.right || e.clientY < p.top || e.clientY > p.bottom) return;
+    if (d.toBed && !store.state.model?.pet?.items?.includes("cozy_bedroom")) return ctx.toast(copy.home.bedLockedToast); // locked: say how to unlock
+    feed(null, d.kind);
   }
   root.addEventListener("pointerdown", onPointerDown);
   document.addEventListener("pointermove", onPointerMove);
   document.addEventListener("pointerup", onPointerUp);
+  document.addEventListener("pointercancel", endDrag);
+  root.addEventListener("dragstart", (e) => e.preventDefault());
 
   // ---------- "Up next" card under the room (a waiting reminder, a banner, or BOBO's line) ----------
   function dialogue(model) {
@@ -486,7 +503,12 @@ export function renderHome(ctx) {
             class: "tile-skip", type: "button", "data-key": `skip-${q.id}`, "aria-label": copy.home.skipLabel(info.title),
             onclick: async () => {
               const r = await store.skipQuest(q.id);
-              if (r.error) ctx.toast(r.error);
+              if (r.error) return ctx.toast(r.error);
+              // A mis-tap can be taken back (UX review, 5 Dec 2026).
+              undoBar(copy.home.skipped(info.title), async () => {
+                const u = await store.skipQuest(q.id, true);
+                if (u.error) ctx.toast(u.error);
+              });
             },
           }, copy.home.skip)
         : null,
@@ -541,6 +563,8 @@ export function renderHome(ctx) {
     window.removeEventListener("resize", onResize);
     document.removeEventListener("pointermove", onPointerMove);
     document.removeEventListener("pointerup", onPointerUp);
+    document.removeEventListener("pointercancel", endDrag);
+    endDrag();
     drag?.ghost?.remove();
     hpSheet?.remove(); // never leave the sheet open over the next screen
     namePill.remove();

@@ -36,7 +36,8 @@ export function tombText(m, tz) {
   return text ? text(m.name, day(m.died_at, tz)) : null;
 }
 
-export const lifeSpan = (m, tz) => `${day(m.born_at, tz)} – ${day(m.died_at, tz)}`;
+// formatRange shortens a shared month and year: "20 – 24 Dec 2027" (yj, 5 Dec 2026)
+export const lifeSpan = (m, tz) => dayFormat(tz).formatRange(new Date(m.born_at), new Date(m.died_at));
 
 /** S21b (App Flow Journey 6 step 5; PRD F14 death screen). */
 export function deathText(name) {

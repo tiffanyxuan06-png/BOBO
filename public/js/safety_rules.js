@@ -37,7 +37,8 @@ export const musicShouldPlay = ({ tapped, on, hidden, safety, muted }) => !!(tap
  * Which track (PRD D21, team 4 Dec 2026): the sad track loops while the memorial garden is open and while BOBO
  * rests after a death (until a new BOBO starts); everywhere else the usual loop. Flowers change nothing.
  */
-export const musicTrack = ({ rests, garden }) => (rests || garden ? "rest" : "main");
+// stork: the new BOBO's arrival and name screen already plays the usual loop (yj, 5 Dec 2026).
+export const musicTrack = ({ rests, garden, stork = false }) => (garden || (rests && !stork) ? "rest" : "main");
 
 // App Flow decision 4.
 export const DELETE_EVERYTHING = {
@@ -60,7 +61,7 @@ export const ABOUT = {
   is: "BOBO is a virtual pet and an AI companion for everyday care, emotional check-ins and little moments of connection.",
   isNot: "BOBO is an AI, not a doctor, therapist, medical device or emergency service, and not a substitute for professional support. In an emergency, call 999.",
   uses: "Built on Santai (Codebase, Knowledge Base, Workflow). Chat replies come from Qwen3-8B, with crisis checks on messages and word checks on replies. Watch data in the demo is labelled demo data.",
-  credits: "Made by the BOBO team for Santai Hackathon #1. Qwen3 is used under the Apache-2.0 licence. Music: \"Flowerbed Fields\" by Zane Little Music (CC0). Stork wing sound: \"Large wings flap\" by AntumDeluge (CC0). Both from OpenGameArt.org.",
+  credits: "Made by the BOBO team for Santai Hackathon #1. Qwen3 is used under the Apache-2.0 licence. Music: \"Cozy Puzzle In-Game 1\" mix by glitchart, with music by MintoDog, FrancisLeeMusic, Trevor Lentz and migfus20 (CC BY-SA 4.0). Stork wing sound: \"Large wings flap\" by AntumDeluge (CC0). Both from OpenGameArt.org.",
 };
 export const ABOUT_LIMITS = [
   "There is no password reset yet. Keep your password somewhere safe.",

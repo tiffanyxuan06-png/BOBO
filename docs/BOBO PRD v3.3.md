@@ -588,7 +588,7 @@ The coloured ring sits behind BOBO; each level also has a word and an icon, so c
 
 **Memorial**
 
-- **[UI · C45]** One **memorial garden** (opened from Friends → Memorial garden) with a headstone marked **R.I.P.** and the chosen BOBO resting on it. **"Who rests on the stone"** lists every passed BOBO (name, dates, days lived, flower count); tapping one puts it on the stone. The owner sees the cause in the tile; friends never do.
+- **[UI · C45]** One **memorial garden** (opened from Friends → Memorial garden) with a headstone marked **R.I.P.** and the chosen BOBO resting on it. **"Who rests on the stone"** lists every passed BOBO (name, dates, days lived, flower count); tapping one puts it on the stone. The owner sees the cause in the tile; friends never do. **[5 Dec 2026, yj]** Under "In memory of {name}", the owner gets a closed **"What {name} needed"** box (a pixel triangle opens it; marked "Only you see this"). It turns the recorded cause into one gentle line in BOBO's voice and one kind look-ahead, e.g. "{name} missed meals with you most that week." / "Your new BOBO will nudge you about meals." No blame, medical or score words (D23). Friends never see it: the server never sends them the cause.
 - **Send a flower to {name}:** each tap grows a pixel flower on the lawn in front of the stone; flowers **stay** across visits; **up to 8 flowers per person per day** (across all tombs), then "8 flowers today. Come back tomorrow". "Left by friends" shows friends' flowers. The memorial share card is dropped.
 - Care Circle friends can visit tombs and send flowers. Friends **never** see the cause of death.
 

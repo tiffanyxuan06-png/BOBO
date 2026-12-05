@@ -1034,7 +1034,8 @@ body.home-screen .topbar h1 {
   background: transparent;
   cursor: pointer;
 }
-.room .hot[data-feed] {
+.room .hot[data-feed],
+.room .pet-tap { /* BOBO can be dragged to the bed on touch screens too (5 Dec 2026) */
   touch-action: none;
 }
 .room .hot:focus-visible {
@@ -2662,7 +2663,7 @@ body.watch-only .watch:not([hidden]) {
   font-weight: 800;
   white-space: nowrap;
 }
-/* Empty garden: 96 × 56 dashed tag. Not a button here (invite links are out of scope). */
+/* Empty garden: 96 × 56 dashed tag. A button that explains the spot (text only); never an invite link. */
 .island-empty {
   width: 27.9%;
   height: 17%;

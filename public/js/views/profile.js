@@ -1,11 +1,12 @@
 // S30 Profile (UI · C46; App Flow §1 "S30"; canvas Profile board): opened from the Home avatar. A peach card with
-// name, @username, Edit and four numbers (day streak, added by yj on 4 Dec 2026, then check-ins, memories,
+// name, @username, Edit and four numbers (days with BOBO, yj 5 Dec 2026, then check-ins, memories,
 // friends); the BOBO card with its level bar; this week's mood faces; the friend code (text only: no link or QR,
 // C44) with Copy and New code; Settings (also the gear in the top bar). Data: GET /api/profile.
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { MOODS } from "../pet.js";
 import { petImage } from "./pet_figure.js";
+import { confirmDialog } from "./settings.js";
 
 const t = copy.profile;
 const moodWord = (id) => MOODS.find((m) => m.id === id)?.label ?? id;
@@ -45,7 +46,7 @@ export function renderProfile(ctx) {
           el("button", { class: "btn chip", type: "button", onclick: openEdit }, t.edit),
         ]),
         el("ul", { class: "stats", "aria-label": t.statsLabel }, [
-          stat(d.stats.streak, t.streak), stat(d.stats.checkins, t.checkins), stat(d.stats.memories, t.memories), stat(d.stats.friends, t.friends),
+          stat(d.stats.days, t.days), stat(d.stats.checkins, t.checkins), stat(d.stats.memories, t.memories), stat(d.stats.friends, t.friends),
         ]),
       ]),
       pet
@@ -95,15 +96,20 @@ export function renderProfile(ctx) {
     }
   }
 
-  async function newCode() {
-    try {
-      const r = await api.newFriendCode();
-      data = { ...data, friend_code: r.friend_code };
-      draw();
-      toast(t.newCodeDone);
-    } catch (err) {
-      toast(err?.status ? err.message : copy.errors.connect);
-    }
+  // Asks first, so the code never changes by accident (yj, 5 Dec 2026). An error shows inside the dialog.
+  function newCode() {
+    confirmDialog({
+      title: t.newCodeTitle,
+      body: el("p", { id: "confirm-body" }, t.newCodeAsk(data.friend_code)),
+      yes: t.newCodeYes,
+      no: t.newCodeNo,
+      onYes: async () => {
+        const r = await api.newFriendCode();
+        data = { ...data, friend_code: r.friend_code };
+        draw();
+        toast(t.newCodeDone);
+      },
+    });
   }
 
   function openEdit() {

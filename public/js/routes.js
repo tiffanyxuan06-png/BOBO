@@ -157,6 +157,7 @@ export const routes = [
     path: "/memorial", // S22 memorial garden (?user= a friend's); UI · C45
     view: "memorial",
     tab: "friends",
+    keepTab: true, // the tab (and Back) of the screen that opened it: Home after a death, Friends from the list (yj, 5 Dec 2026)
     group: "friends",
     back: "/friends",
   },

@@ -278,7 +278,6 @@ export const copy = {
     picnicLine: "Picnic spot! My favourite place ♡",
     picnicLocked: "Locked: picnic blanket",
     picnicLockedToast: "🔒 Picnic blanket: finish “Eat a meal” to unlock it",
-    logged: { meal: "Meal logged", water: "Water logged", rest: "Rest logged" },
     savedOffline: SAVED_OFFLINE,
     restLeft: (n) => `Rest mode · ${days(n)} left`,
     shield: "BOBO is staying close to you",
@@ -313,6 +312,7 @@ export const copy = {
     questStateLabel: (state) => `, ${state}`,
     skip: "Skip",
     skipLabel: (title) => `Skip ${title} for today`,
+    skipped: (title) => `${title} skipped for today`,
     checkInIcon: "☺ ",
     checkIn: "Check in",
     logIcon: "＋ ",
@@ -350,6 +350,7 @@ export const copy = {
       { type: "water", label: "Water", icon: "💧" },
       { type: "exercise", label: "Exercise", icon: "🏃" },
       { type: "rest", label: "Rest", icon: "🌙" },
+      { type: "sleep", label: "Sleep", icon: "😴" }, // yj, 5 Dec 2026 (the server already takes sleep: +20)
       { type: "study_break", label: "Study break", icon: "📚" },
       { type: "other", label: "Something else", icon: "✏️" },
     ],
@@ -360,8 +361,9 @@ export const copy = {
     when: (m) => (m === 0 ? "Just now" : m < 60 ? `${m} min ago` : `${m / 60} ${m === 60 ? "hour" : "hours"} ago`),
     pickFirst: "Pick what you did",
     saveAs: (type) => `Log ${LOG_WORD[type] ?? "it"}${LOG_ENERGY[type] ? ` · +${LOG_ENERGY[type]} energy` : ""}`,
-    // hp: what the server really gave (0 inside the 3-hour window, or for Something else).
-    logged: (type, hp) => `${LOG_DONE[type] ?? "Logged"}${hp ? ` · +${hp} energy` : ""}`,
+    lastNight: "Last night", // yj, 5 Dec 2026
+    // hp: what the server really gave (0 inside the 3-hour window, or for Something else). full: energy at the top.
+    logged: (type, hp, full) => `${LOG_DONE[type] ?? "Logged"}${hp ? ` · +${hp} energy` : full ? " · BOBO is already full 💛" : ""}`,
     undo: "Undo",
     undone: "Taken back",
     questHint: "This one completes your quest.",
@@ -496,8 +498,8 @@ export const copy = {
     detectedTitle: (kind, minutes) => `${kind} · ${minutes} min`,
     noDetected: "Nothing detected right now",
     quickLogHead: "Quick Log",
-    logKinds: { meal: "Meal", water: "Water", rest: "Rest", exercise: "Move" },
-    waterLine: (n, goal) => (goal ? `Water ${n}/${goal}` : `Water ${n} today`),
+    waterLine: (n, goal) => (goal ? `Water ${n} · goal ${goal}${n >= goal ? " ✓" : ""}` : `Water ${n} today`), // yj, 5 Dec 2026
+    waterExtra: (n) => `+${n}`, // glasses over the goal, beside the full drops
     kcalEst: (kcal) => `≈ ${kcal} kcal`,
     sleepLine: (text) => `Sleep ${text}`,
     hm: (minutes) => `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`,
@@ -714,6 +716,8 @@ export const copy = {
     banner: "✨ Your Week with BOBO is ready ›",
     recapLine: (range, memories) => `${range} · ${memories}`,
     recapLabel: (range) => `Play your week with BOBO, ${range}`,
+    playWeek: "Play my week",
+    makeCards: "Make share cards", // Life Replay (yj, 5 Dec 2026)
     search: "Search your memories",
     searchPlaceholder: "Search…",
     askBobo: "Ask BOBO",
@@ -761,6 +765,7 @@ export const copy = {
     stat: (label, hidden) => `${label}: ${hidden ? "hidden" : "shown"}`,
     format: "Card format",
     formats: { story: "Story", square: "Square" },
+    cardLabel: "LIFE REPLAY", // the chip at the top of each card
     share: "Share",
     download: "Download",
     filename: (week, slide) => `my-bobo-week-${week}-${slide}.png`,
@@ -813,6 +818,9 @@ export const copy = {
     talkSent: "Sent. They'll see you'd like to talk.", // was missing: the toast showed nothing (4 Dec)
     plus: "+",
     emptyGarden: "Empty garden",
+    // Tapping an empty garden explains it (yj, 5 Dec 2026). Text only: "+ Add" at the top already adds a friend.
+    emptyTitle: "A friend's BOBO will live here",
+    emptyText: "Tap “+ Add” at the top to invite someone who checks on you.",
     island: "Your Care Circle island",
     islandSwipe: "Your Care Circle island. Swipe for more gardens",
     swipe: "Swipe for more gardens",
@@ -874,13 +882,23 @@ export const copy = {
     lifeLine: (span, days, flowers) => [span, `${days} ${days === 1 ? "day" : "days"}`, flowers == null ? null : `${flowers} ${flowers === 1 ? "flower" : "flowers"}`].filter(Boolean).join(" · "),
     lawnLabel: (name, n) => `${name}'s lawn with ${n} ${n === 1 ? "flower" : "flowers"}`,
     flowerIcon: FLOWER,
-    privacyNote: "Only friends you choose can visit. The cause is never shown.",
+    privacyNote: "Only friends you choose can visit. Friends never see the cause.",
+    // "What BOBO needed" (yj, 5 Dec 2026): the owner's own gentle reminder, from the tomb's cause. No blame (PRD D23).
+    needed: (name) => `What ${name} needed`,
+    onlyYou: "Only you see this",
+    neededLines: {
+      hunger: (name) => [`${name} missed meals with you most that week.`, "Your new BOBO will nudge you about meals."],
+      exhaustion: (name) => [`${name} didn't get much rest with you that week.`, "Your new BOBO will remind you to rest."],
+      loneliness: (name) => [`Things felt quiet for a while. ${name} missed checking in with you.`, "Your new BOBO will say hi each day."],
+    },
     sendTo: (name) => `Send a flower to ${name}`,
     leftToday: (n) => `${n} ${n === 1 ? "flower" : "flowers"} left to send today`,
     limitReached: "8 flowers today. Come back tomorrow",
     whoRests: "Who rests on the stone",
+    // Under the stone chooser: which BOBO is on the stone and its life (yj, 5 Dec 2026)
+    stoneLine: (name, span, days) => `On the stone: ${name} · Lived ${span} (${days} ${days === 1 ? "day" : "days"})`,
     leftBy: "Left by friends",
-    stayNote: "Flowers stay in the garden. No messages, no pressure.",
+    stayNote: "Friends' flowers stay here for good. No need to reply.", // yj, 5 Dec 2026
     // Canvas Memorial board (UI · C45)
     sceneLabel: (name, n) => `A quiet garden with a headstone marked R.I.P. under cherry trees. ${name} rests on the stone; ${n} ${n === 1 ? "flower" : "flowers"} on the lawn.`,
     restingAlt: (name) => `${name} resting`,
@@ -890,6 +908,8 @@ export const copy = {
     more: (n) => `+${n}`,
     noneYet: "No flowers from friends yet.",
     flowerCount: (n) => `${n} ${n === 1 ? "flower" : "flowers"}`,
+    // A tile under "Who rests on the stone": days since this BOBO passed (yj, 5 Dec 2026).
+    tileResting: (days) => (days === 0 ? "Resting since today" : `Resting ${days} ${days === 1 ? "day" : "days"}`),
     check: "✓",
     heart: "♥",
   },
@@ -960,7 +980,7 @@ export const copy = {
     hp: (n) => `HP is ${n}%.`,
   },
 
-  // S30 Profile (UI · C46). Day streak added by yj, 4 Dec 2026 (canvas Profile board; overrides the old no-streak rule).
+  // S30 Profile (UI · C46). "Days with BOBO" (yj, 5 Dec 2026) replaces the 4 Dec day streak: it never resets.
   profile: {
     handle: (username, joined) => `@${username} · joined ${joined}`,
     edit: "Edit",
@@ -971,7 +991,7 @@ export const copy = {
     save: "Save",
     cancel: "Cancel",
     statsLabel: "Your numbers",
-    streak: () => "day streak",
+    days: (n) => (n === 1 ? "day with BOBO" : "days with BOBO"),
     checkins: (n) => (n === 1 ? "check-in" : "check-ins"),
     memories: (n) => (n === 1 ? "memory" : "memories"),
     friends: (n) => (n === 1 ? "friend" : "friends"),
@@ -988,8 +1008,13 @@ export const copy = {
     copied: "Friend code copied",
     copyFailed: "Select the code and copy it.",
     codeHint: "Share with someone who checks on you. They'll only see your BOBO and mood weather.",
-    newCode: "Get a new code",
-    newCodeNote: "The old code stops working.", // said before the tap, not only after (4 Dec)
+    // Say what the code is for, when to change it and what happens (yj, 5 Dec 2026). Friends stay: the server only swaps the code.
+    newCode: "Make a new code",
+    newCodeNote: "People use your code to add you as a friend. If someone you don't want has it, make a new one. Your old code won't work anymore, and your friends stay.",
+    newCodeTitle: "Make a new friend code?",
+    newCodeAsk: (code) => `No one can add you with ${code} after this. Your friends stay friends.`,
+    newCodeYes: "Make new code",
+    newCodeNo: "Cancel",
     newCodeDone: "New friend code made. The old one no longer works.",
     settings: "Settings",
   },
@@ -1152,7 +1177,7 @@ export const copy = {
     preview: "Time for some water",
     done: "Done",
     later: "Later",
-    sameWords: "Same two words on your phone, watch and in the app.",
+    sameWords: "Your phone shows every choice. Your watch shows Done and Later.", // yj, option B, 5 Dec 2026
     // S14b
     quietIntro: "BOBO stays quiet while you sleep. Reminders wait until morning.",
     quietTitle: "Quiet hours",

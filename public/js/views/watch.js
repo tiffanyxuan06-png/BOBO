@@ -24,6 +24,8 @@ import { petImage } from "./pet_figure.js";
 export const showWatch = (state) => !!(state.user && state.has_pet);
 
 const t = () => copy.watch;
+// Same words as the phone's Quick log (yj, 5 Dec 2026)
+const logLabel = (type) => copy.log.types.find((x) => x.type === type)?.label ?? type;
 const W = () => config.watch;
 const RISING = new Set(["busy", "high"]);
 const LIVE = new Set(["face", "health", "stress"]);
@@ -318,7 +320,7 @@ export function mountWatch(container, { api, store, toast }) {
     draw();
   }
   async function quickLog(button, type) {
-    const r = await act(button, () => store.log(type), t().logged(t().logKinds[type]));
+    const r = await act(button, () => store.log(type), t().logged(logLabel(type)));
     if (!r || r.error) return;
     clearTimeout(logged?.timer);
     logged = { type, timer: setTimeout(() => { logged = null; draw(); }, W().loggedMs) };
@@ -357,13 +359,16 @@ export function mountWatch(container, { api, store, toast }) {
       head(t().heads.activity, "sparkle"),
       top,
       el("p", { class: "w-sub-head" }, [ico("sparkle", "w-spark"), t().quickLogHead]),
-      el("div", { class: "w-logs", role: "group", "aria-label": t().quickLogHead }, Object.keys(W().logIcons).map((type) => el("button", {
+      el("div", { class: "w-logs", role: "group", "aria-label": t().quickLogHead }, W().logTypes.map((type) => el("button", {
         class: `w-log${logged?.type === type ? " on" : ""}`, type: "button", id: `watch-log-${type}`,
         onclick: (e) => quickLog(e.currentTarget, type),
-      }, [ico(W().logIcons[type]), el("span", {}, t().logKinds[type])]))),
+      }, [ico(config.logIcons[type]), el("span", {}, logLabel(type))]))),
       card([
         el("p", { class: "w-water-line" }, [ico("wDrop", "w-i-sky"), t().waterLine(water.count, water.goal)]),
-        drops.length ? el("p", { class: "w-drops", "aria-hidden": "true" }, drops.map((on) => ico("wDrop", on ? "w-drop-on" : "w-drop"))) : null,
+        drops.length ? el("p", { class: "w-drops", "aria-hidden": "true" }, [
+          ...drops.map((on) => ico("wDrop", on ? "w-drop-on" : "w-drop")),
+          water.count > water.goal ? el("span", { class: "w-drops-extra" }, t().waterExtra(water.count - water.goal)) : null,
+        ]) : null,
       ], "w-water"),
       card([
         el("p", { class: "w-foot-cell" }, [ico("wFire", "w-i-rose"), today.kcal_est != null ? t().kcalEst(today.kcal_est) : "—"]),

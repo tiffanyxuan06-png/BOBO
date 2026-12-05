@@ -85,7 +85,7 @@ describe("where the app goes (App Flow §4; no faint or death shown in quiet hou
 
 describe("S22 / S23 and the memorial card", () => {
   test("life span in the user's time zone", () => {
-    expect(lifeSpan({ born_at: "2026-11-30T04:00:00.000Z", died_at: "2026-12-06T04:00:00.000Z" }, TZ)).toBe("30 Nov 2026 – 6 Dec 2026");
+    expect(lifeSpan({ born_at: "2026-11-30T04:00:00.000Z", died_at: "2026-12-06T04:00:00.000Z" }, TZ)).toBe("30 Nov – 6 Dec 2026");
   });
   test("App Flow wording", () => {
     expect(MEMORIAL_TEXT.empty).toBe("No tombs. Long may BOBO live 💛");
@@ -99,7 +99,7 @@ describe("S22 / S23 and the memorial card", () => {
     const text = JSON.stringify(data).toLowerCase();
     for (const w of ["loneliness", "hunger", "exhaustion", "passed away from", "private win", "revive"]) expect(text).not.toContain(w);
     // Made for this BOBO: its name and colour (drawn resting on the stone), its dates and days, its flowers.
-    expect(data).toEqual({ name: "Kopi", colour: "blue", span: "20 Nov 2026 – 27 Nov 2026", days: 7, flowers: 4 });
+    expect(data).toEqual({ name: "Kopi", colour: "blue", span: "20 – 27 Nov 2026", days: 7, flowers: 4 });
   });
   test("the footer of every card (PRD F11): Meet your own BOBO + intro + a link; no user ids", () => {
     expect(CARD_FOOTER.meet).toBe("Meet your own BOBO");

@@ -3,7 +3,7 @@
 // no API, no store, no storage. Refreshing restarts it from step 1; clear() empties it after sign-up.
 
 /** The tutorial pet is labelled "demo" and is never the user's real BOBO (PRD F15). */
-export const TUTORIAL_PET = { name: "BOBO", label: "demo" };
+export const TUTORIAL_PET = { name: "BOBO", label: "Preview" }; // was "demo": read as "not your real sign-up" (UX review, yj 5 Dec 2026)
 
 // 4 steps, Skip on each (C26): Meet BOBO · How care works · First check-in · Create account.
 // Part 2 (neglect, faint, tomb) is removed; About BOBO explains faint and the Memorial.

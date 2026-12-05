@@ -300,6 +300,17 @@ export function skipQuest(profileId: number, questId: number) {
   });
 }
 
+// Undo a Skip (UX review, 5 Dec 2026): only a skipped quest of today goes back to open.
+export function unskipQuest(profileId: number, questId: number) {
+  return withSettled(profileId, (p, t) => {
+    const quest = ownQuest(p.id, questId);
+    if (!quest) return { status: 404 as const };
+    if (quest.status !== "skipped" || quest.local_date !== localDate(t, p.timezone)) return { status: 409 as const, hint: "This quest can't be brought back now." };
+    db.query("UPDATE quests SET status = 'open' WHERE id = ?").run(quest.id);
+    return { status: 200 as const, ...homeState(p, t) };
+  });
+}
+
 // ---------- Shared views ----------
 
 export function growthView(profileId: number) {

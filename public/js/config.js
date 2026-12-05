@@ -4,7 +4,10 @@ export const config = {
   toastMs: 3000, // App Flow §6
   hugMs: 1600, // the heart on BOBO after a friend's hug
   storkOpeningMs: 9000, // S2 stork opening (Q7 storyboard, STORK_ASSET_SPEC S-2): 9 s, then the last frame holds
-  musicVolume: 0.3,
+  musicVolume: 0.35, // 30–40% (yj, 5 Dec 2026)
+  logIcons: { meal: "wBowl", water: "wDrop", exercise: "logDumbbell", rest: "wBed", sleep: "wMoon", study_break: "logTea", other: "logStar" }, // Quick log pixel icons (assets.icons; yj, 5 Dec 2026)
+  restsEmote: 24, // Home after a death: BOBO sleeping (yj, 5 Dec 2026)
+  recapCalmEmote: 9, // Memories week card with no memories: relieved, calm (yj, 5 Dec 2026)
   // Sound effects (assets.sfx): which tap makes which sound, first match wins. Back / close and pop-ups stay silent.
   sfx: {
     volume: 0.5,
@@ -54,6 +57,8 @@ export const config = {
   hourChart: { height: 90, min: 6 }, // S16 Day: stress through the day, one bar an hour (px)
   recapHoldMs: 300, // S13: a press longer than this is a hold (pause), not a tap
   logWhen: [0, 30, 60, 180], // S6 "When": minutes ago (the server accepts up to 72 h)
+  logLastNightHour: 23, // S6 "When" › Last night: yesterday at this hour, in the user's zone (yj, 5 Dec 2026)
+  hpFull: 100, // the server caps HP here (care.ts); a log at full energy says so instead of "+0"
   recapSlideMs: 5000, // S13: each slide plays this long
   recapEmotes: { week: 16, proud: 20 }, // canvas Recap board: party hat on the first slide, heart eyes on the last
   friendSpots: 8, // S18: Care Circle size
@@ -74,7 +79,7 @@ export const config = {
     hrvBandPct: 15, // Health: today's HRV within ±15% of the 7-day average reads "Within your usual range" (team picture, 4 Dec)
     chart: { w: 120, h: 40, pad: 4 }, // Health: the HRV 7-day line's box (SVG units)
     stars: 3, // every BOBO starts with three revives (PRD F10); the HP card shows this many star slots
-    logIcons: { meal: "wBowl", water: "wDrop", rest: "wBed", exercise: "wShoe" }, // Activity: Quick Log tile icons (assets.icons)
+    logTypes: ["meal", "water", "rest", "exercise"], // Activity: Quick Log tiles; icon and label come from the phone's (config.logIcons, copy.log.types; yj, 5 Dec 2026)
     loggedMs: 1_500, // Activity: how long a Quick Log tile stays highlighted after a tap
     alertVibrate: [120, 60, 120], // one-time reminder pop-up: a small, short buzz (ms on, off, on) where the device can vibrate
     alertBuzzMs: 700, // ...and the watch frame shakes this long (the simulator's buzz)
@@ -108,6 +113,11 @@ export const config = {
     memorialLayout: { pad: 60, sceneH: 520, radius: 36, border: 8, shadow: 10, focusY: 62, petSize: 120, titleGap: 84, lineGap: 58, title: 60, body: 36 },
     memorialPetEmote: 24, // sleeping
     formats: { story: { w: 1080, h: 1920 }, square: { w: 1080, h: 1080 } },
+    // Life Replay card, Sunrise look (yj, 5 Dec 2026): px per format; text is a scale of the line sizes.
+    replay: {
+      story: { top: 110, gap: 50, chip: 40, chipH: 76, chipPad: 32, chipRadius: 18, hero: 600, sunInner: 0.5, sunOuter: 0.7, boxPad: 48, lineGap: 18, text: 1, radius: 32, border: 12 },
+      square: { top: 50, gap: 30, chip: 32, chipH: 60, chipPad: 26, chipRadius: 14, hero: 300, sunInner: 0.5, sunOuter: 0.7, boxPad: 30, lineGap: 12, text: 0.8, radius: 26, border: 10 },
+    },
     // Saved recap picture (S13): the slide on screen at about 3× the phone's size (story 1080 × 1920), then the footer.
     recap: {
       format: "story", pad: 84, gap: 44, cornerGap: 60,

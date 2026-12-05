@@ -488,7 +488,7 @@ describe("watch simulator state (C52)", () => {
     await call("POST", "/api/logs", { type: "water", client_time: local("12:42"), client_id: "w-w2" }, u.cookie);
     const w = (await call("GET", "/api/watch", undefined, u.cookie)).body;
     expect(w.stress).toMatchObject({ level: "steady", value: 48, hrv: 40 });
-    expect(w.logs_today).toMatchObject({ meal: { count: 1, goal: 2 }, water: { count: 2, goal: 2 }, rest: { count: 0, goal: 1 }, exercise: { count: 0 } });
+    expect(w.logs_today).toMatchObject({ meal: { count: 1, goal: 2 }, water: { count: 2, goal: 4 }, rest: { count: 0, goal: 1 }, exercise: { count: 0 } });
     expect(w.clock).toEqual({ h24: true, night_look: true });
   });
 
@@ -586,14 +586,17 @@ describe("devices (C38, simulated)", () => {
   });
 });
 
-describe("profile (C46; day streak added by yj, 4 Dec 2026)", () => {
-  test("profile has stats, pet card, week moods and code, and the day streak", async () => {
+describe("profile (C46; days with BOBO, yj 5 Dec 2026)", () => {
+  test("profile has stats, pet card, week moods and code, and days with BOBO (no streak)", async () => {
     const u = await newUser();
     await call("POST", "/api/moods", { mood: "happy", intensity: 3 }, u.cookie);
     const r = await call("GET", "/api/profile", undefined, u.cookie);
     expect(r.status).toBe(200);
-    expect(r.body).toMatchObject({ username: u.name, stats: { streak: 1, checkins: 1, memories: 0, friends: 0 }, pet: { name: "Kiko", level: 0, revives_left: 3, level_pct: 17 } });
+    expect(r.body).toMatchObject({ username: u.name, stats: { days: 1, checkins: 1, memories: 0, friends: 0 }, pet: { name: "Kiko", level: 0, revives_left: 3, level_pct: 17 } });
+    expect(r.body.stats.streak).toBeUndefined();
     expect(r.body.week_moods).toHaveLength(7);
+    // a new account: the 6 days before it existed are before_start (Home greys them); today has a check-in (yj, 5 Dec 2026)
+    expect(r.body.week_moods.map((d: any) => d.before_start)).toEqual([true, true, true, true, true, true, false]);
   });
 
   test("edit name and avatar letter; bad values are 400", async () => {

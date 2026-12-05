@@ -248,6 +248,21 @@ describe("Memorial and flowers (friends never see the cause)", () => {
     const list = (await call("GET", "/api/memorials", undefined, u.cookie)).body.memorials;
     expect(list.map((m: any) => [m.name, m.flowers])).toEqual([["Two", 0], ["BOBO", 1]]);
   });
+
+  test("days_resting counts whole days since the BOBO passed, by the viewer's clock (yj, 5 Dec 2026)", async () => {
+    const { u, tomb } = await deadPet();
+    expect(tomb.days_resting).toBe(0);
+    at(plus(9 * DAY + 2 * H));
+    expect((await call("GET", "/api/memorials", undefined, u.cookie)).body.memorials[0].days_resting).toBe(5);
+  });
+
+  test("a new death puts the newest tomb on the stone, even after the owner chose an older one (yj, 5 Dec 2026)", async () => {
+    const { u, tomb } = await deadPet();
+    expect((await call("PATCH", "/api/memorials/garden", { featured_id: tomb.id }, u.cookie)).status).toBe(200);
+    await call("POST", "/api/pet/new", { name: "Two" }, u.cookie);
+    at(plus(8 * DAY + 2 * H)); // the second BOBO dies too
+    expect((await call("GET", "/api/memorials/garden", undefined, u.cookie)).body.featured.name).toBe("Two");
+  });
 });
 
 describe("/api/me around faint and death", () => {

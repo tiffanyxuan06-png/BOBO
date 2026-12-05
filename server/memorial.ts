@@ -24,12 +24,22 @@ const canVisit = (viewerId: number, ownerId: number) => viewerId === ownerId || 
 const flowerCount = (memorialId: number) =>
   (db.query<{ n: number }, [number]>("SELECT count(*) AS n FROM flowers WHERE memorial_id = ?").get(memorialId)!).n;
 
+const viewerClock = (viewerId: number) => db.query<{ is_demo: number; clock_offset_ms: number; timezone: string }, [number]>(
+  "SELECT is_demo, clock_offset_ms, timezone FROM profiles WHERE id = ?",
+).get(viewerId)!;
+
 // "Today" for flowers is the SENDER's local day (Backend Schema: flowers.sent_on).
 function senderToday(viewerId: number): string {
-  const p = db.query<{ is_demo: number; clock_offset_ms: number; timezone: string }, [number]>(
-    "SELECT is_demo, clock_offset_ms, timezone FROM profiles WHERE id = ?",
-  ).get(viewerId)!;
+  const p = viewerClock(viewerId);
   return localDate(now(p).getTime(), p.timezone);
+}
+
+// Whole days since this BOBO passed, by the viewer's clock (yj, 5 Dec 2026: the tile shows "Resting N days").
+function daysResting(diedAt: string, viewerId: number): number {
+  const p = viewerClock(viewerId);
+  const today = Date.parse(`${localDate(now(p).getTime(), p.timezone)}T00:00:00Z`);
+  const died = Date.parse(`${localDate(Date.parse(diedAt), p.timezone)}T00:00:00Z`);
+  return Math.max(0, Math.round((today - died) / 86_400_000));
 }
 
 function shape(row: Row, viewerId: number, owner: boolean) {
@@ -39,6 +49,7 @@ function shape(row: Row, viewerId: number, owner: boolean) {
     flowers: flowerCount(row.id),
     sent_today: !!db.query("SELECT 1 FROM flowers WHERE memorial_id = ? AND from_profile_id = ? AND sent_on = ?").get(row.id, viewerId, senderToday(viewerId)),
     days_lived: Math.max(1, Math.round((Date.parse(row.died_at) - Date.parse(row.born_at)) / 86_400_000)),
+    days_resting: daysResting(row.died_at, viewerId),
   };
   return owner ? { ...base, cause: row.cause, best_memory: row.best_memory ?? null } : base;
 }

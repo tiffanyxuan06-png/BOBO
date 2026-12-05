@@ -22,7 +22,7 @@ export function mountMusic({ api, store, state, button }) {
   const ready = !assets.music.placeholder; // no track chosen yet: request nothing
   if (ready) audio.src = assets.music.src;
   const rest = loop("bobo-music-rest"); // the sad track: requested only the first time it is needed
-  const s = { tapped: false, on: true, hidden: document.hidden, safety: false, rests: false, garden: false, muted: false };
+  const s = { tapped: false, on: true, hidden: document.hidden, safety: false, rests: false, garden: false, stork: false, muted: false };
   let track = "main";
 
   function apply() {
@@ -71,8 +71,10 @@ export function mountMusic({ api, store, state, button }) {
   // app.js says which screen is showing: the memorial garden (S22) plays the sad track.
   document.addEventListener("bobo:screen", (e) => {
     const garden = e.detail?.view === "memorial";
-    if (garden !== s.garden) {
+    const stork = e.detail?.view === "stork"; // a new BOBO is arriving: the usual loop, not the sad one
+    if (garden !== s.garden || stork !== s.stork) {
       s.garden = garden;
+      s.stork = stork;
       apply();
     }
   });

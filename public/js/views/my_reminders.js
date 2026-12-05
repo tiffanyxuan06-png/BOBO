@@ -36,9 +36,9 @@ export function myReminders({ api, store, toast }) {
   const full = el("p", { class: "hint my-rem-full", hidden: true });
   const node = el("section", { class: "card my-reminders", "aria-labelledby": "my-rem-title" }, [
     el("div", { class: "sec-row" }, [el("h2", { class: "sec", id: "my-rem-title" }, t.title), addBtn]),
+    empty, // the helper line sits above the fields, not under Save (UX review, 5 Dec 2026)
     form,
     items,
-    empty,
     full,
   ]);
 
@@ -53,6 +53,7 @@ export function myReminders({ api, store, toast }) {
     error.hidden = true;
     form.hidden = false;
     addBtn.setAttribute("aria-expanded", "true");
+    addBtn.hidden = true; // the form has its own Cancel; a second button did nothing visible (UX review, 5 Dec 2026)
     label.focus();
   }
   function close() {
@@ -60,6 +61,7 @@ export function myReminders({ api, store, toast }) {
     label.value = "";
     error.hidden = true;
     addBtn.setAttribute("aria-expanded", "false");
+    addBtn.hidden = false;
     addBtn.focus();
   }
   form.addEventListener("submit", async (e) => {
