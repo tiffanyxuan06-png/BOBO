@@ -6,7 +6,7 @@
 // UI · C32–C34 (3 Dec): Short walk and custom reminders; Later = 30 min by default; Done returns BOBO's reaction;
 // smart: nothing is due while a workout is detected right now or while rest mode is on.
 import { db, writeTx } from "./db";
-import { inQuietHours, iso, localDate, localMinutes, localToUtc, now } from "./clock";
+import { inQuietHours, iso, isRealDay, localDate, localMinutes, localToUtc, now } from "./clock";
 import { createLog, REMINDER_TYPES } from "./care";
 
 type ReminderType = (typeof REMINDER_TYPES)[number];
@@ -275,7 +275,6 @@ const LABEL_MAX = 30; // letters
 const LIMITS = { label_max: LABEL_MAX, days_ahead: MAX_DAYS_AHEAD, max_active: MAX_CUSTOM };
 const HISTORY = 20; // newest past reminders shown under the 🔔
 const DAY = 24 * 60 * MIN;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** End of the local day of `ms` (UTC ms of the next local midnight). */
 function dayEnd(ms: number, timeZone: string): number {
@@ -331,7 +330,7 @@ export function addCustomReminder(profileId: number, body: Record<string, unknow
   if (extra) return { status: 400 as const, error: "That can't be changed here.", field: extra };
   const label = checkLabel(body.label);
   if (!label) return { status: 400 as const, error: `Give it a short name (up to ${LABEL_MAX} letters).`, field: "label" };
-  if (typeof body.date !== "string" || !DATE_RE.test(body.date) || Number.isNaN(Date.parse(`${body.date}T00:00:00Z`))) {
+  if (!isRealDay(body.date)) {
     return { status: 400 as const, error: "Pick a date.", field: "date" };
   }
   if (typeof body.time !== "string" || !HHMM.test(body.time)) return { status: 400 as const, error: "Use a time like 12:30.", field: "time" };

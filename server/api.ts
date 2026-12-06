@@ -31,6 +31,7 @@ import { budgetView, resetBudget } from "./budget";
 import { buildReplay, saveHidden } from "./replay";
 import { DELETE_SCOPES, deleteData, startSafety, type DeleteScope } from "./privacy";
 import { createWatchToken, syncWatch } from "./watch_sync";
+import { isRealDay } from "./clock";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -563,7 +564,7 @@ function getReport(req: Request, url: URL): Response {
   const range = url.searchParams.get("range") ?? "week";
   if (!Object.hasOwn(SPANS, range)) return fail(400, "Choose week or month.", "range");
   const date = url.searchParams.get("date");
-  if (date != null && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)))) return fail(400, "Choose a day.", "date");
+  if (date != null && !isRealDay(date)) return fail(400, "Choose a day.", "date");
   const r = buildReport(user.id, range as ReportRange, date);
   return r ? json(r) : fail(404, "Account not found.");
 }

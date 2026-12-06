@@ -296,6 +296,18 @@ describe("friend chat (4 Dec 2026)", () => {
     expect((await call("GET", "/api/friends", undefined, a.cookie)).body.friends.find((f: any) => f.username === b.name).unread).toBe(0);
     expect((await call("GET", `/api/friends/${a.name}/messages`, undefined, c.cookie)).status).toBe(404); // nobody else reads it
   });
+  test("control characters never reach the database: a leading NUL used to crash (500) (6 Dec bug hunt)", async () => {
+    // SQLite's length() stops at NUL, so "\u0000hi" was 0 long to the CHECK while JS counted 3.
+    const a = await newUser("chat");
+    const b = await newUser("chat");
+    await friends(a, b);
+    const r = await call("POST", `/api/friends/${b.name}/messages`, { text: "\u0000hi" }, a.cookie);
+    expect(r.status).toBe(201);
+    expect(r.body.message.text).toBe("hi");
+    expect((await call("POST", `/api/friends/${b.name}/messages`, { text: "\u0000\u0007" }, a.cookie)).status).toBe(400);
+    const lines = await call("POST", `/api/friends/${b.name}/messages`, { text: "line one\nline two" }, a.cookie);
+    expect(lines.body.message.text).toBe("line one\nline two"); // new lines are kept
+  });
   test("empty or too long → 400; a crisis keyword still sends and returns safety: true", async () => {
     const a = await newUser("chat");
     const b = await newUser("chat");

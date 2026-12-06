@@ -200,7 +200,9 @@ export function sendFriendMessage(viewerId: number, username: string, text: unkn
   const viewer = who(viewerId)!;
   const u = findByUsername(viewer, username);
   if (!u || !isFriend(viewerId, u.id)) return fail(404, "That person isn't in your Care Circle.");
-  const body = typeof text === "string" ? text.trim() : "";
+  // Control characters are dropped (new lines and tabs stay): SQLite's length() stops at NUL, so "\u0000hi" was
+  // 0 long to the CHECK while JS counted 3, and the insert crashed with a 500 (6 Dec bug hunt).
+  const body = typeof text === "string" ? text.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim() : "";
   if (!body) return fail(400, "Write a message first.", "text");
   if (body.length > FRIEND_TEXT_MAX) return fail(400, `Keep it under ${FRIEND_TEXT_MAX} characters.`, "text");
   const t = Date.now();

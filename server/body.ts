@@ -3,7 +3,7 @@
 // Wording rule: "your watch's stress score is high", never "you are stressed". High stress alone never starts
 // safety mode. Missing watch data is a gap (null), never 0 (PRD F01).
 import { db, writeTx } from "./db";
-import { inQuietHours, iso, localDate, localMinutes, now } from "./clock";
+import { inQuietHours, iso, isRealDay, localDate, localMinutes, now } from "./clock";
 import { createMood } from "./care";
 import { watchDay } from "./watch_sync";
 
@@ -14,7 +14,6 @@ const STEPS_WINDOW_MS = 20 * MIN;
 const STEPS_SPIKE = 1000; // ≥ 1000 steps in one 15-min reading (team decision, 30 Nov)
 const FRESH_READING_MS = 15 * MIN;
 const MAX_CHECKS = 3;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export type Profile = {
   id: number; is_demo: number; clock_offset_ms: number; timezone: string; quiet_start: string; quiet_end: string; memory_mode: string;
@@ -122,7 +121,7 @@ export function bodyDay(profileId: number, date: string | null) {
   const t = now(p).getTime();
   const today = localDate(t, p.timezone);
   const day = date ?? today;
-  if (!DATE_RE.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) return { status: 400 as const };
+  if (!isRealDay(day)) return { status: 400 as const };
 
   // Any day of the current week shows that same week; another day shows the 7 days ending there.
   const last = day <= today && day >= addDays(today, -6) ? today : day;

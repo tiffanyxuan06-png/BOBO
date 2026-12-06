@@ -2,7 +2,7 @@
 // Own rows only: every query has `AND profile_id = ?` with the session user's id (Backend Schema §4 rule 2),
 // so a guessed id returns nothing. Delete is a HARD delete: the row is gone from search, Ask BOBO and chat.
 import { db, writeTx } from "./db";
-import { iso, localDate, now } from "./clock";
+import { iso, isRealDay, localDate, now } from "./clock";
 import { MOODS } from "./care";
 
 export const TITLE_MAX = 80;
@@ -102,7 +102,6 @@ export function deleteMemory(profileId: number, id: number): boolean {
   return db.query("DELETE FROM memories WHERE id = ? AND profile_id = ?").run(id, profileId).changes === 1;
 }
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Monday–Sunday (YYYY-MM-DD) of the week that contains `day`. */
 export function weekRange(day: string): [string, string] {
@@ -151,7 +150,7 @@ export function searchMemories(profileId: number, f: { q?: string | null; mood?:
       if (!p) return { ok: false, status: 404, error: "Account not found." };
       day = localDate(now(p).getTime(), p.timezone);
     }
-    if (!DATE_RE.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) return bad("Choose a week.", "week");
+    if (!isRealDay(day)) return bad("Choose a week.", "week");
     const [from, to] = weekRange(day);
     where.push("memory_date BETWEEN ? AND ?");
     args.push(from, to);

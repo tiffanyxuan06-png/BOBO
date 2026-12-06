@@ -88,6 +88,16 @@ export function isTimeZone(timeZone: string): boolean {
 
 export const iso = (ms: number) => new Date(ms).toISOString();
 
+/**
+ * A real calendar day "YYYY-MM-DD". Date.parse alone is not enough: Bun rolls "2026-02-30" over to 2 Mar instead
+ * of NaN, which crashed GET /api/body (6 Dec bug hunt). The day must come back unchanged.
+ */
+export function isRealDay(day: unknown): day is string {
+  if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const t = Date.parse(`${day}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === day;
+}
+
 // ---------- local time → UTC (works for any IANA zone, including ones with daylight saving) ----------
 
 function offsetMs(t: number, timeZone: string): number {

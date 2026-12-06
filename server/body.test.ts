@@ -50,6 +50,20 @@ const high30 = (u: U, endHHMM: string, value = 82, day?: string) => {
 const due = (u: U) => call("GET", "/api/me", undefined, u.cookie).then((r) => r.body.stress_check_due);
 const answer = (u: U, a: string) => call("POST", "/api/stress-check", { answer: a }, u.cookie);
 
+describe("impossible calendar days are a 400, never a crash (6 Dec bug hunt)", () => {
+  // Bun's Date.parse rolls 2026-02-30 over to 2 Mar instead of NaN, so the old check let it through and
+  // bodyDay crashed looking the day up (500). Every date-taking route now asks isRealDay.
+  test("Body day / week / month, report, memories week: 30 Feb, 31 Apr, 29 Feb 2026 → 400; 29 Feb 2028 is fine", async () => {
+    const u = await newUser();
+    for (const bad of ["2026-02-30", "2026-04-31", "2026-02-29"]) {
+      for (const path of [`/api/body?date=${bad}`, `/api/body?range=week&date=${bad}`, `/api/body?range=month&date=${bad}`, `/api/report?date=${bad}`, `/api/memories?week=${bad}`]) {
+        expect([path, (await call("GET", path, undefined, u.cookie)).status]).toEqual([path, 400]);
+      }
+    }
+    expect((await call("GET", "/api/body?date=2028-02-29", undefined, u.cookie)).status).toBe(200);
+  });
+});
+
 describe("GET /api/body?date=", () => {
   test("96 bars (15 min); missing data is a gap (null), never 0; levels in words", async () => {
     const u = await newUser();

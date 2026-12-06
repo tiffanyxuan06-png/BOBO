@@ -4,7 +4,7 @@
 // Every function reads and writes only the signed-in user's rows (CLAUDE.md rule 5). The watch and Apple Health
 // stay a labelled simulator over the demo watch data (PRD D1 / D4 / D14): nothing here talks to a real device.
 import { db, writeTx } from "./db";
-import { iso, localDate, now } from "./clock";
+import { iso, isRealDay, localDate, now } from "./clock";
 import { addDays, dayView, loadProfile as bodyProfile, stressLevel } from "./body";
 import { createLog, growthView, LEVELS, QUESTS } from "./care";
 import { petView, settle } from "./hp";
@@ -14,7 +14,6 @@ import { clearWatchToken, watchLink } from "./watch_sync";
 
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 type Clock = { id: number; is_demo: number; clock_offset_ms: number; timezone: string };
 const clock = (id: number) =>
@@ -81,7 +80,7 @@ export function bodyRange(profileId: number, range: string, date: string | null)
   const t = now(p).getTime();
   const today = localDate(t, p.timezone);
   const end = date ?? today;
-  if (!DATE_RE.test(end) || Number.isNaN(Date.parse(`${end}T00:00:00Z`))) return { status: 400 as const, error: "Choose a day.", field: "date" };
+  if (!isRealDay(end)) return { status: 400 as const, error: "Choose a day.", field: "date" };
   const span = range === "week" ? 7 : 30;
   const connected = devicesOf(profileId).connected;
   const dates = Array.from({ length: span }, (_, i) => addDays(end, i - span + 1));
@@ -390,7 +389,7 @@ export function recap(profileId: number, week: string | null) {
   const t = now(c).getTime();
   const today = localDate(t, c.timezone);
   const end = week ?? today;
-  if (!DATE_RE.test(end) || end > today) return { status: 400 as const, error: "Choose a week that has started.", field: "week" };
+  if (!isRealDay(end) || end > today) return { status: 400 as const, error: "Choose a week that has started.", field: "week" };
   const start = addDays(end, -6);
   const inWeek = (isoText: string) => { const d = localDate(Date.parse(isoText), c.timezone); return d >= start && d <= end; };
   const from = iso(Date.parse(`${start}T00:00:00Z`) - DAY);
