@@ -326,12 +326,16 @@ export function pollNudges(viewerId: number, since: string | null) {
   return { status: 200 as const, nudges, now: iso(t) };
 }
 
-/** Unread talk / hard-day nudges for /api/me (Home banner 4, the 👥 dot, the watch). Hugs show as a toast instead. */
+/**
+ * Unread nudges for /api/me (Home banner 4 and the hugs pill, the Friends letter, the watch). Hugs and Cheer up are
+ * included (6 Dec bug fix): before, a hug only showed as a toast at the moment it arrived, so someone whose app was
+ * closed never learned they'd been hugged. They stay until opened (S20 → Send a hug back / OK marks them read).
+ */
 export function unreadNudges(viewerId: number) {
   return db.query<{ id: number; type: string; from: string; created_at: string }, [number]>(
     `SELECT n.id, n.type, u.username AS "from", n.created_at
        FROM nudges n JOIN users u ON u.id = n.from_profile_id
-      WHERE n.to_profile_id = ? AND n.read_at IS NULL AND n.type IN ('talk', 'hard_day') ORDER BY n.created_at DESC, n.id DESC`,
+      WHERE n.to_profile_id = ? AND n.read_at IS NULL AND n.type IN ('talk', 'hard_day', 'hug', 'cheer') ORDER BY n.created_at DESC, n.id DESC`,
   ).all(viewerId);
 }
 

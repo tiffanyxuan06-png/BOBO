@@ -24,6 +24,8 @@ export const POLL_MS = { visible: 2000, hidden: 30000 }; // TRD §8
 /** S20 / Home banner / watch line for a nudge (PRD F07: "Aina's BOBO could use some company"). */
 export function nudgeLine(n) {
   const from = n.from ?? "A friend";
+  if (n.type === "hug") return hugToast(from); // 6 Dec: a hug used to read "…could use some company"
+  if (n.type === "cheer") return `${from} cheered you on 📣`;
   return n.type === "talk" ? `${from} would like to talk` : `${from}'s BOBO could use some company`;
 }
 

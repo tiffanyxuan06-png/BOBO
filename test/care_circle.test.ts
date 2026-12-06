@@ -13,6 +13,8 @@ describe("wording (PRD F07, App Flow S18–S20)", () => {
   test("friends see only 'could use some company' or 'would like to talk'", () => {
     expect(nudgeLine({ type: "hard_day", from: "aina" })).toBe("aina's BOBO could use some company");
     expect(nudgeLine({ type: "talk", from: "aina" })).toBe("aina would like to talk");
+    expect(nudgeLine({ type: "hug", from: "aina" })).toBe("aina sent you a hug 🤗"); // 6 Dec: not "…could use some company"
+    expect(nudgeLine({ type: "cheer", from: "aina" })).toBe("aina cheered you on 📣");
     expect(hugToast("jason")).toBe("jason sent you a hug 🤗");
   });
   test("the Home banner and the watch use the same lines", () => {

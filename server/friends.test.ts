@@ -225,6 +225,17 @@ describe("GET /api/nudges?since= (polling) and read marks", () => {
     expect((await call("GET", "/api/nudges?since=yesterday", undefined, b.cookie)).status).toBe(400);
   });
 
+  test("a hug sent while the friend's app was closed still reaches them: unread in /api/me until opened (6 Dec)", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await friends(a, b);
+    await call("POST", "/api/nudges", { to: b.name, type: "hug" }, a.cookie); // b isn't polling: no toast
+    const me = (await call("GET", "/api/me", undefined, b.cookie)).body.nudges;
+    expect(me).toEqual([{ id: expect.any(Number), type: "hug", from: a.name, created_at: D0 }]);
+    expect((await call("POST", `/api/nudges/${me[0].id}/read`, {}, b.cookie)).status).toBe(200); // opened on S20
+    expect((await call("GET", "/api/me", undefined, b.cookie)).body.nudges).toEqual([]);
+  });
+
   test("mark read: only the receiver; read nudges leave /api/me", async () => {
     const a = await newUser();
     const b = await newUser();
