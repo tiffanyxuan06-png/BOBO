@@ -644,6 +644,21 @@ describe("your data: export (C53)", () => {
     expect(r.body.account.username).toBe(a.name);
   });
 
+  test("export includes your friend-chat messages (sent by you only) and your Apple Watch day totals (6 Dec)", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    await call("POST", "/api/friends/request", { username: b.name }, a.cookie);
+    const reqId = (await call("GET", "/api/friends", undefined, b.cookie)).body.incoming[0].id;
+    await call("POST", "/api/friends/accept", { id: reqId }, b.cookie);
+    await call("POST", `/api/friends/${b.name}/messages`, { text: "hello from a" }, a.cookie);
+    await call("POST", `/api/friends/${a.name}/messages`, { text: "reply from b" }, b.cookie);
+    db.query("INSERT INTO watch_days (profile_id, day, steps, active_kcal, synced_at) VALUES (?, '2026-11-30', 6400, 310, '2026-11-30T10:00:00.000Z')").run(a.id);
+    const r = (await call("GET", "/api/data/export", undefined, a.cookie)).body;
+    expect(r.friend_messages).toEqual([{ to: b.name, text: "hello from a", created_at: expect.any(String) }]);
+    expect(JSON.stringify(r)).not.toContain("reply from b"); // the friend's words are theirs
+    expect(r.watch_days).toEqual([{ day: "2026-11-30", steps: 6400, active_kcal: 310, exercise_minutes: null, sleep_minutes: null, synced_at: "2026-11-30T10:00:00.000Z" }]);
+  });
+
   test("signed out → 401 on every new route", async () => {
     for (const [m, p] of [["GET", "/api/profile"], ["GET", "/api/watch"], ["GET", "/api/detected"], ["GET", "/api/devices"], ["GET", "/api/recap"], ["GET", "/api/data/export"], ["GET", "/api/memorials/garden"], ["GET", "/api/reminders"]]) {
       expect((await call(m, p)).status).toBe(401);

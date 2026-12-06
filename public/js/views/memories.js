@@ -314,11 +314,13 @@ export function renderMemory({ api, navigate, toast }, params) {
 
   // Confirm in a dialog: copy.memories.keep is first and the default focus; Delete is the second, deliberate tap.
   function confirmDelete(event) {
+    // One confirm at a time: a double tap on Delete opened two, and the second stayed open over Memories (6 Dec).
+    if (document.querySelector("dialog.delete-memory")) return;
     const opener = event.currentTarget;
     const error = el("p", { class: "form-error", role: "alert", hidden: true });
     const keep = el("button", { class: "btn primary", type: "button" }, copy.memories.keep);
     const del = el("button", { class: "btn danger", type: "button" }, copy.memories.remove);
-    const dialog = el("dialog", { class: "sheet", "aria-labelledby": "delete-memory-q" }, [
+    const dialog = el("dialog", { class: "sheet delete-memory", "aria-labelledby": "delete-memory-q" }, [
       el("p", { id: "delete-memory-q" }, copy.memories.deleteConfirm),
       el("div", { class: "actions" }, [keep, del]),
       error,

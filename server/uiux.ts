@@ -455,6 +455,10 @@ export function exportData(profileId: number) {
     reminders: all("SELECT type, enabled, times FROM reminders WHERE profile_id = ?"),
     custom_reminders: all("SELECT label, remind_at, closed_at, outcome FROM custom_reminders WHERE profile_id = ?"),
     body_signals: all("SELECT measured_at, stress, hrv, sleep_block, steps, workout, source FROM body_signals WHERE profile_id = ? ORDER BY measured_at"),
+    // 6 Dec: the newer tables too. Apple Watch day totals, and the friend-chat messages YOU sent (a friend's own
+    // words are theirs, the same line "Delete chat history" draws).
+    watch_days: all("SELECT day, steps, active_kcal, exercise_minutes, sleep_minutes, synced_at FROM watch_days WHERE profile_id = ? ORDER BY day"),
+    friend_messages: all("SELECT u.username AS \"to\", m.text, m.created_at FROM friend_messages m JOIN users u ON u.id = m.to_id WHERE m.from_id = ? ORDER BY m.id"),
     friends: all(
       `SELECT u.username FROM friendships f JOIN users u ON u.id = CASE WHEN f.requester_id = ?1 THEN f.addressee_id ELSE f.requester_id END
         WHERE f.status = 'accepted' AND (f.requester_id = ?1 OR f.addressee_id = ?1)`,
