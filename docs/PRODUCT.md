@@ -42,4 +42,4 @@ Contrast 4.5:1 for text; 44 px touch targets; reduced-motion option (animations 
 
 ## Source documents
 
-`BOBO PRD v3.1.md` (what and why), `BOBO TRD v1.md` (how), `BOBO App Flow v1.md` (every screen and button), `brief/BOBO_Team_Brief_v3.1.html` (wireframes), `BOBO UIUX Brief v1.md` (visual design).
+`BOBO PRD v3.3.md` (what and why; v3.1 is in `archive/`), `BOBO TRD v1.md` (how), `BOBO App Flow v1.md` (every screen and button), `brief/BOBO_Team_Brief_v3.1.html` (wireframes), `BOBO UIUX Brief v1.md` (visual design).

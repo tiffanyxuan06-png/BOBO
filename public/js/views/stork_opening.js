@@ -136,8 +136,17 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   const show = (t, isStill) => { storkFrame(t, parts, isStill); skip.hidden = !parts.end.hidden; };
   const still = document.documentElement.dataset.reducedMotion === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const endAt = config.storkOpeningMs / 1000;
-  // Wait one frame so the stage has its size. No auto-advance: the last frame holds until the person taps.
-  frame = requestAnimationFrame((start) => {
+  // Load every picture the opening swaps to before it starts (6 Dec bug, live site): an <img> keeps showing its old
+  // picture until the new src has downloaded, so on a slow first visit BOBO stayed "peeking from the box" (36) next
+  // to the opened box. Capped at 3 s so a slow network never holds the opening back.
+  const art = assets.stork;
+  const ready = Promise.race([
+    Promise.allSettled([emoteSrc(18), emoteSrc(32), art.box, art.boxOpen, art.heart, art.sparkle, art.stork.down, art.stork.upEmpty, art.stork.downEmpty]
+      .map((src) => (typeof Image === "function" ? Object.assign(new Image(), { src }).decode?.() : undefined))), // no Image in tests
+    new Promise((r) => setTimeout(r, 3000)),
+  ]);
+  // Then wait one frame so the stage has its size. No auto-advance: the last frame holds until the person taps.
+  ready.then(() => { if (!finished) frame = requestAnimationFrame((start) => {
     if (still) return show(endAt, true);
     // Wing flaps as the stork flies in (0.2 s) and away (4.2 s), STORK_ASSET_SPEC S-2. Muted while the Sound chip is
     // off (it starts as Settings › Sound effects); S2 opens from a tap, so the browser allows it.
@@ -160,6 +169,6 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
       if (t < endAt) frame = requestAnimationFrame(tick);
     };
     tick(t0);
-  });
+  }); });
   return { node, stop };
 }
