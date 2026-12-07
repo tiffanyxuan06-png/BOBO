@@ -61,6 +61,19 @@ export function seedDemo(passwords: Record<string, unknown>): void {
   }
 }
 
+/**
+ * Boot-time safety net (7 Dec 2026): on a database with NO demo accounts at all (a fresh live deploy, where nobody ran
+ * this script), make them with random passwords nobody knows, so Demo Login (which needs no password) works at once.
+ * It never runs once any demo account exists, so it can't change passwords set by `bun seed/demo.ts`; running the
+ * script later sets the real (stage) passwords on these same accounts. Returns true when it created them.
+ */
+export function ensureDemoAccounts(): boolean {
+  if (db.query("SELECT 1 FROM profiles WHERE is_demo = 1 LIMIT 1").get()) return false;
+  const random = () => `${crypto.randomUUID()}-${crypto.randomUUID()}`; // never shown or stored in plain text
+  seedDemo(Object.fromEntries(DEMO_SLOTS.map((slot) => [slot, random()])));
+  return true;
+}
+
 if (import.meta.main) {
   const file = join(import.meta.dir, "demo.local.json");
   let passwords: Record<string, unknown>;

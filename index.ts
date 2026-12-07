@@ -2,6 +2,15 @@ import { join, normalize, sep } from "node:path";
 import type { Server } from "bun";
 import { handleApi } from "./server/api";
 import { clientIp } from "./server/auth";
+import { ensureDemoAccounts } from "./seed/demo";
+
+// A fresh deploy has no demo accounts until someone runs `bun seed/demo.ts`; make them so Demo Login works (7 Dec).
+// A problem here is logged, never fatal: the app still starts.
+try {
+  if (ensureDemoAccounts()) console.log("Demo accounts were missing: created Aina, Jason and the stage pair with the demo week.");
+} catch (err) {
+  console.warn("Demo accounts not created:", (err as Error).message);
+}
 
 const publicDir = join(import.meta.dir, "public");
 // BOBO's emote PNGs live in assets/emotes/ (the team's art folder); only that folder is served.

@@ -8,7 +8,7 @@ import { join } from "node:path";
 process.env.DATABASE_URL = join(mkdtempSync(join(tmpdir(), "bobo-auth-test-")), "bobo.db");
 const { db } = await import("./db");
 const { handleApi } = await import("./api");
-const { seedDemo } = await import("../seed/demo");
+const { seedDemo, ensureDemoAccounts } = await import("../seed/demo");
 if (!db.filename.startsWith(tmpdir())) throw new Error("auth.test.ts must run on a temp database");
 
 // ---------- helpers ----------
@@ -215,6 +215,15 @@ describe("session, /api/me and sign-out", () => {
   });
 });
 
+describe("demo accounts on a fresh deploy (ensureDemoAccounts, 7 Dec)", () => {
+  test("a database with no demo accounts gets them, so Demo Login works without running the seed script", async () => {
+    expect((await call("POST", "/api/demo-login", { body: { slot: "jason" } })).status).toBe(404); // "isn't ready yet"
+    expect(ensureDemoAccounts()).toBe(true);
+    expect((await call("POST", "/api/demo-login", { body: { slot: "jason" } })).status).toBe(200);
+    expect(ensureDemoAccounts()).toBe(false); // once any exist it does nothing
+  });
+});
+
 describe("Demo Login and guards", () => {
   beforeAll(() => {
     seedDemo({ aina: "aina-pass-123", jason: "jason-pass-123", stage_aina: "stage-a-pass-1", stage_jason: "stage-j-pass-1" });
@@ -235,6 +244,8 @@ describe("Demo Login and guards", () => {
       expect(r.status).toBe(400);
       expect(r.setCookie).toBeNull();
     }
+    expect((await signIn("stage_aina", "stage-a-pass-1")).status).toBe(200);
+    ensureDemoAccounts(); // a restart after the seed script: the stage password must still work
     expect((await signIn("stage_aina", "stage-a-pass-1")).status).toBe(200);
   });
 
