@@ -229,6 +229,13 @@ describe("demo accounts on a fresh deploy (ensureDemoAccounts, 7 Dec)", () => {
     expect(ensureDemoAccounts()).toBe(true);
     expect((await call("POST", "/api/demo-login", { body: { slot: "aina" } })).status).toBe(200);
   });
+
+  test("Aina has a full Care Circle: Jason and 7 demo friends (QA 7 Dec)", () => {
+    const aina = (db.query("SELECT id FROM profiles WHERE demo_slot = 'aina'").get() as { id: number }).id;
+    const friends = (db.query("SELECT count(*) AS n FROM friendships WHERE status = 'accepted' AND (requester_id = ?1 OR addressee_id = ?1)").get(aina) as { n: number }).n;
+    expect(friends).toBe(8);
+    expect(ensureDemoAccounts()).toBe(false); // nothing left to make
+  });
 });
 
 describe("Demo Login and guards", () => {

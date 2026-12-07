@@ -180,6 +180,16 @@ function ensurePartner(profileId: number, partnerSlot: string | undefined, t: nu
   ).run(Math.min(profileId, partner.id), Math.max(profileId, partner.id), iso(t), iso(t));
 }
 
+/** Demo friends (QA 7 Dec): every demo friend account (email cast_*@demo.invalid, no slot) joins this Care Circle, so Aina and Jason have 8. */
+export function linkCast(profileId: number, t: number): void {
+  const cast = db.query<{ id: number }, []>("SELECT p.id FROM profiles p JOIN users u ON u.id = p.id WHERE p.is_demo = 1 AND p.demo_slot IS NULL AND u.email GLOB 'cast_*@demo.invalid' ORDER BY p.id").all();
+  const link = db.query(
+    `INSERT OR IGNORE INTO friendships (requester_id, addressee_id, status, can_see_vibe, faint_alert, created_at, accepted_at)
+     VALUES (?, ?, 'accepted', 1, 1, ?, ?)`,
+  );
+  for (const { id } of cast) if (id !== profileId) link.run(Math.min(profileId, id), Math.max(profileId, id), iso(t), iso(t));
+}
+
 /** Inside ONE transaction: delete everything the demo account owns, then load its seed ending at `t`. */
 function resetIn(profileId: number, slot: string, seed: Seed, t: number): void {
   const account = seed.accounts[slot.replace(/^stage_/, "")];
@@ -190,6 +200,7 @@ function resetIn(profileId: number, slot: string, seed: Seed, t: number): void {
   insertWatchWeek(profileId, account, t, seed.timezone);
   insertJournal(profileId, account, t, seed.timezone);
   ensurePartner(profileId, seed.partners[slot], t);
+  linkCast(profileId, t);
 }
 
 const demoSlotOf = (profileId: number) =>
