@@ -297,6 +297,9 @@ function render({ focus = false } = {}) {
   const kept = route.keepTab && lastTab ? { tab: lastTab, back: `/${lastTab}` } : {};
   if (!route.keepTab && route.tab) lastTab = route.tab;
   paint({ ...route, tabbar: showTabs, ...kept }, buildView(route, match.params), focus);
+  // The side watch and Demo Controls draw from /api/me, but only some screens load it: opened first on
+  // You, Handbook or Memories they stayed blank. Load it once here unless a screen already started.
+  if (state.user && !store.state.model && !store.state.loading) store.load({ userId: state.user.id });
 }
 
 function paint(screen, content, focus) {

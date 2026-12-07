@@ -258,9 +258,18 @@ async function demoRoute(req: Request, user: PublicUser, action: string): Promis
       break;
     }
     case "fast-forward": {
-      const d = body.days;
-      if (typeof d !== "number" || !Number.isInteger(d) || d < 1 || d > 7) return fail(400, "Choose 1 to 7 days.", "days");
-      demoFastForward(user.id, d);
+      // { days: 1–7 } or { hours: 1–23 } or { to: "quiet_end" } (Skip to morning: past quiet hours, where HP loss waits).
+      const whole = (v: unknown, max: number) => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= max;
+      if (body.to !== undefined) {
+        if (body.to !== "quiet_end") return fail(400, "Unknown jump.", "to");
+        demoFastForward(user.id, "quiet_end");
+      } else if (body.hours !== undefined) {
+        if (!whole(body.hours, 23)) return fail(400, "Choose 1 to 23 hours.", "hours");
+        demoFastForward(user.id, (body.hours as number) * 3600_000);
+      } else {
+        if (!whole(body.days, 7)) return fail(400, "Choose 1 to 7 days.", "days");
+        demoFastForward(user.id, (body.days as number) * 86400_000);
+      }
       break;
     }
     default:

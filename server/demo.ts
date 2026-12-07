@@ -12,7 +12,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { db, writeTx } from "./db";
-import { iso, localDate, localToUtc } from "./clock";
+import { iso, localDate, localToUtc, quietHoursOverAt, type QuietProfile } from "./clock";
 import { COLOURS, LEVELS } from "./care";
 
 const MINUTE = 60_000;
@@ -257,11 +257,19 @@ export function demoStress(profileId: number, value: number): void {
   });
 }
 
-/** Move BOBO's clock forward by whole days; the next settle (buildMe) recalculates HP (TRD §7). */
-export function demoFastForward(profileId: number, days: number): void {
+/**
+ * Move BOBO's clock forward by `ms` (days or hours), or to the end of quiet hours when `ms` is "quiet_end"
+ * (no move outside them); the next settle (buildMe) recalculates HP (TRD §7).
+ */
+export function demoFastForward(profileId: number, ms: number | "quiet_end"): void {
   writeTx(() => {
-    const r = db.query("UPDATE profiles SET clock_offset_ms = clock_offset_ms + ? WHERE id = ? AND is_demo = 1").run(days * DAY, profileId);
-    if (r.changes !== 1) throw new Error("not a demo account");
+    const p = db.query<QuietProfile & { clock_offset_ms: number }, [number]>(
+      "SELECT clock_offset_ms, quiet_start, quiet_end, quiet_days, timezone FROM profiles WHERE id = ? AND is_demo = 1",
+    ).get(profileId);
+    if (!p) throw new Error("not a demo account");
+    const t = Date.now() + p.clock_offset_ms;
+    const by = ms === "quiet_end" ? quietHoursOverAt(t, p) - t : ms;
+    db.query("UPDATE profiles SET clock_offset_ms = clock_offset_ms + ? WHERE id = ?").run(by, profileId);
   });
 }
 

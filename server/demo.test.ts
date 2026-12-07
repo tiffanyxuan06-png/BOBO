@@ -344,6 +344,40 @@ describe("fast-forward 3 days from 100% → fainted", () => {
     expect(banner!.detail).toBe("24 h 0 min left");
   });
 
+  test("+N hours moves BOBO's clock by whole hours (1–23)", async () => {
+    at(NOON);
+    resetDemo(idOf("jason"));
+    const cookie = await demoCookie("jason");
+    const me = (await call("POST", "/api/demo/fast-forward", { hours: 6 }, cookie)).body;
+    expect(Date.parse(me.now)).toBe(Date.parse(NOON) + 6 * H);
+    for (const hours of [0, 24, 1.5, "2", -1]) {
+      expect((await call("POST", "/api/demo/fast-forward", { hours }, cookie)).status).toBe(400);
+    }
+  });
+
+  test("at night +1 day lands in quiet hours, so the loss waits; Skip to morning applies it", async () => {
+    const NIGHT = "2026-12-01T17:30:00.000Z"; // 01:30 MYT
+    at(NIGHT);
+    resetDemo(idOf("jason"));
+    const cookie = await demoCookie("jason");
+    const night = (await call("POST", "/api/demo/fast-forward", { days: 1 }, cookie)).body;
+    expect(night.quiet_now).toBe(true);
+    expect(night.pet.hp).toBe(100);
+    const morning = (await call("POST", "/api/demo/fast-forward", { to: "quiet_end" }, cookie)).body;
+    expect(morning.quiet_now).toBe(false);
+    expect(morning.pet.hp).toBeLessThan(100); // the held loss came off
+    expect(Date.parse(morning.now)).toBe(Date.parse(NIGHT) + DAY + 6.5 * H); // 08:00 MYT the next day
+  });
+
+  test("Skip to morning outside quiet hours leaves the clock where it is", async () => {
+    at(NOON);
+    resetDemo(idOf("jason"));
+    const cookie = await demoCookie("jason");
+    const me = (await call("POST", "/api/demo/fast-forward", { to: "quiet_end" }, cookie)).body;
+    expect(Date.parse(me.now)).toBe(Date.parse(NOON));
+    expect((await call("POST", "/api/demo/fast-forward", { to: "tomorrow" }, cookie)).status).toBe(400);
+  });
+
   test("days must be a whole number 1–7", async () => {
     at(NOON);
     const cookie = await demoCookie("jason");

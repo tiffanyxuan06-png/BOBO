@@ -977,12 +977,22 @@ export const copy = {
     score: (value, word) => `${value} · ${word}`,
     stress: "Watch stress score (demo)",
     stressSet: (text) => `Watch stress set to ${text} (demo)`,
-    clock: "Fast-forward BOBO's clock",
-    forward: [{ days: 1, label: "+1 day" }, { days: 3, label: "+3 days" }],
-    moved: (n, result) => `Moved ${days(n)} ahead (demo). ${result}`,
+    clock: "Move BOBO's clock",
+    // Two per row: hours, days, then Skip to morning (past quiet hours, where HP loss waits) and Reset.
+    forward: [
+      { jump: { hours: 1 }, label: "+1 hour", done: "Moved 1 hour ahead" },
+      { jump: { hours: 6 }, label: "+6 hours", done: "Moved 6 hours ahead" },
+      { jump: { days: 1 }, label: "+1 day", done: "Moved 1 day ahead" },
+      { jump: { days: 3 }, label: "+3 days", done: "Moved 3 days ahead" },
+      { jump: { to: "quiet_end" }, label: "Skip to morning", done: "Skipped to the end of quiet hours" },
+      { reset: true, label: "Reset demo", done: "Demo data reset" },
+    ],
+    notQuiet: "Not quiet hours, so the clock stayed",
+    moved: (done, when, result) => `${done} (demo). Now ${when}. ${result}`,
     fainted: (name) => `${name} fainted.`,
     faintedToast: (name) => `${name} fainted (demo)`,
     hp: (n) => `HP is ${n}%.`,
+    quietHeld: (end) => ` It's quiet hours${end ? ` until ${end}` : ""}: missed-day HP comes off when they end.`,
   },
 
   // S30 Profile (UI · C46). "Days with BOBO" (yj, 5 Dec 2026) replaces the 4 Dec day streak: it never resets.
@@ -1050,7 +1060,8 @@ export const copy = {
     careTitle: "Keeping BOBO well",
     care: [
       "BOBO starts with 100 HP.",
-      "No meal or no sleep logged in a day: −20 HP each. Never more than −40 a day.",
+      "No meal or no sleep logged in a day: −20 HP each. Nothing logged at all: −10. Never more than −40 a day.",
+      "Quiet hours (Settings): BOBO never loses HP then. A missed day comes off when they end.",
       "Meal, sleep or walk +20. Rest, water or check-in +10.",
       "Busy? Rest mode pauses HP loss.",
       "At 0 HP BOBO faints. You have 3 revives.",

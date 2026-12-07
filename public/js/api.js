@@ -48,7 +48,8 @@ export const api = {
 
   // Prompt 2-D. Demo Controls: the server refuses these (403) for real accounts. Each returns /api/me.
   demoStress: (value) => request("POST", "/api/demo/stress", { value }),
-  demoFastForward: (days) => request("POST", "/api/demo/fast-forward", { days }),
+  demoFastForward: (jump) => request("POST", "/api/demo/fast-forward", jump), // { days } | { hours } | { to: "quiet_end" }
+  demoReset: () => request("POST", "/api/demo/reset", {}),
   loadDemoWeek: () => request("POST", "/api/demo/load-week", {}),
 
   // Prompt 3-B. Chat (TRD §6.2): one checked reply per message, no streaming.

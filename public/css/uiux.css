@@ -815,6 +815,7 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
   --color-watch-grass: var(--color-dusk-grass);
   background: linear-gradient(180deg, var(--color-dusk-top), var(--color-dusk-bottom));
 }
+.watch-rests { justify-items: center; text-align: center; } /* BOBO, the line and the ask stay centred */
 .watch-rests p { margin: 0; }
 .watch-rests .watch-rests-ask { align-self: center; width: auto; height: auto; padding: var(--gap-6) var(--space-3); font-weight: 800; line-height: 1.25; text-align: center; white-space: normal; }
 

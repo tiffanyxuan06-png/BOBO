@@ -65,17 +65,25 @@ function stressSlider({ api, store }, fb) {
   return { node, sync };
 }
 
-/** +1 day and +3 days. */
+// BOBO's clock in the account's time zone, e.g. "Tue 8 Dec, 08:00".
+const clockText = (me) =>
+  new Date(me.now).toLocaleString("en-GB", { timeZone: me.settings?.timezone, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+/** Clock jumps (+1 h, +6 h, +1 day, +3 days, Skip to morning) and Reset. Each says BOBO's new time and HP. */
 function fastForwardButtons({ api, store, toast }, fb) {
   const buttons = [];
-  const press = async (b, days) => {
+  const press = async (b, item) => {
     for (const x of buttons) x.disabled = true;
     b.setAttribute("aria-busy", "true");
     try {
-      const me = await api.demoFastForward(days);
+      const wasQuiet = store.state.model?.quiet; // Skip to morning outside quiet hours moves nothing: say so
+      const me = await (item.reset ? api.demoReset() : api.demoFastForward(item.jump));
       store.applyMe(me);
       const fainted = me.pet?.status === "fainted";
-      fb.ok(copy.demoPanel.moved(days, fainted ? copy.demoPanel.fainted(me.pet.name) : me.pet ? copy.demoPanel.hp(me.pet.hp) : ""));
+      // A whole-day jump keeps the time of day, so at night it lands in quiet hours, where HP loss waits (PRD C48).
+      const hp = me.pet ? copy.demoPanel.hp(me.pet.hp) + (me.quiet_now && !item.reset ? copy.demoPanel.quietHeld(me.settings?.quiet_end) : "") : "";
+      const done = item.jump?.to === "quiet_end" && wasQuiet === false ? copy.demoPanel.notQuiet : item.done;
+      fb.ok(copy.demoPanel.moved(done, clockText(me), fainted ? copy.demoPanel.fainted(me.pet.name) : hp));
       if (fainted) toast(copy.demoPanel.faintedToast(me.pet.name));
     } catch (err) {
       fb.fail(err);
@@ -84,9 +92,9 @@ function fastForwardButtons({ api, store, toast }, fb) {
       b.removeAttribute("aria-busy");
     }
   };
-  for (const { days, label } of copy.demoPanel.forward) {
-    const b = el("button", { class: "btn", type: "button" }, label);
-    b.addEventListener("click", () => press(b, days));
+  for (const item of copy.demoPanel.forward) {
+    const b = el("button", { class: "btn", type: "button" }, item.label);
+    b.addEventListener("click", () => press(b, item));
     buttons.push(b);
   }
   return el("div", { class: "field" }, [el("p", { class: "field-label" }, copy.demoPanel.clock), el("div", { class: "actions demo-days" }, buttons)]);
