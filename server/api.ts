@@ -15,6 +15,11 @@ import {
   requireTeamAdmin,
   requireUser,
   type PublicUser,
+  appOrigin,
+  destroyAllSessions,
+  destroyOtherSessions,
+  readCookie,
+  shortCookie,
 } from "./auth";
 import { endRest, nameOrCreatePet, petView, startRest } from "./hp";
 import { getMemorial, listMemorials, revivePet, sendFlowers, welcomeNewPet } from "./memorial";
@@ -32,6 +37,10 @@ import { buildReplay, saveHidden } from "./replay";
 import { DELETE_SCOPES, deleteData, startSafety, type DeleteScope } from "./privacy";
 import { createWatchToken, syncWatch } from "./watch_sync";
 import { isRealDay } from "./clock";
+import {
+  SUPABASE_PASSWORD_MARK, supabaseDeleteUser, supabaseExchangeCode, supabaseGoogleUrl, supabaseOn, supabaseRecover,
+  supabaseSetPassword, supabaseSignIn, supabaseSignUp, supabaseUser,
+} from "./supabase";
 
 // Usernames are saved in lowercase (PRD rule [a-z0-9_]); input is lowercased before this check.
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -78,6 +87,26 @@ function signupLimited(ip: string): boolean {
   return over;
 }
 
+/**
+ * Transaction rule 6: users + profiles (+ the Supabase link) in one transaction, so there is never a user without a
+ * profile. No pet yet: it is created on S2 (B5). Ticking 18+ and PDPA was checked by the caller.
+ */
+function insertAccount(username: string, email: string, passwordHash: string, supabaseId: string | null): PublicUser | null {
+  const now = new Date().toISOString();
+  return writeTx(() => {
+    const row = db
+      .query<PublicUser, [string, string, string, string, string, string]>(
+        `INSERT INTO users (username, email, password_hash, age_confirmed_at, pdpa_consent_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         RETURNING id, username, email`,
+      )
+      .get(username, email, passwordHash, now, now, now);
+    if (row) db.query("INSERT INTO profiles (id) VALUES (?)").run(row.id);
+    if (row && supabaseId) db.query("INSERT INTO supabase_users (user_id, supabase_id, created_at) VALUES (?, ?, ?)").run(row.id, supabaseId, now);
+    return row;
+  });
+}
+
 async function signUp(req: Request, ip: string): Promise<Response> {
   const body = await readJson(req);
   if (!body) return fail(400, "Invalid request.");
@@ -114,24 +143,27 @@ async function signUp(req: Request, ip: string): Promise<Response> {
   }
 
   if (signupLimited(ip)) return fail(429, "Too many new accounts from here. Please try again later.");
-  const passwordHash = await Bun.password.hash(password);
-  const now = new Date().toISOString();
+
+  // Supabase on (TRD §9.1): Supabase keeps the password; SQLite keeps the account, linked by the Supabase user id.
+  let supabaseId: string | null = null;
+  if (supabaseOn()) {
+    const s = await supabaseSignUp(email, password);
+    if (!s.ok) {
+      if (s.reason === "exists") return fail(409, "This email already has an account. Sign in instead?", "email");
+      if (s.reason === "weak") return fail(400, "Please choose a stronger password.", "password");
+      if (s.reason === "bad_email") return fail(400, "Enter a valid email address.", "email");
+      if (s.reason === "unavailable") return fail(503, BUSY);
+      console.error("signup failed: supabase", s.reason); // a reason code only, never user data
+      return fail(500, "Couldn't create your account. Please try again.");
+    }
+    supabaseId = s.id;
+  }
+  const passwordHash = supabaseId ? SUPABASE_PASSWORD_MARK : await Bun.password.hash(password);
   let user: PublicUser | null;
   try {
-    // Transaction rule 6: users + profiles in one transaction, so there is never a user
-    // without a profile. No pet yet: it is created on S2 (B5).
-    user = writeTx(() => {
-      const row = db
-        .query<PublicUser, [string, string, string, string, string, string]>(
-          `INSERT INTO users (username, email, password_hash, age_confirmed_at, pdpa_consent_at, created_at)
-           VALUES (?, ?, ?, ?, ?, ?)
-           RETURNING id, username, email`,
-        )
-        .get(username, email, passwordHash, now, now, now);
-      if (row) db.query("INSERT INTO profiles (id) VALUES (?)").run(row.id);
-      return row;
-    });
+    user = insertAccount(username, email, passwordHash, supabaseId);
   } catch (err) {
+    if (supabaseId) void supabaseDeleteUser(supabaseId); // don't leave a Supabase user with no BOBO account
     if (String((err as { code?: unknown }).code ?? "").startsWith("SQLITE_CONSTRAINT_UNIQUE")) {
       // Lost a race with another sign-up for the same username or email.
       return fail(409, "That username or email is already registered.");
@@ -151,6 +183,7 @@ async function signUp(req: Request, ip: string): Promise<Response> {
 const MAX_FAILED = 5;
 const LOCK_MS = 10 * 60 * 1000;
 const TOO_MANY = "Too many tries. Please wait 10 minutes.";
+const BUSY = "Sign-in is busy right now. Please try again in a minute.";
 const failedByIp = new Map<string, { count: number; since: number }>();
 
 function ipLocked(ip: string, now: number): boolean {
@@ -198,9 +231,9 @@ async function signIn(req: Request, ip: string): Promise<Response> {
 
   const now = Date.now();
   const row = db
-    .query<PublicUser & { password_hash: string; locked_until: string | null }, [string]>(
-      `SELECT u.id, u.username, u.email, u.password_hash, p.locked_until
-         FROM users u LEFT JOIN profiles p ON p.id = u.id
+    .query<PublicUser & { password_hash: string; locked_until: string | null; supabase_id: string | null }, [string]>(
+      `SELECT u.id, u.username, u.email, u.password_hash, p.locked_until, s.supabase_id
+         FROM users u LEFT JOIN profiles p ON p.id = u.id LEFT JOIN supabase_users s ON s.user_id = u.id
         WHERE u.username = ?`,
     )
     .get(username);
@@ -214,13 +247,240 @@ async function signIn(req: Request, ip: string): Promise<Response> {
   recordIpFailure(ip, now);
   if (row) recordUserFailure(row.id, now);
 
-  const valid = await Bun.password.verify(password, row?.password_hash ?? (await getDummyHash()));
+  let valid: boolean;
+  if (row?.supabase_id) {
+    // A Supabase account: Supabase checks the password for the email behind this username (TRD §9.1).
+    const s = supabaseOn() ? await supabaseSignIn(row.email, password) : ({ ok: false, reason: "unavailable" } as const);
+    if (!s.ok && s.reason === "unavailable") {
+      // Not the user's fault: don't count it as a wrong try.
+      undoIpFailure(ip);
+      db.query("UPDATE profiles SET failed_signins = MAX(0, failed_signins - 1) WHERE id = ?").run(row.id);
+      return fail(503, BUSY);
+    }
+    valid = s.ok && s.id === row.supabase_id;
+  } else {
+    // Accounts from before Supabase (and the demo stage copies) keep the local argon2 check.
+    const hash = row?.password_hash?.startsWith("$") ? row.password_hash : await getDummyHash();
+    valid = (await Bun.password.verify(password, hash)) && !!row?.password_hash?.startsWith("$");
+  }
   if (!row || !valid) return fail(401, "Incorrect username or password.");
 
   undoIpFailure(ip);
   db.query("UPDATE profiles SET failed_signins = 0, locked_until = NULL WHERE id = ?").run(row.id);
   const user: PublicUser = { id: row.id, username: row.username, email: row.email };
   return json({ user }, 200, { "Set-Cookie": createSessionCookie(req, user.id) });
+}
+
+// ---------- Forgot / change password and Google sign-in (team decision 7 Dec 2026; TRD §9.1) ----------
+// Supabase does the password and Google work; BOBO keeps its own session. Supabase tokens are used once here
+// and never stored, logged or returned.
+
+const LINK_EXPIRED = "This reset link has expired or was already used. Ask for a new one.";
+const SAME_PASSWORD = "Choose a password that's different from your current one.";
+const WEAK_PASSWORD = "Please choose a stronger password.";
+
+/** The account linked to a Supabase user id, or null. */
+const linkedUser = (supabaseId: string) =>
+  db.query<PublicUser, [string]>(
+    `SELECT u.id, u.username, u.email FROM supabase_users l JOIN users u ON u.id = l.user_id WHERE l.supabase_id = ?`,
+  ).get(supabaseId);
+
+/** A new password from the request, or the error to send (same length rules as sign-up). */
+function newPasswordError(password: string, field: string): Response | null {
+  if (password.length < PASSWORD_MIN) return fail(400, `Password must be at least ${PASSWORD_MIN} characters.`, field);
+  if (password.length > PASSWORD_MAX) return fail(400, `Password must be ${PASSWORD_MAX} characters or fewer.`, field);
+  return null;
+}
+
+// Reset emails per IP per hour: Supabase's free email allowance is small, and nobody should spam an inbox.
+const forgotByIp = new Map<string, number[]>();
+function forgotLimited(ip: string): boolean {
+  const limit = Number(process.env.FORGOT_PER_IP_PER_HOUR || 5);
+  const now = Date.now();
+  const times = (forgotByIp.get(ip) ?? []).filter((t) => now - t < 3600_000);
+  const over = times.length >= limit;
+  if (!over) times.push(now);
+  forgotByIp.set(ip, times);
+  if (forgotByIp.size > 10_000) for (const [k, v] of forgotByIp) if (!v.some((t) => now - t < 3600_000)) forgotByIp.delete(k);
+  return over;
+}
+
+// POST /api/password/forgot { email }: always the same answer, so it never shows whether an email has an account.
+async function forgotPassword(req: Request, ip: string): Promise<Response> {
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const email = String(body.email ?? "").trim().toLowerCase();
+  if (email.length > 254 || !EMAIL_RE.test(email)) return fail(400, "Enter a valid email address.", "email");
+  if (!supabaseOn()) return fail(503, BUSY);
+  if (forgotLimited(ip)) return fail(429, "Too many reset emails from here. Please try again later.");
+  if (!(await supabaseRecover(email, `${appOrigin(req)}/reset-password`))) return fail(503, BUSY);
+  return json({ ok: true });
+}
+
+// POST /api/password/reset { access_token, password }: the token comes from the reset email's link.
+async function resetPassword(req: Request): Promise<Response> {
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const token = typeof body.access_token === "string" ? body.access_token : "";
+  const password = String(body.password ?? "");
+  const bad = newPasswordError(password, "password");
+  if (bad) return bad;
+  if (!token || token.length > 4096) return fail(400, LINK_EXPIRED);
+  if (!supabaseOn()) return fail(503, BUSY);
+
+  const who = await supabaseUser(token);
+  if (!who.ok) return who.reason === "unavailable" ? fail(503, BUSY) : fail(400, LINK_EXPIRED);
+  const user = linkedUser(who.id);
+  if (!user) return fail(400, LINK_EXPIRED);
+  const set = await supabaseSetPassword(token, password);
+  if (!set.ok) {
+    if (set.reason === "same") return fail(400, SAME_PASSWORD, "password");
+    if (set.reason === "weak") return fail(400, WEAK_PASSWORD, "password");
+    return set.reason === "unavailable" ? fail(503, BUSY) : fail(400, LINK_EXPIRED);
+  }
+  // A reset means the old password may be known to someone else: end every session, start a fresh one here.
+  db.query("UPDATE profiles SET failed_signins = 0, locked_until = NULL WHERE id = ?").run(user.id);
+  destroyAllSessions(user.id);
+  return json({ user }, 200, { "Set-Cookie": createSessionCookie(req, user.id) });
+}
+
+// POST /api/password/change { currentPassword, newPassword } (Settings › Data & privacy). Wrong current
+// passwords count toward the same 5 tries / 10 min lock as sign-in.
+async function changePassword(req: Request): Promise<Response> {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const current = String(body.currentPassword ?? "");
+  const next = String(body.newPassword ?? "");
+  if (!current) return fail(400, "Enter your current password.", "currentPassword");
+  const bad = newPasswordError(next, "newPassword");
+  if (bad) return bad;
+
+  const row = db.query<{ password_hash: string; is_demo: number; locked_until: string | null; supabase_id: string | null }, [number]>(
+    `SELECT u.password_hash, p.is_demo, p.locked_until, l.supabase_id
+       FROM users u JOIN profiles p ON p.id = u.id LEFT JOIN supabase_users l ON l.user_id = u.id
+      WHERE u.id = ?`,
+  ).get(user.id);
+  if (!row) return fail(404, "Account not found.");
+  if (row.is_demo === 1) return fail(403, "Demo accounts can't change their password.");
+  const now = Date.now();
+  if (row.locked_until && Date.parse(row.locked_until) > now) return fail(429, TOO_MANY);
+
+  const wrong = () => {
+    recordUserFailure(user.id, now);
+    return fail(401, "That isn't your current password.", "currentPassword");
+  };
+  if (row.supabase_id) {
+    const s = await supabaseSignIn(user.email, current);
+    if (!s.ok && s.reason === "unavailable") return fail(503, BUSY);
+    if (!s.ok || s.id !== row.supabase_id) return wrong();
+    const set = await supabaseSetPassword(s.accessToken, next);
+    if (!set.ok) {
+      if (set.reason === "same") return fail(400, SAME_PASSWORD, "newPassword");
+      if (set.reason === "weak") return fail(400, WEAK_PASSWORD, "newPassword");
+      return fail(503, BUSY);
+    }
+  } else {
+    // Accounts from before Supabase keep their argon2 password here.
+    if (!row.password_hash.startsWith("$") || !(await Bun.password.verify(current, row.password_hash))) return wrong();
+    db.query("UPDATE users SET password_hash = ? WHERE id = ?").run(await Bun.password.hash(next), user.id);
+  }
+  db.query("UPDATE profiles SET failed_signins = 0, locked_until = NULL WHERE id = ?").run(user.id);
+  destroyOtherSessions(req, user.id);
+  return json({ ok: true });
+}
+
+// Google sign-in (PKCE). The verifier stays in an HttpOnly cookie on this browser; only its SHA-256 goes to
+// Supabase, so a code is useless without the browser that started the sign-in.
+const OAUTH_COOKIE = "bobo_oauth";
+const PENDING_COOKIE = "bobo_google_pending";
+const OAUTH_SECONDS = 10 * 60;
+const PENDING_SECONDS = 15 * 60;
+// A first-time Google user still picks a username and ticks 18+ / PDPA. Kept in server memory for 15 minutes
+// (one server process, like the rate limits); a redeploy just means pressing "Continue with Google" again.
+const googlePending = new Map<string, { supabaseId: string; email: string; expires: number }>();
+const randomToken = () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
+
+function redirect(to: string, cookies: string[] = []): Response {
+  const headers = new Headers({ Location: to, "Cache-Control": "no-store" });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(null, { status: 302, headers });
+}
+
+// GET /api/auth/google → Supabase → Google.
+function googleStart(req: Request): Response {
+  if (!supabaseOn()) return redirect("/auth?mode=signin&google=failed");
+  const verifier = randomToken();
+  const challenge = new Bun.CryptoHasher("sha256").update(verifier).digest("base64url");
+  return redirect(supabaseGoogleUrl(`${appOrigin(req)}/api/auth/callback`, challenge), [shortCookie(req, OAUTH_COOKIE, verifier, OAUTH_SECONDS)]);
+}
+
+// GET /api/auth/callback?code=… (Google → Supabase → here).
+async function googleCallback(req: Request, url: URL): Promise<Response> {
+  const clearVerifier = shortCookie(req, OAUTH_COOKIE, "", 0);
+  const failed = (reason = "failed") => redirect(`/auth?mode=signin&google=${reason}`, [clearVerifier]);
+  const code = url.searchParams.get("code") ?? "";
+  const verifier = readCookie(req, OAUTH_COOKIE) ?? "";
+  if (!supabaseOn() || !code || code.length > 2048 || !verifier) {
+    // Which step was missing (no user data): no code usually means Supabase or Google said no (?error=…);
+    // no verifier means the sign-in started in another browser or on another address (e.g. 127.0.0.1 vs localhost).
+    const why = !supabaseOn() ? "supabase off" : !code ? `no code (${url.searchParams.get("error_code") ?? url.searchParams.get("error") ?? "none"})` : !verifier ? "no verifier cookie" : "code too long";
+    // Supabase's own short description of the failure, with anything token-like (long runs of characters) hidden.
+    const said = (url.searchParams.get("error_description") ?? "").replace(/[\w./+=-]{24,}/g, "[hidden]").slice(0, 120);
+    console.error("google sign-in failed:", why.slice(0, 80), said);
+    return failed();
+  }
+
+  const s = await supabaseExchangeCode(code, verifier);
+  if (!s.ok || !s.email) {
+    if (!s.ok && s.reason !== "invalid") console.error("google sign-in failed: supabase", s.reason); // a code only
+    return failed();
+  }
+  const user = linkedUser(s.id);
+  if (user) return redirect("/", [clearVerifier, createSessionCookie(req, user.id)]);
+  // An account made before Supabase (or a demo seed address) owns this email: never take it over by email alone.
+  if (db.query("SELECT 1 FROM users WHERE email = ?").get(s.email)) return failed("email_taken");
+
+  const now = Date.now();
+  for (const [k, v] of googlePending) if (v.expires < now) googlePending.delete(k);
+  const token = randomToken();
+  googlePending.set(token, { supabaseId: s.id, email: s.email, expires: now + PENDING_SECONDS * 1000 });
+  return redirect("/google-finish", [clearVerifier, shortCookie(req, PENDING_COOKIE, token, PENDING_SECONDS)]);
+}
+
+// POST /api/auth/google/finish { username, isAdult, pdpaConsent }: makes the BOBO account for a new Google user.
+async function googleFinish(req: Request): Promise<Response> {
+  const body = await readJson(req);
+  if (!body) return fail(400, "Invalid request.");
+  const token = readCookie(req, PENDING_COOKIE) ?? "";
+  const pending = googlePending.get(token);
+  if (!pending || pending.expires < Date.now()) return fail(400, "Your Google sign-in timed out. Please press Continue with Google again.");
+
+  const username = String(body.username ?? "").trim().toLowerCase();
+  if (!USERNAME_RE.test(username)) return fail(400, "Use 3–20 letters, numbers or _ (no spaces or symbols).", "username");
+  if (body.isAdult !== true) return fail(400, "Please confirm you are 18 or older.", "isAdult");
+  if (body.pdpaConsent !== true) return fail(400, "Please agree to how BOBO uses your data.", "pdpaConsent");
+  if (DEMO_USERNAMES.has(username) || db.query("SELECT 1 FROM users WHERE username = ?").get(username)) {
+    return fail(409, "That username is taken. Try another.", "username");
+  }
+
+  let user: PublicUser | null;
+  try {
+    user = insertAccount(username, pending.email, SUPABASE_PASSWORD_MARK, pending.supabaseId);
+  } catch (err) {
+    if (String((err as { code?: unknown }).code ?? "").startsWith("SQLITE_CONSTRAINT_UNIQUE")) {
+      return fail(409, "That username or email is already registered.");
+    }
+    console.error("google finish failed:", (err as { code?: unknown }).code ?? "unknown error");
+    return fail(500, "Couldn't create your account. Please try again.");
+  }
+  if (!user) return fail(500, "Couldn't create your account. Please try again.");
+  googlePending.delete(token);
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  headers.append("Set-Cookie", shortCookie(req, PENDING_COOKIE, "", 0));
+  headers.append("Set-Cookie", createSessionCookie(req, user.id));
+  return Response.json({ user }, { status: 201, headers });
 }
 
 async function signOut(req: Request): Promise<Response> {
@@ -399,9 +659,14 @@ async function deleteMyData(req: Request, url: URL): Promise<Response> {
   if (!(await readJson(req))) return fail(400, "Invalid request.");
   const scope = url.searchParams.get("scope") as DeleteScope;
   if (!DELETE_SCOPES.includes(scope)) return fail(400, "Choose chats, memories or everything.", "scope");
+  const link = scope === "all"
+    ? db.query<{ supabase_id: string }, [number]>("SELECT supabase_id FROM supabase_users WHERE user_id = ?").get(user.id)
+    : null;
   const r = deleteData(user.id, scope);
   if (!r.ok) return r.reason === "demo" ? fail(403, "Demo accounts reset every night.") : fail(404, "Account not found.");
   if (scope !== "all") return json({ ok: true, deleted: scope });
+  // PDPA: the Supabase user (email + password) goes too. Logged as a code only if it couldn't be removed.
+  if (link && !(await supabaseDeleteUser(link.supabase_id))) console.error("delete-all: supabase user not removed");
   return json({ ok: true, deleted: "all" }, 200, { "Set-Cookie": clearSessionCookie(req) });
 }
 
@@ -918,6 +1183,18 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return signIn(req, ip);
     case "POST /api/signout":
       return signOut(req);
+    case "POST /api/password/forgot":
+      return forgotPassword(req, ip);
+    case "POST /api/password/reset":
+      return resetPassword(req);
+    case "POST /api/password/change":
+      return changePassword(req);
+    case "GET /api/auth/google":
+      return googleStart(req);
+    case "GET /api/auth/callback":
+      return googleCallback(req, url);
+    case "POST /api/auth/google/finish":
+      return googleFinish(req);
     case "POST /api/demo-login":
       return demoLogin(req);
     case "POST /api/pet/name":

@@ -340,16 +340,33 @@ if (est_spend_usd >= AI_KILL_AT_USD) { enabled = false; auto_killed_at = now(); 
 
 ## 9. Accounts, sign-in and consent (F12, F15, T5)
 
-### 9.1 Santai sign-in (used, V3)
+### 9.1 Sign-in: Santai's routes, Supabase checks the password (used, V3; Supabase since 7 Dec 2026)
 
 Santai built it in `server/auth.ts` and `server/api.ts`; we keep it and add to it.
+
+**Supabase Auth (team decision, 7 Dec 2026).** Supabase Auth now checks emails and passwords. Everything else stays as below: the same routes, the same `bobo_session` cookie and `sessions` table, all data in SQLite. Only the server talks to Supabase (`server/supabase.ts`, plain `fetch` to `SUPABASE_URL/auth/v1/…`, 8 s timeout). The browser never sees a Supabase key or token.
+
+- Sign-up: the app's own checks run first, then Supabase `POST /auth/v1/signup` (with `SUPABASE_ANON_KEY`), then `users` + `profiles` + `supabase_users` in one transaction (Backend Schema, 7 Dec addendum). "Confirm email" must be **off** in the Supabase project; otherwise sign-up fails with a 500 and the log code `confirm_email_on`.
+- Sign-in: still **username** + password. The server looks up the email and calls Supabase `POST /auth/v1/token?grant_type=password`. The returned user id must match the stored link. Supabase's tokens are dropped; the app sets its own session.
+- Sign-out: deletes the app's session. Supabase tokens were never kept, so there is nothing else to end.
+- Delete everything: also removes the Supabase user with `SUPABASE_SERVICE_ROLE_KEY` (server only, optional).
+- Errors: Supabase unreachable or rate-limited → 503 "Sign-in is busy right now…", not counted as a wrong try. An email Supabase already has → 409 on the email field.
+- Accounts with no Supabase link (made before 7 Dec, and the demo stage copies) keep the argon2id check below. Demo Login never calls Supabase. Without `SUPABASE_URL` + `SUPABASE_ANON_KEY` (tests, offline dev), new accounts use the argon2id path.
+- **Forgot / change password and Google sign-in (team decision 7 Dec 2026; CLAUDE.md rule 1 changed):**
+  - Forgot: `POST /api/password/forgot { email }` → Supabase `/auth/v1/recover` with `redirect_to = <this site>/reset-password`. Always the same answer, so it never shows who has an account. 5 per IP per hour (`FORGOT_PER_IP_PER_HOUR`).
+  - Reset: the email link lands on `/reset-password#access_token=…`. The page reads the token once, removes it from the address bar, and sends it with the new password to `POST /api/password/reset`. The server checks the token with Supabase (`GET /auth/v1/user`), sets the password (`PUT /auth/v1/user`), ends **every** session of that user and starts a new one.
+  - Change: `POST /api/password/change { currentPassword, newPassword }` (Settings › Data & privacy). Supabase accounts: Supabase checks the current password, then sets the new one. Old local accounts: argon2id here. Wrong current passwords count toward the 5 tries / 10 min lock. Other sessions end; this one stays. Demo accounts: 403.
+  - Google: `GET /api/auth/google` → Supabase `/auth/v1/authorize?provider=google` with **PKCE** (the verifier stays in a 10-minute HttpOnly cookie `bobo_oauth`; only its SHA-256 leaves the server) → `GET /api/auth/callback?code=…` → Supabase `grant_type=pkce`. A linked user is signed in. A new Google user goes to `/google-finish` (username, 18+, PDPA; a 15-minute pending sign-up kept in server memory, cookie `bobo_google_pending`) → `POST /api/auth/google/finish` makes `users` + `profiles` + `supabase_users` in one transaction. An email owned by an old local account is never taken over: back to sign-in with `?google=email_taken`.
+  - The Google button is a full-page link (`target="_top"`): Google refuses to sign in inside a frame, so it doesn't work inside Santai's editor preview, only in the published app.
+
+The rules below still apply to every account:
 
 - Sign-up: username (3–20 letters, numbers, `_`), email, password (8–128 characters), the 18+ tick and PDPA consent. Usernames and emails are unique in any case. **Phase 1 adds:** the `profiles` row in the same transaction, and usernames saved in lowercase so they match the PRD rule `[a-z0-9_]`.
 - Password: `Bun.password.hash` (argon2id). Never logged or returned. Unknown usernames are checked against a dummy hash, so timing doesn't reveal which usernames exist.
 - Session: 32 random bytes in an httpOnly cookie `bobo_session`, 30 days; only the SHA-256 hash is stored in `sessions`. Over HTTPS the cookie is `SameSite=None; Secure; Partitioned` so sign-in works inside Santai's preview frame; cross-site requests are still blocked because every state-changing route requires `application/json`.
 - Errors say "Incorrect username or password", never which one.
 - **Phase 1 adds the sign-in rate limit:** 5 tries / 10 min per username (`profiles.failed_signins`, `profiles.locked_until`) and per IP (server memory, enough for the hackathon) → 429.
-- No email verification, no password reset by email (no email provider). Password reset is out of scope for the hackathon, and this is written in the "known limits" on S24.
+- No email verification. Password reset by email goes through Supabase (above) for accounts made from 7 Dec; older and demo accounts can't reset by email, and this is written in the "known limits" on S24.
 
 ### 9.2 Fallback sign-in
 

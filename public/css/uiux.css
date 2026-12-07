@@ -966,6 +966,14 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
 .auth-checks .field { margin: 0; }
 .auth-switch { margin: 0; text-align: center; font-size: var(--text-13); }
 .auth-switch .link-btn { min-height: var(--tap); text-decoration: underline; }
+/* Google above the form, then a thin "or" line (UI fix, 8 Dec 2026: everything on sign-in fits without scrolling). */
+.auth-google { width: 100%; min-height: var(--tap); }
+.auth-or { display: flex; align-items: center; gap: var(--space-3); margin: 0; color: var(--color-muted); font-size: var(--text-13); }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; border-top: var(--line-1) dashed var(--color-line-dash); }
+/* "Forgot password?" sits on the Password label's row instead of a row of its own. */
+.auth .label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.auth .label-row label { margin-bottom: 0; }
+.auth .label-row .link-btn { min-height: var(--tap); font-size: var(--text-13); text-decoration: underline; }
 
 .stork-name { gap: var(--space-3); }
 .stork-name > .pet { margin-top: var(--space-4); }

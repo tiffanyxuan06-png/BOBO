@@ -45,7 +45,7 @@ BOBO is organised around three pillars plus a trust layer (full specs in [`docs/
 | Server | [Bun](https://bun.com) + TypeScript (`index.ts`, `server/`) |
 | Front end | Plain HTML, CSS and JavaScript in `public/`, with its own router. No framework, no build step |
 | Database | SQLite via `bun:sqlite` (`server/schema.sql`, plus later changes in `server/migrate.ts`) |
-| Sign-in | Username + password (Bun's argon2id hashing), hashed session tokens in an HttpOnly `bobo_session` cookie |
+| Sign-in | Username + password, checked by Supabase Auth on the server (data stays in SQLite); hashed session tokens in an HttpOnly `bobo_session` cookie. Older accounts keep Bun's argon2id check |
 | AI | Qwen3-8B chat model on RunPod Serverless, with a keyword safety net, a risk check and a local check on every reply; keyword retrieval over `knowledge/` (no embeddings) |
 | Tests | `bun test` (built in) |
 
@@ -81,6 +81,12 @@ Without a RunPod key the app still works: chat shows labelled backup replies ins
 | `CHAT_VOICE` | Optional: `on` lets normal chat pick a tone module by rules (never in care or safety mode) |
 | `APP_PUBLIC_URL` | Public link shown on share cards |
 | `TZ_APP` | App time zone (default `Asia/Kuala_Lumpur`) |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Supabase Auth for sign-up and sign-in (server only). Turn **off** "Confirm email" in Supabase (Authentication → Providers → Email). Without them, new accounts use the local argon2id sign-in |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional: lets "Delete everything" also remove the Supabase user. Server only; never share it |
+| `SUPABASE_TIMEOUT_MS` | Optional: how long to wait for Supabase (default 8000) |
+| `FORGOT_PER_IP_PER_HOUR` | Optional: reset emails allowed per IP per hour (default 5) |
+
+Supabase setup for password reset and Google: add your site's address to **Authentication → URL Configuration → Redirect URLs** (for example `http://localhost:3000/**`), and turn on the Google provider with a Google OAuth client. See TRD §9.1.
 
 Never commit `.env`. Secrets stay on the server; nothing in `public/` reads them.
 

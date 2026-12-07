@@ -69,7 +69,10 @@ const SIGN_IN_FORM = `
       <p class="field-error" id="username-error" hidden></p>
     </div>
     <div class="field">
-      <label for="password">${copy.auth.password}</label>
+      <div class="label-row">
+        <label for="password">${copy.auth.password}</label>
+        <a class="link-btn" href="/forgot-password">${copy.auth.forgot}</a>
+      </div>
       <input id="password" name="password" type="password" autocomplete="current-password"
              maxlength="128" aria-describedby="password-error" required />
       <p class="field-error" id="password-error" hidden></p>
@@ -79,6 +82,13 @@ const SIGN_IN_FORM = `
     <button class="btn primary" type="submit" aria-describedby="submit-hint" disabled>${copy.auth.signIn}</button>
   </form>
   <p class="auth-switch">${copy.auth.newHere} <a class="link-btn" href="/tutorial">${copy.welcome.start}</a></p>
+`;
+
+// Google first, so it is seen without scrolling on both screens (UI fix, 8 Dec 2026). A full-page link (_top):
+// Google refuses to sign in inside a frame.
+const GOOGLE_START = `
+  <a class="btn auth-google" href="/api/auth/google" target="_top">${copy.auth.google}</a>
+  <p class="auth-or"><span>${copy.auth.or}</span></p>
 `;
 
 function read(form, isSignUp) {
@@ -98,6 +108,7 @@ export function renderAuth({ api, afterSignIn }) {
   root.innerHTML = `
     <h2 class="h">${isSignUp ? save.title : copy.auth.signInTitle}</h2>
     <p class="muted">${isSignUp ? save.text : copy.auth.signInLine}</p>
+    ${GOOGLE_START}
     ${isSignUp ? SIGN_UP_FORM : SIGN_IN_FORM}
   `;
   if (isSignUp) {
@@ -226,6 +237,10 @@ export function renderAuth({ api, afterSignIn }) {
     event.preventDefault();
     send();
   });
+
+  // Back from Google with a problem (?google=failed | email_taken): say so above the form.
+  const googleError = copy.auth.googleErrors[new URLSearchParams(location.search).get("google")];
+  if (googleError) showFormError(googleError);
 
   refresh();
   return root;

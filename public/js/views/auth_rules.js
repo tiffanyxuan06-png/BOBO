@@ -43,6 +43,12 @@ export function canSubmitSignUp(v) {
 /** Every field has something in it and both boxes are ticked (the values may still be wrong). */
 export const signUpFilled = (v) => !!(v.username.trim() && v.email.trim() && v.password && v.isAdult === true && v.pdpaConsent === true);
 
+/** A plausible email (the server checks again). */
+export const isEmail = (v) => EMAIL_RE.test(String(v ?? "").trim());
+
+/** A new password long enough to send (forgot / change password). */
+export const canSubmitNewPassword = (pw) => String(pw ?? "").length >= PASSWORD_MIN;
+
 export function canSubmitSignIn(v) {
   return !!v.username.trim() && !!v.password;
 }

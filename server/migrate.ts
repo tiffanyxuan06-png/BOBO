@@ -209,8 +209,18 @@ const V7 = `
   CREATE UNIQUE INDEX profiles_watch_token_uq ON profiles (watch_token_hash) WHERE watch_token_hash IS NOT NULL;
 `;
 
+// V8 (7 Dec 2026, team decision): Supabase Auth checks passwords. This links a BOBO account to its Supabase user id.
+// A separate table, so Santai's users columns stay as they are; deleting the account removes the link (CASCADE).
+const V8 = `
+  CREATE TABLE IF NOT EXISTS supabase_users (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    supabase_id TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+  );
+`;
+
 export function migrate(db: Database): void {
-  if (version(db) >= 7) return; // fast path on every normal boot
+  if (version(db) >= 8) return; // fast path on every normal boot
   db.transaction(() => {
     // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
     if (version(db) < 1) {
@@ -242,6 +252,10 @@ export function migrate(db: Database): void {
       if (db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'body_signals'").get()) db.exec(V7_BODY);
       db.exec(V7);
       db.exec("PRAGMA user_version = 7");
+    }
+    if (version(db) < 8) {
+      db.exec(V8);
+      db.exec("PRAGMA user_version = 8");
     }
   }).immediate();
 }

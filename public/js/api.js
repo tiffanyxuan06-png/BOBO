@@ -35,6 +35,11 @@ export const api = {
   signIn: (details) => request("POST", "/api/signin", details),
   signOut: () => request("POST", "/api/signout", {}),
   demoLogin: (slot) => request("POST", "/api/demo-login", { slot }),
+  // Forgot / change password and Google's finish step (team decision 7 Dec 2026). Supabase is only reached by the server.
+  forgotPassword: (email) => request("POST", "/api/password/forgot", { email }),
+  resetPassword: (access_token, password) => request("POST", "/api/password/reset", { access_token, password }),
+  changePassword: (currentPassword, newPassword) => request("POST", "/api/password/change", { currentPassword, newPassword }),
+  googleFinish: (details) => request("POST", "/api/auth/google/finish", details),
 
   // Prompt 2-C screens. Routes from TRD §10; /api/logs, /api/moods, /api/settings and
   // /api/daily-prompt/dismiss are built in prompt 2-B, quest skip in 4-A.

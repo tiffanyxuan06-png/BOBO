@@ -6,6 +6,7 @@ import { assets } from "./assets.js";
 import { findRoute, groups, redirectFor, routes } from "./routes.js";
 import { createStore } from "./store.js";
 import { renderAuth } from "./views/auth.js";
+import { renderForgotPassword, renderGoogleFinish, renderResetPassword } from "./views/password.js";
 import { renderChat } from "./views/chat.js";
 import { renderReplay } from "./views/replay.js";
 import { clearTutorial, renderTutorial } from "./views/tutorial.js";
@@ -332,6 +333,12 @@ function buildView(route, params = {}) {
       return renderDemoLogin(ctx);
     case "auth":
       return renderAuth(ctx);
+    case "forgotPassword":
+      return renderForgotPassword(ctx);
+    case "resetPassword":
+      return renderResetPassword(ctx);
+    case "googleFinish":
+      return renderGoogleFinish(ctx);
     case "stork":
       return renderStork(ctx);
     case "profile":

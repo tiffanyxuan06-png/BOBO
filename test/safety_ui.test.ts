@@ -85,7 +85,7 @@ describe("Delete everything popup (App Flow decision 4)", () => {
 });
 
 describe("S24 About BOBO: known limits", () => {
-  test("no password reset, simulated watch, demo data, English only, backup replies", () => {
+  test("password reset limits, simulated watch, demo data, English only, backup replies", () => {
     const text = ABOUT_LIMITS.join(" ").toLowerCase();
     for (const w of ["password reset", "simulated", "demo data", "english", "backup replies"]) expect({ w, found: text.includes(w) }).toEqual({ w, found: true });
   });

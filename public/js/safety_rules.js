@@ -64,7 +64,7 @@ export const ABOUT = {
   credits: "Made by the BOBO team for Santai Hackathon #1. Qwen3 is used under the Apache-2.0 licence. Music: \"Cozy Puzzle In-Game 1\" mix by glitchart, with music by MintoDog, FrancisLeeMusic, Trevor Lentz and migfus20 (CC BY-SA 4.0). Stork wing sound: \"Large wings flap\" by AntumDeluge (CC0). Both from OpenGameArt.org.",
 };
 export const ABOUT_LIMITS = [
-  "There is no password reset yet. Keep your password somewhere safe.",
+  "Password reset by email and Google sign-in work for accounts made from 7 Dec; older and demo accounts can't use them.",
   "The watch is simulated: there is no live watch sync.",
   "Watch data comes from a labelled demo data week (file import comes later).",
   "BOBO speaks English only for now (a little Malay is understood).",

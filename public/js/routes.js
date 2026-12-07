@@ -34,6 +34,24 @@ export const routes = [
     back: "/welcome",
     view: "auth",
   },
+  {
+    path: "/forgot-password", // forgot password (team decision 7 Dec 2026)
+    access: "public",
+    back: "/auth?mode=signin",
+    view: "forgotPassword",
+  },
+  {
+    path: "/reset-password", // the reset email's link lands here, signed in or not
+    access: "any",
+    tabbar: false,
+    view: "resetPassword",
+  },
+  {
+    path: "/google-finish", // a first-time Google user picks a username and ticks 18+ / PDPA
+    access: "public",
+    back: "/auth?mode=signin",
+    view: "googleFinish",
+  },
 
   // ---------- Onboarding ----------
   {

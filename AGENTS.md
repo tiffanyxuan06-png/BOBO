@@ -24,7 +24,7 @@ If two documents disagree: PRD > Backend Schema (for data) > TRD > App Flow. **N
 
 - Framework / language: **Bun** + TypeScript on the server (`index.ts`, `server/`); **plain HTML / CSS / JavaScript** in `public/` (own router `public/js/routes.js`, helpers `public/js/dom.js`, API calls `public/js/api.js`, screens in `public/js/views/`). **No React, no build step.**
 - Database: **SQLite** via `bun:sqlite` (`server/db.ts`, one connection, `PRAGMA foreign_keys = ON`). File `data/bobo.db` locally, `DATABASE_URL` in deployment (kept across redeploys). No row-level security: every access rule is enforced in the API (Backend Schema v1.1 §4)
-- Sign-in: **Santai's** (`server/auth.ts`, `server/api.ts`): argon2id, hashed session tokens, cookie `bobo_session` (TRD §9.1)
+- Sign-in: **Santai's** routes (`server/auth.ts`, `server/api.ts`), hashed session tokens, cookie `bobo_session`. Since 7 Dec **Supabase Auth checks passwords and runs Google sign-in and password reset** (`server/supabase.ts`, server only; all data stays in SQLite). Old accounts and the demo stage copies keep argon2id (TRD §9.1)
 - Test runner: **`bun test`** (built in); schema check: `node db/schema_test.mjs "docs/BOBO Backend Schema v1.1.md"`
 - Commands: install Bun (https://bun.sh), then run app `bun run dev` (http://localhost:3000), run tests `bun test`, lint: none set up
 - Skills for this stack: also read ECC `bun-runtime`. `postgres-patterns` applies only for general SQL and indexing ideas; SQLite rules come from Backend Schema v1.1
@@ -33,7 +33,7 @@ Follow the existing codebase's framework, folders and conventions. **Do not add 
 
 ## Rules that must never break
 
-1. **Scope is fixed.** Build only what the prompt and the docs say. P1 items only after the Phase 4 gate. Never add Google login, password reset, friend invite links / QR, streak pressure (visible streak counters, penalties, guilt), push notifications, payments. The only login-based reward allowed is the silent 14-day colour unlock (PRD v3.3 C4 / C16).
+1. **Scope is fixed.** Build only what the prompt and the docs say. P1 items only after the Phase 4 gate. Never add friend invite links / QR, streak pressure (visible streak counters, penalties, guilt), push notifications, payments. The only login-based reward allowed is the silent 14-day colour unlock (PRD v3.3 C4 / C16). Google sign-in and password reset / change are allowed, through Supabase on the server only (team decision 7 Dec 2026).
 2. **Check AI text before showing it.** Crisis messages (keyword safety net, or a YES from the risk check) always get safety mode with the help card. A keyword hit's first reply is the fixed script; after that only care-mode AI replies that passed `checkCareReply`, else the fixed comfort line (team decision 3 Dec, pending review). Every AI reply passes the local post-check (`checkReply`), or a fixed reply is shown. Qwen3Guard is not used (team decision 3 Dec 2026). No token streaming (TRD §6).
 3. **US$20 AI budget.** RunPod only; the app's kill switch turns AI off at US$18; no other paid APIs.
 4. **Secrets stay on the server.** Never put keys in code, the browser bundle, logs or docs. Use `.env` (git-ignored); `.env.example` has names only.

@@ -11,7 +11,7 @@ function hashToken(token: string): string {
   return new Bun.CryptoHasher("sha256").update(token).digest("hex");
 }
 
-function readCookie(req: Request, name: string): string | null {
+export function readCookie(req: Request, name: string): string | null {
   const header = req.headers.get("cookie");
   if (!header) return null;
   for (const part of header.split(";")) {
@@ -46,6 +46,32 @@ export function createSessionCookie(req: Request, userId: number): string {
 
 export function clearSessionCookie(req: Request): string {
   return `${COOKIE_NAME}=; ${cookieAttributes(req, 0)}`;
+}
+
+/** A short-lived helper cookie (Google sign-in: PKCE verifier, pending sign-up). HttpOnly like the session. */
+export function shortCookie(req: Request, name: string, value: string, maxAgeSeconds: number): string {
+  return `${name}=${value}; ${cookieAttributes(req, maxAgeSeconds)}`;
+}
+
+/**
+ * This site's own address, for links Supabase sends people back to (reset email, Google). Behind Santai's proxy
+ * the forwarded host and protocol are used. Supabase only follows addresses on its Redirect URLs allow-list.
+ */
+export function appOrigin(req: Request): string {
+  const url = new URL(req.url);
+  const host = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || url.host;
+  return `${isHttps(req) ? "https" : url.protocol.replace(":", "")}://${host}`;
+}
+
+/** Password reset: every session of this user ends. */
+export function destroyAllSessions(userId: number): void {
+  db.query("DELETE FROM sessions WHERE user_id = ?").run(userId);
+}
+
+/** Password change: every other session of this user ends; the one making the change stays. */
+export function destroyOtherSessions(req: Request, userId: number): void {
+  const token = readCookie(req, COOKIE_NAME) ?? "";
+  db.query("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").run(userId, hashToken(token));
 }
 
 export function getSessionUser(req: Request): PublicUser | null {

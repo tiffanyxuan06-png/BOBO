@@ -700,7 +700,7 @@ describe("review fixes (3 Dec)", () => {
   test("the migration is safe to run again (a second process at boot)", async () => {
     const { migrate } = await import("./migrate");
     expect(() => migrate(db)).not.toThrow();
-    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(7); // V6: one-time reminders, V7: real Apple Watch sync (5 Dec)
+    expect((db.query("PRAGMA user_version").get() as any).user_version).toBe(8); // V6: one-time reminders, V7: real Apple Watch sync (5 Dec), V8: Supabase link (7 Dec)
   });
 
   test("V2 drops the accessory columns from a database made before 4 Dec, keeping its rows", async () => {
@@ -719,7 +719,7 @@ describe("review fixes (3 Dec)", () => {
     // V7 rebuilds body_signals with its rows and now accepts 'apple_watch'
     expect((old.query("SELECT count(*) n FROM body_signals").get() as any).n).toBe(1);
     expect(() => old.exec("INSERT INTO body_signals (profile_id, measured_at, source) VALUES (1, '2026-12-05T00:00:00.000Z', 'apple_watch')")).not.toThrow();
-    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(7);
+    expect((old.query("PRAGMA user_version").get() as any).user_version).toBe(8);
   });
 
   test("V6 turns an old daily reminder into a one-time reminder at its next time", async () => {

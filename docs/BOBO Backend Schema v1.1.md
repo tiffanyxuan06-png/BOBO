@@ -32,13 +32,13 @@ Nov 30, 2026 · Source of truth for data. Matches **BOBO PRD v3.1**, **TRD v1** 
 | Step | What happens |
 | --- | --- |
 | **Sign-up method** | Username + email + password, with the **18+** tick and **PDPA consent** (S26). No Google login (B1). Santai's `POST /api/signup` already does this |
-| **Sign-in** | Username + password, `POST /api/signin` (Santai). argon2id; a fake hash check for unknown usernames so timing doesn't reveal accounts. Session = random token in an httpOnly cookie `bobo_session`, only its SHA-256 hash stored, 30 days |
+| **Sign-in** | Username + password, `POST /api/signin`. **Since 7 Dec, Supabase Auth checks the password** for the email behind the username (see the 7 Dec addendum). Accounts with no Supabase link (made before, and the demo stage copies) keep the local argon2id check; a fake hash check for unknown usernames so timing doesn't reveal accounts. Session = random token in an httpOnly cookie `bobo_session`, only its SHA-256 hash stored, 30 days |
 | **After sign-up** | The server creates the **`profiles` row** (`id` = new `users.id`, defaults) **in the same transaction** as the `users` row (Phase 1). **No pet yet**: the pet is created when the user taps **Next** on S2 (stork + name) (B5) |
 | **Each day** | The first visit of the user's day creates that day's 3 `quests` |
 | **Demo Login** | "Enter as Aina / Jason" signs in to a seeded user with `profiles.is_demo = 1`; no password typed. Stage copies are separate users |
-| **Forgot password** | **Not in the hackathon version** (no email provider). Shown as a known limit on About BOBO (S24) (B2) |
+| **Forgot password** | Since 7 Dec: Supabase emails a reset link for accounts linked in `supabase_users` (see the 7 Dec addendum). Older and demo accounts can't reset by email (S24 known limits) |
 | **Sign-out** | Session row deleted (`POST /api/signout`) |
-| **Delete everything** | `DELETE FROM users WHERE id = me` → `profiles`, `sessions` and every owned row cascade away → signed out (B8) |
+| **Delete everything** | `DELETE FROM users WHERE id = me` → `profiles`, `sessions`, `supabase_users` and every owned row cascade away → signed out (B8). The Supabase user is then removed too (needs `SUPABASE_SERVICE_ROLE_KEY`) |
 
 ## 2. Tables
 
@@ -733,3 +733,27 @@ Your own reminders become one-time (PRD E11): added on Home with a date and time
 | + index `custom_reminders_at (profile_id, closed_at, remind_at)` | Listing upcoming and history per user |
 
 Existing rows (daily `time` only) get `remind_at` = their next occurrence in the user's own clock, and their old response and snooze are cleared. `time` stays (the local time shown on the card). Owner-only: every read and write goes through `/api/reminders` with `profile_id` from the session; delete is `WHERE id = ? AND profile_id = ?`. Friends never see these rows. The watch-sync fingerprint (`rev`) includes the count, newest id, newest `closed_at` and newest `snooze_until`, so an answer on one device shows on the other.
+
+## Addendum, 7 Dec 2026: Supabase sign-in (migration v8)
+
+Team decision (7 Dec): **Supabase Auth checks emails and passwords; every BOBO table stays in SQLite.** The app keeps its own `bobo_session` cookie and `sessions` table, so every access rule in §4 is unchanged. Only the server talks to Supabase (keys in `.env`, never in the browser). Supabase's own tokens are read for the user id and then dropped: they are never stored, logged or sent to the browser.
+
+`server/migrate.ts` v8 (`PRAGMA user_version = 8`, same transaction as v1–v7) adds one table. It is a separate table, so Santai's `users` columns stay as they are:
+
+| supabase_users column | Type | Notes |
+| --- | --- | --- |
+| user_id | INTEGER | PK, → users.id, `ON DELETE CASCADE` |
+| supabase_id | TEXT | Unique; the Supabase Auth user id (UUID) |
+| created_at | time | |
+
+| Rule | What happens |
+| --- | --- |
+| Sign-up | The app's checks run first (username, email, password length, 18+, PDPA, demo names, rate limit). Then Supabase creates the auth user, then `users` + `profiles` + `supabase_users` are written in **one transaction**. If that write fails, the new Supabase user is removed |
+| `users.password_hash` | For a Supabase account it holds the marker `!supabase` (the column is NOT NULL). It is never a usable hash, and the password is never stored in SQLite |
+| Sign-in | Username → email (server only) → Supabase password check → the returned id must equal `supabase_users.supabase_id` → normal `bobo_session`. Same limit of 5 tries / 10 min. Supabase unreachable → 503, not counted as a wrong try |
+| Old accounts, demo | No `supabase_users` row → the local argon2id check, as before. Demo Login never calls Supabase |
+| Who can read it | Server only. No route returns `supabase_id` |
+| Delete everything | The link row cascades with the user; the Supabase user is removed with the service key (best effort; if it fails, only a code is logged) |
+| Supabase off | Without `SUPABASE_URL` + `SUPABASE_ANON_KEY` (tests, offline dev), new accounts use the local argon2id sign-in |
+| Password reset / change | No new table. Reset ends every row in `sessions` for that user; change ends all but the current one. Old local accounts change their argon2id `password_hash` |
+| Google sign-in | No new table: a Google user is a normal `users` + `profiles` + `supabase_users` row (username, 18+, PDPA asked on `/google-finish`). The 15-minute pending sign-up is kept in server memory, never in the database. An email already owned by an account with no link is never linked by email |

@@ -9,6 +9,7 @@ import { MEMORY_CHOICES, settingsPatch } from "../home_rules.js";
 import { resetChat } from "./chat.js";
 import { loadStatus } from "./load_status.js";
 import { petImage } from "./pet_figure.js";
+import { changePasswordCard } from "./password.js";
 
 const t = copy.settings;
 
@@ -458,6 +459,7 @@ export function renderSetData(ctx) {
         el("a", { class: "btn", href: "/api/data/export", download: config.exportFile }, t.download),
       ]),
     ]),
+    changePasswordCard({ api, toast, isDemo }),
     card(t.deleteTitle, [
       deletePart("chats"),
       deletePart("memories"),
