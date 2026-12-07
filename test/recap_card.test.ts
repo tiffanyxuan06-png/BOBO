@@ -57,7 +57,12 @@ test("the recap screen shows each slide from the same blocks the saved picture u
       // 7 Dec 2026: share cards moved here from Memories: a Share button beside Pause, on the last slide only
       const share = root.querySelector('.recap-row a.recap-btn[href="/memories/replay"]');
       if (i < SLIDES.length - 1) expect(share).toBeNull();
-      else expect(share.getAttribute("aria-label")).toBe("Make share cards");
+      else {
+        expect(share.getAttribute("aria-label")).toBe("Make share cards");
+        const row = root.querySelector(".recap-row").childNodes; // Pause first, Share on its right
+        expect(row[0]).toBe(root.querySelector(".recap-row button"));
+        expect(row[1]).toBe(share);
+      }
       if (i < SLIDES.length - 1) await root.querySelector(".recap-zone.right").fire("click");
     }
     expect(root.querySelectorAll(".stat b").map((b: any) => b.textContent)).toEqual(["3", "8", "7"]);
