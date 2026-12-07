@@ -308,6 +308,13 @@ export function syncRev(id: number): string {
   return Bun.hash(Object.values(r).join("|")).toString(36);
 }
 
+/**
+ * Per-friend "Mute nudges" (V8, 7 Dec 2026): a muted friend's nudges are still stored (the hug's energy is given and
+ * the sender is never told), but the receiver never sees them: not in the poll, /api/me or the watch.
+ * Use in a query over nudges aliased n.
+ */
+export const NOT_MUTED = `NOT EXISTS (SELECT 1 FROM friend_settings fs WHERE fs.owner_id = n.to_profile_id AND fs.friend_id = n.from_profile_id AND fs.mute_nudges = 1)`;
+
 /** GET /api/nudges?since=: nudges TO me after `since` (my clock), oldest first, and `now` for the next poll. */
 export function pollNudges(viewerId: number, since: string | null) {
   const t = viewerNow(viewerId);
@@ -322,7 +329,7 @@ export function pollNudges(viewerId: number, since: string | null) {
   const nudges = db.query<{ id: number; type: string; from: string; created_at: string; hp_given: number; read_at: string | null }, [number, string, string]>(
     `SELECT n.id, n.type, u.username AS "from", n.created_at, n.hp_given, n.read_at
        FROM nudges n JOIN users u ON u.id = n.from_profile_id
-      WHERE n.to_profile_id = ? AND n.created_at > ? AND n.created_at <= ? ORDER BY n.created_at, n.id`,
+      WHERE n.to_profile_id = ? AND n.created_at > ? AND n.created_at <= ? AND ${NOT_MUTED} ORDER BY n.created_at, n.id`,
   ).all(viewerId, iso(Date.parse(since)), iso(t))
     .map(({ read_at, ...n }) => ({ ...n, read: !!read_at }));
   return { status: 200 as const, nudges, now: iso(t) };
@@ -337,7 +344,7 @@ export function unreadNudges(viewerId: number) {
   return db.query<{ id: number; type: string; from: string; created_at: string }, [number]>(
     `SELECT n.id, n.type, u.username AS "from", n.created_at
        FROM nudges n JOIN users u ON u.id = n.from_profile_id
-      WHERE n.to_profile_id = ? AND n.read_at IS NULL AND n.type IN ('talk', 'hard_day', 'hug', 'cheer') ORDER BY n.created_at DESC, n.id DESC`,
+      WHERE n.to_profile_id = ? AND n.read_at IS NULL AND n.type IN ('talk', 'hard_day', 'hug', 'cheer') AND ${NOT_MUTED} ORDER BY n.created_at DESC, n.id DESC`,
   ).all(viewerId);
 }
 
@@ -365,9 +372,35 @@ export function friendGarden(viewerId: number, username: string) {
   return {
     status: 200 as const,
     username: u.username,
+    settings: settingsFor(viewerId, u.id),
     pet: card.pet_name ? { name: card.pet_name, colour: card.colour, status: card.pet_status } : null,
     vibe: card.vibe,
     last_check_in: card.last_check_in,
     memorials,
   };
+}
+
+// ---------- Per-friend settings (V8; yj, 7 Dec 2026; PRD F07 P1) ----------
+
+function settingsFor(ownerId: number, friendId: number) {
+  const r = db.query<{ mute_nudges: number; hide_vibe: number }, [number, number]>(
+    "SELECT mute_nudges, hide_vibe FROM friend_settings WHERE owner_id = ? AND friend_id = ?",
+  ).get(ownerId, friendId);
+  return { mute_nudges: !!r?.mute_nudges, hide_vibe: !!r?.hide_vibe };
+}
+
+/** PATCH /api/friends/:username/settings { mute_nudges?, hide_vibe? }: my own settings for one accepted friend. */
+export function updateFriendSettings(viewerId: number, username: string, body: Record<string, unknown>) {
+  const viewer = who(viewerId)!;
+  const u = findByUsername(viewer, username);
+  if (!u || !isFriend(viewerId, u.id)) return fail(404, "That person isn't in your Care Circle.");
+  const keys = (["mute_nudges", "hide_vibe"] as const).filter((k) => body[k] !== undefined);
+  if (!keys.length) return fail(400, "Choose a setting.");
+  for (const k of keys) if (typeof body[k] !== "boolean") return fail(400, "Choose on or off.", k);
+  const next = { ...settingsFor(viewerId, u.id), ...Object.fromEntries(keys.map((k) => [k, body[k] as boolean])) };
+  db.query(
+    `INSERT INTO friend_settings (owner_id, friend_id, mute_nudges, hide_vibe) VALUES (?, ?, ?, ?)
+     ON CONFLICT (owner_id, friend_id) DO UPDATE SET mute_nudges = excluded.mute_nudges, hide_vibe = excluded.hide_vibe`,
+  ).run(viewerId, u.id, next.mute_nudges ? 1 : 0, next.hide_vibe ? 1 : 0);
+  return { status: 200 as const, settings: next };
 }

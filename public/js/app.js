@@ -29,6 +29,7 @@ import { deathSeen, faintBannerTo, homeRedirect } from "./memorial_rules.js";
 import { renderCareCircle, renderNudgeInbox } from "./views/care_circle.js";
 import { createNudgePoller } from "./nudges.js";
 import { hugToast } from "./friends_rules.js";
+import { showPhoneHug } from "./views/hug_moment.js";
 import { openStressCheck, stressCheckBusy } from "./views/stress_check.js";
 import { mountWatch, showWatch } from "./views/watch.js";
 import { renderProfile } from "./views/profile.js";
@@ -251,7 +252,10 @@ function syncPoller() {
       onNudges: (nudges) => {
         for (const n of nudges) {
           if (n.type !== "hug") continue;
+          // Hug moment (yj, 7 Dec 2026): both BOBOs hug on the phone and on the watch; the toast stays for screen readers.
           toast(hugToast(n.from)); // App Flow Journey 5 step 5: a heart lands on BOBO; HP +10 (3 a day)
+          if (location.pathname !== "/watch") showPhoneHug({ api, store, from: n.from });
+          document.dispatchEvent(new CustomEvent("bobo:hug", { detail: { from: n.from } }));
           const room = document.querySelector(".room");
           room?.classList.add("hugged");
           setTimeout(() => room?.classList.remove("hugged"), config.hugMs);

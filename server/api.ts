@@ -3,7 +3,7 @@ import {
 } from "./uiux";
 import { addCustomReminder, customReminderList, deleteCustomReminder, reminderSettings, respondToCustom } from "./reminders";
 import { undoLog } from "./care";
-import { friendGarden, regenerateFriendCode } from "./friends";
+import { friendGarden, regenerateFriendCode, updateFriendSettings } from "./friends";
 import { memorialGarden, setFeatured } from "./memorial";
 import { db, writeTx } from "./db";
 import {
@@ -899,6 +899,9 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
   if (chat && req.method === "POST") return signedPost(req, (uid, body) => sendFriendMessage(uid, chat[1], body.text));
   const garden = /^\/api\/friends\/([A-Za-z0-9_]{1,20})\/garden$/.exec(url.pathname);
   if (garden && req.method === "GET") return signedGet(req, (uid) => friendGarden(uid, garden[1]));
+  // Per-friend settings (yj, 7 Dec 2026): PATCH { mute_nudges?, hide_vibe? }, the user's own choice for one friend.
+  const fset = /^\/api\/friends\/([A-Za-z0-9_]{1,20})\/settings$/.exec(url.pathname);
+  if (fset && req.method === "PATCH") return signedPost(req, (uid, body) => updateFriendSettings(uid, fset[1], body));
   const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);
   if (reminder && req.method === "POST" && reminder[2]) return reminderRespond(req, reminder[1]);
   if (reminder && req.method === "PATCH" && !reminder[2]) return reminderPatch(req, reminder[1]);

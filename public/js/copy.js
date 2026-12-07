@@ -471,6 +471,7 @@ export const copy = {
     // Your one-time reminders on the watch (5 Dec 2026): today's list, and the pop-up when the time comes.
     laterToday: "Later today",
     alertHead: "Reminder",
+    hugFrom: (u) => `Hug from @${u} ♥`, // the hug moment on the watch (yj, 7 Dec 2026)
     alertTime: (time) => `It's ${time}`,
     alertClose: "Close",
     alertCloseLabel: "Close the reminder. It stays in Reminders.",
@@ -817,6 +818,7 @@ export const copy = {
     waiting: (names) => `Waiting for: ${names.join(", ")}`,
     shared: "Shared: mood weather",
     hug: "Send a hug",
+    hugSent: "Hug sent", // was missing: the hug toast showed nothing (7 Dec)
     talkIcon: "💬 ",
     talk: "Want to talk?",
     talkSent: "Sent. They'll see you'd like to talk.", // was missing: the toast showed nothing (4 Dec)
@@ -1081,6 +1083,12 @@ export const copy = {
   },
 
   // S29 Friend's garden (UI · C43)
+  // The hug moment on the phone when a friend's hug arrives (yj, 7 Dec 2026).
+  hugMoment: {
+    line: (u) => `@${u} sent you a hug`,
+    sub: "Your BOBO feels a little warmer.",
+    close: "Close",
+  },
   garden: {
     title: (u) => `@${u}'s garden`,
     sceneLabel: (u) => `@${u}'s garden`,
@@ -1090,6 +1098,19 @@ export const copy = {
     hug: "Send a hug",
     talk: "Want to talk?",
     memorial: (n) => `Memorial (${n})`,
+    visitMemorial: "Visit Memorial ›",
+    hugSub: (u) => `@${u}'s BOBO feels a little warmer.`,
+    hugReceived: (u) => `@${u} sent you a hug`,
+    // "⋯" friend settings sheet (canvas Friends board; yj, 7 Dec 2026). Your own choices; the friend is never told.
+    more: "⋯",
+    moreLabel: (u) => `Settings for @${u}`,
+    moreTitle: (u) => `@${u} · settings`,
+    mute: (u) => `Mute nudges from @${u}`,
+    muteHint: "You still see their garden. They're never told.",
+    hideVibe: (u) => `Hide my mood weather from @${u}`,
+    hideVibeHint: "They won't see your weather or check-in time",
+    saved: "Saved",
+    close: "Close",
     privacy: (u) => `You never see @${u}'s stress, heart rate, sleep, chats or memories. Only their BOBO and mood weather.`,
   },
 

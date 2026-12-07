@@ -25,9 +25,22 @@ export const assets = {
   // Slot boxes are the spec's anchor points as % of the 344 × 330 card (BOBO button 120 px wide; the image is
   // drawn at x −23 of a 390 px wide picture).
   island: [
-    { src: "/assets/friends_v8/island/island_page_a.png", slots: [{ x: 6.977, y: 33.939 }, { x: 58.721, y: 33.939 }] },
-    { src: "/assets/friends_v8/island/island_page_b.png", slots: [{ x: 6.395, y: 41.818 }, { x: 58.721, y: 40.606 }] },
+    { src: "/assets/friends_v8/island/island_page_a.png", wfMask: "/assets/friends_v8/fx/wfmask_a.png", slots: [{ x: 6.977, y: 33.939 }, { x: 58.721, y: 33.939 }] },
+    { src: "/assets/friends_v8/island/island_page_b.png", wfMask: "/assets/friends_v8/fx/wfmask_b.png", slots: [{ x: 6.395, y: 41.818 }, { x: 58.721, y: 40.606 }] },
   ],
+  // Island effects (ASSET_SPEC_V8 16–18, canvas Friends board): butterfly and petals as % of the card, under the cherry trees.
+  islandFx: { butterfly: { x: 65.698, y: 21.212 }, petals: [{ x: 12, y: 20, delay: 0 }, { x: 80, y: 16, delay: 2.4 }, { x: 90, y: 24, delay: 4.6 }] },
+  // S29 friend's garden (ASSET_SPEC_V8 3–5): one cottage per friend, picked from the username so it never changes.
+  // Positions are % of the 366 × 364 card (canvas Friends board): their BOBO on the lawn, yours during a hug, the heart.
+  friendGarden: {
+    srcs: ["/assets/friends_v8/garden/garden_blue.png", "/assets/friends_v8/garden/garden_red.png", "/assets/friends_v8/garden/garden_green.png"],
+    pet: { x: 27.322, y: 43.956, w: 48.087 },
+    heart: { x: 15.301, y: 83.516 },
+    received: { x: 70.492, y: 46.154 },
+    butterfly: { x: 40.984, y: 16.484 },
+    petals: [{ x: 79.235, y: 32.967, delay: 0 }, { x: 64.481, y: 28.571, delay: 2.4 }, { x: 90.164, y: 38.462, delay: 4.6 }],
+  },
+  fx: { petal: "/assets/friends_v8/fx/fx_petal_px.png", butterfly: "/assets/friends_v8/fx/fx_butterfly_px.png" },
   // S2 stork opening (STORK_ASSET_SPEC S-2): placeholder art from first_run_preview_v5 until the final art exists (M8).
   stork: {
     placeholder: true,

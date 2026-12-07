@@ -9,7 +9,7 @@ import { addDays, dayView, loadProfile as bodyProfile, stressLevel } from "./bod
 import { createLog, growthView, LEVELS, QUESTS } from "./care";
 import { petView, settle } from "./hp";
 import { customToday, dueReminders, reminderSettings } from "./reminders";
-import { friendCode } from "./friends";
+import { friendCode, NOT_MUTED } from "./friends";
 import { clearWatchToken, watchLink } from "./watch_sync";
 
 const MIN = 60_000;
@@ -284,7 +284,7 @@ function newestNudge(profileId: number) {
   const n = db.query<{ id: number; type: string; from: string; from_id: number }, [number]>(
     `SELECT n.id, n.type, u.username AS "from", n.from_profile_id AS from_id
        FROM nudges n JOIN users u ON u.id = n.from_profile_id
-      WHERE n.to_profile_id = ? AND n.read_at IS NULL ORDER BY n.created_at DESC, n.id DESC LIMIT 1`,
+      WHERE n.to_profile_id = ? AND n.read_at IS NULL AND ${NOT_MUTED} ORDER BY n.created_at DESC, n.id DESC LIMIT 1`,
   ).get(profileId);
   if (!n) return null;
   const card = db.query<{ pet_name: string | null; colour: string | null }, [number, number]>(

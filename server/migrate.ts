@@ -209,8 +209,42 @@ const V7 = `
   CREATE UNIQUE INDEX profiles_watch_token_uq ON profiles (watch_token_hash) WHERE watch_token_hash IS NOT NULL;
 `;
 
+// V8 (yj, 7 Dec 2026; PRD F07 P1 per-friend settings): each person's own settings for one friend. friendships has one
+// row per pair, so its can_see_vibe can't say whose choice it is; this table is one row per (owner, friend).
+// mute_nudges: the owner never sees that friend's nudges (they still arrive, so the sender is never told).
+// hide_vibe: that friend sees no mood weather or check-in time from the owner (friend_cards_full).
+const V8 = `
+  CREATE TABLE friend_settings (
+    owner_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    friend_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    mute_nudges INTEGER NOT NULL DEFAULT 0 CHECK (mute_nudges IN (0,1)),
+    hide_vibe INTEGER NOT NULL DEFAULT 0 CHECK (hide_vibe IN (0,1)),
+    PRIMARY KEY (owner_id, friend_id)
+  );
+
+  DROP VIEW IF EXISTS friend_cards_full;
+  CREATE VIEW friend_cards_full AS
+  WITH pairs AS (
+    SELECT id AS friendship_id, requester_id AS viewer_id, addressee_id AS friend_id FROM friendships WHERE status = 'accepted'
+    UNION ALL
+    SELECT id, addressee_id, requester_id FROM friendships WHERE status = 'accepted'
+  )
+  SELECT c.viewer_id, c.friendship_id, c.friend_id, u.username,
+         pet.name AS pet_name, pet.colour, pet.status AS pet_status,
+         CASE WHEN hid.hide_vibe = 1 THEN NULL ELSE
+           (SELECT CASE m.mood WHEN 'happy' THEN 'sunny' WHEN 'calm' THEN 'partly_cloudy'
+                               WHEN 'tired' THEN 'night' WHEN 'angry' THEN 'storm' ELSE 'rain' END
+              FROM moods m WHERE m.profile_id = c.friend_id AND m.share_weather = 1 ORDER BY m.logged_at DESC LIMIT 1) END AS vibe,
+         CASE WHEN hid.hide_vibe = 1 THEN NULL ELSE
+           (SELECT max(m.logged_at) FROM moods m WHERE m.profile_id = c.friend_id AND m.share_weather = 1) END AS last_check_in
+  FROM pairs c
+  JOIN users u ON u.id = c.friend_id
+  LEFT JOIN friend_settings hid ON hid.owner_id = c.friend_id AND hid.friend_id = c.viewer_id
+  LEFT JOIN pets pet ON pet.profile_id = c.friend_id AND pet.status IN ('alive','fainted');
+`;
+
 export function migrate(db: Database): void {
-  if (version(db) >= 7) return; // fast path on every normal boot
+  if (version(db) >= 8) return; // fast path on every normal boot
   db.transaction(() => {
     // Read again under the write lock: a second process that waited for the lock finds the work done (review, 3 Dec).
     if (version(db) < 1) {
@@ -242,6 +276,10 @@ export function migrate(db: Database): void {
       if (db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'body_signals'").get()) db.exec(V7_BODY);
       db.exec(V7);
       db.exec("PRAGMA user_version = 7");
+    }
+    if (version(db) < 8) {
+      db.exec(V8);
+      db.exec("PRAGMA user_version = 8");
     }
   }).immediate();
 }
