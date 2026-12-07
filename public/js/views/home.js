@@ -459,11 +459,10 @@ export function renderHome(ctx) {
   function today(model) {
     const items = model.quests.slice(0, 3);
     const done = items.filter((q) => q.status === "done").length;
-    const hugs = model.nudges.filter((n) => n.type === "hug").length; // real, unread hugs only
     return [
       el("div", { class: "sec-row" }, [
         el("h2", { class: "sec", id: "quests-title" }, copy.home.today),
-        hugs ? el("a", { class: "pill", href: "/friends/nudge", "data-key": "hugs" }, copy.home.hugs(hugs)) : null,
+        // New hugs show in Friends only, not on Home (QA 7 Dec).
         items.length ? el("span", { class: "hint cnt", "aria-label": copy.home.questCountLabel(done, items.length) }, copy.home.questCount(done, items.length)) : null,
       ]),
       items.length

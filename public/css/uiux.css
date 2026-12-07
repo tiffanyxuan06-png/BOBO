@@ -1152,7 +1152,7 @@ fieldset.set-card.look-swatches { padding: var(--space-3) var(--space-4) var(--s
 .care-circle .friend-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); }
 .care-circle .friend-card .friend-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; }
 .care-circle .friend-card .friend-actions .btn { width: 100%; min-height: var(--tap); }
-.care-circle .friend-card .friend-actions .btn:not(.hug-btn) { background: var(--color-peach-2); }
+.care-circle .friend-card .friend-actions .btn:not(.hug-btn):not(.primary) { background: var(--color-peach-2); } /* Accept keeps its own colour: white text on peach was unreadable (QA 7 Dec) */
 .care-circle .friend-card .hug-btn { background: var(--color-canvas-rust); color: var(--color-white); }
 .vibe-chip { align-self: start; padding: var(--gap-2) var(--space-2); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-sm); background: var(--color-honey); font-family: var(--font-pixel); font-size: var(--text-12); white-space: nowrap; }
 .cc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); padding: var(--space-3) var(--space-4); border: var(--line-2) dashed var(--color-canvas-dash); border-radius: var(--size-24); color: var(--text); text-decoration: none; }
