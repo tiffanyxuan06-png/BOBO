@@ -53,7 +53,7 @@ function sharpenFilter() {
 }
 
 export function renderGarden(ctx, params) {
-  const { api, store, toast } = ctx;
+  const { api, store, toast, navigate } = ctx;
   const username = params.username;
   const root = el("div", { class: "garden" });
   const cfg = assets.friendGarden;
@@ -107,7 +107,14 @@ export function renderGarden(ctx, params) {
     });
     const d = el("dialog", { class: "sheet", "aria-labelledby": "fset-title" }, [
       el("div", { class: "sheet-head" }, [el("h2", { id: "fset-title" }, t.moreTitle(username))]),
-      el("div", { class: "set-card" }, [row("mute_nudges", t.mute(username), t.muteHint), row("hide_vibe", t.hideVibe(username), t.hideVibeHint)]),
+      el("div", { class: "set-card" }, [
+        row("mute_nudges", t.mute(username), t.muteHint),
+        row("hide_vibe", t.hideVibe(username), t.hideVibeHint),
+        el("button", { class: "set-row set-link gd-remove", type: "button", "aria-haspopup": "dialog", onclick: () => confirmRemove(d) }, [
+          el("span", { class: "set-row-text" }, [el("b", {}, t.remove), el("small", {}, t.removeHint)]),
+          el("span", { "aria-hidden": "true" }, "›"),
+        ]),
+      ]),
       status,
       error,
       el("button", { class: "btn", type: "button", onclick: () => d.close() }, t.close),
@@ -115,6 +122,40 @@ export function renderGarden(ctx, params) {
     d.addEventListener("close", () => { d.remove(); opener.focus(); });
     document.body.append(d);
     d.showModal();
+  }
+
+  // Remove friend: a second, deliberate tap. "Keep friend" is first and has focus (like Delete memory).
+  function confirmRemove(sheet) {
+    if (document.querySelector("dialog.remove-friend")) return;
+    const error = el("p", { class: "form-error", role: "alert", hidden: true });
+    const keep = el("button", { class: "btn primary", type: "button", onclick: () => dialog.close() }, t.removeKeep);
+    const yes = el("button", { class: "btn danger", type: "button" }, t.removeYes);
+    const dialog = el("dialog", { class: "sheet remove-friend", "aria-labelledby": "remove-friend-q", "aria-describedby": "remove-friend-what" }, [
+      el("h2", { id: "remove-friend-q" }, t.removeQ(username)),
+      el("p", { id: "remove-friend-what" }, t.removeWhat),
+      el("div", { class: "actions" }, [keep, yes]),
+      error,
+    ]);
+    dialog.addEventListener("close", () => dialog.remove());
+    yes.addEventListener("click", async () => {
+      yes.disabled = true;
+      yes.setAttribute("aria-busy", "true");
+      try {
+        await api.removeFriend(username);
+        dialog.close();
+        sheet.close();
+        toast(t.removed(username));
+        navigate("/friends", { replace: true });
+      } catch (err) {
+        error.textContent = err?.status ? err.message : copy.errors.connect;
+        error.hidden = false;
+        yes.disabled = false;
+        yes.removeAttribute("aria-busy");
+      }
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    keep.focus();
   }
 
   async function hug(button) {

@@ -4,7 +4,7 @@ import {
 import { addCustomReminder, customReminderList, deleteCustomReminder, reminderSettings, respondToCustom } from "./reminders";
 import { undoLog } from "./care";
 import { dayAgenda } from "./agenda";
-import { friendGarden, regenerateFriendCode, updateFriendSettings } from "./friends";
+import { friendGarden, regenerateFriendCode, removeFriend, updateFriendSettings } from "./friends";
 import { memorialGarden, setFeatured } from "./memorial";
 import { db, writeTx } from "./db";
 import {
@@ -1185,6 +1185,9 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
   // Per-friend settings (yj, 7 Dec 2026): PATCH { mute_nudges?, hide_vibe? }, the user's own choice for one friend.
   const fset = /^\/api\/friends\/([A-Za-z0-9_]{1,20})\/settings$/.exec(url.pathname);
   if (fset && req.method === "PATCH") return signedPost(req, (uid, body) => updateFriendSettings(uid, fset[1], body));
+  // Remove friend (7 Dec 2026): DELETE /api/friends/:username ends an accepted friendship.
+  const friend = /^\/api\/friends\/([A-Za-z0-9_]{1,20})$/.exec(url.pathname);
+  if (friend && req.method === "DELETE") return signedPost(req, (uid) => removeFriend(uid, friend[1]));
   const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);
   if (reminder && req.method === "POST" && reminder[2]) return reminderRespond(req, reminder[1]);
   if (reminder && req.method === "PATCH" && !reminder[2]) return reminderPatch(req, reminder[1]);

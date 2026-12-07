@@ -151,6 +151,23 @@ export function declineFriend(viewerId: number, id: unknown) {
   return r.changes ? { status: 200 as const } : fail(404, "Request not found.");
 }
 
+/** DELETE /api/friends/:username (Remove friend, "⋯" sheet; approved Friends canvas, 7 Dec 2026). Either friend may
+ * end it; the other is not told. The chat, nudges and per-friend settings between the two go with it; a new
+ * request can make them friends again. */
+export function removeFriend(viewerId: number, username: string) {
+  const viewer = who(viewerId)!;
+  const u = findByUsername(viewer, username);
+  if (!u || !isFriend(viewerId, u.id)) return fail(404, "That person isn't in your Care Circle.");
+  return writeTx(() => {
+    const pair = [viewerId, u.id, u.id, viewerId] as const;
+    db.query("DELETE FROM friendships WHERE status = 'accepted' AND ((requester_id = ? AND addressee_id = ?) OR (requester_id = ? AND addressee_id = ?))").run(...pair);
+    db.query("DELETE FROM friend_messages WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)").run(...pair);
+    db.query("DELETE FROM nudges WHERE (from_profile_id = ? AND to_profile_id = ?) OR (from_profile_id = ? AND to_profile_id = ?)").run(...pair);
+    db.query("DELETE FROM friend_settings WHERE (owner_id = ? AND friend_id = ?) OR (owner_id = ? AND friend_id = ?)").run(...pair);
+    return { status: 200 as const };
+  });
+}
+
 /** GET /api/friends: friend_cards_full only (Backend Schema §4 rule 4), plus pending requests (usernames). */
 export function friendsView(viewerId: number) {
   const friends = db.query<Record<string, unknown>, [number]>(

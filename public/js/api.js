@@ -126,6 +126,7 @@ export const api = {
   newFriendCode: () => request("POST", "/api/me/friend-code", {}),
   friendByCode: (code) => request("POST", "/api/friends/request", { code }),
   friendGarden: (username) => request("GET", `/api/friends/${encodeURIComponent(username)}/garden`),
+  removeFriend: (username) => request("DELETE", `/api/friends/${encodeURIComponent(username)}`, {}), // Remove friend (7 Dec); JSON body: state change
   friendSettings: (username, patch) => request("PATCH", `/api/friends/${encodeURIComponent(username)}/settings`, patch), // "⋯" sheet (7 Dec)
   // Friend chat (4 Dec): only the two friends read it.
   friendMessages: (username) => request("GET", `/api/friends/${encodeURIComponent(username)}/messages`),

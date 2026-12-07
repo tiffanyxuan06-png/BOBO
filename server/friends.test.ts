@@ -385,3 +385,46 @@ describe("per-friend settings: mute nudges, hide my mood weather (yj, 7 Dec 2026
     expect((await call("GET", `/api/friends/${a.name}/garden`, undefined, b.cookie)).body.vibe).toBe("sunny");
   });
 });
+
+describe("remove friend (Mei · settings sheet, approved Friends canvas; 7 Dec 2026)", () => {
+  test("either friend can remove; both lose each other; chat, nudges and per-friend settings between them go; others stay", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    const c = await newUser();
+    await friends(a, b);
+    await friends(a, c);
+    await call("POST", `/api/friends/${b.name}/messages`, { text: "hi" }, a.cookie);
+    await call("POST", `/api/friends/${a.name}/messages`, { text: "hey" }, b.cookie);
+    await call("POST", `/api/friends/${c.name}/messages`, { text: "yo" }, a.cookie);
+    await call("POST", "/api/nudges", { to: b.name, type: "hug" }, a.cookie);
+    await call("PATCH", `/api/friends/${b.name}/settings`, { mute_nudges: true }, a.cookie);
+    await call("PATCH", `/api/friends/${a.name}/settings`, { hide_vibe: true }, b.cookie);
+
+    const r = await call("DELETE", `/api/friends/${a.name}`, {}, b.cookie);
+    expect(r.status).toBe(200);
+    const names = async (u: U) => (await call("GET", "/api/friends", undefined, u.cookie)).body.friends.map((f: any) => f.username);
+    expect(await names(a)).toEqual([c.name]);
+    expect(await names(b)).toEqual([]);
+    expect((await call("GET", `/api/friends/${b.name}/garden`, undefined, a.cookie)).status).toBe(404);
+    expect((await call("GET", `/api/friends/${b.name}/messages`, undefined, a.cookie)).status).not.toBe(200);
+    const pair = [a.id, b.id, b.id, a.id] as const;
+    const left = (sql: string) => (db.query(sql).get(...pair) as any).n;
+    expect(left("SELECT count(*) AS n FROM friend_messages WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)")).toBe(0);
+    expect(left("SELECT count(*) AS n FROM nudges WHERE (from_profile_id = ? AND to_profile_id = ?) OR (from_profile_id = ? AND to_profile_id = ?)")).toBe(0);
+    expect(left("SELECT count(*) AS n FROM friend_settings WHERE (owner_id = ? AND friend_id = ?) OR (owner_id = ? AND friend_id = ?)")).toBe(0);
+    expect((db.query("SELECT count(*) AS n FROM friend_messages WHERE from_id = ? AND to_id = ?").get(a.id, c.id) as any).n).toBe(1);
+
+    // They can be friends again later with a new request.
+    expect((await call("POST", "/api/friends/request", { username: b.name }, a.cookie)).status).toBe(201);
+  });
+
+  test("not a friend, a pending request or a stranger → 404; signed out → 401", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    const stranger = await newUser();
+    expect((await call("DELETE", `/api/friends/${stranger.name}`, {}, a.cookie)).status).toBe(404);
+    await call("POST", "/api/friends/request", { username: b.name }, a.cookie);
+    expect((await call("DELETE", `/api/friends/${b.name}`, {}, a.cookie)).status).toBe(404);
+    expect((await call("DELETE", `/api/friends/${b.name}`, {})).status).toBe(401);
+  });
+});

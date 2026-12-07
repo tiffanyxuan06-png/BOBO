@@ -1234,6 +1234,14 @@ export const copy = {
     hideVibeHint: "They won't see your weather or check-in time",
     saved: "Saved",
     close: "Close",
+    // Remove friend (approved Friends canvas, 7 Dec 2026). The friend is not told.
+    remove: "Remove friend",
+    removeHint: "Their garden leaves your island",
+    removeQ: (u) => `Remove @${u} from your Care Circle?`,
+    removeWhat: "Your chat and hugs with them are deleted. They aren't told. You can add each other again with a friend code.",
+    removeKeep: "Keep friend",
+    removeYes: "Yes, remove",
+    removed: (u) => `@${u} was removed`,
     privacy: (u) => `You never see @${u}'s stress, heart rate, sleep, chats or memories. Only their BOBO and mood weather.`,
   },
 

@@ -1782,6 +1782,7 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .gd-info-row { display: flex; align-items: center; gap: var(--space-2); }
 .gd-name { flex: 1; min-width: 0; font-family: var(--font-heading); font-size: var(--text-18); font-weight: 600; overflow-wrap: anywhere; }
 .gd-more { margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0; font-size: var(--text-20); font-weight: 800; color: var(--text); }
+.set-link { width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .gd-vibe { margin: 0; font-size: var(--text-13); font-weight: 800; color: var(--muted); }
 .gd-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gd-actions .btn { gap: var(--space-2); min-width: 0; white-space: nowrap; }
