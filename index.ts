@@ -7,7 +7,7 @@ import { ensureDemoAccounts } from "./seed/demo";
 // A fresh deploy has no demo accounts until someone runs `bun seed/demo.ts`; make them so Demo Login works (7 Dec).
 // A problem here is logged, never fatal: the app still starts.
 try {
-  if (ensureDemoAccounts()) console.log("Demo accounts were missing: created Aina, Jason and the stage pair with the demo week.");
+  if (ensureDemoAccounts()) console.log("Demo accounts were missing: made the missing demo accounts (Aina, Jason, stage pair, demo friends).");
 } catch (err) {
   console.warn("Demo accounts not created:", (err as Error).message);
 }

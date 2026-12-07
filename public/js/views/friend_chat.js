@@ -37,6 +37,13 @@ export function renderFriendChat({ api, toast, onLeave }, { username }) {
       },
     }, [box, send]),
   ]);
+  // Enter sends, Shift+Enter is a new line, like BOBO chat (QA 7 Dec: Enter only made a new line).
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      if (!send.disabled) box.form.requestSubmit();
+    }
+  });
 
   // Scroll the page to the very end, like BOBO chat: scrollIntoView({ block: "end" }) put the newest message under the
   // message box, so it looked as if the chat didn't move down (5 Dec).

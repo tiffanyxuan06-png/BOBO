@@ -255,7 +255,7 @@ body.home-screen #demo-badge { display: none; }
 .stat { display: grid; justify-items: center; padding: var(--space-3) var(--space-2); border: var(--border-pixel); border-radius: var(--radius-sm); background: var(--color-canvas-cream); }
 .stat b { font-family: var(--font-pixel); font-size: var(--text-22); }
 .stat span { font-size: var(--text-12); color: var(--color-muted); text-align: center; }
-.friend-code .code { font-family: var(--font-pixel); font-size: var(--text-22); letter-spacing: var(--track-2px); }
+.friend-code .code { font-family: var(--font-body); font-weight: 800; font-size: var(--text-22); letter-spacing: var(--track-2px); /* pixel font made B look like 8 (QA 7 Dec) */ }
 
 .set-card.device { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); }
 .device > .row { display: flex; align-items: center; gap: var(--space-3); }
@@ -782,6 +782,7 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
    that colour, a rust border and the tick. */
 .blob-angry { background: var(--color-blob-angry); }
 .blob.blob-lg { width: 60px; height: 60px; }
+.blob.blob-lg .pet { display: grid; place-items: center; }
 .blob.blob-lg .pet-img { width: 48px; height: 48px; }
 .mood-tile label { gap: var(--space-2); }
 .mood-tile .tile-input:checked + label { border-color: var(--color-canvas-rust); color: var(--color-canvas-ink); }
@@ -843,6 +844,21 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
 .bobo-card-text .hint { margin: 0; font-size: var(--text-12); }
 .level-bar { display: block; height: var(--size-14); overflow: hidden; border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-6); background: var(--color-hp-track); }
 .level-bar > span { display: block; height: 100%; background: var(--color-hp); }
+/* Profile "Me" card (design ref, Dec 2026): room thumbnail, name + LV pill + day, purple bar, 7 colour swatches. */
+.me-card { padding: 0; overflow: hidden; }
+.me-top { display: flex; align-items: stretch; width: 100%; }
+.me-room { position: relative; flex: 0 0 34%; max-width: 132px; min-height: 120px; overflow: hidden; border-right: var(--line-2) solid var(--color-canvas-ink); background: #f6e7cf; }
+.me-room-bg { position: absolute; left: 50%; bottom: 0; height: 100%; transform: translateX(-50%); image-rendering: pixelated; }
+.me-room > .pet { position: absolute; left: 50%; bottom: 6%; height: 74%; width: auto; aspect-ratio: 1; transform: translateX(-50%); }
+.me-room > .pet .pet-img { width: 100%; height: 100%; }
+.me-top .bobo-card-text { justify-content: center; padding: var(--space-3) var(--space-4); gap: var(--space-2); }
+.me-name { display: flex; align-items: center; gap: var(--gap-6); flex-wrap: wrap; }
+.me-name .h { font-size: var(--text-22); }
+.me-name .lv-pill { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--color-lilac); color: #5b43a8; font-weight: 800; font-size: var(--text-12); }
+.me-name .me-edit { margin-left: auto; }
+.me-name .me-edit { width: auto; min-height: 32px; padding: 0 var(--space-3); font-size: var(--text-12); }
+.me-bar { border-color: var(--color-canvas-ink); background: var(--color-lilac); }
+.me-bar > span { background: #8f72d6; }
 .profile .week-moods { gap: var(--gap-3); }
 .profile .week-moods li { gap: var(--gap-3); }
 .profile .week-moods .hint { margin: 0; font-size: var(--text-11); }
@@ -868,7 +884,7 @@ fieldset.stone-list { min-width: 0; margin: 0; padding: 0; border: 0; }
 .settings .btn.danger { border: 0; background: transparent; box-shadow: none; color: var(--color-canvas-help); }
 .profile .blob-empty.blob-sm { border-radius: var(--radius-8); }
 .profile .code .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.profile code.friend-code { padding: 0; background: transparent; color: var(--text); font-family: var(--font-pixel); font-size: var(--text-22); letter-spacing: var(--track-2px); overflow-wrap: anywhere; }
+.profile code.friend-code { padding: 0; background: transparent; color: var(--text); font-family: var(--font-body); font-weight: 800; font-size: var(--text-22); letter-spacing: var(--track-2px); overflow-wrap: anywhere; }
 .profile .code .row > .btn { flex: none; width: auto; min-height: var(--tap); padding: 0 var(--space-4); }
 /* Settings › Sound & motion › Falling petals off (account setting petals_on, set on <html> by app.js): the memorial's petals are not drawn. */
 :root[data-petals="false"] .mg-petal { display: none; }
@@ -1152,7 +1168,7 @@ fieldset.set-card.look-swatches { padding: var(--space-3) var(--space-4) var(--s
 .care-circle .friend-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); }
 .care-circle .friend-card .friend-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; }
 .care-circle .friend-card .friend-actions .btn { width: 100%; min-height: var(--tap); }
-.care-circle .friend-card .friend-actions .btn:not(.hug-btn) { background: var(--color-peach-2); }
+.care-circle .friend-card .friend-actions .btn:not(.hug-btn):not(.primary) { background: var(--color-peach-2); } /* Accept keeps its own colour: white text on peach was unreadable (QA 7 Dec) */
 .care-circle .friend-card .hug-btn { background: var(--color-canvas-rust); color: var(--color-white); }
 .vibe-chip { align-self: start; padding: var(--gap-2) var(--space-2); border: var(--line-2) solid var(--color-canvas-ink); border-radius: var(--radius-sm); background: var(--color-honey); font-family: var(--font-pixel); font-size: var(--text-12); white-space: nowrap; }
 .cc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); padding: var(--space-3) var(--space-4); border: var(--line-2) dashed var(--color-canvas-dash); border-radius: var(--size-24); color: var(--text); text-decoration: none; }
