@@ -117,11 +117,25 @@ export function renderReminder({ api, store, navigate, toast, state }) {
   const past = el("section", { class: "past-section", "aria-labelledby": "past-title" }, [
     el("h2", { class: "sec", id: "past-title" }, copy.reminder.pastTitle), pastList, pastNone,
   ]);
+  // Manual reminders whose time hasn't come yet: listed here too, so one you just added is never missing (QA 7 Dec).
+  const upList = el("ul", { class: "list upcoming-reminders", "aria-labelledby": "upcoming-title" });
+  const upcoming = el("section", { class: "past-section", "aria-labelledby": "upcoming-title", hidden: true }, [
+    el("h2", { class: "sec", id: "upcoming-title" }, copy.reminder.upcomingTitle), upList,
+  ]);
   const tz = () => store.state.model?.settings?.timezone;
   const when = (iso) => copy.reminder.pastWhen(Date.parse(iso), tz());
   async function loadPast() {
     let history = [];
-    try { history = (await api.reminders()).custom?.history ?? []; } catch { /* the waiting ones above still work */ }
+    let later = [];
+    try {
+      const custom = (await api.reminders()).custom;
+      history = custom?.history ?? [];
+      later = (custom?.upcoming ?? []).filter((u) => !u.due); // due ones are already the cards above
+    } catch { /* the waiting ones above still work */ }
+    upList.replaceChildren(...later.map((u) => el("li", { class: "past-reminder" }, [
+      el("div", {}, [el("b", {}, u.label), el("small", { class: "hint" }, when(u.remind_at))]),
+    ])));
+    upcoming.hidden = later.length === 0;
     pastList.replaceChildren(...history.map((h) => el("li", { class: `past-reminder outcome-${h.outcome}` }, [
       el("div", {}, [el("b", {}, h.label), el("small", { class: "hint" }, copy.reminder.pastLine(when(h.remind_at), copy.reminder.outcomes[h.outcome] ?? h.outcome))]),
       el("button", { class: "btn btn-g", type: "button", "aria-label": copy.reminder.removeLabel(h.label), onclick: async (e) => {
@@ -146,11 +160,12 @@ export function renderReminder({ api, store, navigate, toast, state }) {
           rest.length ? el("h2", { class: "sec" }, copy.reminder.alsoWaiting(rest.length)) : null,
           ...rest.map((r) => el("details", { class: "card reminder-more" }, [el("summary", {}, r.text), reminderCard(r, { store, navigate, toast })])),
         ].filter(Boolean)
-      : [el("p", { class: "empty" }, copy.reminder.none), el("a", { class: "btn", href: "/home" }, copy.reminder.backHome)]), past);
+      : [el("p", { class: "empty" }, copy.reminder.none), el("a", { class: "btn", href: "/home" }, copy.reminder.backHome)]), upcoming, past);
   }
 
   // Draw once from the store; a reply re-renders by navigating, so an open follow-up isn't redrawn away.
-  if (!store.state.model) store.load({ userId: state.user?.id }).then(draw);
+  // Always reload: the cached list can be from before a reminder's time came (QA 7 Dec).
+  store.load({ userId: state.user?.id }).then(draw);
   draw();
   loadPast();
   return root;

@@ -112,7 +112,8 @@ describe("Aina's Home shows the demo week", () => {
     expect(count("SELECT count(*) AS n FROM body_signals WHERE profile_id = ? AND measured_at > ?", id, now)).toBe(0);
     expect(count("SELECT count(*) AS n FROM logs WHERE profile_id = ? AND source <> 'demo'", id)).toBe(0);
     expect(count("SELECT count(*) AS n FROM logs WHERE profile_id = ? AND logged_at > ?", id, now)).toBe(0);
-    expect(count("SELECT count(*) AS n FROM body_signals WHERE profile_id = ? AND measured_at < ?", id, plus(NOON, -7 * DAY))).toBe(0);
+    expect(count("SELECT count(*) AS n FROM body_signals WHERE profile_id = ? AND measured_at < ?", id, plus(NOON, -90 * DAY))).toBe(0); // 3 months of demo watch (QA 7 Dec)
+    expect(count("SELECT count(*) AS n FROM body_signals WHERE profile_id = ? AND measured_at < ?", id, plus(NOON, -80 * DAY))).toBeGreaterThan(0);
     expect(count("SELECT count(*) AS n FROM moods WHERE profile_id = ?", id)).toBeGreaterThan(0);
     expect(count("SELECT count(*) AS n FROM memories WHERE profile_id = ?", id)).toBeGreaterThan(0);
   });

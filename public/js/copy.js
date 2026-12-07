@@ -383,6 +383,7 @@ export const copy = {
     savedOffline: SAVED_OFFLINE,
     backHome: "Back to Home",
     // One-time reminders (5 Dec): the past ones, newest first, under the waiting ones.
+    upcomingTitle: "Coming up",
     pastTitle: "Past reminders",
     pastNone: "Reminders you add on Home show here once their time has passed.",
     outcomes: { done: "Done", not_yet: "Not yet", passed: "Time passed" },

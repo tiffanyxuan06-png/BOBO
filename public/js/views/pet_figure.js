@@ -18,7 +18,7 @@ export function petImage({ emote, name = copy.app.name, colour = DEFAULT_COLOUR,
     alt: emoteAlt(emote, name),
     width: size === "small" ? config.petSize.small : config.petSize.large,
     height: size === "small" ? config.petSize.small : config.petSize.large,
-    decoding: "async",
+    // No decoding:"async": Home rebuilds this img on every update, and async decode left BOBO blank for a frame (QA 7 Dec).
   });
   return el("span", { class: `pet pet-${size}`, "data-ring": ring, "data-colour": colour }, img);
 }

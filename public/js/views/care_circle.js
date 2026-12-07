@@ -9,7 +9,8 @@ import { lastCheckInText, nudgeLine, sendLabel, vibeOf } from "../friends_rules.
 import { petImage } from "./pet_figure.js";
 
 const errorText = (err) => (err?.status ? err.message : copy.errors.connect);
-const FRIEND_CODE = /^bobo-[a-z0-9]{4}$/i;
+// "BOBO-7K2Q", "BOBO 7K2Q" or "bobo7k2q": a missing dash sent it to username search, "not found" (QA 7 Dec).
+const FRIEND_CODE = /^bobo[-\s]*[a-z0-9]{4}$/i;
 const lookEmote = (status) => (status === "fainted" ? 4 : status ? 18 : 3); // the friend's pet look, never its HP
 
 // Pixel heart from the V8 boards, drawn in currentColor.

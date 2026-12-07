@@ -19,7 +19,7 @@ const PET_W = 120;
 const place = (img, x, y, turn = 0) => { img.style.transform = `translate(${x}px,${y}px) rotate(${turn}deg)`; };
 
 function storkFrame(t, parts, still) {
-  const { stage, stork, box, pet, fx, caption, story, end, endCard } = parts;
+  const { stage, stork, storkEmpty, box, pet, fx, caption, story, end, endCard } = parts;
   const art = assets.stork;
   const w = stage.clientWidth, h = stage.clientHeight, cx = w / 2, ground = h * 0.74;
   // The stork: in from the upper right (0–2 s), sets the box down (2–4 s), flies off to the upper left (4–5.8 s).
@@ -27,10 +27,16 @@ function storkFrame(t, parts, still) {
   if (t < 2) { const k = ease(t / 2); sx = lerp(w + 20, cx - 20, k); sy = lerp(-140, h * 0.28, k); }
   else if (t < 4) { const k = ease((t - 2) / 2); sx = lerp(cx - 20, cx - 2, k); sy = lerp(h * 0.28, ground - 150, k); }
   else { const k = ease((t - 4) / 1.6); sx = lerp(cx - 2, -260, k); sy = lerp(ground - 150, -160, k); }
-  stork.hidden = still || t >= 5.8;
+  // Two pictures, one shown: swapping one img's src to the empty stork kept the old (box-carrying) picture on a
+  // slow load, so two boxes showed next to the landed one (QA 7 Dec).
+  const carrying = t < 4;
+  stork.hidden = still || !carrying;
+  storkEmpty.hidden = still || carrying || t >= 5.8;
   const down = Math.floor(t * 5.5) % 2 === 1;
-  stork.src = t < 4 ? (down ? art.stork.down : art.stork.up) : (down ? art.stork.downEmpty : art.stork.upEmpty);
-  place(stork, sx, sy);
+  const bird = carrying ? stork : storkEmpty;
+  const src = carrying ? (down ? art.stork.down : art.stork.up) : (down ? art.stork.downEmpty : art.stork.upEmpty);
+  if (bird.getAttribute("src") !== src) bird.setAttribute("src", src);
+  place(bird, sx, sy);
   // The box: lands at 4 s, shakes with sparkles (4.4–6 s), opens at 7 s.
   const petX = cx - PET_W / 2, petY = ground - PET_W * 0.97, bw = PET_W * 0.78, boxX = petX + PET_W * 0.11, boxY = ground - bw * 0.9;
   box.hidden = !((t >= 4 && t < 6) || t >= 7);
@@ -108,6 +114,7 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   const story = el("p", { class: "stork-story", hidden: true }, `${copy.stork.title} ${copy.stork.line}`);
   const parts = {
     stork: sprite("stork-bird", assets.stork.stork.up, 168),
+    storkEmpty: sprite("stork-bird", assets.stork.stork.upEmpty, 168),
     box: sprite("stork-box", assets.stork.box, Math.round(PET_W * 0.78)),
     pet: el("img", { class: "stork-sprite", src: emoteSrc(36), alt: emoteAlt(32), width: PET_W, hidden: true }),
     fx: el("div", { "aria-hidden": "true" }),
@@ -126,7 +133,7 @@ export function storkOpening({ onDone, doneLabel = copy.stork.nameCta }) {
   };
   parts.stage = el("section", { class: "stork-stage", "aria-label": copy.stork.title }, [
     el("img", { class: "stork-scene", src: assets.stork.scene, alt: "" }),
-    parts.box, parts.pet, parts.stork, parts.fx, parts.caption, parts.endCard, parts.end,
+    parts.box, parts.pet, parts.stork, parts.storkEmpty, parts.fx, parts.caption, parts.endCard, parts.end,
   ]);
   // "or tap anywhere": once the end frame shows, a tap on the picture does what the button does.
   parts.stage.addEventListener("click", () => { if (!parts.end.hidden) done(); });

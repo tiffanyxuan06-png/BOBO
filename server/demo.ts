@@ -58,12 +58,29 @@ const insertSignal = () =>
      VALUES (?, ?, ?, ?, ?, ?, ?, 'demo')`,
   );
 
-/** The watch week (stress / steps / sleep every 15 min, HRV, workouts) ending at `t`; nothing in the future. */
+// The demo watch holds 3 months (QA 7 Dec), so Body and the week / month reports have history. The last 7 days are
+// the seed week exactly; older days repeat it by weekday with a small fixed wobble, so every reset gives the same data.
+export const WATCH_HISTORY_DAYS = 90;
+const wobble = (d: number, b: number) => ((Math.imul(d * 131 + b, 2654435761) >>> 0) % 1000) / 1000; // 0–1, deterministic
+
+/** The demo watch (stress / steps / sleep every 15 min, HRV, workouts): 90 days ending at `t`; nothing in the future. */
 function insertWatchWeek(profileId: number, account: Account, t: number, timeZone: string): number {
   const stmt = insertSignal();
+  const byDay = new Map(account.days.map((x) => [x.day, x]));
   let rows = 0;
-  for (const day of account.days) {
-    const date = dayFrom(t, day.day, timeZone);
+  for (let d = -(WATCH_HISTORY_DAYS - 1); d <= 0; d++) {
+    const seedDay = byDay.get(-(-d % 7));
+    if (!seedDay) continue;
+    const old = d < -6;
+    const day = old
+      ? {
+          ...seedDay,
+          stress: seedDay.stress.map((v, b) => (v == null ? v : Math.max(0, Math.min(100, Math.round(v + (wobble(d, b) - 0.5) * 16))))),
+          steps: seedDay.steps.map((v, b) => (v == null ? v : Math.round(v * (0.8 + wobble(d, b + 96) * 0.4)))),
+          hrv: Math.round(seedDay.hrv * (0.9 + wobble(d, 999) * 0.2)),
+        }
+      : seedDay;
+    const date = dayFrom(t, d, timeZone);
     const hrvBlock = Math.floor(toMinutes(day.hrv_at) / 15);
     const workoutBlocks = new Set<number>();
     for (const [from, to] of day.workouts) {

@@ -220,7 +220,14 @@ describe("demo accounts on a fresh deploy (ensureDemoAccounts, 7 Dec)", () => {
     expect((await call("POST", "/api/demo-login", { body: { slot: "jason" } })).status).toBe(404); // "isn't ready yet"
     expect(ensureDemoAccounts()).toBe(true);
     expect((await call("POST", "/api/demo-login", { body: { slot: "jason" } })).status).toBe(200);
-    expect(ensureDemoAccounts()).toBe(false); // once any exist it does nothing
+    expect(ensureDemoAccounts()).toBe(false); // once all exist it does nothing
+  });
+
+  test("a missing slot is made again even when other demo accounts exist (QA 7 Dec)", async () => {
+    db.query("DELETE FROM users WHERE username = 'aina'").run();
+    expect((await call("POST", "/api/demo-login", { body: { slot: "aina" } })).status).toBe(404);
+    expect(ensureDemoAccounts()).toBe(true);
+    expect((await call("POST", "/api/demo-login", { body: { slot: "aina" } })).status).toBe(200);
   });
 });
 

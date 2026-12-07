@@ -13,9 +13,9 @@ export type DemoPasswords = Record<(typeof DEMO_SLOTS)[number], string>;
 
 const demoEmail = (slot: string) => `${slot}@demo.invalid`;
 
-export function seedDemo(passwords: Record<string, unknown>): void {
+export function seedDemo(passwords: Record<string, unknown>, slots: readonly string[] = DEMO_SLOTS): void {
   // Hash outside the transaction (slow), then write everything in one transaction.
-  const hashes = DEMO_SLOTS.map((slot) => {
+  const hashes = slots.map((slot) => {
     const pw = passwords[slot];
     if (typeof pw !== "string" || pw.length < 8 || pw.length > 128 || pw.toLowerCase().includes("change-me")) {
       throw new Error(`seed/demo.local.json: set a real password (8–128 characters) for "${slot}"`);
@@ -25,7 +25,7 @@ export function seedDemo(passwords: Record<string, unknown>): void {
 
   writeTx(() => {
     const now = new Date().toISOString();
-    DEMO_SLOTS.forEach((slot, i) => {
+    slots.forEach((slot, i) => {
       const existing = db
         .query<{ id: number; email: string; is_demo: number | null }, [string]>(
           "SELECT u.id, u.email, p.is_demo FROM users u LEFT JOIN profiles p ON p.id = u.id WHERE u.username = ?",
@@ -55,22 +55,24 @@ export function seedDemo(passwords: Record<string, unknown>): void {
     });
   });
   // The demo week, one account at a time (each reset is its own transaction; partners pair up as they load).
-  for (const slot of DEMO_SLOTS) {
+  for (const slot of slots) {
     const { id } = db.query<{ id: number }, [string]>("SELECT id FROM profiles WHERE demo_slot = ?").get(slot)!;
     resetDemo(id);
   }
 }
 
 /**
- * Boot-time safety net (7 Dec 2026): on a database with NO demo accounts at all (a fresh live deploy, where nobody ran
+ * Boot-time safety net (7 Dec 2026): any demo slot with no account (a fresh live deploy, where nobody ran
  * this script), make them with random passwords nobody knows, so Demo Login (which needs no password) works at once.
- * It never runs once any demo account exists, so it can't change passwords set by `bun seed/demo.ts`; running the
+ * It never touches a slot that exists, so it can't change passwords set by `bun seed/demo.ts`; running the
  * script later sets the real (stage) passwords on these same accounts. Returns true when it created them.
  */
 export function ensureDemoAccounts(): boolean {
-  if (db.query("SELECT 1 FROM profiles WHERE is_demo = 1 LIMIT 1").get()) return false;
+  // Only the missing slots (QA 7 Dec): with some demo accounts present but Aina or Jason gone, Demo Login said "not ready".
+  const missing = DEMO_SLOTS.filter((slot) => !db.query("SELECT 1 FROM profiles WHERE demo_slot = ? AND is_demo = 1").get(slot));
+  if (!missing.length) return false;
   const random = () => `${crypto.randomUUID()}-${crypto.randomUUID()}`; // never shown or stored in plain text
-  seedDemo(Object.fromEntries(DEMO_SLOTS.map((slot) => [slot, random()])));
+  seedDemo(Object.fromEntries(missing.map((slot) => [slot, random()])), missing);
   return true;
 }
 

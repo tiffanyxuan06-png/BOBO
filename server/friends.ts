@@ -66,7 +66,7 @@ export function searchUser(viewerId: number, username: unknown) {
 // ---------- Friend code (UI · C44): "BOBO-7K2Q", typed by hand, never a link or QR ----------
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0 / O / 1 / I
-const CODE_RE = /^(?:BOBO-?)?([A-HJ-NP-Z2-9]{4})$/;
+const CODE_RE = /^(?:BOBO)?([A-HJ-NP-Z2-9]{4})$/; // spaces and dashes are removed first
 const CODE_FAILS_PER_HOUR = 10; // guessing codes would let someone find accounts
 const codeFails = new Map<number, number[]>(); // one server process: memory is enough (like the sign-in limit)
 
@@ -100,7 +100,7 @@ function codeLimited(viewerId: number, failed: boolean): boolean {
 }
 
 function findByCode(viewer: Who, code: unknown): Who | null {
-  const m = typeof code === "string" ? CODE_RE.exec(code.trim().toUpperCase()) : null;
+  const m = typeof code === "string" ? CODE_RE.exec(code.replace(/[\s-]+/g, "").toUpperCase()) : null;
   if (!m) return null;
   const u = db.query<Who, [string]>(
     "SELECT u.id, u.username, p.is_demo FROM users u JOIN profiles p ON p.id = u.id WHERE p.friend_code = ?",

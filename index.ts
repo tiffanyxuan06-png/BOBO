@@ -34,7 +34,11 @@ async function serveAsset(pathname: string): Promise<Response> {
 
   const file = Bun.file(filePath);
   if (!(await file.exists())) return new Response("Not found", { status: 404 });
-  return new Response(file, { headers: noCache });
+  // Art, fonts and sound: show the cached copy at once and check for a new one in the background, so a slow
+  // connection never leaves BOBO blank while Home redraws (QA 7 Dec). Code (js/css) stays no-cache.
+  // shortcut: changed art can show the old picture for up to an hour; rename the file if it must change at once.
+  const media = /\.(png|jpe?g|gif|webp|svg|woff2?|ogg|mp3)$/i.test(filePath);
+  return new Response(file, { headers: media ? { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" } : noCache });
 }
 
 // Hardening headers on every response (7-A security review). No X-Frame-Options / frame-ancestors: Santai's
