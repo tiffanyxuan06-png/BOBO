@@ -247,6 +247,7 @@ export const copy = {
     profileLabel: (dot) => `Your profile${dot ? ", new colour unlocked" : ""}`,
     weekLabel: "This week's check-ins",
     dayLabel: (wd, num, today, mood) => `${wd} ${num}${today ? ", today" : ""}${mood ? `, felt ${mood}` : ""}`,
+    dayLink: (label) => `${label}. Open this day in Body`,
     // Low HP looks tired, never sad (PRD D23, CLAUDE.md rule 10).
     energyWord: (hp) => `${hp >= 80 ? "Happy & full" : hp >= 50 ? "Doing okay" : hp >= 20 ? "A bit tired" : "Very sleepy"} (${hp}%)`,
     petLevel: (name, level) => `${name} · Level ${level}`,
@@ -721,8 +722,6 @@ export const copy = {
     banner: "✨ Your Week with BOBO is ready ›",
     recapLine: (range, memories) => `${range} · ${memories}`,
     recapLabel: (range) => `Play your week with BOBO, ${range}`,
-    playWeek: "Play my week",
-    makeCards: "Make share cards", // Life Replay (yj, 5 Dec 2026)
     search: "Search your memories",
     searchPlaceholder: "Search…",
     askBobo: "Ask BOBO",
@@ -1227,11 +1226,26 @@ export const copy = {
     stressAvg: "Stress avg",
     makeWeekly: "Make my weekly report",
     makeMonthly: "Make my monthly report",
+    // Month calendar → the selected day's agenda (7 Dec 2026). Reminders, check-ins and memories; never care logs.
+    pickDay: (date, today, selected, mood) => `${longDay(date)} ${shortDay(date)}${date === today ? ", today" : ""}${mood ? `, felt ${mood}` : ""}${selected ? ", selected" : ""}`,
+    todayTag: "Today",
+    todayLegend: "= today",
+    agendaTitle: (date) => `${longDay(date)}, ${shortDay(date)}`,
+    agendaLoading: "Loading this day…",
+    agendaError: "Couldn't load this day.",
+    remindersTitle: "Reminders",
+    checkinsTitle: "Check-ins",
+    memoriesTitle: "Memories",
+    feltAt: (mood, intensity) => `Felt ${mood.toLowerCase()} (${intensity}/5)`,
+    emptyDay: "Nothing planned or saved for this day.",
+    emptyFuture: "Nothing planned yet.",
+    addReminder: "Add a reminder on Home",
   },
 
   recap: {
     ready: "New", // 4 Dec: "Ready" read like a status nobody asked for
     weekTitle: "Your week with BOBO",
+    share: "Make share cards", // last slide, beside Pause (7 Dec 2026; was a button on Memories)
     range: (a, b) => `${shortDay(a)} – ${shortDay(b)}`,
     moodLabel: "Your mood",
     mostly: (word) => `Mostly ${word.toLowerCase()}`,

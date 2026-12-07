@@ -106,6 +106,7 @@ export const api = {
   undoLog: (id) => request("DELETE", `/api/logs/${encodeURIComponent(id)}`, {}),
   bodyRange: (range, date) =>
     request("GET", `/api/body?range=${encodeURIComponent(range)}${date ? `&date=${encodeURIComponent(date)}` : ""}`),
+  agenda: (date) => request("GET", `/api/agenda?date=${encodeURIComponent(date)}`), // Body → Month's selected day
   detected: () => request("GET", "/api/detected"),
   actOnDetected: (id, action) => request("POST", `/api/detected/${encodeURIComponent(id)}`, { action }),
   devices: () => request("GET", "/api/devices"),

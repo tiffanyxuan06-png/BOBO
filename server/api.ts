@@ -3,6 +3,7 @@ import {
 } from "./uiux";
 import { addCustomReminder, customReminderList, deleteCustomReminder, reminderSettings, respondToCustom } from "./reminders";
 import { undoLog } from "./care";
+import { dayAgenda } from "./agenda";
 import { friendGarden, regenerateFriendCode, updateFriendSettings } from "./friends";
 import { memorialGarden, setFeatured } from "./memorial";
 import { db, writeTx } from "./db";
@@ -851,6 +852,14 @@ function getBodyAny(req: Request, url: URL): Response {
   return r.status === 200 ? json(r.body) : fail(r.status, r.error, "field" in r ? r.field : undefined);
 }
 
+// GET /api/agenda?date=YYYY-MM-DD: Body → Month's selected day (reminders, check-ins, memories). Own rows only.
+function getAgenda(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = dayAgenda(user.id, url.searchParams.get("date"));
+  return r.status === 200 ? json(r.body) : fail(r.status, r.error, "field" in r ? r.field : undefined);
+}
+
 function getRecap(req: Request, url: URL): Response {
   const user = requireUser(req);
   if (user instanceof Response) return user;
@@ -959,6 +968,8 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return getNudges(req, url);
     case "GET /api/body":
       return getBodyAny(req, url);
+    case "GET /api/agenda":
+      return getAgenda(req, url);
     case "GET /api/reminders":
       return signedGet(req, (uid) => ({ status: 200, reminders: reminderSettings(uid), times_max: TIMES_MAX, custom: customReminderList(uid) }));
     case "POST /api/reminders":

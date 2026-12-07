@@ -451,7 +451,10 @@ describe("B8: the recap card shows once the week has data (App Flow Journey 7; U
       expect(card.textContent).not.toContain("null"); // yj saw "null" above the title (5 Dec 2026)
       expect(card.textContent).toContain("0 memories");
       expect(card.querySelector("img").getAttribute("src")).toContain("09_");
-      expect(root.querySelector('.week-actions a[href="/memories/replay"]')).not.toBeNull();
+      // 7 Dec 2026: no "Play my week" / "Make share cards" under the card; the card plays, share is on the last slide
+      expect(root.querySelector(".week-actions")).toBeNull();
+      expect(root.querySelector('a[href="/memories/replay"]')).toBeNull();
+      expect(card.getAttribute("href")).toBe("/memories/recap");
     });
   }
 });
