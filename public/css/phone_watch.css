@@ -8,6 +8,17 @@
     height: 100vh;
     height: 100dvh;
   }
+  /* Demo Controls (demo accounts only): between the app and the watch, so a stress change shows on the watch below. */
+  body:not(.watch-only) .demo-panel:not([hidden]) {
+    display: block;
+    width: min(343px, calc(100% - 2 * var(--space-4)));
+    box-sizing: border-box;
+    margin: var(--space-4) auto 0;
+    padding: var(--space-4);
+    border: var(--outline);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
   body:not(.watch-only) .watch:not([hidden]) {
     display: block;
     width: calc(var(--size-watch-w) + 2 * var(--space-3) + var(--space-2));
