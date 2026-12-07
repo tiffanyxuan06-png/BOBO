@@ -1820,6 +1820,26 @@ legend {
     background: var(--surface);
   }
 }
+/* Phones (< 760px): the app fills the screen and the watch sits under it; scroll down to see it (team ask, 7 Dec). */
+@media (max-width: 759px) {
+  body:not(.watch-only) .stage {
+    height: auto;
+    padding: 0 0 max(var(--space-4), env(safe-area-inset-bottom));
+  }
+  body:not(.watch-only) .phone {
+    height: 100vh;
+    height: 100dvh;
+  }
+  body:not(.watch-only) .watch:not([hidden]) {
+    display: block;
+    width: calc(var(--size-watch-w) + 2 * var(--space-3) + var(--space-2));
+    margin: var(--space-4) auto 0;
+    padding: var(--space-3);
+    border: var(--outline);
+    border-radius: var(--radius-28);
+    background: var(--surface);
+  }
+}
 /* /watch: only the top bar (title + Need help, which must be on every screen) and the watch, centred and larger. */
 body.watch-only .stage {
   display: flex;
