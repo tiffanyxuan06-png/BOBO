@@ -91,7 +91,7 @@ function build({ fromChat, onClose }) {
   const d = el("dialog", { class: "safety-screen", "aria-labelledby": "safety-title", "aria-describedby": "safety-intro" }, [
     petImage({ emote: 9, still: true }), // 09 relieved, no animation (PRD §12 step 1)
     el("p", { id: "safety-intro" }, fromChat ? copy.safety.fromChat : copy.safety.fromHelp),
-    el("h2", { id: "safety-title" }, copy.safety.question),
+    el("h2", { id: "safety-title", tabindex: "-1" }, copy.safety.question), // takes focus on open (no button looks picked)
     el("div", { class: "safety-answers", role: "group", "aria-label": copy.safety.question },
       copy.safety.answers.map((a) => el("button", { class: "btn", type: "button", "aria-pressed": "false", onclick: (e) => showAnswer(a, e.currentTarget) }, a))),
     answerArea,
@@ -126,7 +126,9 @@ export function openCrisisCard(opener, { fromChat = false, signedOut = false } =
   dialog = build({ fromChat, onClose: close });
   document.body.append(dialog);
   dialog.showModal();
-  dialog.querySelector(".safety-answers button")?.focus();
+  // 7 Dec 2026: focus the question, not Yes: a focus ring on Yes looked like a second frame, as if Yes were chosen.
+  // Screen readers still start at "Are you safe right now?"; Tab goes to Yes / No / Not sure.
+  dialog.querySelector("#safety-title")?.focus();
   // HP frozen for 72 h on the server. Never waited for: the screen already works offline.
   if (!fromChat && !signedOut) api.safetyStart().catch(() => {});
 }
