@@ -72,6 +72,15 @@ describe("seed/demo.json", () => {
     }
   });
 
+  test("sleep differs night to night, and nobody walks in their sleep", () => {
+    for (const slot of ["aina", "jason"]) {
+      const days = seed.accounts[slot].days;
+      const hours = days.map((d: any) => d.sleep.filter((v: number) => v === 1).length / 4);
+      expect(new Set(hours).size).toBeGreaterThanOrEqual(5);
+      for (const d of days) d.sleep.forEach((v: number, b: number) => v === 1 && expect(d.steps[b] ?? 0).toBe(0));
+    }
+  });
+
   test("missing data is a gap (null), never 0 (PRD F01)", () => {
     const stress = seed.accounts.aina.days.flatMap((d: any) => d.stress);
     expect(stress.filter((s: any) => s === null).length).toBeGreaterThan(0);
@@ -83,6 +92,22 @@ describe("seed/demo.json", () => {
       expect(seed.accounts[slot].past_pet.cause).toBe("loneliness");
     }
     expect(seed.partners).toMatchObject({ aina: "jason", jason: "aina", stage_aina: "stage_jason", stage_jason: "stage_aina" });
+  });
+});
+
+describe("the 90-day demo history", () => {
+  test("older weeks are not copies: sleep changes from day to day, and asleep blocks have no steps", () => {
+    for (const slot of ["aina", "jason"]) {
+      const rows = db.query(
+        `SELECT date(measured_at, '+8 hours') AS d, sum(sleep_block) * 15 AS mins, sum(CASE WHEN sleep_block = 1 AND steps > 0 THEN 1 ELSE 0 END) AS walking
+           FROM body_signals WHERE profile_id = ? AND source = 'demo' GROUP BY d`,
+      ).all(idOf(slot)) as { d: string; mins: number; walking: number }[];
+      expect(rows.length).toBeGreaterThan(60);
+      expect(new Set(rows.map((r) => r.mins)).size).toBeGreaterThanOrEqual(10);
+      const sameAsWeekBefore = rows.slice(7).filter((r, i) => r.mins === rows[i].mins).length;
+      expect(sameAsWeekBefore).toBeLessThan(rows.length / 2); // not one week copied over and over
+      expect(rows.every((r) => r.walking === 0)).toBe(true);
+    }
   });
 });
 

@@ -72,11 +72,17 @@ function insertWatchWeek(profileId: number, account: Account, t: number, timeZon
     const seedDay = byDay.get(-(-d % 7));
     if (!seedDay) continue;
     const old = d < -6;
+    // Nights differ too: wake up to 1 h earlier or 30 min later than the seed weekday (−4…+2 blocks of 15 min).
+    const bed = seedDay.sleep.indexOf(1);
+    const wake = bed < 0 ? -1 : seedDay.sleep.indexOf(0, bed);
+    const shift = wake < 0 ? 0 : Math.floor(wobble(Math.imul(d, d), 998) * 7) - 4; // d² so the same weekday differs week to week
+    const sleep = seedDay.sleep.map((v, b) => (b >= wake && b < wake + shift ? 1 : b >= wake + shift && b < wake ? 0 : v));
     const day = old
       ? {
           ...seedDay,
+          sleep,
           stress: seedDay.stress.map((v, b) => (v == null ? v : Math.max(0, Math.min(100, Math.round(v + (wobble(d, b) - 0.5) * 16))))),
-          steps: seedDay.steps.map((v, b) => (v == null ? v : Math.round(v * (0.8 + wobble(d, b + 96) * 0.4)))),
+          steps: seedDay.steps.map((v, b) => (v == null ? v : sleep[b] ? 0 : Math.round(v * (0.8 + wobble(d, b + 96) * 0.4)))),
           hrv: Math.round(seedDay.hrv * (0.9 + wobble(d, 999) * 0.2)),
         }
       : seedDay;
