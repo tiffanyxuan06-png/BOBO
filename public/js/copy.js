@@ -1001,6 +1001,8 @@ export const copy = {
     boboLabel: "Your BOBO",
     lv: (level) => `· Lv ${level}`,
     levelLabel: "Progress to the next level",
+    lvPill: (level) => `LV ${level}`,
+    nextLevel: (toNext, next) => (toNext == null ? "Top level" : `${toNext} more ${toNext === 1 ? "point" : "points"} to Lv ${next}`),
     petSub: (toNext, nextLevel, revives) => `${toNext == null ? "Top level" : `${toNext} care ${toNext === 1 ? "point" : "points"} to Lv ${nextLevel}`} · ${revives} ${revives === 1 ? "revive" : "revives"} left`,
     thisWeek: "This week",
     dayMood: (day, mood) => `${day}: ${mood}`,

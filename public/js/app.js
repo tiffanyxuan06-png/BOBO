@@ -305,7 +305,7 @@ function paint(screen, content, focus) {
   els.add.setAttribute("aria-label", copy.careCircle.addFriend);
   els.add.textContent = copy.careCircle.addShort;
 
-  els.demoBadge.hidden = !(state.user && state.is_demo);
+  els.demoBadge.hidden = true; // top-bar "demo" label removed (Tiffany, 7 Dec 2026)
   els.demoPanel.hidden = !showDemoPanel(state);
   els.watch.hidden = !showWatch(state);
   document.body.classList.toggle("watch-only", screen.view === "watchOnly"); // /watch: the watch alone (dual device)

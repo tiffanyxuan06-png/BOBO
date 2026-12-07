@@ -5,6 +5,7 @@
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { MOODS } from "../pet.js";
+import { assets } from "../assets.js";
 import { petImage } from "./pet_figure.js";
 import { confirmDialog } from "./settings.js";
 
@@ -32,31 +33,26 @@ export function renderProfile(ctx) {
 
   function draw() {
     const d = data;
-    const stat = (n, label) => el("li", { class: "stat" }, [el("b", {}, String(n)), el("span", {}, label(n))]);
     const pet = d.pet;
     const toNext = pet?.to_next;
     root.replaceChildren(...[
-      el("section", { class: "profile-head card" }, [
-        el("div", { class: "profile-who" }, [
-          el("span", { class: "avatar big", "aria-hidden": "true" }, d.avatar_letter),
-          el("div", { class: "who" }, [
-            el("h2", { class: "h" }, d.name),
-            el("p", { class: "muted" }, t.handle(d.username, joinedText(d.joined))),
-          ]),
-          el("button", { class: "btn chip", type: "button", onclick: openEdit }, t.edit),
-        ]),
-        el("ul", { class: "stats", "aria-label": t.statsLabel }, [
-          stat(d.stats.days, t.days), stat(d.stats.checkins, t.checkins), stat(d.stats.memories, t.memories), stat(d.stats.friends, t.friends),
-        ]),
-      ]),
       pet
-        ? el("section", { class: "card bobo-card", "aria-label": t.boboLabel }, [
-            petImage({ emote: 18, name: pet.name, colour: pet.colour, size: "small", still: true }),
-            el("div", { class: "bobo-card-text" }, [
-              el("p", { class: "h" }, [pet.name, " ", el("span", { class: "muted" }, t.lv(pet.level))]),
-              el("div", { class: "level-bar", role: "progressbar", "aria-label": t.levelLabel, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pet.level_pct },
-                el("span", { style: `width: ${pet.level_pct}%` })),
-              el("p", { class: "hint" }, t.petSub(toNext, pet.level + 1, pet.revives_left)),
+        ? el("section", { class: "card bobo-card me-card", "aria-label": t.boboLabel }, [
+            el("div", { class: "me-top" }, [
+              el("div", { class: "me-room", "aria-hidden": "true" }, [
+                el("img", { class: "me-room-bg", src: assets.room.sprites.f_base.src, alt: "", draggable: "false" }),
+                petImage({ emote: 18, name: pet.name, colour: pet.colour, size: "small", still: true }),
+              ]),
+              el("div", { class: "bobo-card-text" }, [
+                el("div", { class: "me-name" }, [
+                  el("p", { class: "h" }, d.name),
+                  el("span", { class: "lv-pill" }, t.lvPill(pet.level)),
+                  el("button", { class: "btn chip me-edit", type: "button", "aria-label": t.editTitle, onclick: openEdit }, t.edit),
+                ]),
+                el("div", { class: "level-bar me-bar", role: "progressbar", "aria-label": t.levelLabel, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pet.level_pct },
+                  el("span", { style: `width: ${pet.level_pct}%` })),
+                el("p", { class: "hint" }, t.nextLevel(toNext, pet.level + 1)),
+              ]),
             ]),
           ])
         : null,
