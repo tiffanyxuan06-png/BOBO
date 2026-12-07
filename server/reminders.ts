@@ -104,7 +104,7 @@ type Profile = {
 };
 type CustomRow = { id: number; label: string; time: string; remind_at: string | null; snooze_until: string | null; closed_at: string | null; outcome: string | null };
 
-const customRows = (profileId: number) =>
+export const customRows = (profileId: number) =>
   db.query<CustomRow, [number]>("SELECT id, label, time, remind_at, snooze_until, closed_at, outcome FROM custom_reminders WHERE profile_id = ? ORDER BY remind_at, id").all(profileId);
 
 // Smart reminders (C34): a workout reading in the last 15 min means the user is mid-workout.
@@ -113,7 +113,7 @@ const workingOut = (profileId: number, t: number) =>
     .get(profileId, iso(t - 15 * MIN), iso(t));
 const resting = (p: Profile, t: number) => !!p.rest_from && !!p.rest_to && Date.parse(p.rest_from) <= t && t < Date.parse(p.rest_to);
 
-const rows = (profileId: number) =>
+export const rows = (profileId: number) =>
   db.query<Row, [number]>("SELECT type, enabled, times, snooze_until, last_response, last_response_at FROM reminders WHERE profile_id = ?").all(profileId);
 
 const parseTimes = (json: string, type: ReminderType): string[] => {
@@ -170,7 +170,7 @@ export function dueReminders(p: Profile, t: number): Due[] {
   return due.sort((a, b) => b.slot.localeCompare(a.slot));
 }
 
-const loadProfile = (id: number) =>
+export const loadProfile = (id: number) =>
   db.query<Profile, [number]>("SELECT id, is_demo, clock_offset_ms, timezone, quiet_start, quiet_end, quiet_days, rest_from, rest_to FROM profiles WHERE id = ?").get(id);
 
 // A row is made the first time a type is answered or changed, starting from the defaults.
@@ -283,7 +283,7 @@ function dayEnd(ms: number, timeZone: string): number {
 }
 
 type CustomState = "upcoming" | "due" | "past";
-function customState(c: CustomRow, t: number, timeZone: string): CustomState {
+export function customState(c: CustomRow, t: number, timeZone: string): CustomState {
   if (c.closed_at || !c.remind_at) return "past";
   const at = Date.parse(c.remind_at);
   if (at > t) return "upcoming";

@@ -7,6 +7,7 @@ import { config } from "../config.js";
 import { copy } from "../copy.js";
 import { el, tabKeys } from "../dom.js";
 import { DAYS_BACK, dayTitle, minutesText, moodLabel, shiftDay, weekday } from "../body_rules.js";
+import { AGENDA_STATUS, bodyQuery, canStep, windowEnd } from "../agenda_rules.js";
 import { MOODS, STRESS_LOOKS, stressLevel } from "../pet.js";
 import { petImage } from "./pet_figure.js";
 
@@ -18,7 +19,10 @@ export function renderBody({ api, store, state, onLeave, toast }) {
   const root = el("div", { class: "body-day", id: "body-panel", role: "tabpanel" });
   const text = copy.body;
   const rangeText = copy.bodyRange;
-  let range = "day";
+  // Home's week strip opens /body?range=month&date=YYYY-MM-DD: Month, with that day selected (7 Dec 2026).
+  const query = bodyQuery(location.search);
+  let range = query.range;
+  let selected = query.date; // Month: the day whose agenda shows under the calendar
   let shown = null; // the day on screen
   let asked = 0; // only the newest request may draw
 
@@ -206,16 +210,32 @@ export function renderBody({ api, store, state, onLeave, toast }) {
       b.setAttribute("tabindex", b.id === `range-${r}` ? "0" : "-1");
     }
     root.setAttribute("aria-labelledby", `range-${r}`);
+    if (r !== "month") keepUrl(null);
     if (r === "day") return load(shown?.day.date);
-    loadRange(r);
+    loadRange(r, r === "month" ? monthEndFor(selected) : undefined);
   }
+
+  // The URL says which day is selected, so a refresh or Back opens the same day (history.replaceState).
+  function keepUrl(date) {
+    const url = date ? `/body?range=month&date=${date}` : "/body";
+    if (location.pathname + location.search !== url) history.replaceState(history.state, "", url);
+  }
+  let knownToday = null; // the server's today (BOBO's clock), from the last Week / Month answer
+  const monthEndFor = (date) => (date && knownToday ? windowEnd(date, knownToday) : undefined);
 
   async function loadRange(r, date, focusId) {
     const mine = ++asked;
     root.setAttribute("aria-busy", "true");
     root.replaceChildren(el("p", { class: "status", role: "status" }, text.loading));
     try {
-      const data = await api.bodyRange(r, date);
+      let data = await api.bodyRange(r, date);
+      knownToday = data.today;
+      // Opened with a day that isn't in this window (e.g. from a link): fetch the window that holds it.
+      if (r === "month" && selected && !date) {
+        const end = windowEnd(selected, data.today);
+        if (end !== data.date && canReach(end, data.today)) data = await api.bodyRange(r, end);
+        else if (end !== data.date) selected = null;
+      }
       if (mine !== asked) return;
       root.replaceChildren(...rangeView(data).filter(Boolean));
       if (focusId) root.querySelector(`#${focusId}`)?.focus({ preventScroll: true });
@@ -242,19 +262,52 @@ export function renderBody({ api, store, state, onLeave, toast }) {
 
     // 4 Dec: one calendar, not two ("Days you cared for BOBO" + "How you felt" repeated the same days): the mood face
     // from that day's check-in, and a ✓ badge on days you cared for BOBO.
+    const face = (d) => [
+      el("span", { class: "day-face" }, [
+        d.mood ? moodBlob(d.mood, "blob-sm") : el("span", { class: "blob-empty blob-sm", "aria-hidden": "true" }),
+        d.cared ? el("span", { class: "day-cared", "aria-hidden": "true" }, rangeText.caredMark) : null,
+      ]),
+      el("span", { class: "dot-day hint", "aria-hidden": "true" }, label(d)),
+    ];
+    // Month (7 Dec 2026): every day is a button, with or without a record; the agenda of the picked day shows
+    // under the calendar. Today has a ring; the selected day is filled (as Home's week strip).
+    if (month) {
+      const inSpan = (x) => x && x >= days[0].date && x <= days.at(-1).date;
+      if (!inSpan(selected)) selected = inSpan(data.today) ? data.today : days[0].date;
+      keepUrl(selected);
+    }
+    const cell = (d) => {
+      if (!month) return el("li", { "aria-label": `${rangeText.dayLabel(d.date, d.mood ? moodLabel(d.mood) : null, null, null)}${d.cared ? `, ${rangeText.caredShort}` : ""}` }, face(d));
+      const btn = el("button", {
+        type: "button", class: `day-pick${d.date === data.today ? " is-today" : ""}${d.date === selected ? " is-selected" : ""}`,
+        "data-date": d.date, "aria-pressed": String(d.date === selected),
+        "aria-label": `${rangeText.pickDay(d.date, data.today, false, d.mood ? moodLabel(d.mood) : null)}${d.cared ? `, ${rangeText.caredShort}` : ""}`,
+        onclick: () => choose(d.date),
+      }, face(d));
+      return el("li", {}, btn);
+    };
+    const grid = el("ol", { class: `day-dots${month ? " month" : ""}` }, days.map(cell));
+    const agendaBox = month ? el("section", { class: "card agenda-card", id: "agenda", "aria-labelledby": "agenda-title", "aria-live": "polite" }) : null;
+    function choose(date) {
+      selected = date;
+      for (const b of grid.querySelectorAll(".day-pick")) {
+        const on = b.dataset.date === date;
+        b.classList.toggle("is-selected", on);
+        b.setAttribute("aria-pressed", String(on));
+      }
+      keepUrl(date);
+      loadAgenda(agendaBox, date, data.today);
+    }
+    if (month) loadAgenda(agendaBox, selected, data.today);
+
     const feltCard = el("section", { class: "card", "aria-labelledby": "felt-week" }, [
       el("h2", { class: "sec", id: "felt-week" }, rangeText.feltTitle),
-      el("ol", { class: `day-dots${month ? " month" : ""}` }, days.map((d) => el("li", { "aria-label": `${rangeText.dayLabel(d.date, d.mood ? moodLabel(d.mood) : null, null, null)}${d.cared ? `, ${rangeText.caredShort}` : ""}` }, [
-        el("span", { class: "day-face" }, [
-          d.mood ? moodBlob(d.mood, "blob-sm") : el("span", { class: "blob-empty blob-sm", "aria-hidden": "true" }),
-          d.cared ? el("span", { class: "day-cared", "aria-hidden": "true" }, rangeText.caredMark) : null,
-        ]),
-        el("span", { class: "dot-day hint", "aria-hidden": "true" }, label(d)),
-      ]))),
+      grid,
       // yj 5 Dec (option A): the legend explains both marks; no "N days without a check-in" line (PRD D23).
       el("div", { class: "day-legend" }, [
         firstMood ? el("p", { class: "hint" }, [moodBlob(firstMood, "blob-xs"), ` ${rangeText.feltLegend}`]) : null,
         el("p", { class: "hint" }, [el("span", { class: "day-cared inline", "aria-hidden": "true" }, rangeText.caredMark), ` ${rangeText.caredLegend}`]),
+        month ? el("p", { class: "hint" }, [el("span", { class: "today-ring", "aria-hidden": "true" }), ` ${rangeText.todayLegend}`]) : null,
       ]),
     ]);
 
@@ -285,17 +338,22 @@ export function renderBody({ api, store, state, onLeave, toast }) {
     }
 
     // ‹ › step one span (7 or 30 days); never past today, never more than bodyRangeBackDays back.
+    // Month also steps ahead, up to a year (7 Dec 2026: future reminders show as Upcoming); Week stops at today.
     const step = days.length;
-    const go = (n) => { const to = shiftDay(data.date, n * step); loadRange(data.range, to > data.today ? data.today : to, n < 0 ? "day-prev" : "day-next"); };
+    const go = (n) => {
+      const to = shiftDay(data.date, n * step);
+      loadRange(data.range, !month && to > data.today ? data.today : to, n < 0 ? "day-prev" : "day-next");
+    };
     const nav = el("nav", { class: "day-nav", "aria-label": rangeText.spans[data.range] }, [
       el("button", { class: "ib", type: "button", id: "day-prev", "aria-label": rangeText.earlier[data.range], disabled: shiftDay(data.date, -step) < shiftDay(data.today, -config.bodyRangeBackDays), onclick: () => go(-1) }, el("span", { "aria-hidden": "true" }, text.previous)),
       el("p", { class: "day-title range-title", "aria-live": "polite" }, rangeText.span(days[0].date, days.at(-1).date)),
-      el("button", { class: "ib", type: "button", id: "day-next", "aria-label": rangeText.later[data.range], disabled: data.date >= data.today, onclick: () => go(1) }, el("span", { "aria-hidden": "true" }, text.next)),
+      el("button", { class: "ib", type: "button", id: "day-next", "aria-label": rangeText.later[data.range], disabled: month ? !canStep(data.date, data.today, 1) : data.date >= data.today, onclick: () => go(1) }, el("span", { "aria-hidden": "true" }, text.next)),
     ]);
 
     return [
       nav,
       feltCard,
+      agendaBox,
       sleepCard ?? null,
       el("div", { class: "stat-pair" }, [
         month ? stat("sleep", text.sleep, sleep.length ? minutesText(mean(sleep)) : text.gap, null, sleep.length ? text.fromWatch : text.sleepHint) : null,
@@ -303,8 +361,64 @@ export function renderBody({ api, store, state, onLeave, toast }) {
         stat("stress", rangeText.stressAvg, stress == null ? text.gap : lookFor(stressLevel(stress)).word, null, text.fromWatch),
       ]),
       data.connected ? null : el("p", { class: "hint" }, rangeText.notConnected),
-      reportLink(month ? rangeText.makeMonthly : rangeText.makeWeekly, data.range, data.date),
+      data.date > data.today ? null : reportLink(month ? rangeText.makeMonthly : rangeText.makeWeekly, data.range, data.date), // no report of days to come
       el("p", { class: "hint health-note" }, text.healthNote),
+    ];
+  }
+
+  // A window ‹ › could reach: 90 days back (as ‹), up to a year ahead (as ›).
+  const canReach = (end, today) => (end <= today ? end >= shiftDay(today, -config.bodyRangeBackDays) : end <= shiftDay(today, 365));
+
+  // ---------- Month: the selected day's agenda (GET /api/agenda): reminders, check-ins, memories; no care logs ----------
+  let agendaAsked = 0;
+  async function loadAgenda(box, date, today) {
+    const mine = ++agendaAsked;
+    const head = el("div", { class: "sec-row" }, [
+      el("h2", { class: "sec", id: "agenda-title" }, rangeText.agendaTitle(date)),
+      date === today ? el("span", { class: "tag" }, rangeText.todayTag) : null,
+    ]);
+    box.setAttribute("aria-busy", "true");
+    box.replaceChildren(head, el("p", { class: "status", role: "status" }, rangeText.agendaLoading));
+    try {
+      const a = await api.agenda(date);
+      if (mine !== agendaAsked) return;
+      box.replaceChildren(head, ...agendaBody(a).filter(Boolean)); // replaceChildren would print null as "null"
+    } catch {
+      if (mine !== agendaAsked) return;
+      box.replaceChildren(head, el("div", { class: "status", role: "alert" }, [
+        el("p", {}, rangeText.agendaError),
+        el("button", { class: "btn", type: "button", onclick: () => loadAgenda(box, date, today) }, copy.errors.retry),
+      ]));
+    } finally {
+      if (mine === agendaAsked) box.removeAttribute("aria-busy");
+    }
+  }
+
+  function agendaBody(a) {
+    const later = a.date >= a.today;
+    const addLink = later ? el("a", { class: "text-link", href: "/home" }, rangeText.addReminder) : null;
+    if (!a.reminders.length && !a.checkins.length && !a.memories.length) {
+      return [el("p", { class: "empty" }, a.date > a.today ? rangeText.emptyFuture : rangeText.emptyDay), addLink].filter(Boolean);
+    }
+    const group = (title, items) => (items.length ? el("div", { class: "agenda-group" }, [
+      el("h3", { class: "lbl" }, title),
+      el("ul", { class: "agenda-list" }, items),
+    ]) : null);
+    const time = (t) => el("b", { class: "agenda-time" }, t);
+    return [
+      group(rangeText.remindersTitle, a.reminders.map((r) => el("li", { class: "agenda-item" }, [
+        time(r.time),
+        el("span", { class: "agenda-what" }, [r.title, r.kind === "custom" ? el("span", { class: "agenda-mine hint" }, ` · ${rangeText.yours}`) : null]),
+        el("span", { class: `agenda-status status-${r.status}` }, AGENDA_STATUS[r.status] ?? r.status),
+      ]))),
+      group(rangeText.checkinsTitle, a.checkins.map((c) => el("li", { class: "agenda-item" }, [
+        time(c.time), moodBlob(c.mood, "blob-xs"), el("span", { class: "agenda-what" }, rangeText.feltAt(moodLabel(c.mood), c.intensity)),
+      ]))),
+      group(rangeText.memoriesTitle, a.memories.map((m) => el("li", { class: "agenda-item" }, [
+        m.mood ? moodBlob(m.mood, "blob-xs") : null,
+        el("a", { class: "agenda-what text-link", href: `/memories/${m.id}` }, m.title),
+      ]))),
+      a.date < a.today ? el("p", { class: "hint" }, rangeText.pastNote) : addLink,
     ];
   }
 
@@ -374,11 +488,12 @@ export function renderBody({ api, store, state, onLeave, toast }) {
   drawSync();
 
   outer.append(tabs, root, noticed, syncRow);
-  root.setAttribute("aria-labelledby", "range-day");
+  root.setAttribute("aria-labelledby", `range-${range}`);
 
   onLeave(store.subscribe(drawHero));
   if (!store.state.model) store.load({ userId: state.user?.id });
-  load();
+  if (range === "day") load();
+  else loadRange(range);
   loadDetected();
   return outer;
 }

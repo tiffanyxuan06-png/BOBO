@@ -5,6 +5,7 @@
 // hotspots are Concept F's. Every control calls the same store functions as before (no second reward path);
 // the server still decides HP, quests and unlocks.
 import { myReminders } from "./my_reminders.js";
+import { monthLink } from "../agenda_rules.js";
 import { assets } from "../assets.js";
 import { config } from "../config.js";
 import { copy } from "../copy.js";
@@ -194,11 +195,13 @@ export function renderHome(ctx) {
       const date = new Date(`${d.date}T12:00:00Z`);
       const wd = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(date);
       const num = date.getUTCDate();
-      return el("li", { class: `wd${d.date === today ? " is-today" : ""}${d.before_start ? " is-before" : ""}`, "aria-label": copy.home.dayLabel(wd, num, d.date === today, d.mood) }, [
-        el("span", { "aria-hidden": "true" }, wd),
-        el("b", { "aria-hidden": "true" }, String(num)),
-        d.mood ? moodBlob(d.mood, model, "blob-xs") : d.before_start ? null : el("i", { class: "blob-empty", "aria-hidden": "true" }),
-      ]);
+      // 7 Dec 2026: each day (date and face) opens Body → Month with that day selected and its agenda below.
+      return el("li", { class: `wd${d.date === today ? " is-today" : ""}${d.before_start ? " is-before" : ""}` },
+        el("a", { class: "wd-link", href: monthLink(d.date), "aria-label": copy.home.dayLink(copy.home.dayLabel(wd, num, d.date === today, d.mood)) }, [
+          el("span", { "aria-hidden": "true" }, wd),
+          el("b", { "aria-hidden": "true" }, String(num)),
+          d.mood ? moodBlob(d.mood, model, "blob-xs") : d.before_start ? null : el("i", { class: "blob-empty", "aria-hidden": "true" }),
+        ]));
     }));
   }
 

@@ -83,7 +83,11 @@ export function renderRecap(ctx) {
       zone.addEventListener("pointercancel", () => { downAt = 0; schedule(); });
     }
     root.replaceChildren(...[
-      el("div", { class: "recap-top" }, [bars, el("div", { class: "recap-row" }, [pauseBtn])]),
+      // 7 Dec 2026: on the last slide, Share (make share cards, S13 Life Replay) sits beside Pause.
+      el("div", { class: "recap-top" }, [bars, el("div", { class: "recap-row" }, [
+        i === slides.length - 1 ? el("a", { class: "ib recap-btn", href: "/memories/replay", "aria-label": t.share }, icon("share")) : null,
+        pauseBtn,
+      ])]),
       el("div", { class: "recap-body" }, [stage, ended ? null : back, ended ? null : next]),
       el("div", { class: "recap-end" }, [
         el("button", { class: "btn primary", type: "button", onclick: save }, t.save),

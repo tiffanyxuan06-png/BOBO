@@ -83,6 +83,7 @@ export const assets = {
   // Settings and Profile pixel icons (12 x 12, currentColor), from the canvas Me and Profile boards; quiet is a PNG there.
   icons: {
     viewBox: "0 0 12 12",
+    share: "M5 0h2v1h-2zM4 1h4v1h-4zM3 2h6v1h-6zM5 3h2v5h-2zM1 5h3v1h-3zM8 5h3v1h-3zM1 6h1v5h-1zM10 6h1v5h-1zM1 11h10v1h-10z", // box with an arrow out (7 Dec)
     eye: "M3 3h6v1h-6zM1 4h2v1h-2zM9 4h2v1h-2zM0 5h1v2h-1zM11 5h1v2h-1zM5 5h2v2h-2zM1 7h2v1h-2zM9 7h2v1h-2zM3 8h6v1h-6z",
     filter: "M1 2h10v1h-10zM3 1h2v3h-2zM1 6h10v1h-10zM7 5h2v3h-2zM1 9h10v1h-10zM4 8h2v3h-2z",
     send: "M3 1h2v1h-2zM4 2h2v1h-2zM5 3h2v1h-2zM6 4h2v1h-2zM7 5h2v2h-2zM6 7h2v1h-2zM5 8h2v1h-2zM4 9h2v1h-2zM3 10h2v1h-2z",
