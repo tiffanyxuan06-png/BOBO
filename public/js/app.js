@@ -11,6 +11,7 @@ import { renderReplay } from "./views/replay.js";
 import { clearTutorial, renderTutorial } from "./views/tutorial.js";
 import { renderRestMode } from "./views/rest_mode.js";
 import { renderAbout } from "./views/about.js";
+import { renderHandbook } from "./views/handbook.js";
 import { mountMusic } from "./music.js";
 import { mountSfx } from "./sfx.js";
 import { renderColours } from "./views/colours.js";
@@ -398,6 +399,8 @@ function buildView(route, params = {}) {
       return renderRestMode(ctx);
     case "about":
       return renderAbout();
+    case "handbook":
+      return renderHandbook(ctx);
     case "demo":
       return state.is_demo ? demoView(route) : notFoundView(); // demo accounts only
     default:

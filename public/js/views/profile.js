@@ -80,6 +80,12 @@ export function renderProfile(ctx) {
           el("span", { class: "hint", id: "code-new-note" }, t.newCodeNote),
         ]),
       ]),
+      el("section", { class: "card handbook-card", "aria-labelledby": "handbook-title" }, [
+        el("h3", { class: "sec", id: "handbook-title" }, copy.handbook.cardTitle),
+        el("p", { class: "hint" }, copy.handbook.cardHint),
+        el("ul", { class: "handbook-links" }, copy.handbook.links.map((l) =>
+          el("li", {}, el("a", { href: `/profile/handbook?s=${l.id}` }, [l.label, el("span", { "aria-hidden": "true" }, "›")])))),
+      ]),
     ].filter(Boolean));
   }
 
