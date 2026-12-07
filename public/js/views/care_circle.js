@@ -6,6 +6,7 @@ import { assets } from "../assets.js";
 import { copy } from "../copy.js";
 import { el } from "../dom.js";
 import { lastCheckInText, nudgeLine, sendLabel, vibeOf } from "../friends_rules.js";
+import { gardenFx } from "./garden.js";
 import { petImage } from "./pet_figure.js";
 
 const errorText = (err) => (err?.status ? err.message : copy.errors.connect);
@@ -51,13 +52,20 @@ function islandStrip(friends) {
         return b;
       }
       const vibe = vibeOf(f.vibe);
-      return el("span", { class: "island-friend", ...box }, [
+      // Tap a BOBO on the island to visit their garden (canvas Friends board; yj, 7 Dec 2026).
+      return el("a", { class: "island-friend", href: `/friends/${encodeURIComponent(f.username)}`, "aria-label": t.visitGardenLabel(f.username), ...box }, [
         petImage({ emote: lookEmote(f.pet_status), name: f.pet_name ?? undefined, colour: f.colour ?? undefined, size: "small" }),
         el("span", { class: "island-name" }, copy.careCircle.at(f.username)),
         el("span", { class: "island-vibe" }, [el("span", { "aria-hidden": "true" }, vibe.icon), ` ${vibe.word}`]),
       ]);
     });
-    return el("div", { class: "island-card" }, [el("img", { class: "island-art", src: section.src, alt: "", draggable: "false" }), ...slots]);
+    return el("div", { class: "island-card" }, [
+      el("img", { class: "island-art", src: section.src, alt: "", draggable: "false" }),
+      // Waterfall shimmer, seen only through the section's water mask (ASSET_SPEC_V8 16).
+      el("span", { class: "island-water", "aria-hidden": "true", style: `--wf-mask:url(${section.wfMask})` }),
+      ...gardenFx(assets.islandFx),
+      ...slots,
+    ]);
   });
   return el("div", { class: "island" }, [
     el("div", { class: "island-strip", role: "region", "aria-label": pages.length > 1 ? copy.careCircle.islandSwipe : copy.careCircle.island, tabindex: "0" }, cards),

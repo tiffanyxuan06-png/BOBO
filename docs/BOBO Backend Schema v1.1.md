@@ -734,11 +734,11 @@ Your own reminders become one-time (PRD E11): added on Home with a date and time
 
 Existing rows (daily `time` only) get `remind_at` = their next occurrence in the user's own clock, and their old response and snooze are cleared. `time` stays (the local time shown on the card). Owner-only: every read and write goes through `/api/reminders` with `profile_id` from the session; delete is `WHERE id = ? AND profile_id = ?`. Friends never see these rows. The watch-sync fingerprint (`rev`) includes the count, newest id, newest `closed_at` and newest `snooze_until`, so an answer on one device shows on the other.
 
-## Addendum, 7 Dec 2026: Supabase sign-in (migration v8)
+## Addendum, 7 Dec 2026: Supabase sign-in (migration v9)
 
 Team decision (7 Dec): **Supabase Auth checks emails and passwords; every BOBO table stays in SQLite.** The app keeps its own `bobo_session` cookie and `sessions` table, so every access rule in §4 is unchanged. Only the server talks to Supabase (keys in `.env`, never in the browser). Supabase's own tokens are read for the user id and then dropped: they are never stored, logged or sent to the browser.
 
-`server/migrate.ts` v8 (`PRAGMA user_version = 8`, same transaction as v1–v7) adds one table. It is a separate table, so Santai's `users` columns stay as they are:
+`server/migrate.ts` v9 (`PRAGMA user_version = 9`, same transaction as v1–v8; v8 is the per-friend settings table) adds one table. It is a separate table, so Santai's `users` columns stay as they are:
 
 | supabase_users column | Type | Notes |
 | --- | --- | --- |

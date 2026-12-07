@@ -208,15 +208,9 @@ export function renderMemories({ api, navigate, state, toast }) {
 
   // "Ready · Your week with BOBO" card → S13 recap player (UI · C40). Hidden until the recap has loaded and the
   // week holds something to replay (Journey 7: an empty week shows no card, never a "missed" note).
-  // Life Replay lives here too (yj, 5 Dec 2026): "Play my week" and "Make share cards" under the card.
+  // 7 Dec 2026: the card itself plays the week; share cards moved to the recap's last slide (Share beside Pause).
   const banner = el("a", { class: "banner replay-banner recap-card", href: "/memories/recap" });
-  const weekBox = el("div", { class: "week-box", hidden: true }, [
-    banner,
-    el("div", { class: "actions week-actions" }, [
-      el("a", { class: "btn btn-p", href: "/memories/recap" }, copy.memories.playWeek),
-      el("a", { class: "btn", href: "/memories/replay" }, copy.memories.makeCards),
-    ]),
-  ]);
+  const weekBox = el("div", { class: "week-box", hidden: true }, [banner]);
   api.recap().then((r) => {
     const [week, mood, mem, proud] = r.slides;
     if (!(mood.days_checked || mem.count || proud.checkins || proud.water || proud.good_nights)) return;

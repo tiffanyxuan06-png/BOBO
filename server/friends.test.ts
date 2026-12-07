@@ -329,3 +329,59 @@ describe("friend chat (4 Dec 2026)", () => {
     expect(left).toEqual(["theirs"]);
   });
 });
+
+describe("per-friend settings: mute nudges, hide my mood weather (yj, 7 Dec 2026; PRD F07 P1 per-friend settings)", () => {
+  test("defaults are off; only a friend; PATCH changes only my own setting for that friend", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    const stranger = await newUser();
+    await friends(a, b);
+    expect((await call("GET", `/api/friends/${b.name}/garden`, undefined, a.cookie)).body.settings).toEqual({ mute_nudges: false, hide_vibe: false });
+    const r = await call("PATCH", `/api/friends/${b.name}/settings`, { mute_nudges: true }, a.cookie);
+    expect(r.status).toBe(200);
+    expect(r.body.settings).toEqual({ mute_nudges: true, hide_vibe: false });
+    expect((await call("GET", `/api/friends/${a.name}/garden`, undefined, b.cookie)).body.settings).toEqual({ mute_nudges: false, hide_vibe: false }); // b's own, untouched
+    expect((await call("PATCH", `/api/friends/${stranger.name}/settings`, { mute_nudges: true }, a.cookie)).status).toBe(404);
+    expect((await call("PATCH", `/api/friends/${b.name}/settings`, { mute_nudges: "yes" }, a.cookie)).status).toBe(400);
+    expect((await call("PATCH", `/api/friends/${b.name}/settings`, {}, a.cookie)).status).toBe(400);
+  });
+
+  test("muted: their nudges still arrive (and the hug's energy is given) but never show to me: not in /api/me, the poll or the watch", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    const c = await newUser();
+    await friends(a, b);
+    await friends(c, b);
+    await call("PATCH", `/api/friends/${a.name}/settings`, { mute_nudges: true }, b.cookie); // b mutes a
+    const first = await call("GET", "/api/nudges", undefined, b.cookie);
+    at(plus(1000));
+    const hp = hpOf(b);
+    const sent = await call("POST", "/api/nudges", { to: b.name, type: "hug" }, a.cookie);
+    expect(sent.status).toBe(201); // a is never told
+    expect(hpOf(b)).toBe(Math.min(100, hp + 10));
+    await call("POST", "/api/nudges", { to: b.name, type: "talk" }, c.cookie);
+    expect((await call("GET", "/api/me", undefined, b.cookie)).body.nudges.map((x: any) => x.from)).toEqual([c.name]);
+    const poll = await call("GET", `/api/nudges?since=${encodeURIComponent(first.body.now)}`, undefined, b.cookie);
+    expect(poll.body.nudges.map((x: any) => x.from)).toEqual([c.name]);
+    const watch = (await call("GET", "/api/watch", undefined, b.cookie)).body;
+    expect(JSON.stringify(watch)).not.toContain(a.name);
+  });
+
+  test("hide my mood weather from one friend: they see no weather or check-in time; other friends still do", async () => {
+    const a = await newUser();
+    const b = await newUser();
+    const c = await newUser();
+    await friends(a, b);
+    await friends(a, c);
+    await call("POST", "/api/moods", { mood: "happy", intensity: 3 }, a.cookie);
+    expect((await call("GET", `/api/friends/${a.name}/garden`, undefined, b.cookie)).body.vibe).toBe("sunny");
+    await call("PATCH", `/api/friends/${b.name}/settings`, { hide_vibe: true }, a.cookie);
+    const seen = (await call("GET", `/api/friends/${a.name}/garden`, undefined, b.cookie)).body;
+    expect(seen.vibe).toBeNull();
+    expect(seen.last_check_in).toBeNull();
+    expect((await call("GET", "/api/friends", undefined, b.cookie)).body.friends.find((f: any) => f.username === a.name).vibe).toBeNull();
+    expect((await call("GET", `/api/friends/${a.name}/garden`, undefined, c.cookie)).body.vibe).toBe("sunny");
+    await call("PATCH", `/api/friends/${b.name}/settings`, { hide_vibe: false }, a.cookie);
+    expect((await call("GET", `/api/friends/${a.name}/garden`, undefined, b.cookie)).body.vibe).toBe("sunny");
+  });
+});

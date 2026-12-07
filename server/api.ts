@@ -3,7 +3,8 @@ import {
 } from "./uiux";
 import { addCustomReminder, customReminderList, deleteCustomReminder, reminderSettings, respondToCustom } from "./reminders";
 import { undoLog } from "./care";
-import { friendGarden, regenerateFriendCode } from "./friends";
+import { dayAgenda } from "./agenda";
+import { friendGarden, regenerateFriendCode, updateFriendSettings } from "./friends";
 import { memorialGarden, setFeatured } from "./memorial";
 import { db, writeTx } from "./db";
 import {
@@ -517,9 +518,18 @@ async function demoRoute(req: Request, user: PublicUser, action: string): Promis
       break;
     }
     case "fast-forward": {
-      const d = body.days;
-      if (typeof d !== "number" || !Number.isInteger(d) || d < 1 || d > 7) return fail(400, "Choose 1 to 7 days.", "days");
-      demoFastForward(user.id, d);
+      // { days: 1–7 } or { hours: 1–23 } or { to: "quiet_end" } (Skip to morning: past quiet hours, where HP loss waits).
+      const whole = (v: unknown, max: number) => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= max;
+      if (body.to !== undefined) {
+        if (body.to !== "quiet_end") return fail(400, "Unknown jump.", "to");
+        demoFastForward(user.id, "quiet_end");
+      } else if (body.hours !== undefined) {
+        if (!whole(body.hours, 23)) return fail(400, "Choose 1 to 23 hours.", "hours");
+        demoFastForward(user.id, (body.hours as number) * 3600_000);
+      } else {
+        if (!whole(body.days, 7)) return fail(400, "Choose 1 to 7 days.", "days");
+        demoFastForward(user.id, (body.days as number) * 86400_000);
+      }
       break;
     }
     default:
@@ -1116,6 +1126,14 @@ function getBodyAny(req: Request, url: URL): Response {
   return r.status === 200 ? json(r.body) : fail(r.status, r.error, "field" in r ? r.field : undefined);
 }
 
+// GET /api/agenda?date=YYYY-MM-DD: Body → Month's selected day (reminders, check-ins, memories). Own rows only.
+function getAgenda(req: Request, url: URL): Response {
+  const user = requireUser(req);
+  if (user instanceof Response) return user;
+  const r = dayAgenda(user.id, url.searchParams.get("date"));
+  return r.status === 200 ? json(r.body) : fail(r.status, r.error, "field" in r ? r.field : undefined);
+}
+
 function getRecap(req: Request, url: URL): Response {
   const user = requireUser(req);
   if (user instanceof Response) return user;
@@ -1164,6 +1182,9 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
   if (chat && req.method === "POST") return signedPost(req, (uid, body) => sendFriendMessage(uid, chat[1], body.text));
   const garden = /^\/api\/friends\/([A-Za-z0-9_]{1,20})\/garden$/.exec(url.pathname);
   if (garden && req.method === "GET") return signedGet(req, (uid) => friendGarden(uid, garden[1]));
+  // Per-friend settings (yj, 7 Dec 2026): PATCH { mute_nudges?, hide_vibe? }, the user's own choice for one friend.
+  const fset = /^\/api\/friends\/([A-Za-z0-9_]{1,20})\/settings$/.exec(url.pathname);
+  if (fset && req.method === "PATCH") return signedPost(req, (uid, body) => updateFriendSettings(uid, fset[1], body));
   const reminder = /^\/api\/reminders\/([a-z_]{1,20})(\/respond)?$/.exec(url.pathname);
   if (reminder && req.method === "POST" && reminder[2]) return reminderRespond(req, reminder[1]);
   if (reminder && req.method === "PATCH" && !reminder[2]) return reminderPatch(req, reminder[1]);
@@ -1233,6 +1254,8 @@ export async function handleApi(req: Request, url: URL, ip = "unknown"): Promise
       return getNudges(req, url);
     case "GET /api/body":
       return getBodyAny(req, url);
+    case "GET /api/agenda":
+      return getAgenda(req, url);
     case "GET /api/reminders":
       return signedGet(req, (uid) => ({ status: 200, reminders: reminderSettings(uid), times_max: TIMES_MAX, custom: customReminderList(uid) }));
     case "POST /api/reminders":

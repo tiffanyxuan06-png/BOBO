@@ -238,6 +238,7 @@ export const routes = [
   { path: "/settings/memory", tab: "home", group: "me", back: "/settings", view: "setMemory" }, // S14f
   { path: "/settings/data", tab: "home", group: "me", back: "/settings", view: "setData" }, // S14g
   { path: "/settings/about", tab: "home", group: "me", back: "/settings", view: "about" }, // S24
+  { path: "/profile/handbook", tab: "home", group: "me", back: "/profile", view: "handbook" },
   { path: "/settings/demo", tab: "home", group: "me", back: "/settings", view: "demo" },
 ];
 

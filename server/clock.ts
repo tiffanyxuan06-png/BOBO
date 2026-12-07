@@ -3,7 +3,7 @@
 
 type ClockProfile = { is_demo: number | boolean; clock_offset_ms: number };
 // quiet_days (UI · C48): JSON list of weekdays 0 (Sun) – 6 (Sat) the quiet period STARTS on; missing = every day.
-type QuietProfile = { timezone: string; quiet_start: string; quiet_end: string; quiet_days?: string | null };
+export type QuietProfile = { timezone: string; quiet_start: string; quiet_end: string; quiet_days?: string | null };
 
 /** Real time, plus the fast-forward offset for demo profiles only. Real users always have offset 0. */
 export function now(p: ClockProfile): Date {

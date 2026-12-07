@@ -53,7 +53,8 @@ export const api = {
 
   // Prompt 2-D. Demo Controls: the server refuses these (403) for real accounts. Each returns /api/me.
   demoStress: (value) => request("POST", "/api/demo/stress", { value }),
-  demoFastForward: (days) => request("POST", "/api/demo/fast-forward", { days }),
+  demoFastForward: (jump) => request("POST", "/api/demo/fast-forward", jump), // { days } | { hours } | { to: "quiet_end" }
+  demoReset: () => request("POST", "/api/demo/reset", {}),
   loadDemoWeek: () => request("POST", "/api/demo/load-week", {}),
 
   // Prompt 3-B. Chat (TRD §6.2): one checked reply per message, no streaming.
@@ -111,6 +112,7 @@ export const api = {
   undoLog: (id) => request("DELETE", `/api/logs/${encodeURIComponent(id)}`, {}),
   bodyRange: (range, date) =>
     request("GET", `/api/body?range=${encodeURIComponent(range)}${date ? `&date=${encodeURIComponent(date)}` : ""}`),
+  agenda: (date) => request("GET", `/api/agenda?date=${encodeURIComponent(date)}`), // Body → Month's selected day
   detected: () => request("GET", "/api/detected"),
   actOnDetected: (id, action) => request("POST", `/api/detected/${encodeURIComponent(id)}`, { action }),
   devices: () => request("GET", "/api/devices"),
@@ -124,6 +126,7 @@ export const api = {
   newFriendCode: () => request("POST", "/api/me/friend-code", {}),
   friendByCode: (code) => request("POST", "/api/friends/request", { code }),
   friendGarden: (username) => request("GET", `/api/friends/${encodeURIComponent(username)}/garden`),
+  friendSettings: (username, patch) => request("PATCH", `/api/friends/${encodeURIComponent(username)}/settings`, patch), // "⋯" sheet (7 Dec)
   // Friend chat (4 Dec): only the two friends read it.
   friendMessages: (username) => request("GET", `/api/friends/${encodeURIComponent(username)}/messages`),
   sendFriendMessage: (username, text) => request("POST", `/api/friends/${encodeURIComponent(username)}/messages`, { text }),

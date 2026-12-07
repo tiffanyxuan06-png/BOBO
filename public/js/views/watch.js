@@ -18,6 +18,7 @@ import { breathePhase } from "../body_rules.js";
 import { MOODS, STRESS_LOOKS } from "../pet.js";
 import { dropLeadEmoji, WATCH_LATER_MINUTES, watchModel } from "../reminder_rules.js";
 import { petImage } from "./pet_figure.js";
+import { colourFriend, HUG_MOMENT_MS, hugPair } from "./hug_moment.js";
 
 export const showWatch = (state) => !!(state.user && state.has_pet);
 
@@ -46,6 +47,7 @@ export function mountWatch(container, { api, store, toast }) {
   let alert = null; // the one-time reminder popping up over any screen: { id, label, time }
   let alarm = null; // timer for the next one-time reminder today
   let buzzing = null; // timer while the watch frame shakes
+  let hug = null; // a friend's hug: { from, timer } while both BOBOs hug on the watch (yj, 7 Dec 2026)
 
   const say = (text) => { status.textContent = text; };
   const model = () => store.state.model;
@@ -117,6 +119,28 @@ export function mountWatch(container, { api, store, toast }) {
     alert = null;
     await refresh();
     draw();
+  }
+  // The hug moment on the watch: its plain cream screen, date and time on top, the two BOBOs hugging. Tap closes it.
+  function onHug(e) {
+    const from = e.detail?.from;
+    if (!from || !model()?.pet) return;
+    clearTimeout(hug?.timer);
+    hug = { from, timer: setTimeout(() => { hug = null; draw(); }, HUG_MOMENT_MS) };
+    globalThis.navigator?.vibrate?.(W().alertVibrate);
+    clearTimeout(buzzing?.timer);
+    buzzing = { timer: setTimeout(() => { buzzing = null; draw(); }, W().alertBuzzMs) };
+    say(t().hugFrom(from));
+    draw();
+  }
+  function hugCard() {
+    const at = nowDate();
+    const pair = hug.pair ??= hugPair(model()?.pet, hug.from); // kept across redraws so the walk-in plays once
+    if (!hug.coloured) { hug.coloured = true; colourFriend(pair, api, hug.from); }
+    return el("button", { class: "w-popup w-hug", type: "button", "aria-label": t().hugFrom(hug.from), onclick: () => { clearTimeout(hug.timer); hug = null; draw(); } }, [
+      el("span", { class: "w-hug-time" }, [el("span", { class: "w-date" }, shortDate(at)), el("span", { class: "w-clock" }, hhmm(at, clock24()))]),
+      pair,
+      el("span", { class: "w-hug-tag" }, t().hugFrom(hug.from)),
+    ]);
   }
   function alertCard() {
     return el("div", { class: "w-popup", role: "alertdialog", "aria-labelledby": "w-alert-title", "aria-describedby": "w-alert-time" }, [
@@ -496,7 +520,7 @@ export function mountWatch(container, { api, store, toast }) {
         el("span", { class: "watch-crown", "aria-hidden": "true" }),
         el("span", { class: "watch-button", "aria-hidden": "true" }),
         el("div", { class: `watch-screen w-page-${page}`, id: "watch-page", role: "tabpanel", "aria-labelledby": `watch-tab-${page}` }, pages[page](w)),
-        alert ? alertCard() : null, // a one-time reminder pops up over any screen (team, 5 Dec)
+        alert ? alertCard() : hug ? hugCard() : null, // a one-time reminder pops up over any screen (team, 5 Dec)
       ].filter(Boolean)),
       status,
     );
@@ -508,6 +532,7 @@ export function mountWatch(container, { api, store, toast }) {
   }
 
   document.addEventListener("bobo:sync", refresh); // dual device: the phone changed something
+  document.addEventListener("bobo:hug", onHug);
   const refit = () => fit(container.querySelector?.("#watch-page"));
   window.addEventListener?.("resize", refit); // a resized window or pane: the page still fits
 
@@ -521,5 +546,5 @@ export function mountWatch(container, { api, store, toast }) {
     if ((page === "health" || page === "face") && !breathe && !activity) refresh().then(draw);
     else if (++ticks % Math.round(config.watchTickMs / W().liveTickMs) === 0) refresh();
   }, W().liveTickMs);
-  return () => { window.removeEventListener?.("resize", refit); document.removeEventListener("bobo:sync", refresh); clearInterval(tick); clearInterval(breathe?.timer); clearInterval(activity?.timer); clearTimeout(cheer?.timer); clearTimeout(checked?.timer); clearTimeout(alarm); clearTimeout(buzzing?.timer); };
+  return () => { window.removeEventListener?.("resize", refit); document.removeEventListener("bobo:sync", refresh); document.removeEventListener("bobo:hug", onHug); clearTimeout(hug?.timer); clearInterval(tick); clearInterval(breathe?.timer); clearInterval(activity?.timer); clearTimeout(cheer?.timer); clearTimeout(checked?.timer); clearTimeout(alarm); clearTimeout(buzzing?.timer); };
 }

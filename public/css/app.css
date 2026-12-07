@@ -2370,6 +2370,9 @@ body.watch-only .watch:not([hidden]) {
 .safety-screen .pet {
   margin: 0 auto;
 }
+.safety-screen #safety-title:focus {
+  outline: none; /* focused on open only to place screen readers; it isn't a control */
+}
 .safety-answers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -16,6 +16,19 @@ const room = {
 };
 
 export const assets = {
+  // Handbook notebook (Profile › BOBO handbook, 7 Dec 2026): small flat drawings as SVG markup, fixed (no user data).
+  handbook: {
+    sun: `<svg class="hb-sun" aria-hidden="true" viewBox="0 0 120 120"><g stroke="#f2b84b" stroke-width="5" stroke-linecap="round"><path d="M60 8V20M60 100V112M8 60H20M100 60H112M23 23L32 32M88 88L97 97M23 97L32 88M88 32L97 23"/></g><circle cx="60" cy="60" r="30" fill="#fbd560" stroke="#4a2e22" stroke-width="3"/><circle cx="52" cy="62" r="2.6" fill="#4a2e22"/><circle cx="66" cy="62" r="2.6" fill="#4a2e22"/><path d="M54 70Q59 74 64 70" fill="none" stroke="#4a2e22" stroke-width="2.5" stroke-linecap="round"/><circle cx="47" cy="69" r="3" fill="#f4a6b8"/><circle cx="71" cy="69" r="3" fill="#f4a6b8"/></svg>`,
+    cloud: `<svg class="hb-cloud" aria-hidden="true" viewBox="0 0 100 50"><path d="M18 46Q4 46 4 35Q4 24 17 24Q19 10 35 10Q47 10 52 20Q58 13 68 15Q80 17 80 28Q96 28 96 38Q96 46 84 46Z" fill="#fff" stroke="#4a2e22" stroke-width="3"/></svg>`,
+    grass: `<svg class="hb-grass" aria-hidden="true" viewBox="0 0 300 170" preserveAspectRatio="none"><path d="M-5 40Q40 14 90 30Q150 50 200 26Q250 6 305 30L305 175L-5 175Z" fill="#a6d98f" stroke="#4a2e22" stroke-width="3"/><path d="M-5 80Q70 62 150 78Q230 92 305 74L305 175L-5 175Z" fill="#8fcb78"/><g fill="none" stroke="#5f9e4f" stroke-width="2.5" stroke-linecap="round"><path d="M30 70l-3-8M34 70l0-9M38 70l3-8M250 60l-3-8M254 60l0-9M258 60l3-8M140 120l-3-8M144 120l0-9M148 120l3-8M70 130l-3-7M74 130l3-7M220 128l-3-7M224 128l3-7"/></g></svg>`,
+    sparkle: `<svg class="hb-sparkle" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z" fill="#f6d58e"/></svg>`,
+    heart: `<svg class="hb-heart" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C5 16 2 12 2 8A5 5 0 0 1 12 6A5 5 0 0 1 22 8C22 12 19 16 12 21Z" fill="#f4b9c4" stroke="#4a2e22" stroke-width="2"/></svg>`,
+    quest: {
+      meal: `<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M20 5L35 31Q36 35 32 35L8 35Q4 35 5 31Z" fill="#fffaf0" stroke="#4a2e22" stroke-width="2.5" stroke-linejoin="round"/><rect x="12" y="25" width="16" height="10" fill="#4f6b45"/></svg>`,
+      water: `<svg aria-hidden="true" viewBox="0 0 40 52"><path d="M20 3C28 16 36 26 36 34A16 16 0 0 1 4 34C4 26 12 16 20 3Z" fill="#a9cff0" stroke="#4a2e22" stroke-width="3"/></svg>`,
+      rest: `<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M26 5A15 15 0 1 0 35 27A12 12 0 0 1 26 5Z" fill="#f6d58e" stroke="#4a2e22" stroke-width="2.5"/></svg>`,
+    },
+  },
   emotes,
   room: {
     placeholder: true,
@@ -25,9 +38,22 @@ export const assets = {
   // Slot boxes are the spec's anchor points as % of the 344 × 330 card (BOBO button 120 px wide; the image is
   // drawn at x −23 of a 390 px wide picture).
   island: [
-    { src: "/assets/friends_v8/island/island_page_a.png", slots: [{ x: 6.977, y: 33.939 }, { x: 58.721, y: 33.939 }] },
-    { src: "/assets/friends_v8/island/island_page_b.png", slots: [{ x: 6.395, y: 41.818 }, { x: 58.721, y: 40.606 }] },
+    { src: "/assets/friends_v8/island/island_page_a.png", wfMask: "/assets/friends_v8/fx/wfmask_a.png", slots: [{ x: 6.977, y: 33.939 }, { x: 58.721, y: 33.939 }] },
+    { src: "/assets/friends_v8/island/island_page_b.png", wfMask: "/assets/friends_v8/fx/wfmask_b.png", slots: [{ x: 6.395, y: 41.818 }, { x: 58.721, y: 40.606 }] },
   ],
+  // Island effects (ASSET_SPEC_V8 16–18, canvas Friends board): butterfly and petals as % of the card, under the cherry trees.
+  islandFx: { butterfly: { x: 65.698, y: 21.212 }, petals: [{ x: 12, y: 20, delay: 0 }, { x: 80, y: 16, delay: 2.4 }, { x: 90, y: 24, delay: 4.6 }] },
+  // S29 friend's garden (ASSET_SPEC_V8 3–5): one cottage per friend, picked from the username so it never changes.
+  // Positions are % of the 366 × 364 card (canvas Friends board): their BOBO on the lawn, yours during a hug, the heart.
+  friendGarden: {
+    srcs: ["/assets/friends_v8/garden/garden_blue.png", "/assets/friends_v8/garden/garden_red.png", "/assets/friends_v8/garden/garden_green.png"],
+    pet: { x: 27.322, y: 43.956, w: 48.087 },
+    heart: { x: 15.301, y: 83.516 },
+    received: { x: 70.492, y: 46.154 },
+    butterfly: { x: 40.984, y: 16.484 },
+    petals: [{ x: 79.235, y: 32.967, delay: 0 }, { x: 64.481, y: 28.571, delay: 2.4 }, { x: 90.164, y: 38.462, delay: 4.6 }],
+  },
+  fx: { petal: "/assets/friends_v8/fx/fx_petal_px.png", butterfly: "/assets/friends_v8/fx/fx_butterfly_px.png" },
   // S2 stork opening (STORK_ASSET_SPEC S-2): placeholder art from first_run_preview_v5 until the final art exists (M8).
   stork: {
     placeholder: true,
@@ -70,6 +96,7 @@ export const assets = {
   // Settings and Profile pixel icons (12 x 12, currentColor), from the canvas Me and Profile boards; quiet is a PNG there.
   icons: {
     viewBox: "0 0 12 12",
+    share: "M5 0h2v1h-2zM4 1h4v1h-4zM3 2h6v1h-6zM5 3h2v5h-2zM1 5h3v1h-3zM8 5h3v1h-3zM1 6h1v5h-1zM10 6h1v5h-1zM1 11h10v1h-10z", // box with an arrow out (7 Dec)
     eye: "M3 3h6v1h-6zM1 4h2v1h-2zM9 4h2v1h-2zM0 5h1v2h-1zM11 5h1v2h-1zM5 5h2v2h-2zM1 7h2v1h-2zM9 7h2v1h-2zM3 8h6v1h-6z",
     filter: "M1 2h10v1h-10zM3 1h2v3h-2zM1 6h10v1h-10zM7 5h2v3h-2zM1 9h10v1h-10zM4 8h2v3h-2z",
     send: "M3 1h2v1h-2zM4 2h2v1h-2zM5 3h2v1h-2zM6 4h2v1h-2zM7 5h2v2h-2zM6 7h2v1h-2zM5 8h2v1h-2zM4 9h2v1h-2zM3 10h2v1h-2z",

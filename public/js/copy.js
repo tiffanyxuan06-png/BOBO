@@ -84,6 +84,7 @@ export const copy = {
     "/settings/memory": { title: "Memory mode" },
     "/settings/data": { title: "Your data" },
     "/settings/about": { title: "About BOBO" },
+    "/profile/handbook": { title: "Handbook" },
     "/settings/demo": { title: "Demo Controls", blurb: "Tools for demos: jump to any screen and set BOBO's state on the spot." },
   },
   // Section headings of Demo Controls' screen list.
@@ -285,6 +286,7 @@ export const copy = {
     profileLabel: (dot) => `Your profile${dot ? ", new colour unlocked" : ""}`,
     weekLabel: "This week's check-ins",
     dayLabel: (wd, num, today, mood) => `${wd} ${num}${today ? ", today" : ""}${mood ? `, felt ${mood}` : ""}`,
+    dayLink: (label) => `${label}. Open this day in Body`,
     // Low HP looks tired, never sad (PRD D23, CLAUDE.md rule 10).
     energyWord: (hp) => `${hp >= 80 ? "Happy & full" : hp >= 50 ? "Doing okay" : hp >= 20 ? "A bit tired" : "Very sleepy"} (${hp}%)`,
     petLevel: (name, level) => `${name} · Level ${level}`,
@@ -509,6 +511,7 @@ export const copy = {
     // Your one-time reminders on the watch (5 Dec 2026): today's list, and the pop-up when the time comes.
     laterToday: "Later today",
     alertHead: "Reminder",
+    hugFrom: (u) => `Hug from @${u} ♥`, // the hug moment on the watch (yj, 7 Dec 2026)
     alertTime: (time) => `It's ${time}`,
     alertClose: "Close",
     alertCloseLabel: "Close the reminder. It stays in Reminders.",
@@ -758,8 +761,6 @@ export const copy = {
     banner: "✨ Your Week with BOBO is ready ›",
     recapLine: (range, memories) => `${range} · ${memories}`,
     recapLabel: (range) => `Play your week with BOBO, ${range}`,
-    playWeek: "Play my week",
-    makeCards: "Make share cards", // Life Replay (yj, 5 Dec 2026)
     search: "Search your memories",
     searchPlaceholder: "Search…",
     askBobo: "Ask BOBO",
@@ -855,6 +856,7 @@ export const copy = {
     waiting: (names) => `Waiting for: ${names.join(", ")}`,
     shared: "Shared: mood weather",
     hug: "Send a hug",
+    hugSent: "Hug sent", // was missing: the hug toast showed nothing (7 Dec)
     talkIcon: "💬 ",
     talk: "Want to talk?",
     talkSent: "Sent. They'll see you'd like to talk.", // was missing: the toast showed nothing (4 Dec)
@@ -1014,15 +1016,98 @@ export const copy = {
     score: (value, word) => `${value} · ${word}`,
     stress: "Watch stress score (demo)",
     stressSet: (text) => `Watch stress set to ${text} (demo)`,
-    clock: "Fast-forward BOBO's clock",
-    forward: [{ days: 1, label: "+1 day" }, { days: 3, label: "+3 days" }],
-    moved: (n, result) => `Moved ${days(n)} ahead (demo). ${result}`,
+    clock: "Move BOBO's clock",
+    // Two per row: hours, days, then Skip to morning (past quiet hours, where HP loss waits) and Reset.
+    forward: [
+      { jump: { hours: 1 }, label: "+1 hour", done: "Moved 1 hour ahead" },
+      { jump: { hours: 6 }, label: "+6 hours", done: "Moved 6 hours ahead" },
+      { jump: { days: 1 }, label: "+1 day", done: "Moved 1 day ahead" },
+      { jump: { days: 3 }, label: "+3 days", done: "Moved 3 days ahead" },
+      { jump: { to: "quiet_end" }, label: "Skip to morning", done: "Skipped to the end of quiet hours" },
+      { reset: true, label: "Reset demo", done: "Demo data reset" },
+    ],
+    notQuiet: "Not quiet hours, so the clock stayed",
+    moved: (done, when, result) => `${done} (demo). Now ${when}. ${result}`,
     fainted: (name) => `${name} fainted.`,
     faintedToast: (name) => `${name} fainted (demo)`,
     hp: (n) => `HP is ${n}%.`,
+    quietHeld: (end) => ` It's quiet hours${end ? ` until ${end}` : ""}: missed-day HP comes off when they end.`,
   },
 
   // S30 Profile (UI · C46). "Days with BOBO" (yj, 5 Dec 2026) replaces the 4 Dec day streak: it never resets.
+  // Handbook (Profile, 7 Dec 2026): a notebook you flip through (artifact design, 7 Dec). Numbers match care.ts / hp rules.
+  handbook: {
+    cardTitle: "BOBO handbook",
+    cardHint: "New here, or stuck? Everything BOBO does, in one place.",
+    links: [
+      { id: "flow", label: "How it works" },
+      { id: "level", label: "How to level up BOBO" },
+      { id: "use", label: "Around the app" },
+      { id: "care", label: "Keeping BOBO well" },
+    ],
+    coverTitle: "BOBO",
+    coverSub: "handbook",
+    coverTag: "how to care, grow & play",
+    swipeOpen: "swipe to open",
+    pageOf: (n, total) => `Page ${n} of ${total}`,
+    goTo: (n) => `Go to page ${n}`,
+    prev: "Previous page",
+    next: "Next page",
+    flowTitle: "How it works",
+    flowTitle2: "How it works (2)",
+    flowIntro: "BOBO is a little hamster who grows when you look after yourself.",
+    flow: [
+      { title: "Meet BOBO.", text: "Sign up and the stork brings your BOBO. Give it a name." },
+      { title: "Log everyday things.", text: "Ate, drank water, rested? Tap Log on Home." },
+      { title: "Check in your mood.", text: "BOBO reacts, and your week fills with faces." },
+      { title: "Let your watch help.", text: "BOBO spots sleep and walks and asks to log them." },
+      { title: "Talk & get reminders.", text: "Chat with BOBO any time. Set reminders on the bell." },
+      { title: "Keep memories.", text: "Save little moments. Each week BOBO makes a recap card." },
+      { title: "Bring friends.", text: "Share your friend code. Send hugs and visit gardens." },
+    ],
+    flowBubble: "Small things, every day. That's all BOBO needs!",
+    levelTitle: "Level up BOBO",
+    levelIntro: "Collect growth points. They never go down, even on a hard day.",
+    earn: [
+      { what: "Finish a daily quest", pts: "+10" },
+      { what: "Check in your mood", pts: "+5" },
+      { what: "Log a meal, water, sleep, rest or walk", pts: "+2" },
+    ],
+    tipLabel: "Tip:",
+    levelTip: "a check-in plus all 3 quests is about 45 points. That's Lv 1 on day one!",
+    levelsTitle: "Every level, a new colour",
+    levelsHint: "Pick it in Settings › Look.",
+    levels: [30, 80, 150, 250, 400, 600, 850],
+    lv: (n) => `Lv ${n}`,
+    pts: (n) => `${n} pts`,
+    questsTitle: "Daily quests",
+    questsIntro: "3 new ones every morning. +10 each.",
+    quests: [
+      { id: "meal", title: "Eat a meal", text: "Unlocks the picnic blanket" },
+      { id: "water", title: "Drink water", text: "Log 4 glasses" },
+      { id: "rest", title: "Take a rest", text: "Unlocks the cozy bedroom" },
+    ],
+    useTitle: "Around the app",
+    use: [
+      { tab: "Home", text: "BOBO's room, energy bar, quests and Log. The bell holds reminders." },
+      { tab: "Body", text: "Watch readings: stress, sleep and steps by day, week or month." },
+      { tab: "Chat", text: "Talk with BOBO. It replies kindly and suggests a small step." },
+      { tab: "Memories", text: "Saved moments and your weekly recap card to share." },
+      { tab: "Friends", text: "Friends' BOBOs. Send a hug, chat or visit their garden." },
+      { tab: "You", text: "Your level, week of moods, friend code and Settings." },
+    ],
+    careTitle: "Keeping BOBO well",
+    care: [
+      "BOBO starts with 100 HP.",
+      "No meal or no sleep logged in a day: −20 HP each. Nothing logged at all: −10. Never more than −40 a day.",
+      "Quiet hours (Settings): BOBO never loses HP then. A missed day comes off when they end.",
+      "Meal, sleep or walk +20. Rest, water or check-in +10.",
+      "Busy? Rest mode pauses HP loss.",
+      "At 0 HP BOBO faints. You have 3 revives.",
+    ],
+    helpLabel: "Feeling low?",
+    helpNote: "Tap Need help on any page. BOBO is a friend, not a doctor.",
+  },
   profile: {
     handle: (username, joined) => `@${username} · joined ${joined}`,
     edit: "Edit",
@@ -1121,6 +1206,12 @@ export const copy = {
   },
 
   // S29 Friend's garden (UI · C43)
+  // The hug moment on the phone when a friend's hug arrives (yj, 7 Dec 2026).
+  hugMoment: {
+    line: (u) => `@${u} sent you a hug`,
+    sub: "Your BOBO feels a little warmer.",
+    close: "Close",
+  },
   garden: {
     title: (u) => `@${u}'s garden`,
     sceneLabel: (u) => `@${u}'s garden`,
@@ -1130,6 +1221,19 @@ export const copy = {
     hug: "Send a hug",
     talk: "Want to talk?",
     memorial: (n) => `Memorial (${n})`,
+    visitMemorial: "Visit Memorial ›",
+    hugSub: (u) => `@${u}'s BOBO feels a little warmer.`,
+    hugReceived: (u) => `@${u} sent you a hug`,
+    // "⋯" friend settings sheet (canvas Friends board; yj, 7 Dec 2026). Your own choices; the friend is never told.
+    more: "⋯",
+    moreLabel: (u) => `Settings for @${u}`,
+    moreTitle: (u) => `@${u} · settings`,
+    mute: (u) => `Mute nudges from @${u}`,
+    muteHint: "You still see their garden. They're never told.",
+    hideVibe: (u) => `Hide my mood weather from @${u}`,
+    hideVibeHint: "They won't see your weather or check-in time",
+    saved: "Saved",
+    close: "Close",
     privacy: (u) => `You never see @${u}'s stress, heart rate, sleep, chats or memories. Only their BOBO and mood weather.`,
   },
 
@@ -1172,11 +1276,26 @@ export const copy = {
     stressAvg: "Stress avg",
     makeWeekly: "Make my weekly report",
     makeMonthly: "Make my monthly report",
+    // Month calendar → the selected day's agenda (7 Dec 2026). Reminders, check-ins and memories; never care logs.
+    pickDay: (date, today, selected, mood) => `${longDay(date)} ${shortDay(date)}${date === today ? ", today" : ""}${mood ? `, felt ${mood}` : ""}${selected ? ", selected" : ""}`,
+    todayTag: "Today",
+    todayLegend: "= today",
+    agendaTitle: (date) => `${longDay(date)}, ${shortDay(date)}`,
+    agendaLoading: "Loading this day…",
+    agendaError: "Couldn't load this day.",
+    remindersTitle: "Reminders",
+    checkinsTitle: "Check-ins",
+    memoriesTitle: "Memories",
+    feltAt: (mood, intensity) => `Felt ${mood.toLowerCase()} (${intensity}/5)`,
+    emptyDay: "Nothing planned or saved for this day.",
+    emptyFuture: "Nothing planned yet.",
+    addReminder: "Add a reminder on Home",
   },
 
   recap: {
     ready: "New", // 4 Dec: "Ready" read like a status nobody asked for
     weekTitle: "Your week with BOBO",
+    share: "Make share cards", // last slide, beside Pause (7 Dec 2026; was a button on Memories)
     range: (a, b) => `${shortDay(a)} – ${shortDay(b)}`,
     moodLabel: "Your mood",
     mostly: (word) => `Mostly ${word.toLowerCase()}`,

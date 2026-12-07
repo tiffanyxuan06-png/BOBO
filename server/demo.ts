@@ -12,7 +12,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { db, writeTx } from "./db";
-import { iso, localDate, localToUtc } from "./clock";
+import { iso, localDate, localToUtc, quietHoursOverAt, type QuietProfile } from "./clock";
 import { COLOURS, LEVELS } from "./care";
 
 const MINUTE = 60_000;
@@ -72,11 +72,17 @@ function insertWatchWeek(profileId: number, account: Account, t: number, timeZon
     const seedDay = byDay.get(-(-d % 7));
     if (!seedDay) continue;
     const old = d < -6;
+    // Nights differ too: wake up to 1 h earlier or 30 min later than the seed weekday (−4…+2 blocks of 15 min).
+    const bed = seedDay.sleep.indexOf(1);
+    const wake = bed < 0 ? -1 : seedDay.sleep.indexOf(0, bed);
+    const shift = wake < 0 ? 0 : Math.floor(wobble(Math.imul(d, d), 998) * 7) - 4; // d² so the same weekday differs week to week
+    const sleep = seedDay.sleep.map((v, b) => (b >= wake && b < wake + shift ? 1 : b >= wake + shift && b < wake ? 0 : v));
     const day = old
       ? {
           ...seedDay,
+          sleep,
           stress: seedDay.stress.map((v, b) => (v == null ? v : Math.max(0, Math.min(100, Math.round(v + (wobble(d, b) - 0.5) * 16))))),
-          steps: seedDay.steps.map((v, b) => (v == null ? v : Math.round(v * (0.8 + wobble(d, b + 96) * 0.4)))),
+          steps: seedDay.steps.map((v, b) => (v == null ? v : sleep[b] ? 0 : Math.round(v * (0.8 + wobble(d, b + 96) * 0.4)))),
           hrv: Math.round(seedDay.hrv * (0.9 + wobble(d, 999) * 0.2)),
         }
       : seedDay;
@@ -251,11 +257,19 @@ export function demoStress(profileId: number, value: number): void {
   });
 }
 
-/** Move BOBO's clock forward by whole days; the next settle (buildMe) recalculates HP (TRD §7). */
-export function demoFastForward(profileId: number, days: number): void {
+/**
+ * Move BOBO's clock forward by `ms` (days or hours), or to the end of quiet hours when `ms` is "quiet_end"
+ * (no move outside them); the next settle (buildMe) recalculates HP (TRD §7).
+ */
+export function demoFastForward(profileId: number, ms: number | "quiet_end"): void {
   writeTx(() => {
-    const r = db.query("UPDATE profiles SET clock_offset_ms = clock_offset_ms + ? WHERE id = ? AND is_demo = 1").run(days * DAY, profileId);
-    if (r.changes !== 1) throw new Error("not a demo account");
+    const p = db.query<QuietProfile & { clock_offset_ms: number }, [number]>(
+      "SELECT clock_offset_ms, quiet_start, quiet_end, quiet_days, timezone FROM profiles WHERE id = ? AND is_demo = 1",
+    ).get(profileId);
+    if (!p) throw new Error("not a demo account");
+    const t = Date.now() + p.clock_offset_ms;
+    const by = ms === "quiet_end" ? quietHoursOverAt(t, p) - t : ms;
+    db.query("UPDATE profiles SET clock_offset_ms = clock_offset_ms + ? WHERE id = ?").run(by, profileId);
   });
 }
 

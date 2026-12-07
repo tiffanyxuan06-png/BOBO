@@ -12,6 +12,7 @@ import { renderReplay } from "./views/replay.js";
 import { clearTutorial, renderTutorial } from "./views/tutorial.js";
 import { renderRestMode } from "./views/rest_mode.js";
 import { renderAbout } from "./views/about.js";
+import { renderHandbook } from "./views/handbook.js";
 import { mountMusic } from "./music.js";
 import { mountSfx } from "./sfx.js";
 import { renderColours } from "./views/colours.js";
@@ -30,6 +31,7 @@ import { deathSeen, faintBannerTo, homeRedirect } from "./memorial_rules.js";
 import { renderCareCircle, renderNudgeInbox } from "./views/care_circle.js";
 import { createNudgePoller } from "./nudges.js";
 import { hugToast } from "./friends_rules.js";
+import { showPhoneHug } from "./views/hug_moment.js";
 import { openStressCheck, stressCheckBusy } from "./views/stress_check.js";
 import { mountWatch, showWatch } from "./views/watch.js";
 import { renderProfile } from "./views/profile.js";
@@ -252,7 +254,10 @@ function syncPoller() {
       onNudges: (nudges) => {
         for (const n of nudges) {
           if (n.type !== "hug") continue;
+          // Hug moment (yj, 7 Dec 2026): both BOBOs hug on the phone and on the watch; the toast stays for screen readers.
           toast(hugToast(n.from)); // App Flow Journey 5 step 5: a heart lands on BOBO; HP +10 (3 a day)
+          if (location.pathname !== "/watch") showPhoneHug({ api, store, from: n.from });
+          document.dispatchEvent(new CustomEvent("bobo:hug", { detail: { from: n.from } }));
           const room = document.querySelector(".room");
           room?.classList.add("hugged");
           setTimeout(() => room?.classList.remove("hugged"), config.hugMs);
@@ -293,6 +298,9 @@ function render({ focus = false } = {}) {
   const kept = route.keepTab && lastTab ? { tab: lastTab, back: `/${lastTab}` } : {};
   if (!route.keepTab && route.tab) lastTab = route.tab;
   paint({ ...route, tabbar: showTabs, ...kept }, buildView(route, match.params), focus);
+  // The side watch and Demo Controls draw from /api/me, but only some screens load it: opened first on
+  // You, Handbook or Memories they stayed blank. Load it once here unless a screen already started.
+  if (state.user && !store.state.model && !store.state.loading) store.load({ userId: state.user.id });
 }
 
 function paint(screen, content, focus) {
@@ -401,6 +409,8 @@ function buildView(route, params = {}) {
       return renderRestMode(ctx);
     case "about":
       return renderAbout();
+    case "handbook":
+      return renderHandbook(ctx);
     case "demo":
       return state.is_demo ? demoView(route) : notFoundView(); // demo accounts only
     default:
