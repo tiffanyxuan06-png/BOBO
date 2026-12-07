@@ -51,7 +51,7 @@ export function renderHandbook() {
   // [section id, page]: the id lets ?s= open the first page of a section.
   const pages = [
     ["cover", cover],
-    ["flow", page("lined", 0, [el("h3", {}, h.flowTitle), el("p", {}, h.flowIntro), steps(0, 4), sticker(32, "round")])],
+    ["flow", page("lined", 0, [el("h3", {}, h.flowTitle), el("p", {}, h.flowIntro), steps(0, 4), sticker(32)])],
     ["flow", page("dots", 1, [el("h3", {}, h.flowTitle2), steps(4, 7), el("p", { class: "hb-bubble" }, h.flowBubble), sticker(31)])],
     ["level", page("lined", 2, [el("h3", {}, h.levelTitle), el("p", {}, h.levelIntro),
       el("ul", { class: "hb-points" }, h.earn.map((e) => el("li", {}, [el("span", {}, e.what), el("b", {}, e.pts)]))),

@@ -1878,7 +1878,6 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .tape-2 { --a: #f6d58e; --b: #fbeac3; transform: rotate(-3deg); }
 .tape-3 { --a: #cfc4f2; --b: #e7e1fa; transform: rotate(4deg); right: auto; left: 52px; }
 .hb-sticker { position: absolute; right: 16px; bottom: 16px; width: 104px; height: 104px; pointer-events: none; object-fit: contain; }
-.hb-sticker.round { width: 86px; height: 86px; background: #fff; border: 2.5px solid #4a2e22; border-radius: 50%; padding: 10px; box-sizing: border-box; transform: rotate(8deg); }
 .hb-sticker.small { width: 92px; height: 92px; }
 .hb-steps, .hb-points, .hb-ladder, .hb-quests, .hb-tabs, .hb-hearts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .hb-steps { gap: 14px; }
