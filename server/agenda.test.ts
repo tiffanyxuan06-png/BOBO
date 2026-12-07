@@ -1,5 +1,5 @@
 // Body → Month: the selected day's agenda (GET /api/agenda?date=). Fake clock. Profile timezone Asia/Kuala_Lumpur
-// (UTC+8). Reminders, check-ins and saved memories of one local day; never care logs (water, meals, sleep...).
+// (UTC+8). Your reminders, check-ins and saved memories of one local day; never care logs or everyday reminders.
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -41,7 +41,6 @@ async function newUser() {
 }
 type U = Awaited<ReturnType<typeof newUser>>;
 const agenda = (u: U, date: string) => call("GET", `/api/agenda?date=${date}`, undefined, u.cookie);
-const titles = (r: any) => r.body.reminders.map((x: any) => `${x.time} ${x.title} ${x.status}`);
 
 describe("GET /api/agenda: guards", () => {
   test("signed in only; a real day; up to a year ahead", async () => {
@@ -67,7 +66,7 @@ describe("your one-time reminders: title, time and status on their own day", () 
     const u = await newUser();
     expect((await call("POST", "/api/reminders", { label: "Call mum", date: TODAY, time: "13:00" }, u.cookie)).status).toBe(201);
     expect((await call("POST", "/api/reminders", { label: "Dentist", date: "2026-12-03", time: "09:15" }, u.cookie)).status).toBe(201);
-    const mine = (r: any) => r.body.reminders.filter((x: any) => x.kind === "custom");
+    const mine = (r: any) => r.body.reminders;
 
     expect(mine(await agenda(u, TODAY))).toEqual([expect.objectContaining({ kind: "custom", title: "Call mum", time: "13:00", status: "upcoming" })]);
     expect(mine(await agenda(u, "2026-12-03"))).toEqual([expect.objectContaining({ title: "Dentist", time: "09:15", status: "upcoming" })]);
@@ -88,57 +87,21 @@ describe("your one-time reminders: title, time and status on their own day", () 
     await call("POST", "/api/reminders", { label: "Stretch", date: TODAY, time: "13:00" }, u.cookie);
     await call("POST", "/api/reminders", { label: "Read", date: TODAY, time: "14:00" }, u.cookie);
     at(local("14:10"));
-    const list = (await agenda(u, TODAY)).body.reminders.filter((x: any) => x.kind === "custom");
+    const list = (await agenda(u, TODAY)).body.reminders;
     await call("POST", `/api/reminders/custom/${list[0].id}/respond`, { reply: "not_yet" }, u.cookie);
     at(local("09:00", "2026-12-01"));
-    const past = (await agenda(u, TODAY)).body.reminders.filter((x: any) => x.kind === "custom");
+    const past = (await agenda(u, TODAY)).body.reminders;
     expect(past.map((x: any) => [x.title, x.status])).toEqual([["Stretch", "not_yet"], ["Read", "passed"]]);
   });
 });
 
-describe("routine reminders: scheduled times, never activity logs", () => {
-  test("today: each time with its status; Done shows completed", async () => {
-    const u = await newUser();
-    const r = await agenda(u, TODAY);
-    const meal = r.body.reminders.filter((x: any) => x.type === "meal");
-    expect(meal.map((x: any) => [x.time, x.status])).toEqual([["12:30", "pending"], ["19:00", "upcoming"]]);
-    const water = r.body.reminders.filter((x: any) => x.type === "water");
-    expect(water.map((x: any) => [x.time, x.status])).toEqual([["10:00", "pending"], ["15:00", "upcoming"]]);
-    expect(meal[0]).toMatchObject({ kind: "routine", title: "🍙 Have you eaten yet?" });
-
-    await call("POST", "/api/reminders/meal/respond", { reply: "done" }, u.cookie);
-    await call("POST", "/api/reminders/water/respond", { reply: "later", minutes: 30 }, u.cookie);
-    const after = await agenda(u, TODAY);
-    expect(after.body.reminders.find((x: any) => x.type === "meal" && x.time === "12:30").status).toBe("completed");
-    expect(after.body.reminders.find((x: any) => x.type === "water" && x.time === "10:00").status).toBe("snoozed");
-    // sorted by time
-    const times = after.body.reminders.map((x: any) => x.time);
-    expect(times).toEqual([...times].sort());
-  });
-
-  test("an earlier time today that was never answered says passed", async () => {
-    const u = await newUser();
-    at(local("16:30"));
-    const water = (await agenda(u, TODAY)).body.reminders.filter((x: any) => x.type === "water");
-    expect(water.map((x: any) => [x.time, x.status])).toEqual([["10:00", "passed"], ["15:00", "pending"]]);
-  });
-
-  test("a future day lists the turned-on times as upcoming; a turned-off type is left out", async () => {
-    const u = await newUser();
-    await call("PATCH", "/api/reminders/walk", { enabled: false }, u.cookie);
-    const r = await agenda(u, "2026-12-05");
-    expect(r.body.reminders.every((x: any) => x.status === "upcoming")).toBe(true);
-    expect(r.body.reminders.some((x: any) => x.type === "walk")).toBe(false);
-    expect(r.body.reminders.some((x: any) => x.type === "meal" && x.time === "19:00")).toBe(true);
-  });
-
-  test("a past day shows only the reminder times answered Done (BOBO keeps no other history)", async () => {
+describe("BOBO's everyday reminders never show (they read as daily health logs; 7 Dec 2026)", () => {
+  test("past, today and future: no meal, water, rest, walk, wind-down or check-in reminder; Done changes nothing", async () => {
     const u = await newUser();
     await call("POST", "/api/reminders/meal/respond", { reply: "done" }, u.cookie);
-    await call("POST", "/api/logs", { type: "water", client_time: local("12:40"), client_id: "w-1" }, u.cookie); // a care log, not a reminder
+    for (const d of ["2026-11-29", TODAY, "2026-12-05"]) expect((await agenda(u, d)).body.reminders).toEqual([]);
     at(local("10:00", "2026-12-01"));
-    const r = await agenda(u, TODAY);
-    expect(titles(r)).toEqual(["12:30 🍙 Have you eaten yet? completed"]);
+    expect((await agenda(u, TODAY)).body.reminders).toEqual([]);
   });
 });
 

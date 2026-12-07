@@ -369,7 +369,7 @@ export function renderBody({ api, store, state, onLeave, toast }) {
   // A window ‹ › could reach: 90 days back (as ‹), up to a year ahead (as ›).
   const canReach = (end, today) => (end <= today ? end >= shiftDay(today, -config.bodyRangeBackDays) : end <= shiftDay(today, 365));
 
-  // ---------- Month: the selected day's agenda (GET /api/agenda): reminders, check-ins, memories; no care logs ----------
+  // ---------- Month: the selected day's agenda (GET /api/agenda): your reminders, check-ins, memories; no daily logs ----------
   let agendaAsked = 0;
   async function loadAgenda(box, date, today) {
     const mine = ++agendaAsked;
@@ -408,7 +408,7 @@ export function renderBody({ api, store, state, onLeave, toast }) {
     return [
       group(rangeText.remindersTitle, a.reminders.map((r) => el("li", { class: "agenda-item" }, [
         time(r.time),
-        el("span", { class: "agenda-what" }, [r.title, r.kind === "custom" ? el("span", { class: "agenda-mine hint" }, ` · ${rangeText.yours}`) : null]),
+        el("span", { class: "agenda-what" }, r.title),
         el("span", { class: `agenda-status status-${r.status}` }, AGENDA_STATUS[r.status] ?? r.status),
       ]))),
       group(rangeText.checkinsTitle, a.checkins.map((c) => el("li", { class: "agenda-item" }, [
@@ -418,7 +418,7 @@ export function renderBody({ api, store, state, onLeave, toast }) {
         m.mood ? moodBlob(m.mood, "blob-xs") : null,
         el("a", { class: "agenda-what text-link", href: `/memories/${m.id}` }, m.title),
       ]))),
-      a.date < a.today ? el("p", { class: "hint" }, rangeText.pastNote) : addLink,
+      addLink,
     ];
   }
 

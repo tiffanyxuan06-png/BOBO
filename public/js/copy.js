@@ -1163,12 +1163,10 @@ export const copy = {
     remindersTitle: "Reminders",
     checkinsTitle: "Check-ins",
     memoriesTitle: "Memories",
-    yours: "Yours",
     feltAt: (mood, intensity) => `Felt ${mood.toLowerCase()} (${intensity}/5)`,
     emptyDay: "Nothing planned or saved for this day.",
     emptyFuture: "Nothing planned yet.",
     addReminder: "Add a reminder on Home",
-    pastNote: "BOBO's everyday reminders show here when you answered Done.",
   },
 
   recap: {
