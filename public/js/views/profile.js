@@ -79,6 +79,7 @@ export function renderProfile(ctx) {
           el("button", { class: "btn chip", type: "button", onclick: copyCode }, t.copy),
         ]),
         el("p", { class: "hint" }, t.codeHint),
+        el("p", { class: "hint" }, t.codeSees),
         el("div", { class: "code-new" }, [
           el("button", { class: "btn btn-g", type: "button", "aria-describedby": "code-new-note", onclick: newCode }, t.newCode),
           el("span", { class: "hint", id: "code-new-note" }, t.newCodeNote),

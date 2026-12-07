@@ -1010,7 +1010,9 @@ export const copy = {
     copy: "Copy",
     copied: "Friend code copied",
     copyFailed: "Select the code and copy it.",
-    codeHint: "Share with someone who checks on you. They'll only see your BOBO and mood weather.",
+    // More detail on how the code works and what a friend sees (QA 7 Dec).
+    codeHint: "How a friend adds you: they open Friends, tap “+ Add” and type this code. Capitals, spaces and the dash don't matter. You'll get a request, and they join your Care Circle once you accept.",
+    codeSees: "Friends see only your BOBO, its name and your mood weather. They never see your chats with BOBO, your notes, memories or watch data.",
     // Say what the code is for, when to change it and what happens (yj, 5 Dec 2026). Friends stay: the server only swaps the code.
     newCode: "Make a new code",
     newCodeNote: "People use your code to add you as a friend. If someone you don't want has it, make a new one. Your old code won't work anymore, and your friends stay.",
