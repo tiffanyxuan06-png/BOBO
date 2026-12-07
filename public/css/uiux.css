@@ -1873,5 +1873,3 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .agenda-status.status-completed { background: var(--color-success-soft); }
 .agenda-status.status-pending, .agenda-status.status-snoozed { background: var(--color-primary-soft); }
 .agenda-status.status-upcoming { background: var(--color-white); border: var(--line-1) solid var(--color-line); }
-/* The agenda's day title in the watch's date style (7 Dec 2026): rounded body font, bold, rust, capitals. */
-.body-tab .agenda-card h2.sec { font-family: var(--font-body); font-size: var(--text-16); font-weight: 800; color: var(--color-canvas-rust); text-transform: uppercase; letter-spacing: 0.02em; }
