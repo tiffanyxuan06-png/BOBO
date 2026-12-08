@@ -10,7 +10,11 @@ const tempDir = mkdtempSync(join(tmpdir(), "bobo-test-"));
 process.env.DATABASE_URL = join(tempDir, "bobo.db");
 const { db, writeTx } = await import("./db");
 if (!db.filename.startsWith(tmpdir())) throw new Error("db.test.ts must run on a temp database");
-afterAll(() => rmSync(tempDir, { recursive: true, force: true }));
+afterAll(() => {
+  // Windows can't delete an open file (EBUSY); close only if this file opened the shared connection.
+  if (db.filename === process.env.DATABASE_URL) db.close();
+  rmSync(tempDir, { recursive: true, force: true });
+});
 
 // Backend Schema v1.1 §2 tables plus Santai's users / sessions (G2), and the §6 friend view.
 const TABLES = [
