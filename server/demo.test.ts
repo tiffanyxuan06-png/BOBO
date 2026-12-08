@@ -86,9 +86,9 @@ describe("seed/demo.json", () => {
     expect(stress.filter((s: any) => s === null).length).toBeGreaterThan(0);
   });
 
-  test("growth 70, a past pet that passed away from loneliness, Aina ↔ Jason partners", () => {
+  test("growth 850 (top level), a past pet that passed away from loneliness, Aina ↔ Jason partners", () => {
     for (const slot of ["aina", "jason"]) {
-      expect(seed.accounts[slot].growth_points).toBe(70);
+      expect(seed.accounts[slot].growth_points).toBe(850);
       expect(seed.accounts[slot].past_pet.cause).toBe("loneliness");
     }
     expect(seed.partners).toMatchObject({ aina: "jason", jason: "aina", stage_aina: "stage_jason", stage_jason: "stage_aina" });
@@ -114,15 +114,17 @@ describe("the 90-day demo history", () => {
 // ---------- Aina's Home shows the demo week; the next day it is reloaded ----------
 
 describe("Aina's Home shows the demo week", () => {
-  test("after the seed, /api/me shows the week: stress look, growth 70 (colour 1 unlocked; the next unlocks live at 80), HP 100", async () => {
+  test("after the seed, /api/me shows the week: stress look, growth 850: top level, all 7 colours unlocked (team decision 8 Dec), HP 100", async () => {
     at(NOON);
     resetDemo(idOf("aina"));
     const cookie = await demoCookie("aina");
     const me = (await call("GET", "/api/me", undefined, cookie)).body;
     expect(me.is_demo).toBe(true);
     expect(me.pet).toMatchObject({ hp: 100, status: "alive", revives_left: 3 });
-    expect(me.growth.points).toBe(70);
-    expect(me.growth.colours).toEqual(["red"]); // level 1 (30) reached; 80 is next
+    expect(me.growth.points).toBe(850);
+    expect(me.growth.level).toBe(7);
+    expect(me.growth.next_at).toBeNull();
+    expect(me.growth.colours).toEqual(["red", "orange", "yellow", "green", "blue", "indigo", "violet"]); // all 7 levels reached
     expect(me.stress.level).not.toBe("none");
     expect(Date.parse(me.stress.measured_at)).toBeGreaterThan(Date.parse(NOON) - 30 * 60_000);
   });

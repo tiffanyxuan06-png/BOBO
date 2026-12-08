@@ -65,7 +65,7 @@ describe("GET /api/replay: the card renders from the demo week", () => {
     expect(b.weather).toHaveLength(7);
     expect(b.weather.map((d: any) => d.date)).toEqual(["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"]);
     expect(b.weather.some((d: any) => d.icon)).toBe(true);
-    expect(b.unlocks.colours).toEqual(["red"]); // the seed reached level 1 this week
+    expect(b.unlocks.colours).toEqual(["red", "orange", "yellow", "green", "blue", "indigo", "violet"]); // the seed reached the top level (7) this week
     expect(["Cozy Recharger", "Snack Explorer", "Calm Wanderer", "Busy Bee", "Comeback Star", "Gentle Starter"]).toContain(b.persona);
     expect(b.hidden).toEqual(["stress", "hrv", "hp", "chat", "notes"]); // private stats hidden by default (PRD F11)
     expect(b.private.stress).toMatch(/relaxed|steady|busy|high/);

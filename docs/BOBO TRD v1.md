@@ -193,7 +193,7 @@ function causeOfDeath(pet) {
 - **[UI · C51]** Colours Honey (default), Cream, Cocoa, Peach, Mint unlock together by the silent 14-login-day rule; `PATCH /api/settings { colour }` rejects a locked one with 400. **Accessories were removed on 4 Dec 2026:** no `accessory` setting (the key is rejected like any unknown key), no `accessories` in `/api/me`, and migration V2 drops `profiles.accessory` and `profiles.unlocked_accessories` from older databases.
 - Points: quest done 10, mood check-in 5, log 2. Each award is written to `reward_events` first with `INSERT … ON CONFLICT DO NOTHING RETURNING id`; growth, HP or items are added **only if a row came back**, in the same transaction (NFR07). Flowers and the 3-a-day hug reward use the same pattern; the AI budget row is locked and updated in one statement.
 - Level thresholds: 30, 80, 150, 250, 400, 600, 850. Crossing a threshold adds the next of the 7 tints to `profiles.unlocked_colours` (no sound). Growth never decreases.
-- The demo seed sets growth to 70 (colour 1 already unlocked), so a quest during the demo unlocks the next colour live (at 80).
+- The demo seed sets growth to 850: Aina and Jason start at the top level (7) with all 7 colours unlocked (team decision 8 Dec 2026; before that it was 70, so a colour unlocked live at 80).
 
 ### 5.5 Quests and rewards (F06)
 
@@ -320,7 +320,7 @@ if (est_spend_usd >= AI_KILL_AT_USD) { enabled = false; auto_killed_at = now(); 
 | --- | --- |
 | Demo Login | S1 → **Try the demo first** **[UI · C25]** → "Enter as Aina" / "Enter as Jason" → `POST /api/demo-login { slot }`. The server signs in the matching seeded account; no password typed, no email |
 | Stage accounts | `stage_aina`, `stage_jason`: same seed, only reachable from the presenter laptop using seed-file credentials. Judges' clicks never change them |
-| Seed | `seed/demo.json`: 7 days of body signals (labelled demo), logs, moods, memories, a past pet's memorial (cause loneliness), growth 70, HP 100, friendship Aina ↔ Jason |
+| Seed | `seed/demo.json`: 7 days of body signals (labelled demo), logs, moods, memories, a past pet's memorial (cause loneliness), growth 850 (top level), HP 100, friendship Aina ↔ Jason |
 | Nightly reset (lazy) | On any request from a demo account: if `last_demo_reset_on` < today (MYT), delete its rows and reload the seed, with the week dates moved to end today. Same function as `POST /api/demo/reset` |
 | Demo Controls | `POST /api/demo/stress { value }` writes a demo `body_signals` row at `now(user)`. `POST /api/demo/fast-forward { days }` adds `days × 24h` to `clock_offset_ms`, then calls `settle`. **Both return 403 unless `user.is_demo` is true on the server.** The panel shows only for demo accounts, on desktop |
 | Tutorial | **[UI · C26]** 4 steps, each with Skip: Meet BOBO → How care works → First check-in → Create account (username, email, password, 18+, PDPA). Part 2 is removed. Runs entirely in the browser with a local fake pet. *Old:* Part 1 has no skip button; Part 2 has a notice and Skip. Finishing calls nothing on the server except opening sign-up. Local tutorial state is cleared at the end |
