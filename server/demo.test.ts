@@ -145,6 +145,21 @@ describe("Aina's Home shows the demo week", () => {
     expect(count("SELECT count(*) AS n FROM memories WHERE profile_id = ?", id)).toBeGreaterThan(0);
   });
 
+  test("logs and moods go back 90 days like the watch (team request 8 Dec); old moods carry no repeated note; same every reset", () => {
+    at(NOON);
+    const id = idOf("aina");
+    resetDemo(id);
+    const old = plus(NOON, -80 * DAY);
+    expect(count("SELECT count(*) AS n FROM logs WHERE profile_id = ? AND logged_at < ?", id, old)).toBeGreaterThan(0);
+    expect(count("SELECT count(*) AS n FROM logs WHERE profile_id = ? AND logged_at < ?", id, plus(NOON, -91 * DAY))).toBe(0);
+    expect(count("SELECT count(*) AS n FROM moods WHERE profile_id = ? AND logged_at < ?", id, old)).toBeGreaterThan(0);
+    expect(count("SELECT count(*) AS n FROM moods WHERE profile_id = ? AND logged_at < ? AND note IS NOT NULL", id, plus(NOON, -8 * DAY))).toBe(0);
+    const total = count("SELECT count(*) AS n FROM logs WHERE profile_id = ?", id);
+    expect(total).toBeGreaterThan(loadSeed().accounts.aina.logs.length * 8);
+    resetDemo(id);
+    expect(count("SELECT count(*) AS n FROM logs WHERE profile_id = ?", id)).toBe(total);
+  });
+
   test("a past pet in the Memorial (cause loneliness) and Aina ↔ Jason are friends", () => {
     at(NOON);
     resetDemo(idOf("aina"));
