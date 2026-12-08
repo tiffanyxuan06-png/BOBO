@@ -51,6 +51,6 @@ export function showPhoneHug({ api, store, from }) {
   box.addEventListener("click", close);
   document.addEventListener("keydown", esc);
   const timer = setTimeout(close, HUG_MOMENT_MS);
-  document.body.append(box);
+  (document.querySelector(".phone") ?? document.body).append(box); // inside the phone, not over the whole desktop stage
   colourFriend(pair, api, from);
 }
