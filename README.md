@@ -29,7 +29,7 @@ Built for **Santai Hackathon #1** (30 Nov – 8 Dec 2026).
 
 ## ✨ Try it in one minute
 
-1. Open the **[live demo](https://rug-lisp-overhead-rumbling.artifacts.sant.ai)** and tap **Demo Login**. Pick **Aina** or **Jason**.
+1. Open the **[live demo](https://rug-lisp-overhead-rumbling.artifacts.sant.ai)** and tap **Try the demo first**. Pick **Aina** or **Jason**.
 2. On a computer, the watch sits beside the phone. On a second device, open `/watch` and sign in to the same account. The two stay in step within about 2 seconds.
 3. Open **You › Demo Controls** and move BOBO's clock: **+1 hour, +6 hours, +1 day, +3 days, Skip to morning** or **Reset demo**. Watch HP, mood and the Body charts change.
 4. Send a hug from **Friends**. The other account sees the hug moment on both the phone and the watch.
@@ -84,7 +84,7 @@ AI notice, safety mode with a Malaysian crisis card ("Need help"), rest mode, qu
 | Server | [Bun](https://bun.com) + TypeScript (`index.ts`, `server/`) |
 | Front end | Plain HTML, CSS and JavaScript in `public/`, with its own router. No framework, no build step |
 | Database | SQLite via `bun:sqlite` (`server/schema.sql` + `server/migrate.ts`) |
-| Sign-in | Username + password, checked by Supabase Auth on the server (data stays in SQLite); hashed session tokens in an HttpOnly `bobo_session` cookie. Older accounts keep Bun's argon2id check |
+| Sign-in | Username + password or Google, both through Supabase Auth on the server (data stays in SQLite); hashed session tokens in an HttpOnly `bobo_session` cookie. Older accounts keep Bun's argon2id check |
 | Watch | Simulated watch page (`/watch`) + Apple Watch Shortcut → `POST /api/watch/sync` (Bearer token) |
 | AI | Qwen3-8B on RunPod Serverless, with a keyword safety net, a risk check and a local check on every reply |
 | Hosting | [Santai](https://sant.ai) codebase, linked to this repo |
@@ -113,13 +113,15 @@ Without a RunPod key the app still works: chat shows labelled backup replies.
 | `DAILY_CHAT_CAP`, `USER_CHAT_PER_MIN` | Chat limits |
 | `APP_PUBLIC_URL` | Public link shown on share cards |
 | `TZ_APP` | App time zone (default `Asia/Kuala_Lumpur`) |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Supabase Auth for sign-up and sign-in (server only). Turn **off** "Confirm email" in Supabase (Authentication → Providers → Email). Without them, new accounts use the local argon2id sign-in |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Supabase Auth for sign-up, sign-in and Google (server only). `SUPABASE_URL` is the Project URL only, `https://<project>.supabase.co`, with nothing after it (no `/auth/v1` or `/rest/v1`). Without these two, Google sign-in always fails. Turn **off** "Confirm email" in Supabase (Authentication → Providers → Email). Without them, new accounts use the local argon2id sign-in |
 | `SUPABASE_SERVICE_ROLE_KEY` | Optional: lets "Delete everything" also remove the Supabase user. Server only; never share it |
 | `SUPABASE_TIMEOUT_MS` | Optional: how long to wait for Supabase (default 8000) |
 | `FORGOT_PER_IP_PER_HOUR` | Optional: reset emails allowed per IP per hour (default 5) |
 | `PORT`, `DATABASE_URL` | Port (default 3000) and database path (default `data/bobo.db`) |
 
-Supabase setup for password reset and Google: add your site's address to **Authentication → URL Configuration → Redirect URLs** (for example `http://localhost:3000/**`), and turn on the Google provider with a Google OAuth client. See TRD §9.1.
+Supabase setup for password reset and Google: add your site's address to **Authentication → URL Configuration → Redirect URLs** (for example `http://localhost:3000/**`, and `https://rug-lisp-overhead-rumbling.artifacts.sant.ai/api/auth/callback` for the live site), and turn on the Google provider with a Google OAuth client. See TRD §9.1.
+
+**Deployed on Santai:** `.env` is not uploaded. Add the same variables under the BOBO codebase's **Secrets** on Santai Hub (not the project's settings), then redeploy: secrets reach the live site only on the next deploy.
 
 The full list is in `.env.example`. Never commit `.env`.
 
