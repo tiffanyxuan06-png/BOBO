@@ -208,6 +208,14 @@ test("Home bell is pixel art in three gold layers (edge, gold, shine), not an em
   bar.remove();
 });
 
+test("opening Home sends the silent chat warm-up once, so Chat's first reply is faster (8 Dec)", async () => {
+  at("/home");
+  let warmups = 0;
+  renderHome(context({ me: async () => ME, chatWarmup: async () => { warmups++; } }));
+  await settle();
+  expect(warmups).toBe(1);
+});
+
 test("after a death, Home shows the calm rests card with Visit Memorial and Welcome a new BOBO (yj, 4 Dec 2026)", async () => {
   at("/home");
   const me: any = { ...ME, pet: null, last_pet: { name: "Kopi", status: "dead", memorial_id: 3 } };

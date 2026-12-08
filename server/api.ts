@@ -636,7 +636,7 @@ async function memoryById(req: Request, id: number): Promise<Response> {
   return fail(404, "Not found.");
 }
 
-// POST /api/chat/warmup: when the user opens Chat. Throttled for everyone together; skipped when AI is off.
+// POST /api/chat/warmup: when the user opens Home or Chat. Throttled for everyone together; skipped when AI is off.
 async function postWarmup(req: Request): Promise<Response> {
   const user = requireUser(req);
   if (user instanceof Response) return user;

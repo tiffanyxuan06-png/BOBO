@@ -63,6 +63,8 @@ export function renderHome(ctx) {
   const loadProfile = () => ctx.api.profile?.().then((p) => { profile = p; draw(); }, () => {});
   loadProfile();
   document.addEventListener("bobo:sync", loadProfile);
+  // Silent chat warm-up here too, so the AI is awake by the time Chat opens (8 Dec). Throttled server-side.
+  ctx.api.chatWarmup?.()?.catch(() => {});
 
   const draw = () => {
     // Keep keyboard focus on the same control across redraws.
