@@ -1879,7 +1879,7 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .nb-page { position: relative; flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; overflow: hidden auto; padding: 30px 18px 20px 42px; font-size: 14px; line-height: 20px; }
 .nb-page h3 { margin: 18px 0 8px; font-family: var(--font-display, "Fredoka", sans-serif); font-size: 24px; line-height: 1.2; }
 .nb-page.paper-lined h3 { margin-top: 0; }
-.nb-page > p { margin: 0 0 12px; }
+.nb-body > p { margin: 0 0 12px; }
 .paper-lined { background-color: #fffaf0; background-image: linear-gradient(to right, transparent 30px, #f4b9c4 30px 31.5px, transparent 31.5px), repeating-linear-gradient(to bottom, transparent 0 29px, #d6e6f3 29px 30px); }
 .paper-dots { background-color: #fffaf0; background-image: radial-gradient(circle, #ecd3b8 1.3px, transparent 1.8px); background-size: 16px 16px; }
 .nb-tape { position: absolute; top: 10px; right: 26px; width: 80px; height: 22px; opacity: 0.9; background: repeating-linear-gradient(45deg, var(--a) 0 6px, var(--b) 6px 12px); }
@@ -1887,8 +1887,13 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .tape-1 { --a: #bfe0c3; --b: #ddf0df; transform: rotate(-4deg); right: auto; left: 48px; }
 .tape-2 { --a: #f6d58e; --b: #fbeac3; transform: rotate(-3deg); }
 .tape-3 { --a: #cfc4f2; --b: #e7e1fa; transform: rotate(4deg); right: auto; left: 52px; }
-.hb-sticker { position: absolute; right: 16px; bottom: 16px; width: 104px; height: 104px; pointer-events: none; object-fit: contain; }
-.hb-sticker.small { width: 92px; height: 92px; }
+/* Inside pages: the text (.nb-body) and BOBO share the page. BOBO sits bottom-right below the text, never on top
+   of it, and is always on screen: on a short screen BOBO shrinks (140px down to 96px) and the text scrolls in its own area. */
+.nb-page:not(.nb-cover) { display: flex; flex-direction: column; overflow: hidden; }
+.nb-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; }
+.nb-page:not(.nb-cover) > .hb-sticker { flex: 0 1000 148px; min-height: 104px; } /* shrinks before the text has to scroll */
+.hb-sticker { box-sizing: border-box; align-self: flex-end; margin-top: auto; padding-top: var(--space-2); width: 140px; height: 148px; pointer-events: none; object-fit: contain; object-position: right bottom; image-rendering: pixelated; }
+.nb-page:not(.nb-cover) > .hb-sticker.small { flex-basis: 136px; width: 128px; height: 136px; }
 .hb-steps, .hb-points, .hb-ladder, .hb-quests, .hb-tabs, .hb-hearts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .hb-steps { gap: 14px; }
 .hb-steps li { display: flex; gap: 10px; }
@@ -1937,7 +1942,7 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .hb-stork.s1 { left: 8px; top: 16px; width: 140px; height: 110px; transform: rotate(-6deg); }
 .hb-stork.s2 { right: 14px; top: 86px; width: 70px; height: 55px; transform: scaleX(-1) rotate(-8deg); }
 .hb-sparkle { left: 160px; top: 28px; width: 26px; height: 26px; }
-.hb-label { left: 30px; right: 26px; top: 128px; z-index: 1; padding: 26px 18px 18px; text-align: center; background: #fffaf0; border: 2.5px solid #4a2e22; border-radius: 64px 64px 18px 18px; box-shadow: 0 4px 0 #4a2e22; transform: rotate(-2deg); }
+.hb-label { left: 30px; right: 26px; top: clamp(56px, calc(100% - 374px), 128px); z-index: 1; padding: 26px 18px 18px; text-align: center; background: #fffaf0; border: 2.5px solid #4a2e22; border-radius: 64px 64px 18px 18px; box-shadow: 0 4px 0 #4a2e22; transform: rotate(-2deg); }
 .hb-label-title { margin: 0; font-family: var(--font-display, "Fredoka", sans-serif); font-weight: 700; font-size: 44px; line-height: 1; }
 .hb-label-sub { margin: 6px 0 0; font-family: var(--font-display, "Fredoka", sans-serif); font-weight: 600; font-size: 22px; color: #a8475e; }
 .hb-label-tag { margin: 12px 0 0; padding-top: 10px; border-top: 2px dashed #4a2e22; font-weight: 700; font-size: 13px; }
@@ -1952,7 +1957,7 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .hb-flower.f6 { right: 16px; bottom: 40px; width: 27px; height: 36px; }
 .hb-flower.f7 { left: 62px; bottom: 122px; }
 .hb-sky > .hb-heart { right: 40px; bottom: 150px; width: 22px; height: 22px; }
-.hb-cover-bobo { left: 50%; right: auto; bottom: 86px; width: 132px; height: 132px; transform: translateX(-50%); image-rendering: pixelated; }
+.hb-cover-bobo { margin: 0; padding: 0; left: 50%; right: auto; bottom: 60px; width: 132px; height: 132px; transform: translateX(-50%); image-rendering: pixelated; }
 .hb-open { left: 24px; right: 24px; bottom: 14px; margin: 0; padding-top: 10px; border-top: 2px dashed rgba(74, 46, 34, 0.5); text-align: center; font-family: var(--font-display, "Fredoka", sans-serif); font-weight: 600; }
 /* Nav */
 .nb-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }

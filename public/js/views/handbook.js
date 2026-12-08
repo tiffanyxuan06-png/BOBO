@@ -23,7 +23,13 @@ const sticker = (n, cls = "") => el("img", { class: `hb-sticker ${cls}`, src: em
 
 export function renderHandbook() {
   const h = copy.handbook;
-  const page = (paper, tape, children) => el("section", { class: `nb-page paper-${paper}` }, [el("span", { class: `nb-tape tape-${tape}`, "aria-hidden": "true" }), ...children]);
+  // The text goes in .nb-body (it scrolls on a short screen); a BOBO sticker, if last, stays below it, always visible.
+  const page = (paper, tape, children) => {
+    const last = children[children.length - 1];
+    const bobo = last?.classList?.contains("hb-sticker") ? [last] : [];
+    const text = bobo.length ? children.slice(0, -1) : children;
+    return el("section", { class: `nb-page paper-${paper}` }, [el("span", { class: `nb-tape tape-${tape}`, "aria-hidden": "true" }), el("div", { class: "nb-body" }, text), ...bobo]);
+  };
   const steps = (from, to) => el("ol", { class: "hb-steps", start: from + 1 }, h.flow.slice(from, to).map((f, i) =>
     el("li", {}, [el("span", { class: "hb-num", "aria-hidden": "true" }, String(from + i + 1)), el("span", {}, [el("b", {}, f.title), " ", f.text])])));
 
