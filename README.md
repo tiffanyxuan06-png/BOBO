@@ -14,7 +14,7 @@ A pixel hamster that lives on how you care for yourself, with real Apple Watch d
 ![Bun](https://img.shields.io/badge/Bun-TypeScript-000?logo=bun)
 ![SQLite](https://img.shields.io/badge/SQLite-bun%3Asqlite-003b57?logo=sqlite)
 ![No build](https://img.shields.io/badge/front_end-plain_JS,_no_build-yellow)
-![Tests](https://img.shields.io/badge/tests-890_passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-927_passing-brightgreen)
 ![License](https://img.shields.io/badge/code-Apache_2.0-blue)
 
 <img src="assets/emotes/02_bobo_sparkling_happy.png" width="56" alt="happy"> <img src="assets/emotes/11_bobo_eating.png" width="56" alt="eating"> <img src="assets/emotes/06_bobo_sleepy.png" width="56" alt="sleepy"> <img src="assets/emotes/28_bobo_anxious.png" width="56" alt="anxious"> <img src="assets/emotes/15_bobo_loving.png" width="56" alt="loving"> <img src="assets/emotes/31_bobo_celebrating.png" width="56" alt="celebrating">
@@ -135,14 +135,14 @@ cp seed/demo.example.json seed/demo.local.json   # set a password for each slot
 bun seed/demo.ts
 ```
 
-This creates Aina and Jason with a week of watch data and 90 days of history, with a different night's sleep every day. It is safe to run twice. `seed/demo.local.json` is git-ignored.
+This creates Aina and Jason at Level 7, with a week of watch data and 90 days of history (watch, logs and moods), with a different night's sleep every day. It is safe to run twice. `seed/demo.local.json` is git-ignored.
 
 </details>
 
 ## 🧪 Tests
 
 ```sh
-bun test --timeout 60000                                    # 890 tests across 49 files
+bun test --timeout 60000                                    # 927 tests across 50 files
 bun scripts/check_hardcode.ts                               # no hard-coded colours or text in the front end
 node db/schema_test.mjs "docs/BOBO Backend Schema v1.1.md"  # schema check (Node 22.5+)
 ```
