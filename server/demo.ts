@@ -160,17 +160,34 @@ function insertPets(profileId: number, account: Account, t: number): void {
   ).run(profileId, account.pet.name, account.pet.colour, iso(t), iso(t - 8 * DAY));
 }
 
-/** Logs, moods and memories of the week (only those already in the past). */
+/**
+ * The seed week's logs or moods, then the same weekday's entries repeated back to WATCH_HISTORY_DAYS (team
+ * request 8 Dec), so the Body month and reports have history like the watch. Older copies move up to ±30 min,
+ * about 1 in 6 is skipped, and moods lose their note (no repeated text). Deterministic: every reset is the same.
+ */
+function journalHistory<E extends { day: number; time: string }>(entries: E[], salt: number): { e: E; day: number; minutes: number; old: boolean }[] {
+  const out = entries.map((e) => ({ e, day: e.day, minutes: toMinutes(e.time), old: false }));
+  for (let d = -7; d > -WATCH_HISTORY_DAYS; d--) {
+    entries.forEach((e, i) => {
+      if (e.day !== -(-d % 7) || wobble(d, salt + i * 2) < 0.17) return;
+      const minutes = Math.max(0, Math.min(1439, toMinutes(e.time) + Math.round((wobble(d, salt + i * 2 + 1) - 0.5) * 60)));
+      out.push({ e, day: d, minutes, old: true });
+    });
+  }
+  return out;
+}
+
+/** Logs and moods for 90 days, memories of the week (only those already in the past). */
 function insertJournal(profileId: number, account: Account, t: number, tz: string): void {
   const logStmt = db.query("INSERT INTO logs (profile_id, type, value, source, logged_at) VALUES (?, ?, ?, 'demo', ?)");
-  for (const l of account.logs) {
-    const at = localToUtc(dayFrom(t, l.day, tz), toMinutes(l.time), tz);
+  for (const { e: l, day, minutes } of journalHistory(account.logs, 3000)) {
+    const at = localToUtc(dayFrom(t, day, tz), minutes, tz);
     if (at <= t) logStmt.run(profileId, l.type, l.value, iso(at));
   }
   const moodStmt = db.query("INSERT INTO moods (profile_id, mood, intensity, note, tags, source, logged_at) VALUES (?, ?, ?, ?, ?, 'user', ?)");
-  for (const m of account.moods) {
-    const at = localToUtc(dayFrom(t, m.day, tz), toMinutes(m.time), tz);
-    if (at <= t) moodStmt.run(profileId, m.mood, m.intensity, m.note, JSON.stringify(m.tags), iso(at));
+  for (const { e: m, day, minutes, old } of journalHistory(account.moods, 5000)) {
+    const at = localToUtc(dayFrom(t, day, tz), minutes, tz);
+    if (at <= t) moodStmt.run(profileId, m.mood, m.intensity, old ? null : m.note, JSON.stringify(m.tags), iso(at));
   }
   const memStmt = db.query("INSERT INTO memories (profile_id, title, text, mood, mood_source, memory_date, created_at, updated_at) VALUES (?, ?, ?, ?, 'user', ?, ?, ?)");
   for (const m of account.memories) memStmt.run(profileId, m.title, m.text, m.mood, dayFrom(t, m.day, tz), iso(t), iso(t));

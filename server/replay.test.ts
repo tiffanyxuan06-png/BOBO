@@ -58,9 +58,10 @@ describe("GET /api/replay: the card renders from the demo week", () => {
     expect(b.enough).toBe(true);
     expect(b.pet).toMatchObject({ name: "BOBO", colour: "ginger" });
     const id = idOf("aina");
-    expect(b.wins.meals).toBe(count("SELECT count(*) AS n FROM logs WHERE profile_id = ? AND type = 'meal'", id));
-    expect(b.wins.rests).toBe(count("SELECT count(*) AS n FROM logs WHERE profile_id = ? AND type = 'rest'", id));
-    expect(b.wins.checkins).toBe(count("SELECT count(*) AS n FROM moods WHERE profile_id = ?", id));
+    const weekStart = "2026-11-24T16:00:00.000Z"; // 25 Nov 00:00 MYT: the demo history goes back 90 days, the card counts this week only
+    expect(b.wins.meals).toBe(count("SELECT count(*) AS n FROM logs WHERE profile_id = ? AND type = 'meal' AND logged_at >= ?", id, weekStart));
+    expect(b.wins.rests).toBe(count("SELECT count(*) AS n FROM logs WHERE profile_id = ? AND type = 'rest' AND logged_at >= ?", id, weekStart));
+    expect(b.wins.checkins).toBe(count("SELECT count(*) AS n FROM moods WHERE profile_id = ? AND logged_at >= ?", id, weekStart));
     expect(b.wins.quests).toBe(0);
     expect(b.weather).toHaveLength(7);
     expect(b.weather.map((d: any) => d.date)).toEqual(["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01"]);
