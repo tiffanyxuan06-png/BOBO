@@ -23,7 +23,7 @@ const sticker = (n, cls = "") => el("img", { class: `hb-sticker ${cls}`, src: em
 
 export function renderHandbook() {
   const h = copy.handbook;
-  // The text goes in .nb-body (it scrolls on a short screen); a BOBO sticker, if last, stays below it, always visible.
+  // The text goes in .nb-body; a BOBO sticker, if last, stays below it, never on top of the text.
   const page = (paper, tape, children) => {
     const last = children[children.length - 1];
     const bobo = last?.classList?.contains("hb-sticker") ? [last] : [];

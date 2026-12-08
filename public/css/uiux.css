@@ -1873,7 +1873,7 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .nb-rings { position: absolute; z-index: 3; left: 0; top: 18px; bottom: 18px; width: 34px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
 .nb-rings span { display: block; width: 30px; height: 9px; box-sizing: border-box; border: 2.5px solid #6f655b; border-left-color: #4a423a; border-radius: 6px; background: linear-gradient(#e9e3da, #a59b8f); }
 .nb-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
-  height: min(550px, calc(100dvh - 330px)); min-height: 440px; border: 2.5px solid #4a2e22; border-radius: 8px 22px 22px 8px; box-shadow: 0 5px 0 #4a2e22; }
+  min-height: 440px; border: /* as tall as the fullest page (8 Dec): no page scrolls inside the notebook */ 2.5px solid #4a2e22; border-radius: 8px 22px 22px 8px; box-shadow: 0 5px 0 #4a2e22; }
 .nb-track::-webkit-scrollbar { display: none; }
 .nb-track:focus-visible { outline: 3px solid #a8475e; outline-offset: 3px; }
 .nb-page { position: relative; flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; overflow: hidden auto; padding: 30px 18px 20px 42px; font-size: 14px; line-height: 20px; }
@@ -1888,12 +1888,12 @@ a.island-friend:focus-visible { outline: 3px solid var(--color-canvas-ink); outl
 .tape-2 { --a: #f6d58e; --b: #fbeac3; transform: rotate(-3deg); }
 .tape-3 { --a: #cfc4f2; --b: #e7e1fa; transform: rotate(4deg); right: auto; left: 52px; }
 /* Inside pages: the text (.nb-body) and BOBO share the page. BOBO sits bottom-right below the text, never on top
-   of it, and is always on screen: on a short screen BOBO shrinks (140px down to 96px) and the text scrolls in its own area. */
+   of it. The notebook is as tall as its fullest page, so the text never scrolls inside a page (8 Dec). */
 .nb-page:not(.nb-cover) { display: flex; flex-direction: column; overflow: hidden; }
-.nb-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; }
-.nb-page:not(.nb-cover) > .hb-sticker { flex: 0 1000 148px; min-height: 104px; } /* shrinks before the text has to scroll */
+.nb-body { flex: 1 1 auto; }
+.nb-page:not(.nb-cover) > .hb-sticker { flex: none; } /* one fixed size on every phone (team, 8 Dec) */
 .hb-sticker { box-sizing: border-box; align-self: flex-end; margin-top: auto; padding-top: var(--space-2); width: 140px; height: 148px; pointer-events: none; object-fit: contain; object-position: right bottom; image-rendering: pixelated; }
-.nb-page:not(.nb-cover) > .hb-sticker.small { flex-basis: 136px; width: 128px; height: 136px; }
+.nb-page:not(.nb-cover) > .hb-sticker.small { width: 128px; height: 136px; }
 .hb-steps, .hb-points, .hb-ladder, .hb-quests, .hb-tabs, .hb-hearts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .hb-steps { gap: 14px; }
 .hb-steps li { display: flex; gap: 10px; }
