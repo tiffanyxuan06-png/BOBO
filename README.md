@@ -6,7 +6,7 @@
 
 ### *Your life grows a little life.*
 
-A pixel hamster that lives on how you care for yourself, with real Apple Watch data, friends who send hugs, and a week you'll want to share.
+A pixel hamster that lives on how you care for yourself, with Apple Watch data, friends who send hugs, and a week you'll want to share.
 
 [![Live demo](https://img.shields.io/badge/Live_demo-open_BOBO-f4a259?style=for-the-badge)](https://rug-lisp-overhead-rumbling.artifacts.sant.ai)
 [![Built on Santai](https://img.shields.io/badge/Built_on-Santai-7c5cff?style=for-the-badge)](https://sant.ai)
@@ -42,8 +42,8 @@ Built for **Santai Hackathon #1** (30 Nov – 8 Dec 2026).
 | | |
 | --- | --- |
 | **Virtual pet** | A stork delivers BOBO in a box. You name it, and it lives in a pixel room, showing more than 30 hand-drawn moods. |
-| **Real watch data** | An Apple Watch Shortcut sends HRV, steps, sleep and active energy to BOBO ([how to set it up](docs/apple-watch-shortcut.md)). HRV becomes a stress score, and BOBO's look follows it. |
-| **Watch app** | 4 pages: Home, Health, Check-in and Reminders. Reminders pop up over any page with a short buzz. |
+| **Watch data** | A web page can't read Apple Health, so an iPhone Shortcut sends your Apple Watch's HRV, steps, sleep and active energy to BOBO ([how to set it up](docs/apple-watch-shortcut.md); not yet tested on a real iPhone). HRV becomes a stress score, and BOBO's look follows it. The demo accounts use a simulated watch. |
+| **Watch screen** | A simulated watch in the browser (`/watch`, or beside the phone on a computer), 4 pages: Home, Health, Check-in and Reminders. Reminders pop up over any page with a short buzz. |
 | **Body tab** | Stress timeline, HRV, sleep, and Week / Month views with a calendar. Tap a day to see its reminders, check-ins and memories. Weekly and monthly reports are rules only, with no AI. |
 | **Quick logs and check-ins** | Meals, water, rest and more, a mood check-in, and your own one-time reminders. |
 | **AI companion** | BOBO replies with a real AI model, using a small knowledge base and memories you agreed to save. Every reply passes safety checks before it is shown. |
