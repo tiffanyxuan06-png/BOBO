@@ -88,6 +88,7 @@ const SIGN_IN_FORM = `
 // Google refuses to sign in inside a frame.
 const GOOGLE_START = `
   <a class="btn auth-google" href="/api/auth/google" target="_top">${copy.auth.google}</a>
+  <a class="btn auth-google" href="/demo-login">${copy.auth.demo}</a>
   <p class="auth-or"><span>${copy.auth.or}</span></p>
 `;
 

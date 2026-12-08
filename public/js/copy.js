@@ -164,6 +164,7 @@ export const copy = {
     forgot: "Forgot password?",
     or: "or",
     google: "Continue with Google",
+    demo: "Try the demo (Aina or Jason)", // opens the existing Demo Login, no sign-up (8 Dec 2026)
     googleErrors: {
       failed: "Google sign-in didn't work. Please try again.",
       email_taken: "This email already has a BOBO account. Sign in with your username and password.",
